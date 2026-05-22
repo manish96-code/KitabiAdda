@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     Search,
@@ -8,10 +8,16 @@ import {
     Menu,
     X,
     LogIn,
+    User,
+    LogOut,
+    Store,
 } from 'lucide-react';
 
 const Header = () => {
+    const { auth, appName } = usePage().props;
+    const user = auth?.user;
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
     return (
@@ -20,15 +26,16 @@ const Header = () => {
                 <div className="flex h-16 items-center justify-between gap-4">
                     {/* Logo */}
                     <div className="flex items-center gap-2">
-                        <Link href="/" className="flex items-center gap-2">
+                        <Link href="/" className="flex items-center gap-2 cursor-pointer">
                             <div className="rounded bg-primary p-1.5 text-white">
                                 <BookOpen className="h-4.5 w-4.5" />
                             </div>
                             <span className="text-lg font-bold tracking-tight text-foreground">
-                                Kitabi
-                                <span className="font-semibold text-secondary">
-                                    Adda
-                                </span>
+                                {appName === 'KitabiAdda' ? (
+                                    <>
+                                        Kitabi<span className="font-semibold text-secondary">Adda</span>
+                                    </>
+                                ) : appName}
                             </span>
                         </Link>
                     </div>
@@ -37,21 +44,28 @@ const Header = () => {
                     <nav className="hidden items-center gap-6 md:flex">
                         <Link
                             href="/"
-                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground"
+                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
                         >
                             Home
                         </Link>
                         <Link
                             href="/about"
-                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground"
+                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
                         >
                             About
                         </Link>
                         <Link
                             href="/contact"
-                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground"
+                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
                         >
                             Contact
+                        </Link>
+                        <Link
+                            href={route('seller.login')}
+                            className="text-xs font-semibold text-indigo-600 transition-colors duration-150 hover:text-indigo-700 cursor-pointer flex items-center gap-1 bg-indigo-50 px-2.5 py-1 rounded"
+                        >
+                            <Store className="h-3.5 w-3.5" />
+                            Sell on {appName === 'KitabiAdda' ? 'KitabiAdda' : appName}
                         </Link>
                     </nav>
 
@@ -74,7 +88,7 @@ const Header = () => {
                         {/* Wishlist */}
                         <Link
                             href="/wishlist"
-                            className="relative rounded p-1.5 text-secondary transition-colors duration-150 hover:bg-slate-100 hover:text-foreground"
+                            className="relative rounded p-1.5 text-secondary transition-colors duration-150 hover:bg-slate-100 hover:text-foreground cursor-pointer"
                             aria-label="Wishlist"
                         >
                             <Heart className="h-4.5 w-4.5" />
@@ -86,7 +100,7 @@ const Header = () => {
                         {/* Cart */}
                         <Link
                             href="/cart"
-                            className="relative rounded p-1.5 text-secondary transition-colors duration-150 hover:bg-slate-100 hover:text-foreground"
+                            className="relative rounded p-1.5 text-secondary transition-colors duration-150 hover:bg-slate-100 hover:text-foreground cursor-pointer"
                             aria-label="Shopping Cart"
                         >
                             <ShoppingCart className="h-4.5 w-4.5" />
@@ -97,20 +111,58 @@ const Header = () => {
 
                         <div className="h-4 w-px bg-border" />
 
-                        {/* Auth Buttons */}
+                        {/* Auth Buttons / Profile Dropdown */}
                         <div className="flex items-center gap-2">
-                            <Link
-                                href="/login"
-                                className="px-3 py-1.5 text-xs font-medium text-secondary transition-colors duration-150 hover:text-foreground"
-                            >
-                                Login
-                            </Link>
-                            <Link
-                                href="/register"
-                                className="rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-150 hover:opacity-90"
-                            >
-                                Register
-                            </Link>
+                            {user ? (
+                                <div className="relative">
+                                    <button
+                                        onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                                        className="flex items-center gap-2 rounded-md bg-slate-50 border border-border px-3 py-1.5 text-xs font-semibold text-secondary transition-colors hover:bg-slate-100 hover:text-foreground cursor-pointer"
+                                    >
+                                        <User className="h-3.5 w-3.5 text-primary" />
+                                        <span>{user.name}</span>
+                                    </button>
+
+                                    {isProfileMenuOpen && (
+                                        <div className="absolute right-0 mt-2 w-48 rounded-md border border-border bg-white py-1 shadow-lg z-50">
+                                            <div className="px-4 py-2 border-b border-border">
+                                                <p className="text-xs font-bold text-foreground truncate">{user.name}</p>
+                                                <p className="text-[10px] text-secondary truncate">{user.email}</p>
+                                            </div>
+                                            <Link
+                                                href="/orders"
+                                                className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
+                                            >
+                                                My Orders
+                                            </Link>
+                                            <Link
+                                                href={route('customer.logout')}
+                                                method="post"
+                                                as="button"
+                                                className="w-full text-left block px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors border-t border-border flex items-center gap-1.5 cursor-pointer"
+                                            >
+                                                <LogOut className="h-3.5 w-3.5" />
+                                                Logout
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <>
+                                    <Link
+                                        href={route('customer.login')}
+                                        className="px-3 py-1.5 text-xs font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
+                                    >
+                                        Login
+                                    </Link>
+                                    <Link
+                                        href={route('customer.register')}
+                                        className="rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-150 hover:opacity-90 cursor-pointer"
+                                    >
+                                        Register
+                                    </Link>
+                                </>
+                            )}
                         </div>
                     </div>
 
@@ -120,7 +172,7 @@ const Header = () => {
                             onClick={() =>
                                 setIsMobileMenuOpen(!isMobileMenuOpen)
                             }
-                            className="rounded p-1.5 text-secondary transition-colors hover:bg-slate-100"
+                            className="rounded p-1.5 text-secondary transition-colors hover:bg-slate-100 cursor-pointer"
                             aria-label="Toggle Menu"
                         >
                             {isMobileMenuOpen ? (
@@ -154,24 +206,32 @@ const Header = () => {
                     <nav className="flex flex-col gap-1">
                         <Link
                             href="/"
-                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground"
+                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
                             onClick={() => setIsMobileMenuOpen(false)}
                         >
                             Home
                         </Link>
                         <Link
                             href="/about"
-                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground"
+                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
                             onClick={() => setIsMobileMenuOpen(false)}
                         >
                             About
                         </Link>
                         <Link
                             href="/contact"
-                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground"
+                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
                             onClick={() => setIsMobileMenuOpen(false)}
                         >
                             Contact
+                        </Link>
+                        <Link
+                            href={route('seller.login')}
+                            className="rounded px-2.5 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50/50 hover:bg-indigo-50 transition-colors cursor-pointer flex items-center gap-1.5"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                            <Store className="h-3.5 w-3.5" />
+                            Sell on {appName === 'KitabiAdda' ? 'KitabiAdda' : appName}
                         </Link>
                     </nav>
 
@@ -182,7 +242,7 @@ const Header = () => {
                         <div className="flex items-center justify-around rounded-md bg-slate-50 py-1">
                             <Link
                                 href="/wishlist"
-                                className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-rose-600"
+                                className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-rose-600 cursor-pointer"
                                 onClick={() => setIsMobileMenuOpen(false)}
                             >
                                 <div className="relative">
@@ -198,7 +258,7 @@ const Header = () => {
 
                             <Link
                                 href="/cart"
-                                className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-primary"
+                                className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-primary cursor-pointer"
                                 onClick={() => setIsMobileMenuOpen(false)}
                             >
                                 <div className="relative">
@@ -213,22 +273,52 @@ const Header = () => {
                             </Link>
                         </div>
 
-                        <div className="mt-1 grid grid-cols-2 gap-2">
-                            <Link
-                                href="/login"
-                                className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50"
-                                onClick={() => setIsMobileMenuOpen(false)}
-                            >
-                                <LogIn className="h-3.5 w-3.5" />
-                                Login
-                            </Link>
-                            <Link
-                                href="/register"
-                                className="flex items-center justify-center rounded-md bg-primary py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90"
-                                onClick={() => setIsMobileMenuOpen(false)}
-                            >
-                                Register
-                            </Link>
+                        <div className="mt-1">
+                            {user ? (
+                                <div className="space-y-2">
+                                    <div className="rounded-md bg-slate-50 border border-border px-3 py-2">
+                                        <p className="text-xs font-bold text-foreground truncate">{user.name}</p>
+                                        <p className="text-[10px] text-secondary truncate">{user.email}</p>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Link
+                                            href="/orders"
+                                            className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                        >
+                                            My Orders
+                                        </Link>
+                                        <Link
+                                            href={route('customer.logout')}
+                                            method="post"
+                                            as="button"
+                                            className="w-full flex items-center justify-center gap-1.5 rounded-md bg-red-50 border border-red-200 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 cursor-pointer"
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                        >
+                                            <LogOut className="h-3.5 w-3.5" />
+                                            Logout
+                                        </Link>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Link
+                                        href={route('customer.login')}
+                                        className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                    >
+                                        <LogIn className="h-3.5 w-3.5" />
+                                        Login
+                                    </Link>
+                                    <Link
+                                        href={route('customer.register')}
+                                        className="flex items-center justify-center rounded-md bg-primary py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90 cursor-pointer"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                    >
+                                        Register
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { BookOpenCheck } from 'lucide-react';
 import Header from '@/components/Header';
+import AppLayout from '../../layouts/AppLayout';
 
 const Home = () => {
+    const { appName } = usePage().props;
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
     return (
         <div className="min-h-screen bg-background font-sans text-foreground">
-
-          <Header />
 
             {/* Hero Showcase / Body Content */}
             <main className="mx-auto flex max-w-4xl flex-col items-center justify-center px-4 py-20 text-center">
@@ -20,7 +20,13 @@ const Home = () => {
                 </div>
                 <h1 className="text-3xl leading-tight font-bold tracking-tight text-foreground sm:text-5xl">
                     Find your next favorite story at{' '}
-                    <span className="text-primary">KitabiAdda</span>
+                    <span className="text-primary">
+                        {appName === 'KitabiAdda' ? (
+                            <>
+                                Kitabi<span className="font-semibold text-secondary">Adda</span>
+                            </>
+                        ) : appName}
+                    </span>
                 </h1>
                 <p className="mt-4 max-w-xl text-sm leading-relaxed font-normal text-secondary sm:text-base">
                     Explore thousands of handpicked titles, bestsellers, and
@@ -39,5 +45,7 @@ const Home = () => {
         </div>
     );
 };
+
+Home.layout = AppLayout;
 
 export default Home;

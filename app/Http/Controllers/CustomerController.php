@@ -43,9 +43,23 @@ class CustomerController extends Controller
         ]);
 
         if (Auth::attempt($data)) {
-            return redirect()->route('home');
+            $user = Auth::user();
+            if ($user->role === 'customer') {
+                return redirect()->route('home');
+            }
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->back()->with('error', 'Sellers must use the Seller Portal to sign in.');
         }
         return redirect()->back()->with('error', 'Invalid credentials');
+    }
+
+    public function logout(Request $request){
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('home');
     }
 
 }
