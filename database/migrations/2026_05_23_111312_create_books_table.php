@@ -14,13 +14,27 @@ return new class extends Migration
         Schema::create('books', function (Blueprint $table) {
             $table->id();
             $table->foreignId('seller_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
+            $table->foreignId('category_id')->nullable()->constrained('categories')->onDelete('cascade');
             $table->string('title');
+            $table->string('slug')->unique();
             $table->string('author');
-            $table->integer('mrp');
-            $table->integer('selling_price');
+            $table->string('isbn_10', 10)->nullable();
+            $table->string('isbn_13', 13)->nullable();
+            $table->string('publisher')->nullable();
+            $table->string('edition')->nullable();
+            $table->string('language')->default('English');
+            $table->string('condition')->default('new');
+            $table->integer('pages')->nullable();
+            $table->integer('mrp')->nullable();
+            $table->integer('selling_price')->nullable();
             $table->integer('stock')->default(0);
             $table->text('description')->nullable();
+            $table->year('publication_year')->nullable();
+            $table->decimal('weight', 8, 2)->nullable();
+            $table->decimal('length', 8, 2)->nullable();
+            $table->decimal('breadth', 8, 2)->nullable();
+            $table->decimal('height', 8, 2)->nullable();
+            $table->enum('status', ['active', 'inactive', 'draft'])->default('draft');
             $table->timestamps();
         });
     }
