@@ -1,26 +1,112 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useForm, Head, usePage } from '@inertiajs/react';
-import { Store, User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight } from 'lucide-react';
+import { Store, User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight, MapPin, FileText, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Toaster } from 'react-hot-toast';
 
 export default function Register() {
     const { appName } = usePage().props;
     const [showPassword, setShowPassword] = useState(false);
+    const [currentStep, setCurrentStep] = useState(1);
+    const [localErrors, setLocalErrors] = useState({});
 
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
         phone: '',
         password: '',
+        shop_name: '',
+        gst_number: '',
+        gst_photo: null,
+        address: '',
+        city: '',
+        state: '',
+        pincode: '',
     });
+
+    useEffect(() => {
+        // Automatically switch back to Step 1 if there are backend errors for Step 1 fields
+        const step1Fields = ['name', 'email', 'phone', 'password', 'shop_name'];
+        const hasStep1Errors = Object.keys(errors).some(key => step1Fields.includes(key));
+        if (hasStep1Errors) {
+            setCurrentStep(1);
+        }
+    }, [errors]);
+
+    // Clear localError for a field when user starts typing
+    const clearLocalError = (field) => {
+        if (localErrors[field]) {
+            setLocalErrors(prev => ({ ...prev, [field]: null }));
+        }
+    };
+
+    const handleNextStep = () => {
+        const errs = {};
+
+        if (!data.name)       errs.name      = 'Merchant name is required.';
+        if (!data.email)      errs.email     = 'Business email is required.';
+        if (!data.shop_name)  errs.shop_name = 'Shop name is required.';
+
+        if (!data.phone)                    errs.phone    = 'Mobile number is required.';
+        else if (data.phone.length !== 10)  errs.phone    = 'Mobile number must be exactly 10 digits.';
+
+        if (!data.password)                  errs.password = 'Password is required.';
+        else if (data.password.length < 6)   errs.password = 'Password must be at least 6 characters.';
+
+        if (Object.keys(errs).length > 0) {
+            setLocalErrors(errs);
+            return;
+        }
+
+        setLocalErrors({});
+        setCurrentStep(2);
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post(route('seller.register.save'));
+        const errs = {};
+
+        if (!data.gst_number)               errs.gst_number = 'GST number is required.';
+        else if (data.gst_number.length !== 15) errs.gst_number = 'GST number must be exactly 15 characters.';
+
+        if (!data.gst_photo) errs.gst_photo = 'Please upload your GST registration document.';
+
+        if (!data.address)   errs.address   = 'Shop address is required.';
+        if (!data.city)      errs.city      = 'City is required.';
+        if (!data.state)     errs.state     = 'State is required.';
+
+        if (!data.pincode)                   errs.pincode = 'Pincode is required.';
+        else if (data.pincode.length !== 6)  errs.pincode = 'Pincode must be exactly 6 digits.';
+
+        if (Object.keys(errs).length > 0) {
+            setLocalErrors(errs);
+            return;
+        }
+
+        setLocalErrors({});
+        post(route('seller.register.save'), {
+            forceFormData: true,
+        });
     };
+
 
     return (
         <>
             <Head title="Seller Create Account" />
+
+            {/* Toast notifications — required since this page has no AppLayout wrapper */}
+            <Toaster
+                position="bottom-right"
+                toastOptions={{
+                    style: {
+                        fontSize: '12px',
+                        fontWeight: '500',
+                        borderRadius: '6px',
+                        border: '1px solid #e2e8f0',
+                        background: '#fff',
+                        color: '#0f172a',
+                    },
+                }}
+            />
 
             <div className="min-h-screen bg-slate-50 flex">
 
@@ -100,138 +186,448 @@ export default function Register() {
                             </p>
                         </div>
 
+                        {/* Stepper Progress Header */}
+                        <div className="mb-8">
+                            <div className="flex items-center justify-between relative">
+                                {/* Progress Line */}
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-slate-100 w-full rounded-full z-0">
+                                    <div 
+                                        className="absolute left-0 top-0 h-full bg-indigo-600 rounded-full transition-all duration-500 ease-out"
+                                        style={{ width: currentStep === 1 ? '30%' : '100%' }}
+                                    />
+                                </div>
+                                
+                                {/* Step 1 Circle */}
+                                <div className="relative z-10 flex flex-col items-center">
+                                    <button 
+                                        type="button"
+                                        onClick={() => currentStep > 1 && setCurrentStep(1)}
+                                        disabled={currentStep === 1}
+                                        className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${
+                                            currentStep === 1 
+                                                ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 shadow-md shadow-indigo-600/20' 
+                                                : 'bg-emerald-500 text-white cursor-pointer hover:bg-emerald-600'
+                                        }`}
+                                    >
+                                        {currentStep > 1 ? <CheckCircle2 className="h-5 w-5" /> : '1'}
+                                    </button>
+                                    <span className={`text-[10px] font-bold uppercase tracking-wider mt-2 transition-colors duration-300 ${
+                                        currentStep === 1 ? 'text-indigo-600' : 'text-emerald-500'
+                                    }`}>
+                                        Profile Info
+                                    </span>
+                                </div>
+
+                                {/* Step 2 Circle */}
+                                <div className="relative z-10 flex flex-col items-center">
+                                    <button 
+                                        type="button"
+                                        onClick={() => currentStep === 1 && handleNextStep()}
+                                        disabled={currentStep === 2}
+                                        className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${
+                                            currentStep === 2 
+                                                ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 shadow-md shadow-indigo-600/20' 
+                                                : 'bg-slate-200 text-slate-500 cursor-pointer hover:bg-slate-300'
+                                        }`}
+                                    >
+                                        2
+                                    </button>
+                                    <span className={`text-[10px] font-bold uppercase tracking-wider mt-2 transition-colors duration-300 ${
+                                        currentStep === 2 ? 'text-indigo-600' : 'text-slate-400'
+                                    }`}>
+                                        Business Details
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
                         {/* Main Registration Form */}
                         <form onSubmit={handleSubmit} className="space-y-4">
 
-                            {/* Full Name */}
-                            <div className="space-y-1.5">
-                                <label htmlFor="name" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                    Merchant Name
-                                </label>
-                                <div className="relative group">
-                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
-                                        <User className="h-4.5 w-4.5" />
-                                    </span>
-                                    <input
-                                        id="name"
-                                        type="text"
-                                        value={data.name}
-                                        onChange={(e) => setData('name', e.target.value)}
-                                        placeholder="Enter owner/store name"
-                                        autoComplete="name"
-                                        required
-                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 focus:outline-none"
-                                    />
-                                </div>
-                                {errors.name && (
-                                    <p className="text-xs text-red-600 font-semibold">{errors.name}</p>
-                                )}
-                            </div>
+                            {/* ── STEP 1: Profile Information ── */}
+                            {currentStep === 1 && (
+                                <div className="space-y-4 transition-all duration-300 ease-in-out">
+                                    {/* Full Name */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="name" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Merchant Name
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <User className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="name"
+                                                type="text"
+                                                value={data.name}
+                                                onChange={(e) => { setData('name', e.target.value); clearLocalError('name'); }}
+                                                placeholder="Enter owner/store name"
+                                                autoComplete="name"
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.name || errors.name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        {(localErrors.name || errors.name) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.name || errors.name}</p>
+                                        )}
+                                    </div>
 
-                            {/* Email Address */}
-                            <div className="space-y-1.5">
-                                <label htmlFor="email" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                    Business Email
-                                </label>
-                                <div className="relative group">
-                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
-                                        <Mail className="h-4.5 w-4.5" />
-                                    </span>
-                                    <input
-                                        id="email"
-                                        type="email"
-                                        value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
-                                        placeholder="merchant@example.com"
-                                        autoComplete="email"
-                                        required
-                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 focus:outline-none"
-                                    />
-                                </div>
-                                {errors.email && (
-                                    <p className="text-xs text-red-600 font-semibold">{errors.email}</p>
-                                )}
-                            </div>
+                                    {/* Email Address */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="email" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Business Email
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <Mail className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="email"
+                                                type="email"
+                                                value={data.email}
+                                                onChange={(e) => { setData('email', e.target.value); clearLocalError('email'); }}
+                                                placeholder="merchant@example.com"
+                                                autoComplete="email"
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.email || errors.email) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        {(localErrors.email || errors.email) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.email || errors.email}</p>
+                                        )}
+                                    </div>
 
-                            {/* Phone Number */}
-                            <div className="space-y-1.5">
-                                <label htmlFor="phone" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                    Mobile Number
-                                </label>
-                                <div className="relative group">
-                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
-                                        <Phone className="h-4.5 w-4.5" />
-                                    </span>
-                                    <input
-                                        id="phone"
-                                        type="tel"
-                                        value={data.phone}
-                                        onChange={(e) => setData('phone', e.target.value)}
-                                        placeholder="10-digit mobile number"
-                                        autoComplete="tel"
-                                        required
-                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 focus:outline-none"
-                                    />
-                                </div>
-                                {errors.phone && (
-                                    <p className="text-xs text-red-600 font-semibold">{errors.phone}</p>
-                                )}
-                            </div>
+                                    {/* Phone Number */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="phone" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Mobile Number
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <Phone className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="phone"
+                                                type="tel"
+                                                value={data.phone}
+                                                onChange={(e) => {
+                                                    const val = e.target.value.replace(/\D/g, '');
+                                                    if (val.length <= 10) {
+                                                        setData('phone', val);
+                                                        clearLocalError('phone');
+                                                    }
+                                                }}
+                                                placeholder="10-digit mobile number"
+                                                autoComplete="tel"
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.phone || errors.phone) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        {(localErrors.phone || errors.phone) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.phone || errors.phone}</p>
+                                        )}
+                                    </div>
 
-                            {/* Password */}
-                            <div className="space-y-1.5">
-                                <label htmlFor="password" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                    Password
-                                </label>
-                                <div className="relative group">
-                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
-                                        <Lock className="h-4.5 w-4.5" />
-                                    </span>
-                                    <input
-                                        id="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        value={data.password}
-                                        onChange={(e) => setData('password', e.target.value)}
-                                        placeholder="Min. 6 characters"
-                                        required
-                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 focus:outline-none"
-                                    />
+                                    {/* Shop Name */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="shop_name" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Shop Name
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <Store className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="shop_name"
+                                                type="text"
+                                                value={data.shop_name}
+                                                onChange={(e) => { setData('shop_name', e.target.value); clearLocalError('shop_name'); }}
+                                                placeholder="e.g. Reader's Paradise"
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.shop_name || errors.shop_name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        {(localErrors.shop_name || errors.shop_name) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.shop_name || errors.shop_name}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Password */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="password" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Password
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <Lock className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="password"
+                                                type={showPassword ? 'text' : 'password'}
+                                                value={data.password}
+                                                onChange={(e) => { setData('password', e.target.value); clearLocalError('password'); }}
+                                                placeholder="Min. 6 characters"
+                                                className={`w-full rounded-lg border py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.password || errors.password) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                                className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
+                                                tabIndex={-1}
+                                                aria-label="Toggle password visibility"
+                                            >
+                                                {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                                            </button>
+                                        </div>
+                                        {(localErrors.password || errors.password) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.password || errors.password}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Next Button */}
                                     <button
                                         type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
-                                        tabIndex={-1}
-                                        aria-label="Toggle password visibility"
+                                        onClick={handleNextStep}
+                                        className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-lg bg-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-indigo-600/30 transition-all cursor-pointer"
                                     >
-                                        {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                                        Continue to Business Details
+                                        <ArrowRight className="h-4.5 w-4.5" />
                                     </button>
                                 </div>
-                                {errors.password && (
-                                    <p className="text-xs text-red-600 font-semibold">{errors.password}</p>
-                                )}
-                            </div>
+                            )}
 
-                            {/* Submit Button */}
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-lg bg-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 hover:bg-opacity-95 hover:shadow-indigo-600/30 transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-                            >
-                                {processing ? (
-                                    <>
-                                        <svg className="h-4 w-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                        </svg>
-                                        Creating account...
-                                    </>
-                                ) : (
-                                    <>
-                                        Create Account
-                                        <ArrowRight className="h-4.5 w-4.5" />
-                                    </>
-                                )}
-                            </button>
+                            {/* ── STEP 2: Business & Verification Details ── */}
+                            {currentStep === 2 && (
+                                <div className="space-y-4 transition-all duration-300 ease-in-out">
+                                    {/* GST Number */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="gst_number" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            GST Number (15 digits)
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <FileText className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="gst_number"
+                                                type="text"
+                                                value={data.gst_number}
+                                                onChange={(e) => { setData('gst_number', e.target.value.toUpperCase()); clearLocalError('gst_number'); }}
+                                                placeholder="e.g. 22AAAAA0000A1Z5"
+                                                maxLength={15}
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.gst_number || errors.gst_number) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        {(localErrors.gst_number || errors.gst_number) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.gst_number || errors.gst_number}</p>
+                                        )}
+                                    </div>
+
+                                    {/* GST Photo File Upload */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="gst_photo_input" className="text-[10px] font-bold uppercase tracking-wider text-secondary block">
+                                            GST Registration Photo / Certificate
+                                        </label>
+                                        <div className="relative group">
+                                            <div className={`border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-200 relative ${
+                                                data.gst_photo
+                                                    ? 'border-emerald-500 bg-emerald-50/20'
+                                                    : (localErrors.gst_photo || errors.gst_photo)
+                                                        ? 'border-red-400 bg-red-50/20'
+                                                        : 'border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-white'
+                                            }`}>
+                                                <input
+                                                    id="gst_photo_input"
+                                                    type="file"
+                                                    accept=".pdf,image/png,image/jpeg,image/jpg"
+                                                    onChange={(e) => {
+                                                        const file = e.target.files[0];
+                                                        if (file) {
+                                                            if (file.size > 2 * 1024 * 1024) {
+                                                                setLocalErrors(prev => ({ ...prev, gst_photo: 'File size cannot exceed 2MB.' }));
+                                                                return;
+                                                            }
+                                                            setData('gst_photo', file);
+                                                            clearLocalError('gst_photo');
+                                                        }
+                                                    }}
+                                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                                                />
+                                                {data.gst_photo ? (
+                                                    <div className="flex flex-col items-center justify-center space-y-1">
+                                                        <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+                                                        <span className="text-xs font-semibold text-slate-800 break-all max-w-[280px] block">
+                                                            {data.gst_photo.name}
+                                                        </span>
+                                                        <span className="text-[10px] text-emerald-600">
+                                                            {(data.gst_photo.size / (1024 * 1024)).toFixed(2)} MB • Selected
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                setData('gst_photo', null);
+                                                            }}
+                                                            className="text-[11px] text-red-500 hover:text-red-700 font-bold underline mt-1 relative z-20 cursor-pointer"
+                                                        >
+                                                            Remove file
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex flex-col items-center justify-center space-y-1">
+                                                        <FileText className="h-8 w-8 text-slate-400 group-hover:text-indigo-500 transition-colors" />
+                                                        <span className="text-xs font-bold text-slate-700">
+                                                            Click or drag to upload document
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-400">
+                                                            PDF, PNG, JPG, or JPEG (Max 2MB)
+                                                        </span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                        {(localErrors.gst_photo || errors.gst_photo) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.gst_photo || errors.gst_photo}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Shop Address */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="address" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Shop Address (Street, Shop No., Area)
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute left-3.5 top-3 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                                <MapPin className="h-4.5 w-4.5" />
+                                            </span>
+                                            <textarea
+                                                id="address"
+                                                value={data.address}
+                                                onChange={(e) => { setData('address', e.target.value); clearLocalError('address'); }}
+                                                placeholder="e.g. Flat/Shop No., Street Address, Area"
+                                                rows={2}
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none resize-none bg-white ${
+                                                    (localErrors.address || errors.address) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                        </div>
+                                        {(localErrors.address || errors.address) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.address || errors.address}</p>
+                                        )}
+                                    </div>
+
+                                    {/* City and State Grid */}
+                                    <div className="grid grid-cols-2 gap-3.5">
+                                        {/* City */}
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="city" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                                City
+                                            </label>
+                                            <input
+                                                id="city"
+                                                type="text"
+                                                value={data.city}
+                                                onChange={(e) => { setData('city', e.target.value); clearLocalError('city'); }}
+                                                placeholder="e.g. Mumbai"
+                                                className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.city || errors.city) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                            {(localErrors.city || errors.city) && (
+                                                <p className="text-xs text-red-600 font-semibold">{localErrors.city || errors.city}</p>
+                                            )}
+                                        </div>
+
+                                        {/* State */}
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="state" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                                State
+                                            </label>
+                                            <input
+                                                id="state"
+                                                type="text"
+                                                value={data.state}
+                                                onChange={(e) => { setData('state', e.target.value); clearLocalError('state'); }}
+                                                placeholder="e.g. Maharashtra"
+                                                className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.state || errors.state) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                }`}
+                                            />
+                                            {(localErrors.state || errors.state) && (
+                                                <p className="text-xs text-red-600 font-semibold">{localErrors.state || errors.state}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Pincode */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="pincode" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Pincode (6 digits)
+                                        </label>
+                                        <input
+                                            id="pincode"
+                                            type="text"
+                                            value={data.pincode}
+                                            onChange={(e) => {
+                                                const val = e.target.value.replace(/\D/g, '');
+                                                if (val.length <= 6) {
+                                                    setData('pincode', val);
+                                                    clearLocalError('pincode');
+                                                }
+                                            }}
+                                            placeholder="e.g. 400001"
+                                            maxLength={6}
+                                            className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                (localErrors.pincode || errors.pincode) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                            }`}
+                                        />
+                                        {(localErrors.pincode || errors.pincode) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.pincode || errors.pincode}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Navigation Buttons */}
+                                    <div className="flex flex-col sm:flex-row gap-3 mt-6">
+                                        <button
+                                            type="button"
+                                            onClick={() => setCurrentStep(1)}
+                                            className="flex flex-1 items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-white py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"
+                                        >
+                                            <ArrowLeft className="h-4.5 w-4.5" />
+                                            Back
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="flex flex-[2] items-center justify-center gap-2.5 rounded-lg bg-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-indigo-600/30 transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                                        >
+                                            {processing ? (
+                                                <>
+                                                    <svg className="h-4 w-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                                                    </svg>
+                                                    Creating account...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Create Account
+                                                    <ArrowRight className="h-4.5 w-4.5" />
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </form>
 
                         {/* Customer register link */}

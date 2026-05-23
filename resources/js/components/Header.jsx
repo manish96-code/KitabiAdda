@@ -136,7 +136,7 @@ const Header = () => {
                                                 My Orders
                                             </Link>
                                             <Link
-                                                href={route('customer.logout')}
+                                                href={route(user.role === 'seller' ? 'seller.logout' : 'customer.logout')}
                                                 method="post"
                                                 as="button"
                                                 className="w-full text-left block px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors border-t border-border flex items-center gap-1.5 cursor-pointer"
@@ -289,7 +289,7 @@ const Header = () => {
                                             My Orders
                                         </Link>
                                         <Link
-                                            href={route('customer.logout')}
+                                            href={route(user.role === 'seller' ? 'seller.logout' : 'customer.logout')}
                                             method="post"
                                             as="button"
                                             className="w-full flex items-center justify-center gap-1.5 rounded-md bg-red-50 border border-red-200 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 cursor-pointer"

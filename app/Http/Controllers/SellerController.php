@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Seller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +21,19 @@ class SellerController extends Controller
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|numeric|unique:users,mobile|regex:/^[6-9][0-9]{9}$/',
             'password' => 'required|min:6|max:16',
+            'shop_name' => 'required|string|min:3|max:50',
+            'gst_number' => 'required|string|size:15|unique:sellers,gst_number',
+            'gst_photo' => 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
+            'address' => 'required|string|min:5|max:255',
+            'city' => 'required|string|min:2|max:100',
+            'state' => 'required|string|min:2|max:100',
+            'pincode' => 'required|string|size:6|regex:/^[1-9][0-9]{5}$/',
         ]);
+
+        $gstPhotoPath = null;
+        if ($request->hasFile('gst_photo')) {
+            $gstPhotoPath = $request->file('gst_photo')->store('sellers/gst', 'public');
+        }
 
         $user = User::create([
             'name' => $data['name'],
@@ -28,6 +41,18 @@ class SellerController extends Controller
             'mobile' => $data['phone'],
             'password' => $data['password'],
             'role' => 'seller',
+        ]);
+
+        Seller::create([
+            'user_id' => $user->id,
+            'shop_name' => $data['shop_name'],
+            'gst_number' => $data['gst_number'],
+            'gst_photo' => $gstPhotoPath,
+            'address' => $data['address'],
+            'city' => $data['city'],
+            'state' => $data['state'],
+            'pincode' => $data['pincode'],
+            'status' => 'pending',
         ]);
 
         Auth::login($user);

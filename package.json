@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "migrate:fresh": "php artisan migrate:fresh"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
