@@ -9,7 +9,7 @@ export default function Register() {
     const [currentStep, setCurrentStep] = useState(1);
     const [localErrors, setLocalErrors] = useState({});
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors, setError } = useForm({
         name: '',
         email: '',
         phone: '',
@@ -88,6 +88,34 @@ export default function Register() {
         });
     };
 
+    useEffect(() => {
+    if (data.pincode.length === 6) {
+        fetch(`https://api.postalpincode.in/pincode/${data.pincode}`)
+            .then(res => res.json())
+            .then(result => {
+                const response = result[0]; 
+
+                if (response.Status === "Success" && response.PostOffice && response.PostOffice.length > 0) {
+                    const postOffice = response.PostOffice[0];
+                    clearErrors('pincode');
+                    
+                    setData(prevData => ({
+                        ...prevData,
+                        city: postOffice.District,
+                        state: postOffice.State
+                    }));
+                } else {
+                    setError('pincode', 'Invalid pincode');
+                    setData(prevData => ({ ...prevData, city: '', state: '' }));
+                }
+            })
+            .catch(err => {
+                console.error("API Error: ", err);
+                setData(prevData => ({ ...prevData, city: '', state: '' }));
+            });
+    }
+}, [data.pincode]);
+
 
     return (
         <>
@@ -108,23 +136,23 @@ export default function Register() {
                 }}
             />
 
-            <div className="min-h-screen bg-slate-50 flex">
+            <div className="theme-seller min-h-screen bg-slate-50 flex">
 
                 {/* ── Left Panel: Cozy bookstore atmosphere and reviews (Mindblowing Visuals) ── */}
                 <div className="relative hidden lg:flex lg:w-5/12 xl:w-1/2 flex-col justify-between p-12 bg-[url('/images/auth_bg.png')] bg-cover bg-center overflow-hidden">
                     
                     {/* Dark gradient blur overlay for high contrast */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-indigo-950/70 to-slate-900/40 backdrop-blur-[2px] z-0" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-primary/70 to-slate-900/40 backdrop-blur-[2px] z-0" />
 
                     {/* Header Logo */}
                     <Link href="/" className="relative flex items-center gap-2.5 w-fit z-10 hover:opacity-90 transition-opacity cursor-pointer">
-                        <div className="rounded-lg bg-indigo-600 p-2 text-white shadow-lg shadow-indigo-600/30">
+                        <div className="rounded-lg bg-primary p-2 text-white shadow-lg shadow-primary/30">
                             <Store className="h-5 w-5" />
                         </div>
                         <span className="text-xl font-bold tracking-tight text-white">
                             {appName === 'KitabiAdda' ? (
                                 <>
-                                    Kitabi<span className="font-semibold text-indigo-400">Adda</span> <span className="text-xs px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-400/20">Seller</span>
+                                    Kitabi<span className="font-semibold text-primary/60">Adda</span> <span className="text-xs px-2 py-0.5 rounded bg-primary/80/20 text-white font-bold border border-primary/60/20">Seller</span>
                                 </>
                             ) : `${appName} Seller`}
                         </span>
@@ -132,7 +160,7 @@ export default function Register() {
 
                     {/* Middle: Clean Minimalist Heading */}
                     <div className="relative z-10 space-y-4 my-auto max-w-lg">
-                        <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">
+                        <p className="text-xs font-bold uppercase tracking-widest text-primary/60">
                             Join Our Seller Community
                         </p>
                         <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight text-white tracking-tight">
@@ -154,13 +182,13 @@ export default function Register() {
                     {/* Mobile logo */}
                     <div className="mb-8 flex w-full max-w-md items-center justify-between lg:hidden">
                         <Link href="/" className="flex items-center gap-2.5 cursor-pointer">
-                            <div className="rounded-lg bg-indigo-600 p-2 text-white shadow-md shadow-indigo-600/20">
+                            <div className="rounded-lg bg-primary p-2 text-white shadow-md shadow-primary/20">
                                 <Store className="h-4.5 w-4.5" />
                             </div>
                             <span className="text-lg font-bold tracking-tight text-foreground">
                                 {appName === 'KitabiAdda' ? (
                                     <>
-                                        Kitabi<span className="font-semibold text-indigo-600">Adda</span> <span className="text-xs font-normal text-secondary">Seller</span>
+                                        Kitabi<span className="font-semibold text-primary">Adda</span> <span className="text-xs font-normal text-secondary">Seller</span>
                                     </>
                                 ) : `${appName} Seller`}
                             </span>
@@ -179,7 +207,7 @@ export default function Register() {
                                 Already registered as seller?{' '}
                                 <Link
                                     href={route('seller.login')}
-                                    className="font-semibold text-indigo-600 hover:underline transition-all cursor-pointer"
+                                    className="font-semibold text-primary hover:underline transition-all cursor-pointer"
                                 >
                                     Sign in
                                 </Link>
@@ -192,7 +220,7 @@ export default function Register() {
                                 {/* Progress Line */}
                                 <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-slate-100 w-full rounded-full z-0">
                                     <div 
-                                        className="absolute left-0 top-0 h-full bg-indigo-600 rounded-full transition-all duration-500 ease-out"
+                                        className="absolute left-0 top-0 h-full bg-primary rounded-full transition-all duration-500 ease-out"
                                         style={{ width: currentStep === 1 ? '30%' : '100%' }}
                                     />
                                 </div>
@@ -205,14 +233,14 @@ export default function Register() {
                                         disabled={currentStep === 1}
                                         className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${
                                             currentStep === 1 
-                                                ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 shadow-md shadow-indigo-600/20' 
+                                                ? 'bg-primary text-white ring-4 ring-primary/20 shadow-md shadow-primary/20' 
                                                 : 'bg-emerald-500 text-white cursor-pointer hover:bg-emerald-600'
                                         }`}
                                     >
                                         {currentStep > 1 ? <CheckCircle2 className="h-5 w-5" /> : '1'}
                                     </button>
                                     <span className={`text-[10px] font-bold uppercase tracking-wider mt-2 transition-colors duration-300 ${
-                                        currentStep === 1 ? 'text-indigo-600' : 'text-emerald-500'
+                                        currentStep === 1 ? 'text-primary' : 'text-emerald-500'
                                     }`}>
                                         Profile Info
                                     </span>
@@ -226,14 +254,14 @@ export default function Register() {
                                         disabled={currentStep === 2}
                                         className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${
                                             currentStep === 2 
-                                                ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 shadow-md shadow-indigo-600/20' 
+                                                ? 'bg-primary text-white ring-4 ring-primary/20 shadow-md shadow-primary/20' 
                                                 : 'bg-slate-200 text-slate-500 cursor-pointer hover:bg-slate-300'
                                         }`}
                                     >
                                         2
                                     </button>
                                     <span className={`text-[10px] font-bold uppercase tracking-wider mt-2 transition-colors duration-300 ${
-                                        currentStep === 2 ? 'text-indigo-600' : 'text-slate-400'
+                                        currentStep === 2 ? 'text-primary' : 'text-slate-400'
                                     }`}>
                                         Business Details
                                     </span>
@@ -253,7 +281,7 @@ export default function Register() {
                                             Merchant Name
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <User className="h-4.5 w-4.5" />
                                             </span>
                                             <input
@@ -264,7 +292,7 @@ export default function Register() {
                                                 placeholder="Enter owner/store name"
                                                 autoComplete="name"
                                                 className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.name || errors.name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.name || errors.name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                         </div>
@@ -279,7 +307,7 @@ export default function Register() {
                                             Business Email
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <Mail className="h-4.5 w-4.5" />
                                             </span>
                                             <input
@@ -290,7 +318,7 @@ export default function Register() {
                                                 placeholder="merchant@example.com"
                                                 autoComplete="email"
                                                 className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.email || errors.email) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.email || errors.email) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                         </div>
@@ -305,7 +333,7 @@ export default function Register() {
                                             Mobile Number
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <Phone className="h-4.5 w-4.5" />
                                             </span>
                                             <input
@@ -322,7 +350,7 @@ export default function Register() {
                                                 placeholder="10-digit mobile number"
                                                 autoComplete="tel"
                                                 className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.phone || errors.phone) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.phone || errors.phone) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                         </div>
@@ -337,7 +365,7 @@ export default function Register() {
                                             Shop Name
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <Store className="h-4.5 w-4.5" />
                                             </span>
                                             <input
@@ -347,7 +375,7 @@ export default function Register() {
                                                 onChange={(e) => { setData('shop_name', e.target.value); clearLocalError('shop_name'); }}
                                                 placeholder="e.g. Reader's Paradise"
                                                 className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.shop_name || errors.shop_name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.shop_name || errors.shop_name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                         </div>
@@ -362,7 +390,7 @@ export default function Register() {
                                             Password
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <Lock className="h-4.5 w-4.5" />
                                             </span>
                                             <input
@@ -372,7 +400,7 @@ export default function Register() {
                                                 onChange={(e) => { setData('password', e.target.value); clearLocalError('password'); }}
                                                 placeholder="Min. 6 characters"
                                                 className={`w-full rounded-lg border py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.password || errors.password) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.password || errors.password) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                             <button
@@ -394,7 +422,7 @@ export default function Register() {
                                     <button
                                         type="button"
                                         onClick={handleNextStep}
-                                        className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-lg bg-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-indigo-600/30 transition-all cursor-pointer"
+                                        className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-lg bg-primary py-3 text-sm font-bold text-white shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30 transition-all cursor-pointer"
                                     >
                                         Continue to Business Details
                                         <ArrowRight className="h-4.5 w-4.5" />
@@ -411,7 +439,7 @@ export default function Register() {
                                             GST Number (15 digits)
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <FileText className="h-4.5 w-4.5" />
                                             </span>
                                             <input
@@ -422,7 +450,7 @@ export default function Register() {
                                                 placeholder="e.g. 22AAAAA0000A1Z5"
                                                 maxLength={15}
                                                 className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.gst_number || errors.gst_number) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.gst_number || errors.gst_number) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                         </div>
@@ -442,7 +470,7 @@ export default function Register() {
                                                     ? 'border-emerald-500 bg-emerald-50/20'
                                                     : (localErrors.gst_photo || errors.gst_photo)
                                                         ? 'border-red-400 bg-red-50/20'
-                                                        : 'border-slate-300 hover:border-indigo-500 bg-slate-50/50 hover:bg-white'
+                                                        : 'border-slate-300 hover:border-primary/80 bg-slate-50/50 hover:bg-white'
                                             }`}>
                                                 <input
                                                     id="gst_photo_input"
@@ -484,7 +512,7 @@ export default function Register() {
                                                     </div>
                                                 ) : (
                                                     <div className="flex flex-col items-center justify-center space-y-1">
-                                                        <FileText className="h-8 w-8 text-slate-400 group-hover:text-indigo-500 transition-colors" />
+                                                        <FileText className="h-8 w-8 text-slate-400 group-hover:text-primary/80 transition-colors" />
                                                         <span className="text-xs font-bold text-slate-700">
                                                             Click or drag to upload document
                                                         </span>
@@ -506,7 +534,7 @@ export default function Register() {
                                             Shop Address (Street, Shop No., Area)
                                         </label>
                                         <div className="relative group">
-                                            <span className="pointer-events-none absolute left-3.5 top-3 text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                                            <span className="pointer-events-none absolute left-3.5 top-3 text-slate-400 group-focus-within:text-primary transition-colors">
                                                 <MapPin className="h-4.5 w-4.5" />
                                             </span>
                                             <textarea
@@ -516,7 +544,7 @@ export default function Register() {
                                                 placeholder="e.g. Flat/Shop No., Street Address, Area"
                                                 rows={2}
                                                 className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none resize-none bg-white ${
-                                                    (localErrors.address || errors.address) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.address || errors.address) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                         </div>
@@ -539,7 +567,7 @@ export default function Register() {
                                                 onChange={(e) => { setData('city', e.target.value); clearLocalError('city'); }}
                                                 placeholder="e.g. Mumbai"
                                                 className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.city || errors.city) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.city || errors.city) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                             {(localErrors.city || errors.city) && (
@@ -559,7 +587,7 @@ export default function Register() {
                                                 onChange={(e) => { setData('state', e.target.value); clearLocalError('state'); }}
                                                 placeholder="e.g. Maharashtra"
                                                 className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.state || errors.state) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                    (localErrors.state || errors.state) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
                                             {(localErrors.state || errors.state) && (
@@ -587,7 +615,7 @@ export default function Register() {
                                             placeholder="e.g. 400001"
                                             maxLength={6}
                                             className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                (localErrors.pincode || errors.pincode) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/10'
+                                                (localErrors.pincode || errors.pincode) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                             }`}
                                         />
                                         {(localErrors.pincode || errors.pincode) && (
@@ -608,7 +636,7 @@ export default function Register() {
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="flex flex-[2] items-center justify-center gap-2.5 rounded-lg bg-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-indigo-600/30 transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                                            className="flex flex-[2] items-center justify-center gap-2.5 rounded-lg bg-primary py-3 text-sm font-bold text-white shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30 transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                                         >
                                             {processing ? (
                                                 <>
@@ -636,7 +664,7 @@ export default function Register() {
                                 Are you a customer?{' '}
                                 <Link
                                     href={route('customer.register')}
-                                    className="font-bold text-indigo-600 hover:underline cursor-pointer"
+                                    className="font-bold text-primary hover:underline cursor-pointer"
                                 >
                                     Customer Register
                                 </Link>

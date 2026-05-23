@@ -119,7 +119,7 @@ export default function Register() {
                                         onChange={(e) => setData('name', e.target.value)}
                                         placeholder="Enter your full name"
                                         autoComplete="name"
-                                        required
+                                        
                                         className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
                                     />
                                 </div>
@@ -144,7 +144,7 @@ export default function Register() {
                                         onChange={(e) => setData('email', e.target.value)}
                                         placeholder="john@example.com"
                                         autoComplete="email"
-                                        required
+                                        
                                         className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
                                     />
                                 </div>
@@ -169,7 +169,7 @@ export default function Register() {
                                         onChange={(e) => setData('phone', e.target.value)}
                                         placeholder="10-digit mobile number"
                                         autoComplete="tel"
-                                        required
+                                        
                                         className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
                                     />
                                 </div>
@@ -193,7 +193,7 @@ export default function Register() {
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="Min. 6 characters"
-                                        required
+                                        
                                         className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
                                     />
                                     <button
