@@ -52,7 +52,7 @@ export default function SellerLayout({ children }) {
         { name: 'My Bookstore (Books)', icon: BookOpen, href: '/seller/books', pattern: /^\/seller\/books/ },
         { name: 'Orders Received', icon: ShoppingBag, href: '/seller/orders', pattern: /^\/seller\/orders/ },
         { name: 'Earnings & Wallet', icon: Wallet, href: '/seller/wallet', pattern: /^\/seller\/wallet/ },
-        { name: 'Shop Profile & Settings', icon: Settings, href: '/seller/settings', pattern: /^\/seller\/settings/ },
+        { name: 'Shop Profile', icon: Settings, href: '/seller/profile', pattern: /^\/seller\/profile/ },
     ];
 
     const isActive = (item) => {
@@ -393,12 +393,12 @@ export default function SellerLayout({ children }) {
                                             <span>Visit Bookstore</span>
                                         </Link>
                                         <Link
-                                            href="/seller/settings"
+                                            href="/seller/profile"
                                             onClick={() => setIsProfileDropdownOpen(false)}
                                             className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors"
                                         >
                                             <Settings className="h-4 w-4 text-slate-400" />
-                                            <span>My Settings</span>
+                                            <span>Profile</span>
                                         </Link>
                                     </div>
 

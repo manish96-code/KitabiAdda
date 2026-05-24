@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Seller;
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
-    /**
-     * Display the Admin Dashboard.
-     */
+    // dashboard
     public function dashboard()
     {
         $totalSellers = Seller::count();
@@ -28,9 +28,7 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Display the list of Sellers.
-     */
+    // seller index
     public function sellers()
     {
         $sellers = Seller::with('user')->latest()->get();
@@ -40,9 +38,7 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Display the list of Customers.
-     */
+    // customer index
     public function customers()
     {
         $customers = User::where('role', 'customer')->latest()->get();
@@ -52,9 +48,7 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Update verification status of a Seller.
-     */
+    // update seller status
     public function updateSellerStatus(Request $request, $id)
     {
         $request->validate([
@@ -67,5 +61,96 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', 'Seller status updated to ' . ucfirst($request->status) . ' successfully.');
+    }
+
+    // category index
+    public function categoriesIndex(Request $request)
+    {
+        $query = Category::withCount('books');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $categories = $query->latest()->paginate(15)->withQueryString();
+
+        return inertia('Admin/Categories/Index', [
+            'categories' => $categories,
+            'filters' => $request->only(['search']),
+        ]);
+    }
+
+    // create category form.
+    public function createCategory()
+    {
+        return inertia('Admin/Categories/Create');
+    }
+
+    // store category
+    public function storeCategory(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|min:2|max:100|unique:categories,name',
+        ]);
+
+        $slug = Str::slug($data['name']);
+        $originalSlug = $slug;
+        $counter = 1;
+        while (Category::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $counter++;
+        }
+
+        Category::create([
+            'name' => $data['name'],
+            'slug' => $slug,
+        ]);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category created successfully!');
+    }
+
+   
+    // edit category form.
+    public function editCategory($id)
+    {
+        $category = Category::findOrFail($id);
+
+        return inertia('Admin/Categories/Edit', [
+            'category' => $category,
+        ]);
+    }
+
+    // update category
+    public function updateCategory(Request $request, $id)
+    {
+        $category = Category::findOrFail($id);
+
+        $data = $request->validate([
+            'name' => 'required|string|min:2|max:100|unique:categories,name,' . $category->id,
+        ]);
+
+        $slug = Str::slug($data['name']);
+        $originalSlug = $slug;
+        $counter = 1;
+        while (Category::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
+            $slug = $originalSlug . '-' . $counter++;
+        }
+
+        $category->update([
+            'name' => $data['name'],
+            'slug' => $slug,
+        ]);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully!');
+    }
+
+    
+    // delete category
+    public function deleteCategory($id)
+    {
+        $category = Category::findOrFail($id);
+        $category->delete();
+
+        return back()->with('success', 'Category deleted successfully!');
     }
 }

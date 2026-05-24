@@ -30,6 +30,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
     Route::get('/admin/customers', [AdminController::class, 'customers'])->name('admin.customers');
     Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
+
+    // Category CRUD
+    Route::get('/admin/categories', [AdminController::class, 'categoriesIndex'])->name('admin.categories.index');
+    Route::get('/admin/categories/create', [AdminController::class, 'createCategory'])->name('admin.categories.create');
+    Route::post('/admin/categories', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
+    Route::get('/admin/categories/{id}/edit', [AdminController::class, 'editCategory'])->name('admin.categories.edit');
+    Route::put('/admin/categories/{id}', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
+    Route::delete('/admin/categories/{id}', [AdminController::class, 'deleteCategory'])->name('admin.categories.delete');
 // });
 
 // Route::middleware('auth', 'seller')->group(function () {
@@ -39,6 +47,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/seller/books/{id}', [SellerController::class, 'showBook'])->name('seller.books.show');
     Route::get('/seller/books/{id}/edit', [SellerController::class, 'editBook'])->name('seller.books.edit');
     Route::post('/seller/books', [SellerController::class, 'storeBook'])->name('seller.books.store');
+
+    // Shop Profile
+    Route::get('/seller/profile', [SellerController::class, 'shopProfile'])->name('seller.profile');
+    Route::get('/seller/profile/edit', [SellerController::class, 'editShopProfile'])->name('seller.profile.edit');
+    Route::post('/seller/profile', [SellerController::class, 'updateShopProfile'])->name('seller.profile.update');
+
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
 // });
 
