@@ -36,6 +36,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/seller/dashboard', [SellerController::class, 'dashboard'])->name('seller.dashboard');
     Route::get('/seller/books', [SellerController::class, 'booksIndex'])->name('seller.books.index');
     Route::get('/seller/books/create', [SellerController::class, 'createBook'])->name('seller.books.create');
+    Route::get('/seller/books/{id}', [SellerController::class, 'showBook'])->name('seller.books.show');
+    Route::get('/seller/books/{id}/edit', [SellerController::class, 'editBook'])->name('seller.books.edit');
     Route::post('/seller/books', [SellerController::class, 'storeBook'])->name('seller.books.store');
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
 // });
@@ -43,5 +45,3 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth', 'customer')->group(function () {
     Route::post('/customer/logout', [CustomerController::class, 'logout'])->name('customer.logout');
 });
-
-

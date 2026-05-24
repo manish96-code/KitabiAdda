@@ -147,6 +147,32 @@ class SellerController extends Controller
             'categories' => $categories
         ]);
     }
+    public function editBook($id)
+    {
+        $book = Book::where('id', $id)
+                    ->where('seller_id', Auth::id())
+                    ->with('images')
+                    ->firstOrFail();
+                    
+        $categories = Category::all(['id', 'name', 'slug']);
+        
+        return inertia('Seller/Books/Edit', [
+            'book' => $book,
+            'categories' => $categories
+        ]);
+    }
+
+    public function showBook($id)
+    {
+        $book = Book::where('id', $id)
+                    ->where('seller_id', Auth::id())
+                    ->with(['images', 'category'])
+                    ->firstOrFail();
+
+        return inertia('Seller/Books/Show', [
+            'book' => $book
+        ]);
+    }
 
     public function storeBook(Request $request)
     {
@@ -161,7 +187,7 @@ class SellerController extends Controller
                 'author' => 'required|string|min:3|max:100',
                 'category_id' => 'required|exists:categories,id',
                 'language' => 'required|string|max:50',
-                'condition' => 'required|in:new,like_new,good,fair,poor',
+                'condition' => 'required|in:new,old',
                 'description' => 'nullable|string|max:2000',
             ];
         } elseif ($step == 2) {
@@ -184,9 +210,18 @@ class SellerController extends Controller
                 'height' => 'nullable|numeric|min:0',
             ];
         } elseif ($step == 4) {
+            $hasExistingImages = false;
+            if ($bookId) {
+                $existingCount = BookImage::where('book_id', $bookId)->count();
+                $deletedCount = is_array($request->input('deleted_images')) ? count($request->input('deleted_images')) : 0;
+                if (($existingCount - $deletedCount) > 0) {
+                    $hasExistingImages = true;
+                }
+            }
+
             $rules = [
-                'images' => 'required|array|min:1|max:5',
-                'images.*' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'images' => ($hasExistingImages ? 'nullable' : 'required') . '|array|max:5',
+                'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
             ];
         }
 
@@ -259,19 +294,47 @@ class SellerController extends Controller
                 return back();
             }
             elseif ($step == 4) {
+                // Handle deleted images
+                if ($request->has('deleted_images') && is_array($request->input('deleted_images'))) {
+                    $deletedIds = $request->input('deleted_images');
+                    $imagesToDelete = BookImage::where('book_id', $book->id)
+                        ->whereIn('id', $deletedIds)
+                        ->get();
+                        
+                    foreach ($imagesToDelete as $img) {
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($img->image_path);
+                        $img->delete();
+                    }
+                }
+
+                // Handle new images
                 if ($request->hasFile('images')) {
+                    // Check if there's already a cover image
+                    $hasCover = BookImage::where('book_id', $book->id)->where('is_cover', true)->exists();
+                    
                     foreach ($request->file('images') as $key => $imageFile) {
                         $imagePath = $imageFile->store('books/covers', 'public');
                         BookImage::create([
                             'book_id' => $book->id,
                             'image_path' => $imagePath,
-                            'is_cover' => $key === 0,
+                            'is_cover' => !$hasCover && $key === 0,
                         ]);
                     }
                 }
                 
+                // If there is no cover image now (e.g. they deleted it), make the first available image the cover
+                $firstImage = BookImage::where('book_id', $book->id)->first();
+                if ($firstImage && !BookImage::where('book_id', $book->id)->where('is_cover', true)->exists()) {
+                    $firstImage->update(['is_cover' => true]);
+                }
+                
+                // Set status based on action
+                $action = $request->query('action', 'publish');
+                $status = ($action === 'draft') ? 'draft' : 'active';
+                $book->update(['status' => $status]);
+                
                 // Final submission, redirect to index
-                return redirect()->route('seller.books.index')->with('success', 'Book listing created successfully!');
+                return redirect()->route('seller.books.index')->with('success', 'Book saved successfully!');
             }
         }
     }

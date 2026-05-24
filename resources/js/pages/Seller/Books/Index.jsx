@@ -12,9 +12,6 @@ import {
     ChevronLeft,
     ChevronRight,
     Package,
-    AlertTriangle,
-    CheckCircle2,
-    XCircle,
     FileText,
     Image as ImageIcon,
 } from 'lucide-react';
@@ -52,13 +49,11 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
             active: 'bg-emerald-50 text-emerald-700 border border-emerald-200/50',
             inactive: 'bg-slate-100 text-slate-500 border border-slate-200/50',
             draft: 'bg-amber-50 text-amber-700 border border-amber-200/50',
-            sold_out: 'bg-rose-50 text-rose-600 border border-rose-200/50',
         };
         const labels = {
             active: 'Active',
             inactive: 'Inactive',
             draft: 'Draft',
-            sold_out: 'Sold Out',
         };
         return (
             <span className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${styles[status] || styles.draft}`}>
@@ -67,38 +62,6 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
         );
     };
 
-    const getStockBadge = (stock) => {
-        if (stock === 0) {
-            return (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200/50">
-                    <XCircle className="h-3 w-3" /> Out
-                </span>
-            );
-        }
-        if (stock <= 5) {
-            return (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/50 animate-pulse">
-                    <AlertTriangle className="h-3 w-3" /> {stock} Left
-                </span>
-            );
-        }
-        return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
-                <CheckCircle2 className="h-3 w-3" /> {stock}
-            </span>
-        );
-    };
-
-    const getConditionLabel = (condition) => {
-        const labels = {
-            new: 'New',
-            like_new: 'Like New',
-            good: 'Good',
-            fair: 'Fair',
-            poor: 'Poor',
-        };
-        return labels[condition] || condition;
-    };
 
     const getCoverImage = (book) => {
         const cover = book.images?.find(img => img.is_cover);
@@ -160,7 +123,6 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                         <option value="active">Active</option>
                         <option value="draft">Draft</option>
                         <option value="inactive">Inactive</option>
-                        <option value="sold_out">Sold Out</option>
                     </select>
                 </div>
             </div>
@@ -226,14 +188,9 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
 
                                             {/* Condition */}
                                             <td className="px-5 py-3.5">
-                                                <span className="text-[10px] font-semibold text-slate-600">
-                                                    {getConditionLabel(book.condition)}
+                                                <span className="text-[10px] font-semibold text-slate-600 capitalize">
+                                                    {book.condition}
                                                 </span>
-                                                {book.language && (
-                                                    <span className="block text-[9px] text-slate-400 mt-0.5">
-                                                        {book.language}
-                                                    </span>
-                                                )}
                                             </td>
 
                                             {/* Price */}
@@ -250,7 +207,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
 
                                             {/* Stock */}
                                             <td className="px-5 py-3.5">
-                                                {getStockBadge(book.stock)}
+                                                <span className="text-xs font-bold text-slate-700">{book.stock}</span>
                                             </td>
 
                                             {/* Status */}
@@ -261,20 +218,20 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             {/* Actions */}
                                             <td className="px-5 py-3.5 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    <button
-                                                        onClick={() => toast.success(`Viewing details for "${book.title}"`)}
+                                                    <Link
+                                                        href={route('seller.books.show', book.id)}
                                                         className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors cursor-pointer"
                                                         title="View Details"
                                                     >
                                                         <Eye className="h-3.5 w-3.5" />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => toast.success(`Edit mode for "${book.title}"`)}
+                                                    </Link>
+                                                    <Link
+                                                        href={route('seller.books.edit', book.id)}
                                                         className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-primary transition-colors cursor-pointer"
                                                         title="Edit Book"
                                                     >
                                                         <Edit3 className="h-3.5 w-3.5" />
-                                                    </button>
+                                                    </Link>
                                                     <button
                                                         onClick={() => toast.error(`Delete action for "${book.title}" (not implemented)`)}
                                                         className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
