@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,4 +63,14 @@ class CustomerController extends Controller
         return redirect()->route('home');
     }
 
+    public function showBook($id)
+    {
+        $book = Book::where('status', 'active')
+            ->with(['images', 'category', 'seller.seller'])
+            ->findOrFail($id);
+
+        return inertia('Customer/BookDetail', [
+            'book' => $book
+        ]);
+    }
 }

@@ -197,9 +197,9 @@ class SellerController extends Controller
         } elseif ($step == 2) {
             $rules = [
                 'publisher' => 'required|string|min:2|max:100',
-                'edition' => 'required|string|min:1|max:50',
-                'isbn_10' => 'nullable|string|size:10',
-                'isbn_13' => 'nullable|string|size:13',
+                'edition' => 'required|integer|min:1|max:100',
+                'isbn_10' => 'nullable|integer|digits:10',
+                'isbn_13' => 'nullable|integer|digits:13',
                 'pages' => 'nullable|integer|min:1',
                 'publication_year' => 'nullable|integer|min:1900|max:' . date('Y'),
             ];
@@ -340,27 +340,41 @@ class SellerController extends Controller
                         $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                         $fileName = Str::slug($originalName) . '-' . time() . '.' . $imageFile->getClientOriginalExtension();
                         
-                        $uploadResult = $imageKitService->upload(
-                            $imageFile,
-                            $fileName,
-                            '/books/covers'
-                        );
+                        $uploadResult = null;
+                        try {
+                            $uploadResult = $imageKitService->upload(
+                                $imageFile,
+                                $fileName,
+                                '/books/covers'
+                            );
+                        } catch (\Exception $e) {
+                            \Log::error('ImageKit upload exception: ' . $e->getMessage());
+                        }
                         
-                        if ($uploadResult) {
-                            $isCover = false;
-                            if ($coverImageIndex !== null && $coverImageIndex >= 0) {
-                                $isCover = ($key == $coverImageIndex);
-                            } else {
-                                $isCover = !$hasCover && $key === 0;
-                                if ($isCover) {
-                                    $hasCover = true;
-                                }
+                        $isCover = false;
+                        if ($coverImageIndex !== null && $coverImageIndex >= 0) {
+                            $isCover = ($key == $coverImageIndex);
+                        } else {
+                            $isCover = !$hasCover && $key === 0;
+                            if ($isCover) {
+                                $hasCover = true;
                             }
+                        }
 
+                        if ($uploadResult) {
                             BookImage::create([
                                 'book_id' => $book->id,
                                 'image_path' => $uploadResult->url,
                                 'imagekit_id' => $uploadResult->fileId,
+                                'is_cover' => $isCover,
+                            ]);
+                        } else {
+                            // Fallback to local public disk storage
+                            $localPath = $imageFile->storeAs('books/covers', $fileName, 'public');
+                            BookImage::create([
+                                'book_id' => $book->id,
+                                'image_path' => $localPath,
+                                'imagekit_id' => null,
                                 'is_cover' => $isCover,
                             ]);
                         }

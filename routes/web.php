@@ -56,3 +56,6 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/customer/logout', [CustomerController::class, 'logout'])->name('customer.logout');
 });
+
+Route::get('/books/{id}', [CustomerController::class, 'showBook'])->name('customer.books.show');
+

@@ -299,9 +299,9 @@ export default function BookForm({
                         <div><h3 className="text-lg font-extrabold text-slate-800">Publication Details</h3></div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <Input id="publisher" label="Publisher" icon={Building2} placeholder="e.g. HarperCollins" value={data.publisher} onChange={set('publisher')} error={errors.publisher} required />
-                            <Input id="edition" label="Edition" icon={BookCopy} placeholder="e.g. 3rd Edition" value={data.edition} onChange={set('edition')} error={errors.edition} required />
-                            <Input id="isbn_10" label="ISBN-10" icon={Hash} placeholder="0062315005" value={data.isbn_10} onChange={set('isbn_10')} error={errors.isbn_10} maxLength={10} />
-                            <Input id="isbn_13" label="ISBN-13" icon={Hash} placeholder="9780062315007" value={data.isbn_13} onChange={set('isbn_13')} error={errors.isbn_13} maxLength={13} />
+                            <Input id="edition" label="Edition (Number)" type="number" icon={BookCopy} placeholder="e.g. 3" value={data.edition} onChange={set('edition')} error={errors.edition} min={1} required />
+                            <Input id="isbn_10" label="ISBN-10" icon={Hash} placeholder="0062315005" value={data.isbn_10} onChange={set('isbn_10')} error={errors.isbn_10} maxLength={10} pattern="[0-9]*" inputMode="numeric" />
+                            <Input id="isbn_13" label="ISBN-13" icon={Hash} placeholder="9780062315007" value={data.isbn_13} onChange={set('isbn_13')} error={errors.isbn_13} maxLength={13} pattern="[0-9]*" inputMode="numeric" />
                             <Input id="pages" label="Total Pages" icon={FileText} type="number" placeholder="320" value={data.pages} onChange={set('pages')} error={errors.pages} min={1} />
                             <Input id="publication_year" label="Publication Year" icon={Calendar} type="number" placeholder={`${new Date().getFullYear()}`} value={data.publication_year} onChange={set('publication_year')} error={errors.publication_year} min={1900} max={new Date().getFullYear()} />
                         </div>
