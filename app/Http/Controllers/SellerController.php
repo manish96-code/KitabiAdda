@@ -7,8 +7,10 @@ use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
 use App\Models\BookImage;
+use App\Services\ImageKitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SellerController extends Controller
@@ -176,6 +178,8 @@ class SellerController extends Controller
 
     public function storeBook(Request $request)
     {
+        $sellerId = $request->user()?->id ?: (Auth::id() ?: (User::where('role', 'seller')->first()?->id ?: 1));
+
         $step = $request->query('step', 4); // Default to 4 for final submit if not provided
         $bookId = $request->input('book_id');
 
@@ -234,7 +238,7 @@ class SellerController extends Controller
         if ($step == 1) {
             if ($bookId) {
                 // If they go back and edit step 1
-                $book = Book::where('id', $bookId)->where('seller_id', Auth::id())->firstOrFail();
+                $book = Book::where('id', $bookId)->where('seller_id', $sellerId)->firstOrFail();
                 $book->update([
                     'title' => $data['title'],
                     'author' => $data['author'],
@@ -254,7 +258,7 @@ class SellerController extends Controller
                 }
 
                 $book = Book::create([
-                    'seller_id' => Auth::id(),
+                    'seller_id' => $sellerId,
                     'category_id' => $data['category_id'],
                     'title' => $data['title'],
                     'slug' => $slug,
@@ -268,7 +272,7 @@ class SellerController extends Controller
                 return back()->with(['book_id' => $book->id]);
             }
         } else {
-            $book = Book::where('id', $bookId)->where('seller_id', Auth::id())->firstOrFail();
+            $book = Book::where('id', $bookId)->where('seller_id', $sellerId)->firstOrFail();
             
             if ($step == 2) {
                 $book->update([
@@ -294,6 +298,8 @@ class SellerController extends Controller
                 return back();
             }
             elseif ($step == 4) {
+                $imageKitService = app(ImageKitService::class);
+
                 // Handle deleted images
                 if ($request->has('deleted_images') && is_array($request->input('deleted_images'))) {
                     $deletedIds = $request->input('deleted_images');
@@ -302,23 +308,62 @@ class SellerController extends Controller
                         ->get();
                         
                     foreach ($imagesToDelete as $img) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->delete($img->image_path);
+                        if ($img->imagekit_id) {
+                            $imageKitService->delete($img->imagekit_id);
+                        } else {
+                            Storage::disk('public')->delete($img->image_path);
+                        }
                         $img->delete();
                     }
                 }
 
+                $coverImageId = $request->input('cover_image_id');
+                $coverImageIndex = $request->input('cover_image_index');
+
+                // If cover_image_id is provided, set it as the cover
+                if ($coverImageId) {
+                    BookImage::where('book_id', $book->id)->update(['is_cover' => false]);
+                    BookImage::where('book_id', $book->id)->where('id', $coverImageId)->update(['is_cover' => true]);
+                }
+
                 // Handle new images
                 if ($request->hasFile('images')) {
-                    // Check if there's already a cover image
-                    $hasCover = BookImage::where('book_id', $book->id)->where('is_cover', true)->exists();
+                    // If a new image is selected as cover, reset all existing images' cover status
+                    if ($coverImageIndex !== null && $coverImageIndex >= 0) {
+                        BookImage::where('book_id', $book->id)->update(['is_cover' => false]);
+                    } else {
+                        // Check if there is already a cover image in the database
+                        $hasCover = BookImage::where('book_id', $book->id)->where('is_cover', true)->exists();
+                    }
                     
                     foreach ($request->file('images') as $key => $imageFile) {
-                        $imagePath = $imageFile->store('books/covers', 'public');
-                        BookImage::create([
-                            'book_id' => $book->id,
-                            'image_path' => $imagePath,
-                            'is_cover' => !$hasCover && $key === 0,
-                        ]);
+                        $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+                        $fileName = Str::slug($originalName) . '-' . time() . '.' . $imageFile->getClientOriginalExtension();
+                        
+                        $uploadResult = $imageKitService->upload(
+                            $imageFile,
+                            $fileName,
+                            '/books/covers'
+                        );
+                        
+                        if ($uploadResult) {
+                            $isCover = false;
+                            if ($coverImageIndex !== null && $coverImageIndex >= 0) {
+                                $isCover = ($key == $coverImageIndex);
+                            } else {
+                                $isCover = !$hasCover && $key === 0;
+                                if ($isCover) {
+                                    $hasCover = true;
+                                }
+                            }
+
+                            BookImage::create([
+                                'book_id' => $book->id,
+                                'image_path' => $uploadResult->url,
+                                'imagekit_id' => $uploadResult->fileId,
+                                'is_cover' => $isCover,
+                            ]);
+                        }
                     }
                 }
                 
@@ -339,11 +384,8 @@ class SellerController extends Controller
         }
     }
 
-    // ─── SHOP PROFILE ───────────────────────────────────────
 
-    /**
-     * Display the seller's shop profile.
-     */
+    // shop profile
     public function shopProfile()
     {
         $user = Auth::user();
@@ -357,9 +399,7 @@ class SellerController extends Controller
         ]);
     }
 
-    /**
-     * Show the edit shop profile form.
-     */
+    //  edit shop profile form
     public function editShopProfile()
     {
         $user = Auth::user();
@@ -371,9 +411,8 @@ class SellerController extends Controller
         ]);
     }
 
-    /**
-     * Update the seller's shop profile.
-     */
+    
+    // update shop profile
     public function updateShopProfile(Request $request)
     {
         $user = Auth::user();

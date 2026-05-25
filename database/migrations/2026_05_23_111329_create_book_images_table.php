@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('book_id')->constrained('books')->onDelete('cascade');
             $table->string('image_path');
+            $table->string('imagekit_id')->nullable();
             $table->boolean('is_cover')->default(false);
             $table->timestamps();
         });

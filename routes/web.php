@@ -6,11 +6,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SellerController;
 use Illuminate\Support\Facades\Route;
 
-// Route::get('/', function () {
-//     return view('welcome');
-// });
-
-
 Route::get('/', [HomeController::class, 'home'])->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -25,10 +20,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/seller/login', [SellerController::class, 'loginSave'])->name('seller.login.save');
 });
 
-// Route::middleware('auth', 'admin')->group(function () {
+// Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
     Route::get('/admin/customers', [AdminController::class, 'customers'])->name('admin.customers');
+    Route::get('/admin/books', [AdminController::class, 'books'])->name('admin.books');
+    Route::get('/admin/books/{id}', [AdminController::class, 'showBook'])->name('admin.books.show');
     Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
 
     // Category CRUD
@@ -40,7 +37,7 @@ Route::middleware('guest')->group(function () {
     Route::delete('/admin/categories/{id}', [AdminController::class, 'deleteCategory'])->name('admin.categories.delete');
 // });
 
-// Route::middleware('auth', 'seller')->group(function () {
+Route::middleware(['auth', 'role:seller'])->group(function () {
     Route::get('/seller/dashboard', [SellerController::class, 'dashboard'])->name('seller.dashboard');
     Route::get('/seller/books', [SellerController::class, 'booksIndex'])->name('seller.books.index');
     Route::get('/seller/books/create', [SellerController::class, 'createBook'])->name('seller.books.create');
@@ -54,8 +51,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/seller/profile', [SellerController::class, 'updateShopProfile'])->name('seller.profile.update');
 
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
-// });
+});
 
-Route::middleware('auth', 'customer')->group(function () {
+Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/customer/logout', [CustomerController::class, 'logout'])->name('customer.logout');
 });

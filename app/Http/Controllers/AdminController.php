@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Seller;
 use App\Models\Category;
+use App\Models\Book;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -45,6 +46,41 @@ class AdminController extends Controller
 
         return inertia('Admin/Customers', [
             'customers' => $customers
+        ]);
+    }
+
+    // books catalog
+    public function books(Request $request)
+    {
+        $query = Book::with(['seller', 'category']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where('title', 'like', "%{$search}%")
+                  ->orWhere('author', 'like', "%{$search}%")
+                  ->orWhere('isbn_10', 'like', "%{$search}%")
+                  ->orWhere('isbn_13', 'like', "%{$search}%")
+                  ->orWhereHas('seller', function($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                  });
+        }
+
+        $books = $query->latest()->paginate(15)->withQueryString();
+
+        return inertia('Admin/Books', [
+            'books' => $books,
+            'filters' => $request->only(['search']),
+        ]);
+    }
+
+    // view book details
+    public function showBook($id)
+    {
+        $book = Book::with(['seller', 'category', 'images'])->findOrFail($id);
+
+        return inertia('Admin/BookShow', [
+            'book' => $book
         ]);
     }
 

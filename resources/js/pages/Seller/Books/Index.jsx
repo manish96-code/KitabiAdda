@@ -65,9 +65,9 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
 
     const getCoverImage = (book) => {
         const cover = book.images?.find(img => img.is_cover);
-        if (cover) return `/storage/${cover.image_path}`;
+        if (cover) return cover.image_path.startsWith('http') ? cover.image_path : `/storage/${cover.image_path}`;
         const first = book.images?.[0];
-        if (first) return `/storage/${first.image_path}`;
+        if (first) return first.image_path.startsWith('http') ? first.image_path : `/storage/${first.image_path}`;
         return null;
     };
 

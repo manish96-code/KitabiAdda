@@ -51,17 +51,7 @@ const STEPS = [
     { num: 4, title: 'Images', desc: 'Book Covers' },
 ];
 
-/* ════════════════════════════════════════════════════════
-   BookForm — single component for Create & Edit
-   Props:
-     book         — null for create, object for edit
-     categories   — array of {id, name}
-     pageTitle    — e.g. "List a New Book"
-     pageSubtitle — small text below title
-     pageIcon     — Lucide icon component
-     cancelLabel  — text for back button
-     publishLabel — text for publish button
-   ════════════════════════════════════════════════════════ */
+
 export default function BookForm({
     book,
     categories = [],
@@ -76,6 +66,8 @@ export default function BookForm({
     const [existingImages, setExistingImages] = useState(book.images || []);
     const [previews, setPreviews] = useState([]);
     const [imgErr, setImgErr] = useState('');
+
+    const initialCoverImg = book.images?.find(img => img.is_cover);
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         book_id: book.id || '',
@@ -100,9 +92,36 @@ export default function BookForm({
         height: book.height || '',
         images: [],
         deleted_images: [],
+        cover_image_id: initialCoverImg ? initialCoverImg.id : '',
+        cover_image_index: initialCoverImg ? -1 : 0,
     });
 
     const set = (key) => (e) => setData(key, e.target.value);
+
+    /* ── Select Cover helper ── */
+    const selectCover = (type, identifier) => {
+        if (type === 'existing') {
+            setData(prevData => ({
+                ...prevData,
+                cover_image_id: identifier,
+                cover_image_index: -1,
+            }));
+            setExistingImages(prev => prev.map(img => ({
+                ...img,
+                is_cover: img.id === identifier
+            })));
+        } else if (type === 'new') {
+            setData(prevData => ({
+                ...prevData,
+                cover_image_id: '',
+                cover_image_index: identifier,
+            }));
+            setExistingImages(prev => prev.map(img => ({
+                ...img,
+                is_cover: false
+            })));
+        }
+    };
 
     /* ── Image handlers ── */
     const onImages = (e) => {
@@ -118,19 +137,56 @@ export default function BookForm({
             ok.push(f); urls.push(URL.createObjectURL(f));
         });
         if (ok.length) setImgErr('');
-        setData('images', [...data.images, ...ok]);
+        
+        // If there's no cover image currently, make the newly added first image the cover
+        const hasExistingCover = existingImages.some(img => img.is_cover);
+        if (!hasExistingCover && data.images.length === 0 && ok.length > 0) {
+            setData(prevData => ({
+                ...prevData,
+                images: [...prevData.images, ...ok],
+                cover_image_id: '',
+                cover_image_index: 0,
+            }));
+        } else {
+            setData('images', [...data.images, ...ok]);
+        }
         setPreviews([...previews, ...urls]);
         e.target.value = null;
     };
 
     const delExisting = (id) => {
+        const wasCover = existingImages.find(img => img.id === id)?.is_cover;
+        const nextExisting = existingImages.filter(i => i.id !== id);
         setData('deleted_images', [...data.deleted_images, id]);
-        setExistingImages(existingImages.filter(i => i.id !== id));
+        setExistingImages(nextExisting);
+        
+        if (wasCover) {
+            if (nextExisting.length > 0) {
+                selectCover('existing', nextExisting[0].id);
+            } else if (previews.length > 0) {
+                selectCover('new', 0);
+            }
+        }
     };
+
     const delNew = (i) => {
         URL.revokeObjectURL(previews[i]);
-        setData('images', data.images.filter((_, j) => j !== i));
-        setPreviews(previews.filter((_, j) => j !== i));
+        const remainingImages = data.images.filter((_, j) => j !== i);
+        const remainingPreviews = previews.filter((_, j) => j !== i);
+        
+        setData('images', remainingImages);
+        setPreviews(remainingPreviews);
+
+        const wasCover = data.cover_image_index === i;
+        if (wasCover) {
+            if (existingImages.length > 0) {
+                selectCover('existing', existingImages[0].id);
+            } else if (remainingPreviews.length > 0) {
+                selectCover('new', 0);
+            }
+        } else if (data.cover_image_index > i) {
+            setData('cover_image_index', data.cover_image_index - 1);
+        }
     };
 
     /* ── Navigation ── */
@@ -142,7 +198,6 @@ export default function BookForm({
                 if (page.props.flash?.book_id && !data.book_id) setData('book_id', page.props.flash.book_id);
                 setStep(s => Math.min(s + 1, 4));
             },
-            onError: () => toast.error('Please fix the errors.'),
         });
     };
     const prev = () => { clearErrors(); setStep(s => Math.max(s - 1, 1)); };
@@ -152,7 +207,6 @@ export default function BookForm({
         setImgErr('');
         post(route('seller.books.store', { step: 4, action }), {
             forceFormData: true,
-            onError: () => toast.error('Please fix the errors.'),
         });
     };
 
@@ -318,21 +372,56 @@ export default function BookForm({
                             </div>
                             {(imgErr || errors.images) && <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm font-semibold mb-4 flex items-center gap-2"><X className="h-4 w-4" />{imgErr || errors.images}</div>}
 
-                            {(existingImages.length > 0 || previews.length > 0) && (
-                                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-                                    {existingImages.map((img) => (
-                                        <div key={img.id} className="group relative aspect-[3/4] rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-50">
-                                            <img src={`/storage/${img.image_path}`} className="w-full h-full object-cover" />
-                                            <button type="button" onClick={() => delExisting(img.id)} className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-rose-500/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20"><X className="h-3.5 w-3.5" /></button>
-                                        </div>
-                                    ))}
-                                    {previews.map((url, i) => (
-                                        <div key={i} className="group relative aspect-[3/4] rounded-xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
-                                            <img src={url} className="w-full h-full object-cover" />
-                                            <span className="absolute top-1.5 left-1.5 bg-emerald-500 text-white text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">New</span>
-                                            <button type="button" onClick={() => delNew(i)} className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-rose-500/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20"><X className="h-3.5 w-3.5" /></button>
-                                        </div>
-                                    ))}
+                             {(existingImages.length > 0 || previews.length > 0) && (
+                                <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
+                                    {existingImages.map((img) => {
+                                        const isCover = img.is_cover;
+                                        return (
+                                            <div key={img.id} className="group relative aspect-[3/4] rounded-2xl overflow-hidden border-2 bg-slate-50 transition-all duration-300 hover:shadow-lg"
+                                                 style={{ borderColor: isCover ? '#10b981' : '#f1f5f9' }}>
+                                                <img src={img.image_path.startsWith('http') ? img.image_path : `/storage/${img.image_path}`} className="w-full h-full object-cover" />
+                                                
+                                                {/* Cover Badge */}
+                                                {isCover && (
+                                                    <span className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-lg shadow-sm z-20">Cover</span>
+                                                )}
+                                                
+                                                {/* Hover Overlay */}
+                                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-between p-2.5 z-10">
+                                                    <div className="flex justify-end">
+                                                        <button type="button" onClick={() => delExisting(img.id)} className="h-6 w-6 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors shadow-md cursor-pointer"><X className="h-3.5 w-3.5" /></button>
+                                                    </div>
+                                                    {!isCover && (
+                                                        <button type="button" onClick={() => selectCover('existing', img.id)} className="w-full py-1.5 rounded-xl bg-white text-slate-800 text-[10px] font-extrabold uppercase tracking-wider hover:bg-slate-100 hover:scale-[1.02] active:scale-100 transition-all shadow-md cursor-pointer">Set as Cover</button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                    {previews.map((url, i) => {
+                                        const isCover = data.cover_image_index === i;
+                                        return (
+                                            <div key={i} className="group relative aspect-[3/4] rounded-2xl overflow-hidden border-2 bg-slate-50 transition-all duration-300 hover:shadow-lg"
+                                                 style={{ borderColor: isCover ? '#10b981' : '#f1f5f9' }}>
+                                                <img src={url} className="w-full h-full object-cover" />
+                                                
+                                                {/* New/Cover Badge */}
+                                                <span className={`absolute top-2 left-2 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-lg shadow-sm z-20 ${isCover ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                                                    {isCover ? 'Cover' : 'New'}
+                                                </span>
+                                                
+                                                {/* Hover Overlay */}
+                                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-between p-2.5 z-10">
+                                                    <div className="flex justify-end">
+                                                        <button type="button" onClick={() => delNew(i)} className="h-6 w-6 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors shadow-md cursor-pointer"><X className="h-3.5 w-3.5" /></button>
+                                                    </div>
+                                                    {!isCover && (
+                                                        <button type="button" onClick={() => selectCover('new', i)} className="w-full py-1.5 rounded-xl bg-white text-slate-800 text-[10px] font-extrabold uppercase tracking-wider hover:bg-slate-100 hover:scale-[1.02] active:scale-100 transition-all shadow-md cursor-pointer">Set as Cover</button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
