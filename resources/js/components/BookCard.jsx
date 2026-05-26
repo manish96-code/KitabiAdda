@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage, router } from '@inertiajs/react';
 import { BookOpen, ArrowRight, Heart } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
+import toast from 'react-hot-toast';
 
 export default function BookCard({ book, ...individualProps }) {
     const b = book || individualProps;
@@ -30,8 +31,22 @@ export default function BookCard({ book, ...individualProps }) {
     const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
     const activeImage = getImageUrl(coverImage);
 
-    const [isWishlisted, setIsWishlisted] = useState(false);
+    const { auth } = usePage().props;
+    const isWishlisted = auth?.wishlist_book_ids?.includes(id) || false;
     const [isHovered, setIsHovered] = useState(false);
+
+    const handleWishlistToggle = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!auth?.user) {
+            toast.error('Please login to manage your wishlist');
+            router.get('/customer/login');
+            return;
+        }
+        router.post(`/wishlist/${id}/toggle`, {}, {
+            preserveScroll: true,
+        });
+    };
 
     const formatCurrency = (value) =>
         new Intl.NumberFormat('en-IN', {
@@ -73,7 +88,7 @@ export default function BookCard({ book, ...individualProps }) {
 
                 {/* Wishlist */}
                 <button
-                    onClick={(e) => { e.preventDefault(); setIsWishlisted(!isWishlisted); }}
+                    onClick={handleWishlistToggle}
                     className={`absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm transition-all ${
                         isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
                     }`}

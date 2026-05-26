@@ -72,12 +72,13 @@ class Coupon extends Model
         $discount = 0;
 
         if ($this->type === 'fixed') {
-            $discount = $this->value;
+            $discount = (float) $this->value;
         } elseif ($this->type === 'percent') {
-            $discount = ($total * $this->value) / 100;
+            $discount = ($total * (float) $this->value) / 100;
 
-            if ($this->max_discount_amount && $discount > $this->max_discount_amount) {
-                $discount = $this->max_discount_amount;
+            $maxDiscount = (float) $this->max_discount_amount;
+            if ($maxDiscount > 0 && $discount > $maxDiscount) {
+                $discount = $maxDiscount;
             }
         }
 

@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\User;
+use App\Models\Address;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -72,5 +75,158 @@ class CustomerController extends Controller
         return inertia('Customer/BookDetail', [
             'book' => $book
         ]);
+    }
+
+    // customer profile
+    public function profile()
+    {
+        $user = Auth::user();
+        $addresses = $user->addresses()->latest()->get();
+
+        return inertia('Customer/Profile', [
+            'auth_user' => $user,
+            'addresses' => $addresses,
+        ]);
+    }
+
+    // update profile details
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $data = $request->validate([
+            'name' => 'required|string|min:3|max:25|regex:/^[a-zA-Z\s]+$/',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'mobile' => [
+                'required',
+                'numeric',
+                'regex:/^[6-9][0-9]{9}$/',
+                Rule::unique('users', 'mobile')->ignore($user->id),
+            ],
+            'gender' => 'nullable|in:male,female,other',
+            'dob' => 'nullable|date',
+            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        $updateData = [
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'mobile' => $data['mobile'],
+            'gender' => $data['gender'] ?? null,
+            'dob' => $data['dob'] ?? null,
+        ];
+
+        if ($request->hasFile('profile_image')) {
+            if ($user->profile_image) {
+                Storage::disk('public')->delete($user->profile_image);
+            }
+            $path = $request->file('profile_image')->store('profile_images', 'public');
+            $updateData['profile_image'] = $path;
+        }
+
+        $user->update($updateData);
+
+        return back()->with('success', 'Profile updated successfully!');
+    }
+
+    // store shipping address
+    public function storeAddress(Request $request)
+    {
+        $user = Auth::user();
+
+        $data = $request->validate([
+            'receiver_name' => 'required|string|min:3|max:50',
+            'receiver_phone' => 'required|numeric|regex:/^[6-9][0-9]{9}$/',
+            'address_line_1' => 'required|string|min:5|max:255',
+            'address_line_2' => 'nullable|string|max:255',
+            'city' => 'required|string|min:2|max:100',
+            'state' => 'required|string|min:2|max:100',
+            'pincode' => 'required|string|size:6|regex:/^[1-9][0-9]{5}$/',
+            'type' => 'required|in:home,work,other',
+            'is_default' => 'required|boolean',
+        ]);
+
+        if ($data['is_default']) {
+            $user->addresses()->update(['is_default' => false]);
+        } else {
+            if ($user->addresses()->count() === 0) {
+                $data['is_default'] = true;
+            }
+        }
+
+        $user->addresses()->create($data);
+
+        return back()->with('success', 'Address added successfully!');
+    }
+
+    // update address details
+    public function updateAddress(Request $request, $id)
+    {
+        $user = Auth::user();
+        $address = $user->addresses()->findOrFail($id);
+
+        $data = $request->validate([
+            'receiver_name' => 'required|string|min:3|max:50',
+            'receiver_phone' => 'required|numeric|regex:/^[6-9][0-9]{9}$/',
+            'address_line_1' => 'required|string|min:5|max:255',
+            'address_line_2' => 'nullable|string|max:255',
+            'city' => 'required|string|min:2|max:100',
+            'state' => 'required|string|min:2|max:100',
+            'pincode' => 'required|string|size:6|regex:/^[1-9][0-9]{5}$/',
+            'type' => 'required|in:home,work,other',
+            'is_default' => 'required|boolean',
+        ]);
+
+        if ($data['is_default']) {
+            $user->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
+        } else {
+            if ($address->is_default && $user->addresses()->count() > 1) {
+                $anotherAddress = $user->addresses()->where('id', '!=', $address->id)->first();
+                if ($anotherAddress) {
+                    $anotherAddress->update(['is_default' => true]);
+                }
+            } elseif ($user->addresses()->count() === 1) {
+                $data['is_default'] = true;
+            }
+        }
+
+        $address->update($data);
+
+        return back()->with('success', 'Address updated successfully!');
+    }
+
+    // delete address
+    public function deleteAddress($id)
+    {
+        $user = Auth::user();
+        $address = $user->addresses()->findOrFail($id);
+        
+        $wasDefault = $address->is_default;
+        $address->delete();
+
+        if ($wasDefault) {
+            $latestAddress = $user->addresses()->latest()->first();
+            if ($latestAddress) {
+                $latestAddress->update(['is_default' => true]);
+            }
+        }
+
+        return back()->with('success', 'Address deleted successfully!');
+    }
+
+    // set default address
+    public function setDefaultAddress($id)
+    {
+        $user = Auth::user();
+        $address = $user->addresses()->findOrFail($id);
+
+        $user->addresses()->update(['is_default' => false]);
+        $address->update(['is_default' => true]);
+
+        return back()->with('success', 'Default address updated!');
     }
 }

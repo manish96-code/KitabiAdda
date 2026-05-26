@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { Link, Head } from '@inertiajs/react';
+import { Link, Head, usePage, router } from '@inertiajs/react';
+import toast from 'react-hot-toast';
 import {
     BookOpen, Star, ArrowRight, ArrowLeft, Heart, Share2,
     Info, Globe, Award, Truck, Ruler, Scale, FileText,
     CheckCircle2, Store, Phone, Mail, MapPin,
     ThumbsUp, RotateCcw, ShieldCheck, BadgePercent,
-    CreditCard, Zap, Tag, Clock
+    CreditCard, Zap, Tag, Clock, ShoppingCart
 } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
 
@@ -66,7 +67,26 @@ export default function BookDetailView({ book, ...individualProps }) {
 
     const [selectedImage, setSelectedImage] = useState(null);
     const [prevId, setPrevId] = useState(id);
-    const [isWishlisted, setIsWishlisted] = useState(false);
+    const { auth } = usePage().props;
+    const isWishlisted = auth?.wishlist_book_ids?.includes(id) || false;
+    const isInCart = auth?.cart_book_ids?.includes(id) || false;
+
+    const handleWishlistToggle = () => {
+        if (!auth?.user) {
+            toast.error('Please login to manage your wishlist');
+            router.get('/customer/login');
+            return;
+        }
+        router.post(`/wishlist/${id}/toggle`, {}, {
+            preserveScroll: true,
+        });
+    };
+
+    const handleAddToCart = () => {
+        router.post(route('customer.cart.add', {book: id}), {}, {
+            preserveScroll: true,
+        });
+    };
 
     if (id !== prevId) {
         setSelectedImage(null);
@@ -141,7 +161,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                             <div className="absolute top-5 right-5 z-10 flex flex-col gap-2">
                                 <button
-                                    onClick={() => setIsWishlisted(!isWishlisted)}
+                                    onClick={handleWishlistToggle}
                                     className="h-10 w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform"
                                 >
                                     <Heart className={`h-4 w-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
@@ -285,6 +305,38 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     </div>
                                 )}
                             </div>
+
+                            {stock > 0 ? (
+                                <div className="mt-5 pt-5 border-t border-slate-100">
+                                    {isInCart ? (
+                                        <Link
+                                            href="/cart"
+                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow hover:bg-emerald-600/95 transition-all duration-200 cursor-pointer"
+                                        >
+                                            <ShoppingCart className="h-5 w-5" />
+                                            <span>Go to Cart</span>
+                                            <ArrowRight className="h-4 w-4" />
+                                        </Link>
+                                    ) : (
+                                        <button
+                                            onClick={handleAddToCart}
+                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-primary text-white font-bold text-sm shadow hover:bg-primary/95 transition-all duration-200 cursor-pointer"
+                                        >
+                                            <ShoppingCart className="h-5 w-5" />
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="mt-5 pt-5 border-t border-slate-100">
+                                    <button
+                                        disabled
+                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed"
+                                    >
+                                        Out of Stock
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
                         {/* Description */}

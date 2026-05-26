@@ -92,9 +92,11 @@ const Header = () => {
                             aria-label="Wishlist"
                         >
                             <Heart className="h-4.5 w-4.5" />
-                            <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-rose-600 text-[9px] font-bold text-white">
-                                3
-                            </span>
+                            {(auth?.wishlist_count ?? 0) > 0 && (
+                                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-rose-600 text-[9px] font-bold text-white">
+                                    {auth.wishlist_count}
+                                </span>
+                            )}
                         </Link>
 
                         {/* Cart */}
@@ -104,9 +106,11 @@ const Header = () => {
                             aria-label="Shopping Cart"
                         >
                             <ShoppingCart className="h-4.5 w-4.5" />
-                            <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-primary text-[9px] font-bold text-white">
-                                2
-                            </span>
+                            {(auth?.cart_count ?? 0) > 0 && (
+                                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-primary text-[9px] font-bold text-white">
+                                    {auth.cart_count}
+                                </span>
+                            )}
                         </Link>
 
                         <div className="h-4 w-px bg-border" />
@@ -129,6 +133,12 @@ const Header = () => {
                                                 <p className="text-xs font-bold text-foreground truncate">{user.name}</p>
                                                 <p className="text-[10px] text-secondary truncate">{user.email}</p>
                                             </div>
+                                            <Link
+                                                href={route(user.role === 'seller' ? 'seller.profile' : 'customer.profile')}
+                                                className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
+                                            >
+                                                My Profile
+                                            </Link>
                                             <Link
                                                 href="/orders"
                                                 className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
@@ -247,9 +257,11 @@ const Header = () => {
                             >
                                 <div className="relative">
                                     <Heart className="h-4.5 w-4.5" />
-                                    <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-sm bg-rose-600 text-[8px] font-bold text-white">
-                                        3
-                                    </span>
+                                    {(auth?.wishlist_count ?? 0) > 0 && (
+                                        <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-sm bg-rose-600 text-[8px] font-bold text-white">
+                                            {auth.wishlist_count}
+                                        </span>
+                                    )}
                                 </div>
                                 <span className="text-xs font-medium">
                                     Wishlist
@@ -281,6 +293,13 @@ const Header = () => {
                                         <p className="text-[10px] text-secondary truncate">{user.email}</p>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
+                                        <Link
+                                            href={route(user.role === 'seller' ? 'seller.profile' : 'customer.profile')}
+                                            className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                        >
+                                            My Profile
+                                        </Link>
                                         <Link
                                             href="/orders"
                                             className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"

@@ -10,8 +10,10 @@ use App\Models\BookImage;
 use App\Services\ImageKitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SellerController extends Controller
 {
@@ -75,9 +77,7 @@ class SellerController extends Controller
             'status' => 'pending',
         ]);
 
-        Auth::login($user);
-
-        return redirect()->route('seller.dashboard');
+        return redirect()->route('seller.login')->with('success', 'Registration successful! Your seller account is pending admin approval. You can log in once approved.');
     }
 
     public function login()
@@ -92,18 +92,48 @@ class SellerController extends Controller
             'password' => 'required|min:6',
         ]);
 
-        if (Auth::attempt($data)) {
-            $user = Auth::user();
-            if ($user->role === 'seller') {
-                return redirect()->route('seller.dashboard');
-            }
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->back()->with('error', 'Only sellers are allowed to access this portal.');
+        // 1. Check if email exists
+        $user = User::where('email', $data['email'])->first();
+        if (!$user) {
+            throw ValidationException::withMessages([
+                'email' => 'This email is not registered with us.',
+            ]);
         }
 
-        return redirect()->back()->with('error', 'Invalid credentials');
+        // 2. Check if password matches
+        if (!Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => 'The password you entered is incorrect.',
+            ]);
+        }
+
+        // 3. Attempt login
+        Auth::attempt($data);
+        $user = Auth::user();
+
+        if ($user && $user->role === 'seller') {
+            $seller = $user->seller;
+            if ($seller && $seller->status !== 'approved') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                
+                if ($seller->status === 'pending') {
+                    return redirect()->back()->with('error', 'Your seller account is pending approval from the admin.');
+                } elseif ($seller->status === 'suspended') {
+                    return redirect()->back()->with('error', 'Your seller account has been suspended. Please contact admin support.');
+                }
+                
+                return redirect()->back()->with('error', 'Your seller account status is: ' . $seller->status);
+            }
+            
+            return redirect()->route('seller.dashboard');
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->back()->with('error', 'Only sellers are allowed to access this portal.');
     }
 
     public function logout(Request $request)
@@ -149,6 +179,7 @@ class SellerController extends Controller
             'categories' => $categories
         ]);
     }
+
     public function editBook($id)
     {
         $book = Book::where('id', $id)
@@ -180,7 +211,7 @@ class SellerController extends Controller
     {
         $sellerId = $request->user()?->id ?: (Auth::id() ?: (User::where('role', 'seller')->first()?->id ?: 1));
 
-        $step = $request->query('step', 4); // Default to 4 for final submit if not provided
+        $step = $request->query('step', 4);
         $bookId = $request->input('book_id');
 
         // Step-specific validation rules
@@ -381,7 +412,7 @@ class SellerController extends Controller
                     }
                 }
                 
-                // If there is no cover image now (e.g. they deleted it), make the first available image the cover
+                // If there is no cover image, make the first available image the cover
                 $firstImage = BookImage::where('book_id', $book->id)->first();
                 if ($firstImage && !BookImage::where('book_id', $book->id)->where('is_cover', true)->exists()) {
                     $firstImage->update(['is_cover' => true]);

@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SellerController;
 use App\Http\Controllers\CouponController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
@@ -67,6 +69,23 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/customer/logout', [CustomerController::class, 'logout'])->name('customer.logout');
+
+    // Customer Profile & Address Management
+    Route::get('/customer/profile', [CustomerController::class, 'profile'])->name('customer.profile');
+    Route::put('/customer/profile', [CustomerController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::post('/customer/addresses', [CustomerController::class, 'storeAddress'])->name('customer.addresses.store');
+    Route::put('/customer/addresses/{id}', [CustomerController::class, 'updateAddress'])->name('customer.addresses.update');
+    Route::delete('/customer/addresses/{id}', [CustomerController::class, 'deleteAddress'])->name('customer.addresses.destroy');
+    Route::post('/customer/addresses/{id}/default', [CustomerController::class, 'setDefaultAddress'])->name('customer.addresses.default');
+
+    // Customer Wishlist
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('customer.wishlist.index');
+    Route::post('/wishlist/{book}/toggle', [WishlistController::class, 'toggle'])->name('customer.wishlist.toggle');
+    // Cart routes
+    Route::get('/cart', [CartController::class, 'index'])->name('customer.cart.index');
+    Route::post('/cart/coupon/apply', [CartController::class, 'applyCoupon'])->name('customer.cart.coupon.apply');
+    Route::post('/cart/coupon/remove', [CartController::class, 'removeCoupon'])->name('customer.cart.coupon.remove');
+    Route::post('/cart/{book}/add', [CartController::class, 'add'])->name('customer.cart.add');
+    Route::post('/cart/{book}/remove', [CartController::class, 'remove'])->name('customer.cart.remove');
+    Route::post('/cart/{book}/update', [CartController::class, 'update'])->name('customer.cart.update');
 });
-
-

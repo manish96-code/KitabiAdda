@@ -40,6 +40,10 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name', 'KitabiAdda'),
             'auth' => [
                 'user' => $request->user(),
+                'wishlist_book_ids' => $request->user() ? $request->user()->wishlistedBooks()->pluck('books.id')->toArray() : [],
+                'wishlist_count' => $request->user() ? $request->user()->wishlistedBooks()->count() : 0,
+                'cart_book_ids' => array_column($request->session()->get('cart', []), 'book_id'),
+                'cart_count' => count($request->session()->get('cart', [])),
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),
