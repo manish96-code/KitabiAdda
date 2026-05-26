@@ -18,7 +18,8 @@ import {
     HelpCircle,
     User,
     ExternalLink,
-    Activity
+    Activity,
+    Ticket
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -51,13 +52,14 @@ export default function AdminLayout({ children }) {
 
     // --- Sidebar navigation list ---
     const menuItems = [
-        { name: 'Dashboard', icon: LayoutDashboard, href: '/admin/dashboard', pattern: /^\/admin\/dashboard/ },
-        { name: 'Sellers', icon: Users, href: '/admin/sellers', pattern: /^\/admin\/sellers/ },
-        { name: 'Books Catalog', icon: BookOpen, href: '/admin/books', pattern: /^\/admin\/books/ },
-        { name: 'Categories', icon: Layers, href: '/admin/categories', pattern: /^\/admin\/categories/ },
-        { name: 'Customers', icon: UserCheck, href: '/admin/customers', pattern: /^\/admin\/customers/ },
-        { name: 'Orders & Sales', icon: ShoppingBag, href: '/admin/orders', pattern: /^\/admin\/orders/ },
-        { name: 'System Settings', icon: Settings, href: '/admin/settings', pattern: /^\/admin\/settings/ },
+        { name: 'Dashboard', icon: LayoutDashboard, href: route('admin.dashboard'), pattern: /^\/admin\/dashboard/ },
+        { name: 'Sellers', icon: Users, href: route('admin.sellers'), pattern: /^\/admin\/sellers/ },
+        { name: 'Books Catalog', icon: BookOpen, href: route('admin.books'), pattern: /^\/admin\/books/ },
+        { name: 'Categories', icon: Layers, href: route('admin.categories.index'), pattern: /^\/admin\/categories/ },
+        { name: 'Coupons', icon: Ticket, href: route('admin.coupons.index'), pattern: /^\/admin\/coupons/ },
+        { name: 'Customers', icon: UserCheck, href: route('admin.customers'), pattern: /^\/admin\/customers/ },
+        { name: 'Orders & Sales', icon: ShoppingBag, href: route('admin.orders'), pattern: /^\/admin\/orders/ },
+        { name: 'System Settings', icon: Settings, href: route('admin.settings'), pattern: /^\/admin\/settings/ },
     ];
 
     const isActive = (item) => {
