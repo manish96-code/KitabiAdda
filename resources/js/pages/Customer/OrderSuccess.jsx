@@ -5,12 +5,10 @@ import {
     ArrowRight, Home, Clock, Receipt, Banknote
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
+import { formatCurrency, getImageUrl } from '../../utils/helpers';
 
 export default function OrderSuccess({ order }) {
-    const formatCurrency = (value) =>
-        new Intl.NumberFormat('en-IN', {
-            style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-        }).format(value);
+
 
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
@@ -22,15 +20,7 @@ export default function OrderSuccess({ order }) {
         });
     };
 
-    const getImageUrl = (img) => {
-        if (!img) return null;
-        const path = typeof img === 'string' ? img : img.image_path;
-        if (!path) return null;
-        if (path.startsWith('http')) return path;
-        if (path.startsWith('/storage/')) return path;
-        if (path.startsWith('storage/')) return `/${path}`;
-        return `/storage/${path}`;
-    };
+
 
     // Estimated delivery (5-7 business days from now)
     const estimatedDelivery = () => {
@@ -126,13 +116,13 @@ export default function OrderSuccess({ order }) {
                                     <span className="text-xs font-extrabold text-slate-800">Delivery Address</span>
                                 </div>
                                 <div className="text-[11px] text-slate-600 font-semibold leading-relaxed">
-                                    <p className="font-extrabold text-slate-800 capitalize">{order.receiver_name}</p>
-                                    <p>{order.receiver_phone}</p>
+                                    <p className="font-extrabold text-slate-800 capitalize">{(order.shipping_address || {}).receiver_name}</p>
+                                    <p>{(order.shipping_address || {}).receiver_phone}</p>
                                     <p className="mt-1">
-                                        {order.address_line_1}
-                                        {order.address_line_2 && `, ${order.address_line_2}`}
+                                        {(order.shipping_address || {}).address_line_1}
+                                        {(order.shipping_address || {}).address_line_2 && `, ${(order.shipping_address || {}).address_line_2}`}
                                         <br />
-                                        <span className="capitalize">{order.city}, {order.state}</span> — {order.pincode}
+                                        <span className="capitalize">{(order.shipping_address || {}).city}, {(order.shipping_address || {}).state}</span> — {(order.shipping_address || {}).pincode}
                                     </p>
                                 </div>
                             </div>
@@ -145,7 +135,7 @@ export default function OrderSuccess({ order }) {
                                         <span className="text-xs font-extrabold text-slate-800">Payment</span>
                                     </div>
                                     <p className="text-[11px] text-slate-600 font-semibold">
-                                        {order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online Payment'}
+                                        {(order.payment || {}).payment_method === 'online' ? 'Online Payment' : 'Cash on Delivery'}
                                     </p>
                                 </div>
                                 <div className="h-px bg-slate-200" />
@@ -167,7 +157,7 @@ export default function OrderSuccess({ order }) {
                             </h4>
                             <div className="space-y-2.5">
                                 {order.items?.map((item) => {
-                                    const coverImage = item.book?.images?.find(img => img.is_cover) || item.book?.images?.[0];
+                                    const coverImage = item.book_details?.cover_image || item.book?.images?.find(img => img.is_cover) || item.book?.images?.[0];
                                     const imageUrl = getImageUrl(coverImage);
 
                                     return (
@@ -238,6 +228,13 @@ export default function OrderSuccess({ order }) {
                     >
                         <ShoppingBag className="h-4 w-4" />
                         Continue Shopping
+                    </Link>
+                    <Link
+                        href={route('customer.orders')}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-50 hover:text-slate-800 transition-all cursor-pointer"
+                    >
+                        <Package className="h-4 w-4 text-slate-400" />
+                        View My Orders
                     </Link>
                 </div>
             </div>

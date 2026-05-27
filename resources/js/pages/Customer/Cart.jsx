@@ -3,9 +3,10 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, ShieldCheck, Truck, Percent } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import toast from 'react-hot-toast';
+import CouponCard from '../../components/CouponCard';
+import { formatCurrency, getImageUrl } from '../../utils/helpers';
 
 export default function Cart({ cart = [], coupon = null, summary = {}, errors = {} }) {
-    const [couponCode, setCouponCode] = React.useState('');
     
     const {
         subtotal = 0,
@@ -16,15 +17,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
         total = 0
     } = summary;
 
-    const getImageUrl = (img) => {
-        if (!img) return null;
-        const path = typeof img === 'string' ? img : img.image_path;
-        if (!path) return null;
-        if (path.startsWith('http')) return path;
-        if (path.startsWith('/storage/')) return path;
-        if (path.startsWith('storage/')) return `/${path}`;
-        return `/storage/${path}`;
-    };
+
 
     const handleUpdateQuantity = (bookId, currentQty, delta, maxStock) => {
         const newQty = currentQty + delta;
@@ -43,30 +36,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
         });
     };
 
-    const handleApplyCoupon = (e) => {
-        e.preventDefault();
-        if (!couponCode.trim()) return;
 
-        router.post(route('customer.cart.coupon.apply'), {
-            coupon_code: couponCode
-        }, {
-            preserveScroll: true,
-            onSuccess: () => {
-                setCouponCode('');
-            }
-        });
-    };
-
-    const handleRemoveCoupon = () => {
-        router.post(route('customer.cart.coupon.remove'), {}, {
-            preserveScroll: true,
-        });
-    };
-
-    const formatCurrency = (value) =>
-        new Intl.NumberFormat('en-IN', {
-            style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-        }).format(value);
 
     return (
         <div className="min-h-screen bg-slate-50/50 py-10 sm:py-16">
@@ -186,61 +156,11 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                         {/* RIGHT COLUMN: ORDER SUMMARY */}
                         <div className="lg:col-span-1 space-y-6">
                             {/* COUPON CARD */}
-                            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-                                <div className="flex items-center gap-2 font-bold text-slate-800 text-sm">
-                                    <Tag className="h-4 w-4 text-primary" />
-                                    <span>Apply Promo Coupon</span>
-                                </div>
-                                {coupon ? (
-                                    <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3.5 flex items-center justify-between">
-                                        <div className="space-y-1">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="font-mono font-bold text-emerald-800 border border-dashed border-emerald-300 px-2 py-0.5 rounded bg-emerald-50 text-xs">
-                                                    {coupon.code}
-                                                </span>
-                                                <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Applied</span>
-                                            </div>
-                                            <p className="text-xs text-slate-500 font-semibold leading-relaxed">
-                                                You saved <span className="font-extrabold text-emerald-600">{formatCurrency(couponDiscount)}</span> on this order!
-                                            </p>
-                                        </div>
-                                        <button
-                                            onClick={handleRemoveCoupon}
-                                            className="text-xs font-bold text-rose-500 hover:text-rose-700 cursor-pointer"
-                                        >
-                                            Remove
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-1.5">
-                                        <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                                            <input
-                                                type="text"
-                                                placeholder="Enter Code (e.g. WELCOME10)"
-                                                value={couponCode}
-                                                onChange={(e) => {
-                                                    setCouponCode(e.target.value);
-                                                    if (errors.coupon_code) {
-                                                        errors.coupon_code = null;
-                                                    }
-                                                }}
-                                                className={`flex-1 min-w-0 bg-slate-50 border ${errors.coupon_code ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary'} rounded-xl px-3 py-2 text-xs text-slate-800 font-semibold focus:outline-none focus:bg-white transition-all uppercase`}
-                                            />
-                                            <button
-                                                type="submit"
-                                                className="bg-primary hover:bg-primary/95 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm shadow-primary/10 transition-all cursor-pointer"
-                                            >
-                                                Apply
-                                            </button>
-                                        </form>
-                                        {errors.coupon_code && (
-                                            <p className="text-[11px] text-rose-500 font-semibold animate-scale-up">
-                                                {errors.coupon_code}
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
+                            <CouponCard
+                                coupon={coupon}
+                                couponDiscount={couponDiscount}
+                                errors={errors}
+                            />
 
                             <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
                                 <h3 className="font-extrabold text-slate-900 text-lg tracking-tight">Order Summary</h3>

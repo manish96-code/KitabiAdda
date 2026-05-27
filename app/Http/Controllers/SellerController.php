@@ -7,6 +7,7 @@ use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
 use App\Models\BookImage;
+use App\Models\OrderItem;
 // use App\Services\ImageKitService; // ImageKit disabled - using local storage
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 class SellerController extends Controller
 {
-    public function dashboard(){
+    public function dashboard()
+    {
         $user = Auth::user();
         $seller = $user ? $user->seller : null;
 
@@ -26,7 +28,8 @@ class SellerController extends Controller
         ]);
     }
 
-    public function addProduct(){
+    public function addProduct()
+    {
         return inertia('Seller/Product/AddProduct');
     }
 
@@ -117,16 +120,16 @@ class SellerController extends Controller
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                
+
                 if ($seller->status === 'pending') {
                     return redirect()->back()->with('error', 'Your seller account is pending approval from the admin.');
                 } elseif ($seller->status === 'suspended') {
                     return redirect()->back()->with('error', 'Your seller account has been suspended. Please contact admin support.');
                 }
-                
+
                 return redirect()->back()->with('error', 'Your seller account status is: ' . $seller->status);
             }
-            
+
             return redirect()->route('seller.dashboard');
         }
 
@@ -153,9 +156,9 @@ class SellerController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('author', 'like', "%{$search}%")
-                  ->orWhere('isbn_10', 'like', "%{$search}%")
-                  ->orWhere('isbn_13', 'like', "%{$search}%");
+                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhere('isbn_10', 'like', "%{$search}%")
+                    ->orWhere('isbn_13', 'like', "%{$search}%");
             });
         }
 
@@ -183,12 +186,12 @@ class SellerController extends Controller
     public function editBook($id)
     {
         $book = Book::where('id', $id)
-                    ->where('seller_id', Auth::id())
-                    ->with('images')
-                    ->firstOrFail();
-                    
+            ->where('seller_id', Auth::id())
+            ->with('images')
+            ->firstOrFail();
+
         $categories = Category::all(['id', 'name', 'slug']);
-        
+
         return inertia('Seller/Books/Edit', [
             'book' => $book,
             'categories' => $categories
@@ -198,9 +201,9 @@ class SellerController extends Controller
     public function showBook($id)
     {
         $book = Book::where('id', $id)
-                    ->where('seller_id', Auth::id())
-                    ->with(['images', 'category'])
-                    ->firstOrFail();
+            ->where('seller_id', Auth::id())
+            ->with(['images', 'category'])
+            ->firstOrFail();
 
         return inertia('Seller/Books/Show', [
             'book' => $book
@@ -304,7 +307,7 @@ class SellerController extends Controller
             }
         } else {
             $book = Book::where('id', $bookId)->where('seller_id', $sellerId)->firstOrFail();
-            
+
             if ($step == 2) {
                 $book->update([
                     'publisher' => $data['publisher'],
@@ -315,8 +318,7 @@ class SellerController extends Controller
                     'publication_year' => $data['publication_year'] ?? null,
                 ]);
                 return back();
-            } 
-            elseif ($step == 3) {
+            } elseif ($step == 3) {
                 $book->update([
                     'mrp' => $data['mrp'],
                     'selling_price' => $data['selling_price'],
@@ -327,15 +329,14 @@ class SellerController extends Controller
                     'height' => $data['height'] ?? null,
                 ]);
                 return back();
-            }
-            elseif ($step == 4) {
+            } elseif ($step == 4) {
                 // Handle deleted images (local storage)
                 if ($request->has('deleted_images') && is_array($request->input('deleted_images'))) {
                     $deletedIds = $request->input('deleted_images');
                     $imagesToDelete = BookImage::where('book_id', $book->id)
                         ->whereIn('id', $deletedIds)
                         ->get();
-                        
+
                     foreach ($imagesToDelete as $img) {
                         // Delete from local storage
                         if ($img->image_path && !str_starts_with($img->image_path, 'http')) {
@@ -363,11 +364,11 @@ class SellerController extends Controller
                         // Check if there is already a cover image in the database
                         $hasCover = BookImage::where('book_id', $book->id)->where('is_cover', true)->exists();
                     }
-                    
+
                     foreach ($request->file('images') as $key => $imageFile) {
                         $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                         $fileName = Str::slug($originalName) . '-' . time() . '-' . $key . '.' . $imageFile->getClientOriginalExtension();
-                        
+
                         $isCover = false;
                         if ($coverImageIndex !== null && $coverImageIndex >= 0) {
                             $isCover = ($key == $coverImageIndex);
@@ -388,18 +389,18 @@ class SellerController extends Controller
                         ]);
                     }
                 }
-                
+
                 // If there is no cover image, make the first available image the cover
                 $firstImage = BookImage::where('book_id', $book->id)->first();
                 if ($firstImage && !BookImage::where('book_id', $book->id)->where('is_cover', true)->exists()) {
                     $firstImage->update(['is_cover' => true]);
                 }
-                
+
                 // Set status based on action
                 $action = $request->query('action', 'publish');
                 $status = ($action === 'draft') ? 'draft' : 'active';
                 $book->update(['status' => $status]);
-                
+
                 // Final submission, redirect to index
                 return redirect()->route('seller.books.index')->with('success', 'Book saved successfully!');
             }
@@ -433,7 +434,7 @@ class SellerController extends Controller
         ]);
     }
 
-    
+
     // update shop profile
     public function updateShopProfile(Request $request)
     {
@@ -476,5 +477,23 @@ class SellerController extends Controller
         ]);
 
         return redirect()->route('seller.profile')->with('success', 'Profile updated successfully!');
+    }
+
+    // seller orders list
+    public function orders()
+    {
+        $sellerId = Auth::id();
+
+        // Get all order items belonging to books of this seller
+        $orderItems = OrderItem::whereHas('book', function ($query) use ($sellerId) {
+            $query->where('seller_id', $sellerId);
+        })
+            ->with(['order.user', 'order.payment', 'book.images'])
+            ->latest()
+            ->get();
+
+        return inertia('Seller/Orders/Index', [
+            'orderItems' => $orderItems,
+        ]);
     }
 }

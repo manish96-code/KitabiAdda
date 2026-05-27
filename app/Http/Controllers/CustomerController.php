@@ -229,4 +229,26 @@ class CustomerController extends Controller
 
         return back()->with('success', 'Default address updated!');
     }
+
+    // get customer orders list
+    public function orders()
+    {
+        $user = Auth::user();
+        $orders = $user->orders()->with(['items.book.images', 'payment'])->latest()->get();
+
+        return inertia('Customer/Orders', [
+            'orders' => $orders,
+        ]);
+    }
+
+    // get customer order details
+    public function orderDetails($id)
+    {
+        $user = Auth::user();
+        $order = $user->orders()->with(['items.book.images', 'payment'])->findOrFail($id);
+
+        return inertia('Customer/OrderDetail', [
+            'order' => $order,
+        ]);
+    }
 }

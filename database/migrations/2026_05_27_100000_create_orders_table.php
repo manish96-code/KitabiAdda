@@ -12,32 +12,15 @@ return new class extends Migration
             $table->id();
             $table->string('order_number')->unique();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-
-            // Shipping address snapshot
-            $table->string('receiver_name');
-            $table->string('receiver_phone');
-            $table->text('address_line_1');
-            $table->text('address_line_2')->nullable();
-            $table->string('city');
-            $table->string('state');
-            $table->string('pincode', 6);
-
-            // Amounts
+            $table->json('shipping_address');
             $table->decimal('subtotal', 10, 2);
+            $table->decimal('tax_amount', 10, 2)->default(0);
             $table->decimal('discount', 10, 2)->default(0);
             $table->decimal('coupon_discount', 10, 2)->default(0);
             $table->string('coupon_code')->nullable();
             $table->decimal('shipping', 10, 2)->default(0);
-            $table->decimal('total', 10, 2);
-
-            // Payment
-            $table->enum('payment_method', ['cod', 'online'])->default('cod');
-            $table->enum('payment_status', ['pending', 'paid', 'failed'])->default('pending');
-
-            // Order status
-            $table->enum('status', ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'])->default('pending');
-
-            $table->text('notes')->nullable();
+            $table->decimal('total', 10, 2); 
+            $table->enum('status', ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'])->default('confirmed');
             $table->timestamps();
         });
     }

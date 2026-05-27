@@ -14,6 +14,11 @@ class OrderItem extends Model
         'mrp',
         'selling_price',
         'quantity',
+        'total_price',
+        'admin_commission_percent',
+        'admin_commission_amount',
+        'seller_earning',
+        'book_details',
     ];
 
     /**
@@ -30,5 +35,15 @@ class OrderItem extends Model
     public function book()
     {
         return $this->belongsTo(Book::class);
+    }
+
+    /**
+     * Cast attributes to native types.
+     */
+    protected function casts(): array
+    {
+        return [
+            'book_details' => 'array',
+        ];
     }
 }

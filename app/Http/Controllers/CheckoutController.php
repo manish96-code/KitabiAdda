@@ -7,15 +7,13 @@ use App\Models\Coupon;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class CheckoutController extends Controller
 {
-    /**
-     * Display checkout page with cart items, addresses, and order summary.
-     */
     public function index()
     {
         $user = auth()->user();
@@ -93,7 +91,7 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book']);
+        $cart->load(['items.book.images', 'items.book.category']);
 
         // Verify the address belongs to this user
         $address = $user->addresses()->findOrFail($request->address_id);
@@ -129,27 +127,51 @@ class CheckoutController extends Controller
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
-                'receiver_name' => $address->receiver_name,
-                'receiver_phone' => $address->receiver_phone,
-                'address_line_1' => $address->address_line_1,
-                'address_line_2' => $address->address_line_2,
-                'city' => $address->city,
-                'state' => $address->state,
-                'pincode' => $address->pincode,
+                'shipping_address' => [
+                    'receiver_name' => $address->receiver_name,
+                    'receiver_phone' => $address->receiver_phone,
+                    'address_line_1' => $address->address_line_1,
+                    'address_line_2' => $address->address_line_2,
+                    'city' => $address->city,
+                    'state' => $address->state,
+                    'pincode' => $address->pincode,
+                    'type' => $address->type,
+                ],
                 'subtotal' => $subtotal,
                 'discount' => $mrpTotal - $subtotal,
                 'coupon_discount' => $couponDiscount,
                 'coupon_code' => $couponCode,
                 'shipping' => $shipping,
                 'total' => $total,
-                'payment_method' => $request->payment_method,
-                'payment_status' => 'pending',
                 'status' => 'confirmed',
-                'notes' => $request->notes,
+            ]);
+
+            // Create Payment record
+            Payment::create([
+                'order_id' => $order->id,
+                'user_id' => $user->id,
+                'payment_method' => $request->payment_method,
+                'amount' => $total,
+                'payment_status' => $request->payment_method === 'cod' ? 'pending' : 'success',
             ]);
 
             // Create order items and decrease stock
             foreach ($cart->items as $item) {
+                // Get cover image or first image path
+                $coverImage = null;
+                if ($item->book->images && $item->book->images->count() > 0) {
+                    $coverImage = $item->book->images->where('is_cover', true)->first()?->image_path ?? $item->book->images->first()?->image_path;
+                }
+                if (!$coverImage) {
+                    $coverImage = $item->book->image_path;
+                }
+
+                $itemSubtotal = $item->book->selling_price * $item->quantity;
+
+                $adminCommissionPercent = 30.00;
+                $adminCommissionAmount = $itemSubtotal * 0.30;
+                $sellerEarning = $itemSubtotal * 0.70;
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'book_id' => $item->book->id,
@@ -158,6 +180,27 @@ class CheckoutController extends Controller
                     'mrp' => $item->book->mrp ?? $item->book->selling_price,
                     'selling_price' => $item->book->selling_price,
                     'quantity' => $item->quantity,
+                    'total_price' => $itemSubtotal,
+                    'admin_commission_percent' => $adminCommissionPercent,
+                    'admin_commission_amount' => $adminCommissionAmount,
+                    'seller_earning' => $sellerEarning,
+                    'book_details' => [
+                        'isbn_10' => $item->book->isbn_10,
+                        'isbn_13' => $item->book->isbn_13,
+                        'publisher' => $item->book->publisher,
+                        'edition' => $item->book->edition,
+                        'language' => $item->book->language,
+                        'condition' => $item->book->condition,
+                        'pages' => $item->book->pages,
+                        'publication_year' => $item->book->publication_year,
+                        'description' => $item->book->description,
+                        'weight' => $item->book->weight,
+                        'length' => $item->book->length,
+                        'breadth' => $item->book->breadth,
+                        'height' => $item->book->height,
+                        'category_name' => $item->book->category?->name,
+                        'cover_image' => $coverImage,
+                    ],
                 ]);
 
                 // Decrease stock
@@ -182,7 +225,7 @@ class CheckoutController extends Controller
     public function orderSuccess($id)
     {
         $user = auth()->user();
-        $order = $user->orders()->with('items.book.images')->findOrFail($id);
+        $order = $user->orders()->with(['items.book.images', 'payment'])->findOrFail($id);
 
         return Inertia::render('Customer/OrderSuccess', [
             'order' => $order,

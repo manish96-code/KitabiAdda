@@ -26,30 +26,31 @@ Route::middleware('guest')->group(function () {
 });
 
 // Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-    Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
-    Route::get('/admin/customers', [AdminController::class, 'customers'])->name('admin.customers');
-    Route::get('/admin/books', [AdminController::class, 'books'])->name('admin.books');
-    Route::get('/admin/books/{id}', [AdminController::class, 'showBook'])->name('admin.books.show');
-    Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
-    Route::get('/admin/orders', [AdminController::class, 'dashboard'])->name('admin.orders');
-    Route::get('/admin/settings', [AdminController::class, 'dashboard'])->name('admin.settings');
+Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
+Route::get('/admin/customers', [AdminController::class, 'customers'])->name('admin.customers');
+Route::get('/admin/books', [AdminController::class, 'books'])->name('admin.books');
+Route::get('/admin/books/{id}', [AdminController::class, 'showBook'])->name('admin.books.show');
+Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
+Route::get('/admin/orders', [AdminController::class, 'ordersIndex'])->name('admin.orders');
+Route::get('/admin/orders/{id}', [AdminController::class, 'ordersShow'])->name('admin.orders.show');
+Route::get('/admin/settings', [AdminController::class, 'dashboard'])->name('admin.settings');
 
-    // Category
-    Route::get('/admin/categories', [AdminController::class, 'categoriesIndex'])->name('admin.categories.index');
-    Route::get('/admin/categories/create', [AdminController::class, 'createCategory'])->name('admin.categories.create');
-    Route::post('/admin/categories', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
-    Route::get('/admin/categories/{id}/edit', [AdminController::class, 'editCategory'])->name('admin.categories.edit');
-    Route::put('/admin/categories/{id}', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
-    Route::delete('/admin/categories/{id}', [AdminController::class, 'deleteCategory'])->name('admin.categories.delete');
+// Category
+Route::get('/admin/categories', [AdminController::class, 'categoriesIndex'])->name('admin.categories.index');
+Route::get('/admin/categories/create', [AdminController::class, 'createCategory'])->name('admin.categories.create');
+Route::post('/admin/categories', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
+Route::get('/admin/categories/{id}/edit', [AdminController::class, 'editCategory'])->name('admin.categories.edit');
+Route::put('/admin/categories/{id}', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
+Route::delete('/admin/categories/{id}', [AdminController::class, 'deleteCategory'])->name('admin.categories.delete');
 
-    // Coupon
-    Route::get('/admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
-    Route::get('/admin/coupons/create', [CouponController::class, 'create'])->name('admin.coupons.create');
-    Route::post('/admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
-    Route::get('/admin/coupons/{id}/edit', [CouponController::class, 'edit'])->name('admin.coupons.edit');
-    Route::put('/admin/coupons/{id}', [CouponController::class, 'update'])->name('admin.coupons.update');
-    Route::delete('/admin/coupons/{id}', [CouponController::class, 'destroy'])->name('admin.coupons.destroy');
+// Coupon
+Route::get('/admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
+Route::get('/admin/coupons/create', [CouponController::class, 'create'])->name('admin.coupons.create');
+Route::post('/admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
+Route::get('/admin/coupons/{id}/edit', [CouponController::class, 'edit'])->name('admin.coupons.edit');
+Route::put('/admin/coupons/{id}', [CouponController::class, 'update'])->name('admin.coupons.update');
+Route::delete('/admin/coupons/{id}', [CouponController::class, 'destroy'])->name('admin.coupons.destroy');
 // });
 
 Route::middleware(['auth', 'role:seller'])->group(function () {
@@ -64,6 +65,9 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     Route::get('/seller/profile', [SellerController::class, 'shopProfile'])->name('seller.profile');
     Route::get('/seller/profile/edit', [SellerController::class, 'editShopProfile'])->name('seller.profile.edit');
     Route::post('/seller/profile', [SellerController::class, 'updateShopProfile'])->name('seller.profile.update');
+
+    // Seller Orders Received
+    Route::get('/seller/orders', [SellerController::class, 'orders'])->name('seller.orders.index');
 
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
 });
@@ -94,4 +98,8 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('customer.checkout');
     Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('customer.checkout.placeOrder');
     Route::get('/order/{id}/success', [CheckoutController::class, 'orderSuccess'])->name('customer.order.success');
+
+    // Customer Orders
+    Route::get('/orders', [CustomerController::class, 'orders'])->name('customer.orders');
+    Route::get('/orders/{id}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');
 });

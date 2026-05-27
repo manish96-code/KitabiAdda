@@ -9,6 +9,7 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import AddressForm from '../../components/AddressForm';
 import toast from 'react-hot-toast';
+import { formatCurrency, getImageUrl } from '../../utils/helpers';
 
 // --- Stepper Steps Config ---
 const STEPS = [
@@ -66,21 +67,7 @@ export default function Checkout({
         });
     };
 
-    // --- Helpers ---
-    const formatCurrency = (value) =>
-        new Intl.NumberFormat('en-IN', {
-            style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-        }).format(value);
 
-    const getImageUrl = (img) => {
-        if (!img) return null;
-        const path = typeof img === 'string' ? img : img.image_path;
-        if (!path) return null;
-        if (path.startsWith('http')) return path;
-        if (path.startsWith('/storage/')) return path;
-        if (path.startsWith('storage/')) return `/${path}`;
-        return `/storage/${path}`;
-    };
 
     const getAddressTypeIcon = (type) => {
         switch (type) {

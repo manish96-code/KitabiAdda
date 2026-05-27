@@ -9,23 +9,15 @@ class Order extends Model
     protected $fillable = [
         'order_number',
         'user_id',
-        'receiver_name',
-        'receiver_phone',
-        'address_line_1',
-        'address_line_2',
-        'city',
-        'state',
-        'pincode',
+        'shipping_address',
         'subtotal',
+        'tax_amount',
         'discount',
         'coupon_discount',
         'coupon_code',
         'shipping',
         'total',
-        'payment_method',
-        'payment_status',
         'status',
-        'notes',
     ];
 
     /**
@@ -45,11 +37,29 @@ class Order extends Model
     }
 
     /**
+     * Get the payment associated with the order.
+     */
+    public function payment()
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    /**
+     * Cast attributes to native types.
+     */
+    protected function casts(): array
+    {
+        return [
+            'shipping_address' => 'array',
+        ];
+    }
+
+    /**
      * Generate a unique order number.
      */
     public static function generateOrderNumber()
     {
-        $prefix = 'KA';
+        $prefix = 'OR';
         $timestamp = now()->format('ymd');
         $random = strtoupper(substr(uniqid(), -5));
         return "{$prefix}{$timestamp}{$random}";

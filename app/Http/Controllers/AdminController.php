@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -188,5 +189,25 @@ class AdminController extends Controller
         $category->delete();
 
         return back()->with('success', 'Category deleted successfully!');
+    }
+
+    // Admin orders history list
+    public function ordersIndex()
+    {
+        $orders = Order::with(['user', 'payment', 'items'])->latest()->get();
+
+        return inertia('Admin/Orders/Index', [
+            'orders' => $orders,
+        ]);
+    }
+
+    // Admin order details
+    public function ordersShow($id)
+    {
+        $order = Order::with(['user', 'payment', 'items.book.seller.seller'])->findOrFail($id);
+
+        return inertia('Admin/Orders/Show', [
+            'order' => $order,
+        ]);
     }
 }

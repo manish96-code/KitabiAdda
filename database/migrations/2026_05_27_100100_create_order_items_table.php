@@ -11,12 +11,17 @@ return new class extends Migration
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->constrained()->onDelete('cascade');
-            $table->foreignId('book_id')->constrained()->onDelete('cascade');
+            $table->foreignId('book_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title');
-            $table->string('author');
+            $table->string('author')->nullable();
             $table->decimal('mrp', 10, 2);
             $table->decimal('selling_price', 10, 2);
             $table->integer('quantity');
+            $table->decimal('total_price', 10, 2);
+            $table->decimal('admin_commission_percent', 5, 2)->default(30);
+            $table->decimal('admin_commission_amount', 10, 2)->default(0);
+            $table->decimal('seller_earning', 10, 2)->default(0);
+            $table->json('book_details')->nullable();
             $table->timestamps();
         });
     }
