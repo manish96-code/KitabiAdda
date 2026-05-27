@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useForm, Head, usePage } from '@inertiajs/react';
 import { Store, User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight, MapPin, FileText, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Toaster } from 'react-hot-toast';
+import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 
 export default function Register() {
     const { appName } = usePage().props;
@@ -88,33 +89,15 @@ export default function Register() {
         });
     };
 
-    useEffect(() => {
-    if (data.pincode.length === 6) {
-        fetch(`https://api.postalpincode.in/pincode/${data.pincode}`)
-            .then(res => res.json())
-            .then(result => {
-                const response = result[0]; 
-
-                if (response.Status === "Success" && response.PostOffice && response.PostOffice.length > 0) {
-                    const postOffice = response.PostOffice[0];
-                    clearErrors('pincode');
-                    
-                    setData(prevData => ({
-                        ...prevData,
-                        city: postOffice.District,
-                        state: postOffice.State
-                    }));
-                } else {
-                    setError('pincode', 'Invalid pincode');
-                    setData(prevData => ({ ...prevData, city: '', state: '' }));
-                }
-            })
-            .catch(err => {
-                console.error("API Error: ", err);
-                setData(prevData => ({ ...prevData, city: '', state: '' }));
-            });
-    }
-}, [data.pincode]);
+    // Auto-fill city/state based on pincode input
+    usePincodeAutofill({
+        pincode: data.pincode,
+        city: data.city,
+        state: data.state,
+        setData,
+        setError,
+        clearErrors
+    });
 
 
     return (
@@ -270,7 +253,30 @@ export default function Register() {
                         </div>
 
                         {/* Main Registration Form */}
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (currentStep === 1) {
+                                    handleNextStep();
+                                } else {
+                                    handleSubmit(e);
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    if (e.target.tagName === 'TEXTAREA') {
+                                        return; // Allow new lines in address textarea
+                                    }
+                                    e.preventDefault();
+                                    if (currentStep === 1) {
+                                        handleNextStep();
+                                    } else {
+                                        handleSubmit(e);
+                                    }
+                                }
+                            }}
+                            className="space-y-4"
+                        >
 
                             {/* ── STEP 1: Profile Information ── */}
                             {currentStep === 1 && (
@@ -291,7 +297,7 @@ export default function Register() {
                                                 onChange={(e) => { setData('name', e.target.value); clearLocalError('name'); }}
                                                 placeholder="Enter owner/store name"
                                                 autoComplete="name"
-                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white capitalize ${
                                                     (localErrors.name || errors.name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
@@ -374,7 +380,7 @@ export default function Register() {
                                                 value={data.shop_name}
                                                 onChange={(e) => { setData('shop_name', e.target.value); clearLocalError('shop_name'); }}
                                                 placeholder="e.g. Reader's Paradise"
-                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white capitalize ${
                                                     (localErrors.shop_name || errors.shop_name) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
@@ -543,7 +549,7 @@ export default function Register() {
                                                 onChange={(e) => { setData('address', e.target.value); clearLocalError('address'); }}
                                                 placeholder="e.g. Flat/Shop No., Street Address, Area"
                                                 rows={2}
-                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none resize-none bg-white ${
+                                                className={`w-full rounded-lg border py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none resize-none bg-white capitalize ${
                                                     (localErrors.address || errors.address) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
                                                 }`}
                                             />
@@ -551,49 +557,6 @@ export default function Register() {
                                         {(localErrors.address || errors.address) && (
                                             <p className="text-xs text-red-600 font-semibold">{localErrors.address || errors.address}</p>
                                         )}
-                                    </div>
-
-                                    {/* City and State Grid */}
-                                    <div className="grid grid-cols-2 gap-3.5">
-                                        {/* City */}
-                                        <div className="space-y-1.5">
-                                            <label htmlFor="city" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                                City
-                                            </label>
-                                            <input
-                                                id="city"
-                                                type="text"
-                                                value={data.city}
-                                                onChange={(e) => { setData('city', e.target.value); clearLocalError('city'); }}
-                                                placeholder="e.g. Mumbai"
-                                                className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.city || errors.city) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
-                                                }`}
-                                            />
-                                            {(localErrors.city || errors.city) && (
-                                                <p className="text-xs text-red-600 font-semibold">{localErrors.city || errors.city}</p>
-                                            )}
-                                        </div>
-
-                                        {/* State */}
-                                        <div className="space-y-1.5">
-                                            <label htmlFor="state" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                                State
-                                            </label>
-                                            <input
-                                                id="state"
-                                                type="text"
-                                                value={data.state}
-                                                onChange={(e) => { setData('state', e.target.value); clearLocalError('state'); }}
-                                                placeholder="e.g. Maharashtra"
-                                                className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                    (localErrors.state || errors.state) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
-                                                }`}
-                                            />
-                                            {(localErrors.state || errors.state) && (
-                                                <p className="text-xs text-red-600 font-semibold">{localErrors.state || errors.state}</p>
-                                            )}
-                                        </div>
                                     </div>
 
                                     {/* Pincode */}
@@ -621,6 +584,49 @@ export default function Register() {
                                         {(localErrors.pincode || errors.pincode) && (
                                             <p className="text-xs text-red-600 font-semibold">{localErrors.pincode || errors.pincode}</p>
                                         )}
+                                    </div>
+
+                                    {/* City and State Grid */}
+                                    <div className="grid grid-cols-2 gap-3.5">
+                                        {/* City */}
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="city" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                                City
+                                            </label>
+                                            <input
+                                                id="city"
+                                                type="text"
+                                                value={data.city}
+                                                onChange={(e) => { setData('city', e.target.value); clearLocalError('city'); }}
+                                                placeholder="e.g. Mumbai"
+                                                className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white capitalize ${
+                                                    (localErrors.city || errors.city) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
+                                                }`}
+                                            />
+                                            {(localErrors.city || errors.city) && (
+                                                <p className="text-xs text-red-600 font-semibold">{localErrors.city || errors.city}</p>
+                                            )}
+                                        </div>
+
+                                        {/* State */}
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="state" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                                State
+                                            </label>
+                                            <input
+                                                id="state"
+                                                type="text"
+                                                value={data.state}
+                                                onChange={(e) => { setData('state', e.target.value); clearLocalError('state'); }}
+                                                placeholder="e.g. Maharashtra"
+                                                className={`w-full rounded-lg border py-2.5 px-3.5 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white capitalize ${
+                                                    (localErrors.state || errors.state) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
+                                                }`}
+                                            />
+                                            {(localErrors.state || errors.state) && (
+                                                <p className="text-xs text-red-600 font-semibold">{localErrors.state || errors.state}</p>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Navigation Buttons */}

@@ -1,8 +1,20 @@
 import React from 'react';
 import { MapPin, PlusCircle, Loader2 } from 'lucide-react';
+import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 
 export default function AddressForm({ form, onSubmit, onCancel, editingAddress }) {
-    const { data, setData, errors, processing } = form;
+    const { data, setData, errors, processing, setError, clearErrors } = form;
+
+    // Auto-fill city/state based on pincode input
+    usePincodeAutofill({
+        pincode: data.pincode,
+        initialPincode: editingAddress?.pincode,
+        city: data.city,
+        state: data.state,
+        setData,
+        setError,
+        clearErrors
+    });
 
     return (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6 animate-scale-up">
@@ -69,7 +81,7 @@ export default function AddressForm({ form, onSubmit, onCancel, editingAddress }
                             value={data.address_line_1}
                             onChange={(e) => setData('address_line_1', e.target.value)}
                             placeholder="e.g. House 41, Sector 12"
-                            className={`w-full rounded-xl border ${errors.address_line_1 ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                            className={`w-full rounded-xl border ${errors.address_line_1 ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none capitalize`}
                         />
                         {errors.address_line_1 && (
                             <p className="mt-1.5 text-[10px] font-semibold text-rose-500">{errors.address_line_1}</p>
@@ -87,8 +99,27 @@ export default function AddressForm({ form, onSubmit, onCancel, editingAddress }
                             value={data.address_line_2}
                             onChange={(e) => setData('address_line_2', e.target.value)}
                             placeholder="e.g. Near Shiv Mandir (Optional)"
-                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none capitalize"
                         />
+                    </div>
+
+                    {/* Pincode */}
+                    <div>
+                        <label htmlFor="pincode" className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">
+                            Pincode <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                            id="pincode"
+                            type="text"
+                            maxLength={6}
+                            value={data.pincode}
+                            onChange={(e) => setData('pincode', e.target.value)}
+                            placeholder="6 digit pincode"
+                            className={`w-full rounded-xl border ${errors.pincode ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none font-mono`}
+                        />
+                        {errors.pincode && (
+                            <p className="mt-1.5 text-[10px] font-semibold text-rose-500">{errors.pincode}</p>
+                        )}
                     </div>
 
                     {/* City */}
@@ -124,24 +155,6 @@ export default function AddressForm({ form, onSubmit, onCancel, editingAddress }
                         />
                         {errors.state && (
                             <p className="mt-1.5 text-[10px] font-semibold text-rose-500">{errors.state}</p>
-                        )}
-                    </div>
-
-                    {/* Pincode */}
-                    <div>
-                        <label htmlFor="pincode" className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">
-                            Pincode <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                            id="pincode"
-                            type="text"
-                            value={data.pincode}
-                            onChange={(e) => setData('pincode', e.target.value)}
-                            placeholder="6 digit pincode"
-                            className={`w-full rounded-xl border ${errors.pincode ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
-                        />
-                        {errors.pincode && (
-                            <p className="mt-1.5 text-[10px] font-semibold text-rose-500">{errors.pincode}</p>
                         )}
                     </div>
 

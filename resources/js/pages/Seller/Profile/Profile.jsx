@@ -13,7 +13,6 @@ import {
     FileText,
     CreditCard,
     Landmark,
-    BookOpen,
     ShieldCheck,
     Clock,
     AlertTriangle,
@@ -50,14 +49,14 @@ export default function Profile({ seller, user, bookCount = 0 }) {
     const StatusIcon = statusConfig.icon;
 
     // Info row helper
-    const InfoRow = ({ icon: Icon, label, value, mono = false }) => (
+    const InfoRow = ({ icon: Icon, label, value, mono = false, capitalize = false, uppercase = false }) => (
         <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-xl border border-slate-100/40">
             <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shadow-sm shrink-0 mt-0.5">
                 <Icon className="h-4 w-4 text-primary/80" />
             </div>
             <div className="min-w-0">
                 <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">{label}</span>
-                <span className={`text-xs font-semibold text-slate-700 break-words ${mono ? 'font-mono' : ''}`}>
+                <span className={`text-xs font-semibold text-slate-700 break-words ${mono ? 'font-mono' : ''} ${capitalize ? 'capitalize' : ''} ${uppercase ? 'uppercase' : ''}`}>
                     {value || '—'}
                 </span>
             </div>
@@ -100,10 +99,10 @@ export default function Profile({ seller, user, bookCount = 0 }) {
                             </span>
                         </div>
                         <div>
-                            <h1 className="text-xl font-extrabold text-slate-800 tracking-tight">
+                            <h1 className="text-xl font-extrabold text-slate-800 tracking-tight capitalize">
                                 {seller?.shop_name || 'My Shop'}
                             </h1>
-                            <p className="text-sm text-slate-400 font-medium mt-0.5">
+                            <p className="text-sm text-slate-400 font-medium mt-0.5 capitalize">
                                 {user?.name || 'Seller'}
                             </p>
                             <div className="mt-2">
@@ -148,7 +147,7 @@ export default function Profile({ seller, user, bookCount = 0 }) {
                     </h3>
 
                     <div className="grid grid-cols-1 gap-3">
-                        <InfoRow icon={User} label="Full Name" value={user?.name} />
+                        <InfoRow icon={User} label="Full Name" value={user?.name} capitalize />
                         <InfoRow icon={Mail} label="Email Address" value={user?.email} />
                         <InfoRow icon={Phone} label="Mobile Number" value={user?.mobile ? `+91 ${user.mobile}` : null} />
                     </div>
@@ -162,11 +161,11 @@ export default function Profile({ seller, user, bookCount = 0 }) {
                     </h3>
 
                     <div className="grid grid-cols-1 gap-3">
-                        <InfoRow icon={Building2} label="Shop Name" value={seller?.shop_name} />
-                        <InfoRow icon={MapPin} label="Full Address" value={seller?.address} />
+                        <InfoRow icon={Building2} label="Shop Name" value={seller?.shop_name} capitalize />
+                        <InfoRow icon={MapPin} label="Full Address" value={seller?.address} capitalize />
                         <div className="grid grid-cols-2 gap-3">
-                            <InfoRow icon={MapPin} label="City" value={seller?.city} />
-                            <InfoRow icon={MapPin} label="State" value={seller?.state} />
+                            <InfoRow icon={MapPin} label="City" value={seller?.city} capitalize />
+                            <InfoRow icon={MapPin} label="State" value={seller?.state} capitalize />
                         </div>
                         <InfoRow icon={Hash} label="Pincode" value={seller?.pincode} mono />
                     </div>
@@ -213,10 +212,10 @@ export default function Profile({ seller, user, bookCount = 0 }) {
 
                     {seller?.bank_name || seller?.bank_account ? (
                         <div className="grid grid-cols-1 gap-3">
-                            <InfoRow icon={Landmark} label="Bank Name" value={seller?.bank_name} />
-                            <InfoRow icon={User} label="Account Holder" value={seller?.account_holder_name} />
+                            <InfoRow icon={Landmark} label="Bank Name" value={seller?.bank_name} capitalize />
+                            <InfoRow icon={User} label="Account Holder" value={seller?.account_holder_name} capitalize />
                             <InfoRow icon={CreditCard} label="Account Number" value={seller?.bank_account} mono />
-                            <InfoRow icon={Hash} label="IFSC Code" value={seller?.ifsc_code} mono />
+                            <InfoRow icon={Hash} label="IFSC Code" value={seller?.ifsc_code} mono uppercase />
                         </div>
                     ) : (
                         <div className="flex items-center gap-3 p-4 bg-amber-50/50 rounded-xl border border-amber-200/30">
