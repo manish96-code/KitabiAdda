@@ -1,0 +1,639 @@
+import React, { useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import {
+    MapPin, CreditCard, ShoppingBag, ArrowRight, ArrowLeft,
+    Check, ShieldCheck, Truck, Package, Home, Briefcase, Globe,
+    Plus, Percent, Tag, Loader2, ChevronRight, Clock, Banknote,
+    CheckCircle2, CircleDot, MapPinned, PlusCircle
+} from 'lucide-react';
+import AppLayout from '../../layouts/AppLayout';
+import AddressForm from '../../components/AddressForm';
+import toast from 'react-hot-toast';
+
+// --- Stepper Steps Config ---
+const STEPS = [
+    { id: 1, label: 'Delivery Address', icon: MapPin },
+    { id: 2, label: 'Order Review', icon: Package },
+    { id: 3, label: 'Payment', icon: CreditCard },
+];
+
+export default function Checkout({
+    cart = [],
+    coupon = null,
+    addresses = [],
+    summary = {},
+    errors = {},
+}) {
+    const [currentStep, setCurrentStep] = useState(1);
+    const [selectedAddressId, setSelectedAddressId] = useState(
+        () => addresses.find(a => a.is_default)?.id || addresses[0]?.id || null
+    );
+    const [paymentMethod, setPaymentMethod] = useState('cod');
+    const [showAddressForm, setShowAddressForm] = useState(false);
+    const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+
+    const {
+        subtotal = 0,
+        mrpTotal = 0,
+        discount = 0,
+        couponDiscount = 0,
+        shipping = 0,
+        total = 0,
+    } = summary;
+
+    // --- Address Form (for adding new address inline) ---
+    const addressForm = useForm({
+        receiver_name: '',
+        receiver_phone: '',
+        address_line_1: '',
+        address_line_2: '',
+        city: '',
+        state: '',
+        pincode: '',
+        type: 'home',
+        is_default: false,
+    });
+
+    const handleAddressSubmit = (e) => {
+        e.preventDefault();
+        addressForm.post(route('customer.addresses.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowAddressForm(false);
+                addressForm.reset();
+                toast.success('Address added successfully!');
+            },
+        });
+    };
+
+    // --- Helpers ---
+    const formatCurrency = (value) =>
+        new Intl.NumberFormat('en-IN', {
+            style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+        }).format(value);
+
+    const getImageUrl = (img) => {
+        if (!img) return null;
+        const path = typeof img === 'string' ? img : img.image_path;
+        if (!path) return null;
+        if (path.startsWith('http')) return path;
+        if (path.startsWith('/storage/')) return path;
+        if (path.startsWith('storage/')) return `/${path}`;
+        return `/storage/${path}`;
+    };
+
+    const getAddressTypeIcon = (type) => {
+        switch (type) {
+            case 'home': return <Home className="h-4 w-4" />;
+            case 'work': return <Briefcase className="h-4 w-4" />;
+            default: return <Globe className="h-4 w-4" />;
+        }
+    };
+
+    const selectedAddress = addresses.find(a => a.id === selectedAddressId);
+
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    // --- Navigation ---
+    const canProceedFromStep1 = selectedAddressId != null;
+    const canProceedFromStep2 = true;
+    const canProceedFromStep3 = paymentMethod === 'cod';
+
+    const goNext = () => {
+        if (currentStep === 1 && !canProceedFromStep1) {
+            toast.error('Please select a delivery address');
+            return;
+        }
+        if (currentStep < 3) setCurrentStep(currentStep + 1);
+    };
+
+    const goBack = () => {
+        if (currentStep > 1) setCurrentStep(currentStep - 1);
+    };
+
+    // --- Place Order ---
+    const handlePlaceOrder = () => {
+        if (!selectedAddressId) {
+            toast.error('Please select a delivery address');
+            setCurrentStep(1);
+            return;
+        }
+
+        setIsPlacingOrder(true);
+        router.post(route('customer.checkout.placeOrder'), {
+            address_id: selectedAddressId,
+            payment_method: paymentMethod,
+            notes: '',
+        }, {
+            onSuccess: () => {
+                setIsPlacingOrder(false);
+            },
+            onError: () => {
+                setIsPlacingOrder(false);
+                toast.error('Something went wrong. Please try again.');
+            },
+        });
+    };
+
+    // ====================================================
+    //  RENDER
+    // ====================================================
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 py-8 sm:py-12">
+            <Head title="Checkout - KitabiAdda" />
+
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+
+                {/* ===== HEADER ===== */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6 mb-8 gap-4">
+                    <div className="space-y-1.5">
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white shadow-lg shadow-primary/25">
+                                <ShieldCheck className="h-5 w-5" />
+                            </div>
+                            Secure Checkout
+                        </h1>
+                        <p className="text-xs sm:text-sm text-slate-400 font-medium">
+                            Complete your purchase in just a few steps.
+                        </p>
+                    </div>
+                    <Link
+                        href={route('customer.cart.index')}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
+                    >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        Back to Cart
+                    </Link>
+                </div>
+
+                {/* ===== STEPPER ===== */}
+                <div className="mb-10">
+                    <div className="flex items-center justify-center gap-0">
+                        {STEPS.map((step, index) => {
+                            const isActive = currentStep === step.id;
+                            const isCompleted = currentStep > step.id;
+                            const Icon = step.icon;
+
+                            return (
+                                <React.Fragment key={step.id}>
+                                    <button
+                                        onClick={() => {
+                                            if (isCompleted) setCurrentStep(step.id);
+                                        }}
+                                        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition-all duration-300 cursor-pointer ${
+                                            isActive
+                                                ? 'bg-primary text-white shadow-lg shadow-primary/25 scale-105'
+                                                : isCompleted
+                                                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                                    : 'bg-slate-100 text-slate-400'
+                                        }`}
+                                    >
+                                        <div className={`h-7 w-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${
+                                            isActive
+                                                ? 'bg-white/20'
+                                                : isCompleted
+                                                    ? 'bg-emerald-200/60'
+                                                    : 'bg-slate-200/60'
+                                        }`}>
+                                            {isCompleted ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                                        </div>
+                                        <span className="text-xs font-bold hidden sm:inline">{step.label}</span>
+                                    </button>
+                                    {index < STEPS.length - 1 && (
+                                        <div className={`h-0.5 w-8 sm:w-16 mx-1 rounded-full transition-all duration-300 ${
+                                            currentStep > step.id ? 'bg-emerald-400' : 'bg-slate-200'
+                                        }`} />
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* ===== MAIN CONTENT GRID ===== */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+                    {/* LEFT COLUMN: STEP CONTENT */}
+                    <div className="lg:col-span-2">
+
+                        {/* ===== STEP 1: DELIVERY ADDRESS ===== */}
+                        {currentStep === 1 && (
+                            <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                            <MapPinned className="h-5 w-5 text-primary" />
+                                            Select Delivery Address
+                                        </h2>
+                                        <p className="text-xs text-slate-400 mt-0.5">Choose where you'd like your books delivered</p>
+                                    </div>
+                                    <button
+                                        onClick={() => setShowAddressForm(!showAddressForm)}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary/10 text-primary text-xs font-bold hover:bg-primary/15 transition-all cursor-pointer"
+                                    >
+                                        <Plus className="h-3.5 w-3.5" />
+                                        Add New
+                                    </button>
+                                </div>
+
+                                {/* Inline Add Address Form */}
+                                {showAddressForm && (
+                                    <AddressForm
+                                        form={addressForm}
+                                        onSubmit={handleAddressSubmit}
+                                        onCancel={() => setShowAddressForm(false)}
+                                        editingAddress={null}
+                                    />
+                                )}
+
+                                {/* Address Grid */}
+                                {addresses.length > 0 ? (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {addresses.map((address) => {
+                                            const isSelected = selectedAddressId === address.id;
+                                            return (
+                                                <button
+                                                    key={address.id}
+                                                    onClick={() => setSelectedAddressId(address.id)}
+                                                    className={`text-left rounded-2xl border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
+                                                        isSelected
+                                                            ? 'border-primary bg-primary/[0.03] ring-4 ring-primary/10 shadow-md'
+                                                            : 'border-slate-200/80 bg-white hover:border-slate-300 hover:shadow-sm'
+                                                    }`}
+                                                >
+                                                    {/* Selection indicator */}
+                                                    <div className={`absolute top-3.5 right-3.5 h-6 w-6 rounded-full flex items-center justify-center transition-all ${
+                                                        isSelected
+                                                            ? 'bg-primary text-white scale-100'
+                                                            : 'bg-slate-100 text-slate-300 scale-90 group-hover:scale-100'
+                                                    }`}>
+                                                        {isSelected ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
+                                                    </div>
+
+                                                    {/* Type badge */}
+                                                    <div className="flex items-center gap-2 mb-3">
+                                                        <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                                                            isSelected ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-500'
+                                                        }`}>
+                                                            {getAddressTypeIcon(address.type)}
+                                                        </div>
+                                                        <span className="capitalize text-xs font-extrabold text-slate-800">
+                                                            {address.type}
+                                                        </span>
+                                                        {address.is_default && (
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-100">
+                                                                <Check className="h-2.5 w-2.5" />
+                                                                Default
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Details */}
+                                                    <div className="space-y-1.5">
+                                                        <p className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                                            <span className="capitalize">{address.receiver_name}</span>
+                                                            <span className="h-3 w-px bg-slate-300" />
+                                                            <span className="text-slate-500 font-semibold">{address.receiver_phone}</span>
+                                                        </p>
+                                                        <p className="text-[11px] text-slate-500 font-semibold leading-relaxed pr-6">
+                                                            {address.address_line_1}
+                                                            {address.address_line_2 && `, ${address.address_line_2}`}
+                                                            <br />
+                                                            <span className="capitalize">{address.city}, {address.state}</span> — <span className="font-mono font-extrabold">{address.pincode}</span>
+                                                        </p>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    !showAddressForm && (
+                                        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-4">
+                                            <div className="h-14 w-14 mx-auto rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300">
+                                                <MapPin className="h-7 w-7" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-bold text-slate-700">No saved addresses</p>
+                                                <p className="text-xs text-slate-400 mt-1">Add a delivery address to continue</p>
+                                            </div>
+                                            <button
+                                                onClick={() => setShowAddressForm(true)}
+                                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer shadow-md shadow-primary/20"
+                                            >
+                                                <PlusCircle className="h-4 w-4" />
+                                                Add Address
+                                            </button>
+                                        </div>
+                                    )
+                                )}
+                            </div>
+                        )}
+
+                        {/* ===== STEP 2: ORDER REVIEW ===== */}
+                        {currentStep === 2 && (
+                            <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
+                                <div>
+                                    <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                        <Package className="h-5 w-5 text-primary" />
+                                        Review Your Order
+                                    </h2>
+                                    <p className="text-xs text-slate-400 mt-0.5">{totalItems} {totalItems === 1 ? 'item' : 'items'} in your order</p>
+                                </div>
+
+                                {/* Delivery Address Preview */}
+                                {selectedAddress && (
+                                    <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-4 flex items-start gap-3">
+                                        <div className="h-9 w-9 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
+                                            <Truck className="h-4.5 w-4.5" />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs font-bold text-emerald-800">Delivering to</p>
+                                            <p className="text-[11px] text-emerald-700 font-semibold leading-relaxed mt-0.5">
+                                                <span className="capitalize font-extrabold">{selectedAddress.receiver_name}</span> — {selectedAddress.address_line_1}
+                                                {selectedAddress.address_line_2 && `, ${selectedAddress.address_line_2}`},
+                                                {' '}<span className="capitalize">{selectedAddress.city}, {selectedAddress.state}</span> — {selectedAddress.pincode}
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => setCurrentStep(1)}
+                                            className="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 shrink-0 cursor-pointer"
+                                        >
+                                            Change
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Items List */}
+                                <div className="space-y-3">
+                                    {cart.map((item) => {
+                                        const resolvedImages = item.book.images?.length > 0
+                                            ? item.book.images
+                                            : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
+                                        const coverImage = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
+                                        const activeImage = getImageUrl(coverImage);
+
+                                        return (
+                                            <div key={item.book.id} className="bg-white rounded-2xl border border-slate-200/80 p-4 flex gap-4 items-center">
+                                                {/* Cover */}
+                                                <div className="h-20 w-16 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
+                                                    {activeImage ? (
+                                                        <img src={activeImage} alt={item.book.title} className="max-h-full max-w-full object-contain" />
+                                                    ) : (
+                                                        <ShoppingBag className="h-6 w-6 text-slate-300" />
+                                                    )}
+                                                </div>
+                                                {/* Info */}
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-xs font-bold text-slate-800 truncate">{item.book.title}</p>
+                                                    <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{item.book.author}</span></p>
+                                                    <div className="flex items-center gap-2 mt-1.5">
+                                                        <span className="text-sm font-extrabold text-slate-900">{formatCurrency(item.book.selling_price)}</span>
+                                                        {item.book.mrp > item.book.selling_price && (
+                                                            <span className="text-[10px] text-slate-400 line-through">{formatCurrency(item.book.mrp)}</span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                {/* Qty */}
+                                                <div className="shrink-0 text-center">
+                                                    <span className="inline-flex h-8 px-3 items-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                                                        Qty: {item.quantity}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ===== STEP 3: PAYMENT ===== */}
+                        {currentStep === 3 && (
+                            <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
+                                <div>
+                                    <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                        <CreditCard className="h-5 w-5 text-primary" />
+                                        Payment Method
+                                    </h2>
+                                    <p className="text-xs text-slate-400 mt-0.5">Select how you'd like to pay</p>
+                                </div>
+
+                                {/* Payment Options */}
+                                <div className="space-y-3">
+                                    {/* COD */}
+                                    <button
+                                        onClick={() => setPaymentMethod('cod')}
+                                        className={`w-full text-left rounded-2xl border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
+                                            paymentMethod === 'cod'
+                                                ? 'border-primary bg-primary/[0.03] ring-4 ring-primary/10 shadow-md'
+                                                : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                        }`}
+                                    >
+                                        <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${
+                                            paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
+                                        }`}>
+                                            {paymentMethod === 'cod' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${
+                                                paymentMethod === 'cod' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
+                                            }`}>
+                                                <Banknote className="h-6 w-6" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-extrabold text-slate-800">Cash on Delivery</p>
+                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">Pay when your books arrive at your doorstep</p>
+                                            </div>
+                                        </div>
+                                    </button>
+
+                                    {/* Online Payment - Coming Soon */}
+                                    <div className="w-full text-left rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-5 relative opacity-60">
+                                        <div className="absolute top-4 right-4">
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-700">
+                                                <Clock className="h-2.5 w-2.5" />
+                                                Coming Soon
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <div className="h-12 w-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                                                <CreditCard className="h-6 w-6" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-extrabold text-slate-500">Online Payment</p>
+                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">UPI, Debit/Credit Card, Net Banking</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Delivery Summary on Step 3 */}
+                                {selectedAddress && (
+                                    <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 flex items-start gap-3">
+                                        <Truck className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="text-xs font-bold text-slate-700">Delivery to <span className="capitalize">{selectedAddress.receiver_name}</span></p>
+                                            <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                                                {selectedAddress.address_line_1}, <span className="capitalize">{selectedAddress.city}</span> — {selectedAddress.pincode}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Security assurance */}
+                                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
+                                    <ShieldCheck className="h-8 w-8 text-emerald-600 shrink-0" />
+                                    <div className="space-y-0.5">
+                                        <p className="text-xs font-bold text-emerald-800">100% Safe & Secure</p>
+                                        <p className="text-[10px] text-emerald-600/80 font-semibold">Your data is protected. We guarantee a safe shopping experience.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ===== STEP NAVIGATION ===== */}
+                        <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-200/60">
+                            {currentStep > 1 ? (
+                                <button
+                                    onClick={goBack}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
+                                >
+                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                    Previous Step
+                                </button>
+                            ) : (
+                                <div />
+                            )}
+
+                            {currentStep < 3 ? (
+                                <button
+                                    onClick={goNext}
+                                    disabled={currentStep === 1 && !canProceedFromStep1}
+                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-xs font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 hover:bg-primary/95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                >
+                                    Continue
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={handlePlaceOrder}
+                                    disabled={isPlacingOrder || !canProceedFromStep3}
+                                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-primary to-indigo-600 text-white text-sm font-extrabold shadow-lg shadow-primary/30 hover:shadow-primary/40 hover:scale-[1.02] active:scale-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                >
+                                    {isPlacingOrder ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Placing Order...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle2 className="h-4.5 w-4.5" />
+                                            Place Order — {formatCurrency(total)}
+                                        </>
+                                    )}
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* ===== RIGHT COLUMN: ORDER SUMMARY (STICKY) ===== */}
+                    <div className="lg:col-span-1 space-y-5">
+                        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5 lg:sticky lg:top-6">
+                            <h3 className="font-extrabold text-slate-900 text-base tracking-tight flex items-center gap-2">
+                                <ShoppingBag className="h-4.5 w-4.5 text-primary" />
+                                Order Summary
+                            </h3>
+
+                            {/* Mini cart items preview */}
+                            <div className="space-y-2.5 max-h-40 overflow-y-auto pr-1">
+                                {cart.map((item) => (
+                                    <div key={item.book.id} className="flex items-center gap-2.5 text-xs">
+                                        <div className="h-2 w-2 rounded-full bg-primary/40 shrink-0" />
+                                        <span className="text-slate-600 font-medium truncate flex-1">{item.book.title}</span>
+                                        <span className="text-slate-400 font-semibold shrink-0">×{item.quantity}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="h-px bg-slate-100" />
+
+                            {/* Price Breakdown */}
+                            <div className="space-y-3">
+                                <div className="flex justify-between text-xs">
+                                    <span className="text-slate-400 font-medium">Price ({totalItems} {totalItems === 1 ? 'item' : 'items'})</span>
+                                    <span className="text-slate-800 font-bold">{formatCurrency(mrpTotal)}</span>
+                                </div>
+                                {discount > 0 && (
+                                    <div className="flex justify-between text-xs">
+                                        <span className="text-slate-400 font-medium">Discount</span>
+                                        <span className="text-emerald-600 font-bold">-{formatCurrency(discount)}</span>
+                                    </div>
+                                )}
+                                {couponDiscount > 0 && (
+                                    <div className="flex justify-between text-xs">
+                                        <span className="text-slate-400 font-medium flex items-center gap-1">
+                                            <Percent className="h-3 w-3 text-emerald-600" />
+                                            Coupon ({coupon?.code})
+                                        </span>
+                                        <span className="text-emerald-600 font-bold">-{formatCurrency(couponDiscount)}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between text-xs">
+                                    <span className="text-slate-400 font-medium">Shipping</span>
+                                    <span className={`font-bold ${shipping === 0 ? 'text-emerald-600' : 'text-slate-800'}`}>
+                                        {shipping === 0 ? 'FREE' : formatCurrency(shipping)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="h-px bg-slate-100" />
+
+                            {/* Total */}
+                            <div className="flex justify-between items-baseline">
+                                <span className="text-sm font-extrabold text-slate-900">Total</span>
+                                <span className="text-xl font-black text-primary tracking-tight">
+                                    {formatCurrency(total)}
+                                </span>
+                            </div>
+
+                            {/* Coupon Tag */}
+                            {coupon && (
+                                <div className="bg-emerald-50/60 border border-emerald-100 rounded-xl px-3 py-2 flex items-center gap-2">
+                                    <Tag className="h-3.5 w-3.5 text-emerald-600" />
+                                    <span className="text-[10px] font-bold text-emerald-700">
+                                        Coupon <span className="font-mono">{coupon.code}</span> applied — saving {formatCurrency(couponDiscount)}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Trust Badges */}
+                        <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 space-y-3">
+                            <div className="flex items-center gap-3">
+                                <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
+                                <p className="text-[10px] text-slate-600 font-semibold">100% Secure Payment</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Truck className="h-5 w-5 text-primary shrink-0" />
+                                <p className="text-[10px] text-slate-600 font-semibold">Fast & Reliable Delivery</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Package className="h-5 w-5 text-primary shrink-0" />
+                                <p className="text-[10px] text-slate-600 font-semibold">Quality Guaranteed Books</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Animation keyframe */}
+            <style>{`
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(8px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+            `}</style>
+        </div>
+    );
+}
+
+Checkout.layout = (page) => <AppLayout children={page} />;

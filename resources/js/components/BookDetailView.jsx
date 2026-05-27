@@ -74,17 +74,23 @@ export default function BookDetailView({ book, ...individualProps }) {
     const handleWishlistToggle = () => {
         if (!auth?.user) {
             toast.error('Please login to manage your wishlist');
-            router.get('/customer/login');
+            router.get(route('customer.login'));
             return;
         }
-        router.post(`/wishlist/${id}/toggle`, {}, {
+        router.post(route('customer.wishlist.toggle', {book: id}), {}, {
             preserveScroll: true,
         });
     };
 
     const handleAddToCart = () => {
+        if (!auth?.user) {
+            toast.error('Please login to add items to cart');
+            router.get(route('customer.login'));
+            return;
+        }
         router.post(route('customer.cart.add', {book: id}), {}, {
             preserveScroll: true,
+            preserveState: false,
         });
     };
 

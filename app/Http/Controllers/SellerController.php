@@ -7,7 +7,7 @@ use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
 use App\Models\BookImage;
-use App\Services\ImageKitService;
+// use App\Services\ImageKitService; // ImageKit disabled - using local storage
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -329,9 +329,7 @@ class SellerController extends Controller
                 return back();
             }
             elseif ($step == 4) {
-                $imageKitService = app(ImageKitService::class);
-
-                // Handle deleted images
+                // Handle deleted images (local storage)
                 if ($request->has('deleted_images') && is_array($request->input('deleted_images'))) {
                     $deletedIds = $request->input('deleted_images');
                     $imagesToDelete = BookImage::where('book_id', $book->id)
@@ -339,9 +337,8 @@ class SellerController extends Controller
                         ->get();
                         
                     foreach ($imagesToDelete as $img) {
-                        if ($img->imagekit_id) {
-                            $imageKitService->delete($img->imagekit_id);
-                        } else {
+                        // Delete from local storage
+                        if ($img->image_path && !str_starts_with($img->image_path, 'http')) {
                             Storage::disk('public')->delete($img->image_path);
                         }
                         $img->delete();
@@ -357,7 +354,7 @@ class SellerController extends Controller
                     BookImage::where('book_id', $book->id)->where('id', $coverImageId)->update(['is_cover' => true]);
                 }
 
-                // Handle new images
+                // Handle new images - save to local storage
                 if ($request->hasFile('images')) {
                     // If a new image is selected as cover, reset all existing images' cover status
                     if ($coverImageIndex !== null && $coverImageIndex >= 0) {
@@ -369,18 +366,7 @@ class SellerController extends Controller
                     
                     foreach ($request->file('images') as $key => $imageFile) {
                         $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                        $fileName = Str::slug($originalName) . '-' . time() . '.' . $imageFile->getClientOriginalExtension();
-                        
-                        $uploadResult = null;
-                        try {
-                            $uploadResult = $imageKitService->upload(
-                                $imageFile,
-                                $fileName,
-                                '/books/covers'
-                            );
-                        } catch (\Exception $e) {
-                            \Log::error('ImageKit upload exception: ' . $e->getMessage());
-                        }
+                        $fileName = Str::slug($originalName) . '-' . time() . '-' . $key . '.' . $imageFile->getClientOriginalExtension();
                         
                         $isCover = false;
                         if ($coverImageIndex !== null && $coverImageIndex >= 0) {
@@ -392,23 +378,14 @@ class SellerController extends Controller
                             }
                         }
 
-                        if ($uploadResult) {
-                            BookImage::create([
-                                'book_id' => $book->id,
-                                'image_path' => $uploadResult->url,
-                                'imagekit_id' => $uploadResult->fileId,
-                                'is_cover' => $isCover,
-                            ]);
-                        } else {
-                            // Fallback to local public disk storage
-                            $localPath = $imageFile->storeAs('books/covers', $fileName, 'public');
-                            BookImage::create([
-                                'book_id' => $book->id,
-                                'image_path' => $localPath,
-                                'imagekit_id' => null,
-                                'is_cover' => $isCover,
-                            ]);
-                        }
+                        // Save to local public disk storage
+                        $localPath = $imageFile->storeAs('books/covers', $fileName, 'public');
+                        BookImage::create([
+                            'book_id' => $book->id,
+                            'image_path' => $localPath,
+                            'imagekit_id' => null,
+                            'is_cover' => $isCover,
+                        ]);
                     }
                 }
                 

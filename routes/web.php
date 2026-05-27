@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SellerController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\CheckoutController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
@@ -88,4 +89,9 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/cart/{book}/add', [CartController::class, 'add'])->name('customer.cart.add');
     Route::post('/cart/{book}/remove', [CartController::class, 'remove'])->name('customer.cart.remove');
     Route::post('/cart/{book}/update', [CartController::class, 'update'])->name('customer.cart.update');
+
+    // Checkout routes
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('customer.checkout');
+    Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('customer.checkout.placeOrder');
+    Route::get('/order/{id}/success', [CheckoutController::class, 'orderSuccess'])->name('customer.order.success');
 });

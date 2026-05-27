@@ -35,6 +35,17 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $cartBookIds = [];
+        $cartCount = 0;
+        if ($request->user()) {
+            $cart = $request->user()->cart;
+            if ($cart) {
+                $cartItems = $cart->items()->pluck('book_id')->toArray();
+                $cartBookIds = $cartItems;
+                $cartCount = count($cartItems);
+            }
+        }
+
         return [
             ...parent::share($request),
             'appName' => config('app.name', 'KitabiAdda'),
@@ -42,8 +53,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'wishlist_book_ids' => $request->user() ? $request->user()->wishlistedBooks()->pluck('books.id')->toArray() : [],
                 'wishlist_count' => $request->user() ? $request->user()->wishlistedBooks()->count() : 0,
-                'cart_book_ids' => array_column($request->session()->get('cart', []), 'book_id'),
-                'cart_count' => count($request->session()->get('cart', [])),
+                'cart_book_ids' => $cartBookIds,
+                'cart_count' => $cartCount,
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),

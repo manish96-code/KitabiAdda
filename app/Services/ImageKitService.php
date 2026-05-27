@@ -2,6 +2,13 @@
 
 namespace App\Services;
 
+// =====================================================================
+// ImageKit Service - DISABLED
+// ImageKit is not working currently. Using local storage instead.
+// Uncomment and configure when ImageKit is ready to use again.
+// =====================================================================
+
+/*
 use ImageKit\ImageKit;
 use Illuminate\Http\UploadedFile;
 use Exception;
@@ -32,15 +39,6 @@ class ImageKitService
         }
     }
 
-    /**
-     * Upload a file to ImageKit.
-     *
-     * @param mixed $file Can be an UploadedFile, a local file path, a base64 string, or a URL.
-     * @param string $fileName The name of the file to store on ImageKit.
-     * @param string $folder The destination folder.
-     * @param array $tags Array of tags for the image.
-     * @return object|null Returns the success result object from ImageKit, or null on failure.
-     */
     public function upload($file, string $fileName, string $folder = '/', array $tags = [])
     {
         if (!$this->imageKit) {
@@ -52,17 +50,13 @@ class ImageKitService
             $fileData = null;
 
             if ($file instanceof UploadedFile) {
-                // Use file stream for UploadedFile
                 $fileData = fopen($file->getRealPath(), 'r');
             } elseif (is_string($file)) {
                 if (filter_var($file, FILTER_VALIDATE_URL)) {
-                    // It is a remote URL
                     $fileData = $file;
                 } elseif (preg_match('/^data:image\/(\w+);base64,/', $file) || base64_encode(base64_decode($file, true)) === $file) {
-                    // It is a base64 string
                     $fileData = $file;
                 } elseif (file_exists($file)) {
-                    // It is a local file path
                     $fileData = fopen($file, 'r');
                 } else {
                     throw new Exception('Invalid file parameter provided.');
@@ -96,12 +90,6 @@ class ImageKitService
         }
     }
 
-    /**
-     * Delete a file from ImageKit by its file ID.
-     *
-     * @param string $fileId The unique file ID of the image on ImageKit.
-     * @return bool Returns true on success, false on failure.
-     */
     public function delete(string $fileId): bool
     {
         if (!$this->imageKit) {
@@ -124,13 +112,6 @@ class ImageKitService
         }
     }
 
-    /**
-     * Generate a transformation URL for an image.
-     *
-     * @param string $path The path of the file on ImageKit (e.g. /folder/image.jpg).
-     * @param array $transformations Transformation options (e.g. ['height' => 300, 'width' => 300]).
-     * @return string
-     */
     public function url(string $path, array $transformations = []): string
     {
         if (!$this->imageKit) {
@@ -154,3 +135,4 @@ class ImageKitService
         }
     }
 }
+*/

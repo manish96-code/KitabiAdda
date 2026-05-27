@@ -290,7 +290,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                 </div>
 
                                 <button
-                                    onClick={() => toast.success('Proceeding to checkout workflow...')}
+                                    onClick={() => router.visit(route('customer.checkout'))}
                                     className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-primary text-white font-extrabold text-sm shadow-md hover:bg-primary/95 transition-all duration-150 cursor-pointer"
                                 >
                                     <span>Proceed to Secure Checkout</span>

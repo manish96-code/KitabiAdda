@@ -45,6 +45,12 @@ class User extends Authenticatable
         return $this->hasMany(Address::class);
     }
 
+    // get orders
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     // get wishlisted books
     public function wishlistedBooks(): BelongsToMany
     {
