@@ -45,10 +45,56 @@ class AdminController extends Controller
     {
         $customers = User::where('role', 'customer')->latest()->get();
 
-        return inertia('Admin/Customers', [
+        return inertia('Admin/Customers/Index', [
             'customers' => $customers
         ]);
     }
+
+    // view single customer profile
+    public function showCustomer($id)
+    {
+        $customer = User::where('role', 'customer')
+            ->with(['addresses', 'orders.items'])
+            ->findOrFail($id);
+
+        $totalSpent = $customer->orders->sum('total');
+
+        return inertia('Admin/Customers/Show', [
+            'customer'   => $customer,
+            'orders'     => $customer->orders->sortByDesc('created_at')->values(),
+            'totalSpent' => $totalSpent,
+        ]);
+    }
+
+    // edit customer form
+    public function editCustomer($id)
+    {
+        $customer = User::where('role', 'customer')->findOrFail($id);
+
+        return inertia('Admin/Customers/Edit', [
+            'customer' => $customer,
+        ]);
+    }
+
+    // update customer
+    public function updateCustomer(Request $request, $id)
+    {
+        $customer = User::where('role', 'customer')->findOrFail($id);
+
+        $data = $request->validate([
+            'name'   => 'required|string|min:2|max:50|regex:/^[a-zA-Z\s]+$/',
+            'email'  => 'required|email|unique:users,email,' . $customer->id,
+            'mobile' => 'nullable|numeric|regex:/^[6-9][0-9]{9}$/|unique:users,mobile,' . $customer->id,
+            'gender' => 'nullable|in:male,female,other',
+            'dob'    => 'nullable|date|before:today',
+        ]);
+
+        $customer->update($data);
+
+        return redirect()->route('admin.customers.show', $customer->id)
+            ->with('success', 'Customer profile updated successfully!');
+    }
+
 
     // books catalog
     public function books(Request $request)

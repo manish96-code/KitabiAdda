@@ -29,6 +29,9 @@ Route::middleware('guest')->group(function () {
 Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
 Route::get('/admin/customers', [AdminController::class, 'customers'])->name('admin.customers');
+Route::get('/admin/customers/{id}', [AdminController::class, 'showCustomer'])->name('admin.customers.show');
+Route::get('/admin/customers/{id}/edit', [AdminController::class, 'editCustomer'])->name('admin.customers.edit');
+Route::put('/admin/customers/{id}', [AdminController::class, 'updateCustomer'])->name('admin.customers.update');
 Route::get('/admin/books', [AdminController::class, 'books'])->name('admin.books');
 Route::get('/admin/books/{id}', [AdminController::class, 'showBook'])->name('admin.books.show');
 Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
@@ -68,7 +71,6 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 
     // Seller Orders Received
     Route::get('/seller/orders', [SellerController::class, 'orders'])->name('seller.orders.index');
-
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
 });
 

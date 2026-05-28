@@ -1,17 +1,7 @@
 import React, { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import { 
-    User, 
-    Search, 
-    Mail, 
-    Phone, 
-    Calendar, 
-    ShieldAlert, 
-    UserCheck,
-    Filter,
-    MoreVertical
-} from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Link } from '@inertiajs/react';
+import { User, Search, Mail, Phone, Calendar, Eye, Edit2 } from 'lucide-react';
 
 const Customers = ({ customers = [] }) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -41,9 +31,6 @@ const Customers = ({ customers = [] }) => {
         });
     };
 
-    const handleAction = (name, actionType) => {
-        toast.success(`Action "${actionType}" simulated on customer: ${name}`);
-    };
 
     return (
         <div className="space-y-6 animate-fade-in">
@@ -108,7 +95,6 @@ const Customers = ({ customers = [] }) => {
                                 <th className="px-6 py-4">Customer</th>
                                 <th className="px-6 py-4">Contact Info</th>
                                 <th className="px-6 py-4">Account Created</th>
-                                <th className="px-6 py-4">Role / Permissions</th>
                                 <th className="px-6 py-4 text-right">Actions</th>
                             </tr>
                         </thead>
@@ -149,26 +135,21 @@ const Customers = ({ customers = [] }) => {
                                                 <span>{formatDate(customer.created_at)}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-[9px] font-bold text-indigo-700 uppercase tracking-wider">
-                                                Customer
-                                            </span>
-                                        </td>
                                         <td className="px-6 py-4 text-right space-x-1 whitespace-nowrap">
-                                            <button
-                                                onClick={() => handleAction(customer.name, 'Send Promo Email')}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
+                                            <Link
+                                                href={route('admin.customers.show', customer.id)}
+                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
                                             >
-                                                Send Mail
-                                            </button>
-                                            <button
-                                                onClick={() => handleAction(customer.name, 'Flag Account')}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-rose-100 bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer"
-                                                title="Flag Account for activity review"
+                                                <Eye className="h-3.5 w-3.5" />
+                                                View
+                                            </Link>
+                                            <Link
+                                                href={route('admin.customers.edit', customer.id)}
+                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-indigo-100 bg-indigo-50 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-colors cursor-pointer"
                                             >
-                                                <ShieldAlert className="h-3.5 w-3.5" />
-                                                <span>Flag</span>
-                                            </button>
+                                                <Edit2 className="h-3.5 w-3.5" />
+                                                Edit
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))
