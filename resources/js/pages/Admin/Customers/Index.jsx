@@ -144,7 +144,7 @@ const Customers = ({ customers = [] }) => {
                                                 View
                                             </Link>
                                             <Link
-                                                href={route('admin.customers.edit', customer.id)}
+                                                href={route('admin.customers.show', customer.id)}
                                                 className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-indigo-100 bg-indigo-50 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-colors cursor-pointer"
                                             >
                                                 <Edit2 className="h-3.5 w-3.5" />
