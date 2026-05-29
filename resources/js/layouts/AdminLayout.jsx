@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
+import useNotifications from '../hooks/useNotifications';
 import { 
     LayoutDashboard, 
     Users, 
@@ -26,6 +27,8 @@ import toast, { Toaster } from 'react-hot-toast';
 export default function AdminLayout({ children }) {
     const { auth, appName = 'KitabiAdda' } = usePage().props;
     const user = auth?.user;
+
+    const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
     const { url = '/admin/dashboard' } = usePage();
 
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -66,20 +69,6 @@ export default function AdminLayout({ children }) {
         return item.pattern.test(url);
     };
 
-    // --- Mock notifications data ---
-    const [notifications, setNotifications] = useState([
-        { id: 1, text: 'New seller "BookHaven" requested verification.', time: '5 mins ago', read: false },
-        { id: 2, text: 'Low stock warning for "Wings of Fire" (3 copies left).', time: '1 hour ago', read: false },
-        { id: 3, text: 'Payout request initiated by "Oxford Books".', time: '3 hours ago', read: true },
-        { id: 4, text: 'Database backup completed successfully.', time: '1 day ago', read: true }
-    ]);
-
-    const unreadCount = notifications.filter(n => !n.read).length;
-
-    const markAllAsRead = () => {
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-        toast.success('All notifications marked as read');
-    };
 
     // --- Global search mock handler ---
     const handleSearchSubmit = (e) => {
@@ -92,8 +81,6 @@ export default function AdminLayout({ children }) {
 
     // --- Handle logout action ---
     const handleLogout = () => {
-        // Send a post request to the logout route depending on what role is authenticated,
-        // fallback to common logout endpoint or a direct post.
         toast.promise(
             new Promise((resolve, reject) => {
                 router.post('/seller/logout', {}, {
@@ -337,22 +324,30 @@ export default function AdminLayout({ children }) {
                                         {notifications.length > 0 ? (
                                             notifications.map((notif) => (
                                                 <div 
-                                                    key={notif.id} 
-                                                    className={`p-3.5 hover:bg-slate-50/80 transition-colors flex flex-col gap-1 ${
-                                                        !notif.read ? 'bg-indigo-50/20' : ''
+                                                    key={notif.id}
+                                                    onClick={() => !notif.read && markAsRead(notif.id)}
+                                                    className={`p-3.5 hover:bg-slate-50/80 transition-colors flex flex-col gap-1 cursor-pointer ${
+                                                        !notif.read ? 'bg-indigo-50/40 border-l-2 border-indigo-500' : ''
                                                     }`}
                                                 >
                                                     <p className="text-[11px] text-slate-700 leading-normal">
-                                                        {notif.text}
+                                                        {notif.message}
                                                     </p>
-                                                    <span className="text-[9px] text-slate-400 font-medium">
-                                                        {notif.time}
-                                                    </span>
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-[9px] text-slate-400 font-medium">
+                                                            {notif.time}
+                                                        </span>
+                                                        {!notif.read && (
+                                                            <span className="text-[8px] bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-semibold">
+                                                                NEW
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             ))
                                         ) : (
                                             <div className="p-6 text-center text-[11px] text-slate-400">
-                                                No new notifications
+                                                No notifications yet
                                             </div>
                                         )}
                                     </div>

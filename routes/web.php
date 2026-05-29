@@ -8,7 +8,15 @@ use App\Http\Controllers\SellerController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
+
+// Notification Routes (for admin + seller)
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+});
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/books/{id}', [CustomerController::class, 'showBook'])->name('customer.books.show');

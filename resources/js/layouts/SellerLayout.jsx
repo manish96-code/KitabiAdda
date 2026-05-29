@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
+import useNotifications from '../hooks/useNotifications';
 import { 
     LayoutDashboard, 
     BookOpen, 
@@ -22,6 +23,8 @@ import toast, { Toaster } from 'react-hot-toast';
 export default function SellerLayout({ children }) {
     const { auth, appName = 'KitabiAdda' } = usePage().props;
     const user = auth?.user;
+
+    const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
     const { url = '/seller/dashboard' } = usePage();
 
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -59,20 +62,7 @@ export default function SellerLayout({ children }) {
         return item.pattern.test(url);
     };
 
-    // --- Mock notifications data ---
-    const [notifications, setNotifications] = useState([
-        { id: 1, text: 'You received a new order from Ramesh Kumar for "The Alchemist"!', time: '10 mins ago', read: false },
-        { id: 2, text: 'Your payouts request for ₹4,890 has been processed successfully.', time: '2 hours ago', read: false },
-        { id: 3, text: 'Your book "Wings of Fire" is running out of stock (2 copies left).', time: '1 day ago', read: true },
-        { id: 4, text: 'Welcome to KitabiAdda Seller Hub! Start listing your books.', time: '3 days ago', read: true }
-    ]);
-
-    const unreadCount = notifications.filter(n => !n.read).length;
-
-    const markAllAsRead = () => {
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-        toast.success('All notifications marked as read');
-    };
+    // Notifications are now provided by useNotifications hook (real-time via Reverb)
 
     // --- Global search mock handler ---
     const handleSearchSubmit = (e) => {
@@ -323,22 +313,30 @@ export default function SellerLayout({ children }) {
                                         {notifications.length > 0 ? (
                                             notifications.map((notif) => (
                                                 <div 
-                                                    key={notif.id} 
-                                                    className={`p-3.5 hover:bg-slate-50/80 transition-colors flex flex-col gap-1 ${
-                                                        !notif.read ? 'bg-primary/5' : ''
+                                                    key={notif.id}
+                                                    onClick={() => !notif.read && markAsRead(notif.id)}
+                                                    className={`p-3.5 hover:bg-slate-50/80 transition-colors flex flex-col gap-1 cursor-pointer ${
+                                                        !notif.read ? 'bg-primary/5 border-l-2 border-primary' : ''
                                                     }`}
                                                 >
                                                     <p className="text-[11px] text-slate-700 leading-normal">
-                                                        {notif.text}
+                                                        {notif.message}
                                                     </p>
-                                                    <span className="text-[9px] text-slate-400 font-medium">
-                                                        {notif.time}
-                                                    </span>
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-[9px] text-slate-400 font-medium">
+                                                            {notif.time}
+                                                        </span>
+                                                        {!notif.read && (
+                                                            <span className="text-[8px] bg-emerald-100 text-emerald-600 px-1.5 py-0.5 rounded-full font-semibold">
+                                                                NEW
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             ))
                                         ) : (
                                             <div className="p-6 text-center text-[11px] text-slate-400">
-                                                No new notifications
+                                                No notifications yet
                                             </div>
                                         )}
                                     </div>

@@ -8,8 +8,11 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\User;
+use App\Notifications\NewOrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 
 class CheckoutController extends Controller
@@ -215,6 +218,17 @@ class CheckoutController extends Controller
 
             return $order;
         });
+
+        $order->load(['user', 'items.book']);
+
+        // Notify admins
+        $admins = User::where('role', 'admin')->get();
+        Notification::send($admins, new NewOrderNotification($order));
+
+        // Notify sellers whose books are in this order
+        $sellerIds = $order->items->pluck('book.seller_id')->unique()->filter();
+        $sellers = User::whereIn('id', $sellerIds)->where('role', 'seller')->get();
+        Notification::send($sellers, new NewOrderNotification($order));
 
         return redirect()->route('customer.order.success', $order->id)->with('success', 'Order placed successfully!');
     }
