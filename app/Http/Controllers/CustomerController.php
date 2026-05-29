@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\User;
 use App\Models\Address;
+use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -94,41 +95,7 @@ class CustomerController extends Controller
     {
         $user = Auth::user();
 
-        $data = $request->validate([
-            'name' => 'required|string|min:3|max:25|regex:/^[a-zA-Z\s]+$/',
-            'email' => [
-                'required',
-                'email',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'mobile' => [
-                'required',
-                'numeric',
-                'regex:/^[6-9][0-9]{9}$/',
-                Rule::unique('users', 'mobile')->ignore($user->id),
-            ],
-            'gender' => 'nullable|in:male,female,other',
-            'dob' => 'nullable|date',
-            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        ]);
-
-        $updateData = [
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'mobile' => $data['mobile'],
-            'gender' => $data['gender'] ?? null,
-            'dob' => $data['dob'] ?? null,
-        ];
-
-        if ($request->hasFile('profile_image')) {
-            if ($user->profile_image) {
-                Storage::disk('public')->delete($user->profile_image);
-            }
-            $path = $request->file('profile_image')->store('profile_images', 'public');
-            $updateData['profile_image'] = $path;
-        }
-
-        $user->update($updateData);
+        app(CustomerProfileService::class)->update($request, $user, handleImage: true);
 
         return back()->with('success', 'Profile updated successfully!');
     }

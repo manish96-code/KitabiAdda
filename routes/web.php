@@ -28,6 +28,8 @@ Route::middleware('guest')->group(function () {
 // Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
+Route::get('/admin/sellers/{id}', [AdminController::class, 'showSeller'])->name('admin.sellers.show');
+Route::post('/admin/sellers/{id}', [AdminController::class, 'updateSeller'])->name('admin.sellers.update');
 Route::get('/admin/customers', [AdminController::class, 'customers'])->name('admin.customers');
 Route::get('/admin/customers/{id}', [AdminController::class, 'showCustomer'])->name('admin.customers.show');
 Route::put('/admin/customers/{id}', [AdminController::class, 'updateCustomer'])->name('admin.customers.update');
@@ -65,7 +67,6 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 
     // Shop Profile
     Route::get('/seller/profile', [SellerController::class, 'shopProfile'])->name('seller.profile');
-    Route::get('/seller/profile/edit', [SellerController::class, 'editShopProfile'])->name('seller.profile.edit');
     Route::post('/seller/profile', [SellerController::class, 'updateShopProfile'])->name('seller.profile.update');
 
     // Seller Orders Received

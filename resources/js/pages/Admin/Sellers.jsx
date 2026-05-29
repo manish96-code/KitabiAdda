@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { 
     Users, 
@@ -197,6 +197,13 @@ const Sellers = ({ sellers = [] }) => {
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                                                    <Link
+                                                        href={route('admin.sellers.show', seller.id)}
+                                                        className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
+                                                    >
+                                                        <Eye className="h-3.5 w-3.5" />
+                                                        View
+                                                    </Link>
                                                     <button
                                                         onClick={() => toggleExpand(seller.id)}
                                                         className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"

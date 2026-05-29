@@ -7,19 +7,6 @@ import {
 import AddressCard from '@/components/AddressCard';
 import AddressForm from '@/components/AddressForm';
 
-/**
- * Shared CustomerProfile component — used by both:
- *   • Customer/Profile.jsx  (customer edits their own profile)
- *   • Admin/Customers/Show.jsx (admin edits a customer's profile)
- *
- * Props:
- *   customer            – user data object
- *   addresses           – array of saved addresses
- *   profileUpdateUrl    – resolved URL to submit profile form
- *   showProfileImage    – show profile‑image upload (default false)
- *   canManageAddresses  – enable address CRUD (default false → read‑only)
- *   addressRoutes       – { store, update(id), destroy(id), setDefault(id) }
- */
 export default function CustomerProfile({
     customer,
     addresses = [],
@@ -28,7 +15,7 @@ export default function CustomerProfile({
     canManageAddresses = false,
     addressRoutes = null,
 }) {
-    /* ── local state ── */
+    /* local state */
     const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
     const [editingAddress, setEditingAddress] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
@@ -38,7 +25,7 @@ export default function CustomerProfile({
         ? customer.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
         : 'CU';
 
-    /* ── Profile Form ── */
+    /* Profile Form */
     const profileForm = useForm({
         _method: 'put',
         name: customer.name || '',
@@ -71,7 +58,7 @@ export default function CustomerProfile({
         }
     };
 
-    /* ── Address Form ── */
+    /* Address Form */
     const addressForm = useForm({
         receiver_name: '',
         receiver_phone: '',
@@ -135,14 +122,13 @@ export default function CustomerProfile({
         });
     };
 
-    /* ────────────────────── RENDER ────────────────────── */
     return (
         <div className="space-y-8">
 
-            {/* ─── PROFILE SECTION ─── */}
+            {/* PROFILE SECTION */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-                {/* ── Left: Profile Summary Card ── */}
+                {/* Left: Profile Summary Card */}
                 <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col items-center text-center space-y-4 lg:col-span-1 h-fit">
                     {/* Avatar */}
                     <div className="relative group">
@@ -348,9 +334,9 @@ export default function CustomerProfile({
                 </div>
             </div>
 
-            {/* ─── ADDRESS SECTION ─── */}
+            {/* ADDRESS SECTION */}
             {canManageAddresses && addressRoutes ? (
-                /* ── Editable address section (Customer) ── */
+                /*  Editable address section (Customer)  */
                 <div className="border-t border-slate-200/80 pt-10 space-y-6">
                     {isAddressFormOpen ? (
                         <AddressForm
@@ -416,7 +402,7 @@ export default function CustomerProfile({
                     )}
                 </div>
             ) : addresses && addresses.length > 0 && (
-                /* ── Read‑only address display (Admin) ── */
+                /* Read‑only address display (Admin) */
                 <div className="border-t border-slate-200/80 pt-8">
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
                         <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">

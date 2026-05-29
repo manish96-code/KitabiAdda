@@ -38,7 +38,7 @@ export default function Wishlist({ wishlist = [] }) {
             <Head title="My Wishlist - KitabiAdda" />
 
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                {/* ─── PAGE TITLE & HEADER ─── */}
+                {/* Page Title & Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 mb-10 gap-4">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
@@ -58,7 +58,7 @@ export default function Wishlist({ wishlist = [] }) {
                     )}
                 </div>
 
-                {/* ─── WISHLIST GRID ─── */}
+                {/* WISHLIST GRID */}
                 {wishlist.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                         {wishlist.map((book) => {
@@ -84,7 +84,7 @@ export default function Wishlist({ wishlist = [] }) {
                         })}
                     </div>
                 ) : (
-                    /* ─── HIGH-END EMPTY STATE ─── */
+                    /* HIGH-END EMPTY STATE */
                     <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-slate-200/70 shadow-sm space-y-6 animate-scale-up max-w-2xl mx-auto">
                         <div className="h-20 w-20 rounded-3xl bg-rose-50 flex items-center justify-center text-rose-400 border border-rose-100/50 shadow-inner relative group">
                             <Heart className="h-10 w-10 fill-rose-500/10 stroke-[1.5] group-hover:scale-110 transition-transform duration-300 animate-pulse" />

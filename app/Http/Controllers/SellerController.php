@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\BookImage;
 use App\Models\OrderItem;
 // use App\Services\ImageKitService; // ImageKit disabled - using local storage
+use App\Services\SellerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -422,18 +423,6 @@ class SellerController extends Controller
         ]);
     }
 
-    //  edit shop profile form
-    public function editShopProfile()
-    {
-        $user = Auth::user();
-        $seller = $user->seller;
-
-        return inertia('Seller/Profile/EditProfile', [
-            'seller' => $seller,
-            'user' => $user,
-        ]);
-    }
-
 
     // update shop profile
     public function updateShopProfile(Request $request)
@@ -441,40 +430,7 @@ class SellerController extends Controller
         $user = Auth::user();
         $seller = $user->seller;
 
-        $data = $request->validate([
-            'name' => 'required|string|min:3|max:25|regex:/^[a-zA-Z\s]+$/',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'mobile' => 'required|numeric|regex:/^[6-9][0-9]{9}$/|unique:users,mobile,' . $user->id,
-            'shop_name' => 'required|string|min:3|max:50',
-            'address' => 'required|string|min:5|max:255',
-            'city' => 'required|string|min:2|max:100',
-            'state' => 'required|string|min:2|max:100',
-            'pincode' => 'required|string|size:6|regex:/^[1-9][0-9]{5}$/',
-            'bank_name' => 'nullable|string|max:100',
-            'account_holder_name' => 'nullable|string|max:100',
-            'bank_account' => 'nullable|string|max:20',
-            'ifsc_code' => 'nullable|string|max:11',
-        ]);
-
-        // Update user details
-        $user->update([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'mobile' => $data['mobile'],
-        ]);
-
-        // Update seller details
-        $seller->update([
-            'shop_name' => $data['shop_name'],
-            'address' => $data['address'],
-            'city' => $data['city'],
-            'state' => $data['state'],
-            'pincode' => $data['pincode'],
-            'bank_name' => $data['bank_name'],
-            'account_holder_name' => $data['account_holder_name'],
-            'bank_account' => $data['bank_account'],
-            'ifsc_code' => $data['ifsc_code'],
-        ]);
+        app(SellerProfileService::class)->update($request, $user, $seller);
 
         return redirect()->route('seller.profile')->with('success', 'Profile updated successfully!');
     }

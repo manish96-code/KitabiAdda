@@ -9,7 +9,7 @@ export default function Profile({ auth_user, addresses = [] }) {
             <Head title="My Account - KitabiAdda" />
 
             <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-                {/* ─── PAGE TITLE & WELCOME ─── */}
+                {/* Page Title & Welcome */}
                 <div className="flex flex-col gap-1 mb-8">
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                         My Account Dashboard
@@ -19,7 +19,7 @@ export default function Profile({ auth_user, addresses = [] }) {
                     </p>
                 </div>
 
-                {/* ─── Shared Profile + Address Section ─── */}
+                {/* Shared Profile + Address Section */}
                 <CustomerProfile
                     customer={auth_user}
                     addresses={addresses}

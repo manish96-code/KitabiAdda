@@ -7,6 +7,8 @@ use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
 use App\Models\Order;
+use App\Services\SellerProfileService;
+use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -40,6 +42,30 @@ class AdminController extends Controller
         ]);
     }
 
+    // view seller profile
+    public function showSeller($id)
+    {
+        $seller = Seller::with('user')->findOrFail($id);
+        $bookCount = Book::where('seller_id', $seller->user_id)->count();
+
+        return inertia('Admin/Sellers/Show', [
+            'seller' => $seller,
+            'user' => $seller->user,
+            'bookCount' => $bookCount,
+        ]);
+    }
+
+    // update seller profile (admin)
+    public function updateSeller(Request $request, $id)
+    {
+        $seller = Seller::with('user')->findOrFail($id);
+
+        app(SellerProfileService::class)->update($request, $seller->user, $seller);
+
+        return redirect()->route('admin.sellers.show', $seller->id)
+            ->with('success', 'Seller profile updated successfully!');
+    }
+
     // customer index
     public function customers()
     {
@@ -66,30 +92,12 @@ class AdminController extends Controller
         ]);
     }
 
-    // edit customer form
-    public function editCustomer($id)
-    {
-        $customer = User::where('role', 'customer')->findOrFail($id);
-
-        return inertia('Admin/Customers/Edit', [
-            'customer' => $customer,
-        ]);
-    }
-
     // update customer
     public function updateCustomer(Request $request, $id)
     {
         $customer = User::where('role', 'customer')->findOrFail($id);
 
-        $data = $request->validate([
-            'name'   => 'required|string|min:2|max:50|regex:/^[a-zA-Z\s]+$/',
-            'email'  => 'required|email|unique:users,email,' . $customer->id,
-            'mobile' => 'nullable|numeric|regex:/^[6-9][0-9]{9}$/|unique:users,mobile,' . $customer->id,
-            'gender' => 'nullable|in:male,female,other',
-            'dob'    => 'nullable|date|before:today',
-        ]);
-
-        $customer->update($data);
+        app(CustomerProfileService::class)->update($request, $customer);
 
         return redirect()->route('admin.customers.show', $customer->id)
             ->with('success', 'Customer profile updated successfully!');
