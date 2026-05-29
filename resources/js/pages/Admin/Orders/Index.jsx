@@ -61,7 +61,7 @@ export default function Index({ orders = [] }) {
             <div className="pb-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <ShoppingBag className="h-5 w-5 text-indigo-600" />
+                        <ShoppingBag className="h-5 w-5 text-primary" />
                         Orders & Sales Manager
                     </h1>
                     <p className="text-xs text-slate-400 font-medium">
@@ -82,7 +82,7 @@ export default function Index({ orders = [] }) {
                         placeholder="Search by Order ID or Customer..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-50/70 border border-slate-150 rounded-lg py-2 pr-8 pl-9 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none transition-colors"
+                        className="w-full bg-slate-50/70 border border-slate-150 rounded-lg py-2 pr-8 pl-9 text-xs text-slate-800 focus:border-primary focus:bg-white focus:outline-none transition-colors"
                     />
                     {searchTerm && (
                         <button
@@ -201,7 +201,7 @@ export default function Index({ orders = [] }) {
                                             <td className="p-3.5 pr-5 text-right">
                                                 <Link
                                                     href={route('admin.orders.show', order.id)}
-                                                    className="inline-flex h-7 px-2.5 items-center gap-1 text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 rounded-lg transition-colors cursor-pointer"
+                                                    className="inline-flex h-7 px-2.5 items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 border border-primary/20 hover:bg-primary/20 rounded-lg transition-colors cursor-pointer"
                                                 >
                                                     <Eye className="h-3.5 w-3.5" />
                                                     View Details

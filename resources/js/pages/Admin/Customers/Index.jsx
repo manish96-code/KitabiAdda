@@ -57,8 +57,8 @@ const Customers = ({ customers = [] }) => {
                     <h3 className="text-xl font-bold text-emerald-600 mt-1">{activeCount} Users</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider">Avg Transaction Value</span>
-                    <h3 className="text-xl font-bold text-indigo-600 mt-1">₹480 / order</h3>
+                    <span className="text-[10px] font-bold text-primary/70 uppercase tracking-wider">Avg Transaction Value</span>
+                    <h3 className="text-xl font-bold text-primary mt-1">₹480 / order</h3>
                 </div>
             </div>
 
@@ -67,7 +67,7 @@ const Customers = ({ customers = [] }) => {
                 {/* Status Indicator Tabs */}
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-slate-500">
-                        Total Matches: <span className="text-indigo-600">{filteredCustomers.length}</span>
+                        Total Matches: <span className="text-primary">{filteredCustomers.length}</span>
                     </span>
                 </div>
 
@@ -81,7 +81,7 @@ const Customers = ({ customers = [] }) => {
                         placeholder="Search customers by name, email, phone..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-9 text-xs text-slate-700 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-9 text-xs text-slate-700 placeholder-slate-400 focus:border-primary focus:outline-none"
                     />
                 </div>
             </div>
@@ -120,7 +120,7 @@ const Customers = ({ customers = [] }) => {
                                         <td className="px-6 py-4 space-y-1">
                                             <div className="flex items-center gap-1.5 text-slate-500">
                                                 <Mail className="h-3.5 w-3.5 text-slate-400" />
-                                                <a href={`mailto:${customer.email}`} className="hover:underline hover:text-indigo-600">
+                                                <a href={`mailto:${customer.email}`} className="hover:underline hover:text-primary">
                                                     {customer.email}
                                                 </a>
                                             </div>
@@ -138,14 +138,14 @@ const Customers = ({ customers = [] }) => {
                                         <td className="px-6 py-4 text-right space-x-1 whitespace-nowrap">
                                             <Link
                                                 href={route('admin.customers.show', customer.id)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
+                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-primary/10 hover:text-primary hover:border-primary/20 transition-colors cursor-pointer"
                                             >
                                                 <Eye className="h-3.5 w-3.5" />
                                                 View
                                             </Link>
                                             <Link
                                                 href={route('admin.customers.show', customer.id)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-indigo-100 bg-indigo-50 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-colors cursor-pointer"
+                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-primary/20 bg-primary/10 text-xs font-semibold text-primary hover:bg-primary/20 hover:text-primary transition-colors cursor-pointer"
                                             >
                                                 <Edit2 className="h-3.5 w-3.5" />
                                                 Edit

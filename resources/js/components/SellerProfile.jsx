@@ -90,7 +90,7 @@ export default function SellerProfile({
 
     /* Input class helper */
     const inputClass = (field, extra = '') =>
-        `w-full rounded-xl border ${errors[field] ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-100/10'} bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none ${extra}`;
+        `w-full rounded-xl border ${errors[field] ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/10'} bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none ${extra}`;
 
     return (
         <div className="space-y-6">
@@ -100,7 +100,7 @@ export default function SellerProfile({
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
                         {/* Avatar */}
-                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-400 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-indigo-500/15 shrink-0">
+                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
                             {seller?.shop_name ? seller.shop_name.substring(0, 2).toUpperCase() : 'SP'}
                             <span
                                 className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white"
@@ -152,8 +152,8 @@ export default function SellerProfile({
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100/70 flex items-center justify-center">
-                                <User className="h-5 w-5 text-indigo-600" />
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <User className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-base font-extrabold text-slate-800 tracking-tight">Personal Details</h3>
@@ -226,8 +226,8 @@ export default function SellerProfile({
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100/70 flex items-center justify-center">
-                                <Store className="h-5 w-5 text-indigo-600" />
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <Store className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-base font-extrabold text-slate-800 tracking-tight">Shop & Address</h3>
@@ -337,8 +337,8 @@ export default function SellerProfile({
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100/70 flex items-center justify-center">
-                                <Landmark className="h-5 w-5 text-indigo-600" />
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <Landmark className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-base font-extrabold text-slate-800 tracking-tight">Bank & Payout Details</h3>
@@ -430,8 +430,8 @@ export default function SellerProfile({
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100/70 flex items-center justify-center">
-                                <FileText className="h-5 w-5 text-indigo-600" />
+                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <FileText className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-base font-extrabold text-slate-800 tracking-tight">GST Verification</h3>
@@ -443,7 +443,7 @@ export default function SellerProfile({
                     <div className="p-6 space-y-3">
                         <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-xl border border-slate-100/40">
                             <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shadow-sm shrink-0 mt-0.5">
-                                <Hash className="h-4 w-4 text-indigo-500" />
+                                <Hash className="h-4 w-4 text-primary" />
                             </div>
                             <div className="min-w-0">
                                 <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">GST Number</span>
@@ -455,7 +455,7 @@ export default function SellerProfile({
 
                         <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-xl border border-slate-100/40">
                             <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shadow-sm shrink-0 mt-0.5">
-                                <FileText className="h-4 w-4 text-indigo-500" />
+                                <FileText className="h-4 w-4 text-primary" />
                             </div>
                             <div className="min-w-0">
                                 <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">GST Certificate</span>
@@ -464,7 +464,7 @@ export default function SellerProfile({
                                         href={`/storage/${seller.gst_photo}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-xs font-semibold text-indigo-600 hover:underline"
+                                        className="text-xs font-semibold text-primary hover:underline"
                                     >
                                         View Uploaded Document →
                                     </a>
@@ -485,7 +485,7 @@ export default function SellerProfile({
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:bg-indigo-700 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                         {processing ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

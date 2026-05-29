@@ -46,13 +46,13 @@ export default function Show({ order }) {
                 <div className="space-y-1">
                     <Link
                         href={route('admin.orders')}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
                     >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Orders List
                     </Link>
                     <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                        Order Details: <span className="font-mono text-indigo-650">#{order.order_number}</span>
+                        Order Details: <span className="font-mono text-primary">#{order.order_number}</span>
                     </h2>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -69,7 +69,7 @@ export default function Show({ order }) {
                 {/* 1. Customer Details (Who Bought) */}
                 <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <User className="h-4 w-4 text-indigo-500" />
+                        <User className="h-4 w-4 text-primary" />
                         Customer Info (Purchaser)
                     </h3>
                     <div className="text-xs space-y-2 leading-relaxed">
@@ -82,7 +82,7 @@ export default function Show({ order }) {
                 {/* 2. Shipping Address */}
                 <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <MapPin className="h-4 w-4 text-indigo-500" />
+                        <MapPin className="h-4 w-4 text-primary" />
                         Delivery Shipping Address
                     </h3>
                     <div className="text-xs space-y-1.5 leading-relaxed">
@@ -100,7 +100,7 @@ export default function Show({ order }) {
                 {/* 3. Payment Info */}
                 <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <CreditCard className="h-4 w-4 text-indigo-500" />
+                        <CreditCard className="h-4 w-4 text-primary" />
                         Payment & Invoice Logs
                     </h3>
                     <div className="text-xs space-y-2.5 leading-relaxed">
@@ -133,7 +133,7 @@ export default function Show({ order }) {
                 {/* Items and Sellers List (Left 8 grids) */}
                 <div className="lg:col-span-8 border border-slate-200 rounded-xl bg-white p-5 space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <ShoppingBag className="h-4 w-4 text-indigo-500" />
+                        <ShoppingBag className="h-4 w-4 text-primary" />
                         Books Purchased & Fulfillment Sellers
                     </h3>
 
@@ -169,7 +169,7 @@ export default function Show({ order }) {
                                             <div className="flex items-center gap-3 text-[10px] text-slate-500 pt-1">
                                                 <span>Price: <span className="text-slate-850 font-bold">{formatCurrency(item.selling_price)}</span></span>
                                                 <span>Qty: <span className="text-slate-850 font-bold">{item.quantity}</span></span>
-                                                <span>Total: <span className="text-indigo-650 font-extrabold">{formatCurrency(item.selling_price * item.quantity)}</span></span>
+                                                <span>Total: <span className="text-primary font-extrabold">{formatCurrency(item.selling_price * item.quantity)}</span></span>
                                             </div>
                                         </div>
                                     </div>
@@ -177,18 +177,18 @@ export default function Show({ order }) {
                                     {/* Seller Info column (Who Sold It & Bank Transfer details) */}
                                     <div className="w-full sm:w-64 bg-slate-50/50 border border-slate-150 p-3.5 rounded-xl text-[10px] text-slate-600 leading-normal space-y-2">
                                         <div className="flex items-center gap-1.5 text-[10px] text-slate-800 font-extrabold uppercase tracking-wider mb-1 border-b border-slate-200/50 pb-1">
-                                            <Store className="h-3.5 w-3.5 text-indigo-500" />
+                                            <Store className="h-3.5 w-3.5 text-primary" />
                                             <span>Seller Details</span>
                                         </div>
-                                        <p><span className="text-slate-450 font-bold">Shop Name:</span> <span className="font-extrabold text-slate-800 capitalize">{sellerProfile.shop_name || 'Individual Seller'}</span></p>
+                                        <p><span className="text-slate-455 font-bold">Shop Name:</span> <span className="font-extrabold text-slate-800 capitalize">{sellerProfile.shop_name || 'Individual Seller'}</span></p>
                                         <p><span className="text-slate-455 font-bold">Owner Name:</span> <span className="font-bold text-slate-800 capitalize">{sellerUser.name || 'N/A'}</span></p>
                                         <p><span className="text-slate-455 font-bold">Contact:</span> <span className="font-bold text-slate-800">{sellerUser.mobile || 'N/A'}</span></p>
                                         
                                         {/* Payout Earning Specific to this book item */}
-                                        <div className="bg-indigo-50/50 border border-indigo-100 p-2 rounded-lg text-slate-700 mt-2 space-y-1">
+                                        <div className="bg-primary/10 border border-primary/20 p-2 rounded-lg text-slate-700 mt-2 space-y-1">
                                             <div className="flex justify-between items-center">
-                                                <span className="font-bold text-indigo-650">Net Payout ({100 - parseFloat(item.admin_commission_percent)}%):</span>
-                                                <span className="font-black text-indigo-850 text-xs">{formatCurrency(item.seller_earning)}</span>
+                                                <span className="font-bold text-primary">Net Payout ({100 - parseFloat(item.admin_commission_percent)}%):</span>
+                                                <span className="font-black text-primary text-xs">{formatCurrency(item.seller_earning)}</span>
                                             </div>
                                             <p className="text-[8px] text-slate-400 font-semibold leading-none">(Commission cut: {formatCurrency(item.admin_commission_amount)})</p>
                                         </div>
@@ -218,7 +218,7 @@ export default function Show({ order }) {
                 {/* Billing Summary (Right 4 grids) */}
                 <div className="lg:col-span-4 border border-slate-200 rounded-xl bg-white p-5 space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <Info className="h-4 w-4 text-indigo-500" />
+                        <Info className="h-4 w-4 text-primary" />
                         Billing Breakdown summary
                     </h3>
 
@@ -250,7 +250,7 @@ export default function Show({ order }) {
                         
                         <div className="flex justify-between items-baseline pt-1">
                             <span className="text-sm font-extrabold text-slate-900">Grand Total</span>
-                            <span className="text-lg font-black text-indigo-650 tracking-tight">{formatCurrency(order.total)}</span>
+                            <span className="text-lg font-black text-primary tracking-tight">{formatCurrency(order.total)}</span>
                         </div>
 
                         <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-[10px]">

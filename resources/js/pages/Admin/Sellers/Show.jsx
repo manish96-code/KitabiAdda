@@ -12,7 +12,7 @@ const SellerShow = ({ seller, user, bookCount = 0 }) => {
             {/* Back link */}
             <Link
                 href={route('admin.sellers')}
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-all duration-200 group"
+                className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-primary transition-all duration-200 group"
             >
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
                 <span>Back to Sellers</span>

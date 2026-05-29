@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, usePage, router } from '@inertiajs/react';
 import {
     BookOpen,
     Search,
@@ -14,11 +14,11 @@ import {
 } from 'lucide-react';
 
 const Header = () => {
-    const { auth, appName } = usePage().props;
+    const { auth, appName, search } = usePage().props;
     const user = auth?.user;
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchQuery, setSearchQuery] = useState(search || '');
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border bg-white">
@@ -43,7 +43,7 @@ const Header = () => {
                     {/* Desktop Navigation Links */}
                     <nav className="hidden items-center gap-6 md:flex">
                         <Link
-                            href="/"
+                            href={route('home')}
                             className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
                         >
                             Home
@@ -70,7 +70,7 @@ const Header = () => {
                     </nav>
 
                     {/* Desktop Search Bar - Flat & Clean */}
-                    <div className="relative mx-4 hidden max-w-sm flex-1 lg:flex">
+                    <div className="relative mx-4 hidden max-w-sm flex-1 lg:flex items-center">
                         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                             <Search className="h-4 w-4" />
                         </div>
@@ -78,9 +78,29 @@ const Header = () => {
                             type="text"
                             placeholder="Search books, authors..."
                             value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full rounded-md border border-border bg-slate-50 py-1.5 pr-3 pl-9 text-xs text-slate-800 transition-all duration-150 focus:border-primary focus:bg-white focus:outline-none"
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                setSearchQuery(value);
+                                clearTimeout(window.__searchDebounce);
+                                window.__searchDebounce = setTimeout(() => {
+                                    router.get(route('home'), value ? { search: value } : {}, { preserveState: true });
+                                }, 300);
+                            }}
+                            className="w-full rounded-md border border-border bg-slate-50 py-1.5 pr-8 pl-9 text-xs text-slate-800 transition-all duration-150 focus:border-primary focus:bg-white focus:outline-none"
                         />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    clearTimeout(window.__searchDebounce);
+                                    router.get(route('home'), {}, { preserveState: true });
+                                }}
+                                className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-foreground cursor-pointer focus:outline-none"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        )}
                     </div>
 
                     {/* Right Side Options */}
@@ -124,37 +144,47 @@ const Header = () => {
                                         className="flex items-center gap-2 rounded-md bg-slate-50 border border-border px-3 py-1.5 text-xs font-semibold text-secondary transition-colors hover:bg-slate-100 hover:text-foreground cursor-pointer"
                                     >
                                         <User className="h-3.5 w-3.5 text-primary" />
-                                        <span>{user.name}</span>
+                                        <span className="capitalize">{user.name}</span>
                                     </button>
 
                                     {isProfileMenuOpen && (
-                                        <div className="absolute right-0 mt-2 w-48 rounded-md border border-border bg-white py-1 shadow-lg z-50">
-                                            <div className="px-4 py-2 border-b border-border">
-                                                <p className="text-xs font-bold text-foreground truncate">{user.name}</p>
-                                                <p className="text-[10px] text-secondary truncate">{user.email}</p>
+                                        <>
+                                            {/* Overlay to close profile dropdown on clicking outside */}
+                                            <div
+                                                className="fixed inset-0 z-40 cursor-default"
+                                                onClick={() => setIsProfileMenuOpen(false)}
+                                            />
+                                            <div className="absolute right-0 mt-2 w-48 rounded-md border border-border bg-white py-1 shadow-lg z-50">
+                                                <div className="px-4 py-2 border-b border-border">
+                                                    <p className="text-xs font-bold text-foreground truncate capitalize">{user.name}</p>
+                                                    <p className="text-[10px] text-secondary truncate">{user.email}</p>
+                                                </div>
+                                                <Link
+                                                    href={route('customer.profile')}
+                                                    onClick={() => setIsProfileMenuOpen(false)}
+                                                    className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
+                                                >
+                                                    My Profile
+                                                </Link>
+                                                <Link
+                                                    href={route('customer.orders')}
+                                                    onClick={() => setIsProfileMenuOpen(false)}
+                                                    className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
+                                                >
+                                                    My Orders
+                                                </Link>
+                                                <Link
+                                                    href={route('customer.logout')}
+                                                    method="post"
+                                                    as="button"
+                                                    onClick={() => setIsProfileMenuOpen(false)}
+                                                    className="w-full text-left block px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors border-t border-border flex items-center gap-1.5 cursor-pointer"
+                                                >
+                                                    <LogOut className="h-3.5 w-3.5" />
+                                                    Logout
+                                                </Link>
                                             </div>
-                                            <Link
-                                                href={route(user.role === 'seller' ? 'seller.profile' : 'customer.profile')}
-                                                className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
-                                            >
-                                                My Profile
-                                            </Link>
-                                            <Link
-                                                href="/orders"
-                                                className="block px-4 py-2 text-xs text-secondary hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
-                                            >
-                                                My Orders
-                                            </Link>
-                                            <Link
-                                                href={route(user.role === 'seller' ? 'seller.logout' : 'customer.logout')}
-                                                method="post"
-                                                as="button"
-                                                className="w-full text-left block px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors border-t border-border flex items-center gap-1.5 cursor-pointer"
-                                            >
-                                                <LogOut className="h-3.5 w-3.5" />
-                                                Logout
-                                            </Link>
-                                        </div>
+                                        </>
                                     )}
                                 </div>
                             ) : (
@@ -215,7 +245,7 @@ const Header = () => {
                     {/* Links */}
                     <nav className="flex flex-col gap-1">
                         <Link
-                            href="/"
+                            href={route('home')}
                             className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
                             onClick={() => setIsMobileMenuOpen(false)}
                         >
@@ -251,7 +281,7 @@ const Header = () => {
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-around rounded-md bg-slate-50 py-1">
                             <Link
-                                href="/wishlist"
+                                href={route('customer.wishlist.index')}
                                 className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-rose-600 cursor-pointer"
                                 onClick={() => setIsMobileMenuOpen(false)}
                             >
@@ -269,7 +299,7 @@ const Header = () => {
                             </Link>
 
                             <Link
-                                href="/cart"
+                                href={route('customer.cart.index')}
                                 className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-primary cursor-pointer"
                                 onClick={() => setIsMobileMenuOpen(false)}
                             >
@@ -289,26 +319,26 @@ const Header = () => {
                             {user ? (
                                 <div className="space-y-2">
                                     <div className="rounded-md bg-slate-50 border border-border px-3 py-2">
-                                        <p className="text-xs font-bold text-foreground truncate">{user.name}</p>
+                                        <p className="text-xs font-bold text-foreground truncate capitalize">{user.name}</p>
                                         <p className="text-[10px] text-secondary truncate">{user.email}</p>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <Link
-                                            href={route(user.role === 'seller' ? 'seller.profile' : 'customer.profile')}
+                                            href={route('customer.profile')}
                                             className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"
                                             onClick={() => setIsMobileMenuOpen(false)}
                                         >
                                             My Profile
                                         </Link>
                                         <Link
-                                            href="/orders"
+                                            href={route('customer.orders')}
                                             className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"
                                             onClick={() => setIsMobileMenuOpen(false)}
                                         >
                                             My Orders
                                         </Link>
                                         <Link
-                                            href={route(user.role === 'seller' ? 'seller.logout' : 'customer.logout')}
+                                            href={route('customer.logout')}
                                             method="post"
                                             as="button"
                                             className="w-full flex items-center justify-center gap-1.5 rounded-md bg-red-50 border border-red-200 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 cursor-pointer"

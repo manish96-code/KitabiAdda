@@ -41,7 +41,7 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
                 <div className="space-y-1">
                     <Link
                         href={route('admin.customers')}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
                     >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Customers
@@ -57,8 +57,8 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
                     <h3 className="text-2xl font-black text-slate-800 mt-1">{orders.length}</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Total Spent</span>
-                    <h3 className="text-2xl font-black text-indigo-700 mt-1">{formatCurrency(totalSpent)}</h3>
+                    <span className="text-[10px] font-bold text-primary/70 uppercase tracking-wider">Total Spent</span>
+                    <h3 className="text-2xl font-black text-primary mt-1">{formatCurrency(totalSpent)}</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
                     <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Member Since</span>
@@ -76,7 +76,7 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
             {/* ── Order History ── */}
             <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                 <div className="p-5 border-b border-slate-100 flex items-center gap-2">
-                    <ShoppingBag className="h-4 w-4 text-indigo-500" />
+                    <ShoppingBag className="h-4 w-4 text-primary" />
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Order History</h3>
                 </div>
                 {orders.length > 0 ? (
@@ -104,7 +104,7 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
                                         <td className="px-5 py-3 font-bold text-slate-700">
                                             {order.items?.length ?? 0} {order.items?.length === 1 ? 'book' : 'books'}
                                         </td>
-                                        <td className="px-5 py-3 font-bold text-indigo-700">
+                                        <td className="px-5 py-3 font-bold text-primary">
                                             {formatCurrency(order.total)}
                                         </td>
                                         <td className="px-5 py-3 text-center">
@@ -115,7 +115,7 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
                                         <td className="px-5 py-3 text-right">
                                             <Link
                                                 href={route('admin.orders.show', order.id)}
-                                                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+                                                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors"
                                             >
                                                 <Package className="h-3 w-3" />
                                                 View

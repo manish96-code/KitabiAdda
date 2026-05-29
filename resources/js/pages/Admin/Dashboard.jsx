@@ -56,7 +56,7 @@ const Dashboard = ({ dbStats }) => {
             change: '+14% from last month',
             isPositive: true,
             icon: BookOpen,
-            colorClass: 'bg-indigo-50 text-indigo-600 ring-indigo-500/10',
+            colorClass: 'bg-primary/10 text-primary ring-primary/10',
         },
         {
             name: 'Verified Sellers',
@@ -118,7 +118,7 @@ const Dashboard = ({ dbStats }) => {
                     </button>
                     <button 
                         onClick={() => toast.success('Analytics filters refreshed')}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-opacity-95 transition-all cursor-pointer"
                     >
                         <Filter className="h-3.5 w-3.5" />
                         Quick Filter
@@ -196,7 +196,7 @@ const Dashboard = ({ dbStats }) => {
                                 }}
                                 className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition-all ${
                                     timeframe === t 
-                                        ? 'bg-white text-indigo-600 shadow-xs' 
+                                        ? 'bg-white text-primary shadow-xs' 
                                         : 'text-slate-500 hover:text-slate-800'
                                 }`}
                             >
@@ -212,8 +212,8 @@ const Dashboard = ({ dbStats }) => {
                         <svg className="h-full w-full" viewBox="0 0 500 150" preserveAspectRatio="none">
                             <defs>
                                 <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.2" />
-                                    <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
+                                    <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.2" />
+                                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
                                 </linearGradient>
                             </defs>
                             
@@ -221,7 +221,7 @@ const Dashboard = ({ dbStats }) => {
                             <line x1="0" y1="37.5" x2="500" y2="37.5" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
                             <line x1="0" y1="75" x2="500" y2="75" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
                             <line x1="0" y1="112.5" x2="500" y2="112.5" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
-
+ 
                             {/* Chart Area Fill */}
                             <path 
                                 d="M 0 130 C 50 110, 100 80, 150 90 C 200 100, 250 50, 300 40 C 350 30, 400 70, 500 20 L 500 150 L 0 150 Z" 
@@ -232,20 +232,19 @@ const Dashboard = ({ dbStats }) => {
                             <path 
                                 d="M 0 130 C 50 110, 100 80, 150 90 C 200 100, 250 50, 300 40 C 350 30, 400 70, 500 20" 
                                 fill="none" 
-                                stroke="#4f46e5" 
+                                stroke="var(--color-primary)" 
                                 strokeWidth="2.5" 
                                 strokeLinecap="round" 
                             />
-
+ 
                             {/* Interactive glowing dots */}
-                            <circle cx="150" cy="90" r="4.5" fill="#4f46e5" stroke="#ffffff" strokeWidth="2" className="animate-pulse" />
-                            <circle cx="300" cy="40" r="4.5" fill="#4f46e5" stroke="#ffffff" strokeWidth="2" className="animate-pulse" />
-                            <circle cx="500" cy="20" r="5" fill="#4f46e5" stroke="#ffffff" strokeWidth="2" />
+                            <circle cx="150" cy="90" r="4.5" fill="var(--color-primary)" stroke="#ffffff" strokeWidth="2" className="animate-pulse" />
+                            <circle cx="300" cy="40" r="4.5" fill="var(--color-primary)" stroke="#ffffff" strokeWidth="2" className="animate-pulse" />
+                            <circle cx="500" cy="20" r="5" fill="var(--color-primary)" stroke="#ffffff" strokeWidth="2" />
                         </svg>
                         
-                        {/* Overlay custom tags */}
-                        <div className="absolute top-2 left-[58%] rounded border border-indigo-100 bg-white/95 px-2 py-1 shadow-md text-[9px] font-bold text-slate-700 pointer-events-none hidden sm:block">
-                            <span className="text-indigo-600">Peak:</span> ₹1.8L gross sales value
+                        <div className="absolute top-2 left-[58%] rounded border border-primary/20 bg-white/95 px-2 py-1 shadow-md text-[9px] font-bold text-slate-700 pointer-events-none hidden sm:block">
+                            <span className="text-primary">Peak:</span> ₹1.8L gross sales value
                         </div>
                     </div>
 
@@ -275,7 +274,7 @@ const Dashboard = ({ dbStats }) => {
                                     Pending business audits from independent book retailers.
                                 </p>
                             </div>
-                            <span className="rounded bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-600 uppercase">
+                            <span className="rounded bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary uppercase">
                                 Audit Queue
                             </span>
                         </div>
@@ -351,7 +350,7 @@ const Dashboard = ({ dbStats }) => {
                     <div className="border-t border-slate-100 px-5 py-3.5 flex justify-end">
                         <button 
                             onClick={() => toast.info('Redirecting to full seller management...')}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:opacity-85 transition-colors"
                         >
                             Manage All Sellers
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -377,7 +376,7 @@ const Dashboard = ({ dbStats }) => {
                                 <div key={act.id} className="flex gap-3 text-xs leading-normal">
                                     {/* Timeline accent circle */}
                                     <div className="relative flex flex-col items-center">
-                                        <div className="h-2 w-2 rounded-full bg-indigo-500 ring-4 ring-indigo-100 mt-1.5" />
+                                        <div className="h-2 w-2 rounded-full bg-primary ring-4 ring-primary/10 mt-1.5" />
                                         <div className="h-full w-px bg-slate-150 absolute top-4 bottom-0" />
                                     </div>
                                     <div className="flex-1">

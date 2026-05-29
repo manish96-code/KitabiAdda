@@ -1,73 +1,132 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { BookOpenCheck, Flame, ArrowRight } from 'lucide-react';
+import { BookOpenCheck, Flame, ArrowRight, ChevronDown } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
 
-const Home = ({ books = [] }) => {
+const Home = ({ books = [], categories = [], search = '' }) => {
     const { appName } = usePage().props;
+    const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    // Filter books locally by selected category
+    const filteredBooks = selectedCategoryId
+        ? books.filter(book => book.category?.id === selectedCategoryId)
+        : books;
 
     return (
-        <div className="min-h-screen bg-slate-50/50 pb-16">
+        <div className="min-h-screen bg-background pb-16">
             <Head title="Welcome to Bookstore Hub - KitabiAdda" />
 
-            {/* ─── HERO SHOWCASE ─── */}
-            <main className="mx-auto flex max-w-5xl flex-col items-center justify-center px-4 pt-16 pb-12 text-center">
-                <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-primary/10 bg-primary/5 px-4 py-1.5 text-xs font-bold text-primary shadow-xs">
+            {/* ─── HERO SECTION ─── */}
+            <section className="mx-auto max-w-5xl flex flex-col items-center justify-center px-4 pt-14 pb-10 text-center">
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/5 border border-primary/10 px-4 py-1.5 text-xs font-bold text-primary">
                     <BookOpenCheck className="h-4 w-4" />
                     Welcome to the Bookstore Hub
                 </div>
-                
-                <h1 className="text-4xl leading-tight font-extrabold tracking-tight text-slate-800 sm:text-6xl max-w-3xl">
+
+                <h1
+                    className="text-4xl leading-tight font-extrabold tracking-tight text-foreground sm:text-6xl max-w-3xl"
+                    style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
+                >
                     Find your next favorite story at{' '}
-                    <span className="text-primary bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+                    <span className="text-primary">
                         {appName === 'KitabiAdda' ? (
                             <>
-                                Kitabi<span className="font-extrabold text-slate-700">Adda</span>
+                                Kitabi<span className="text-foreground">Adda</span>
                             </>
                         ) : appName}
                     </span>
                 </h1>
-                
-                <p className="mt-6 max-w-2xl text-sm sm:text-base leading-relaxed font-semibold text-slate-400">
+
+                <p className="mt-6 max-w-2xl text-sm sm:text-base leading-relaxed font-medium text-secondary">
                     Explore thousands of handpicked titles, bestsellers, and
                     timeless classics. Connect with fellow bibliophiles in our
                     growing community.
                 </p>
-                
+
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                    <button className="rounded-xl bg-primary px-6 py-3 text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
+                    <button className="bg-primary px-7 py-3 text-xs font-bold text-white hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
                         Browse Books
                     </button>
-                    <button className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">
+                    <button className="border border-border bg-white px-7 py-3 text-xs font-bold text-secondary hover:text-foreground hover:bg-slate-50 transition-all">
                         Our Story
                     </button>
                 </div>
-            </main>
+            </section>
 
-            {/* ─── FEATURED BOOKS SECTION ─── */}
-            <section className="max-w-6xl mx-auto px-4 mt-8">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-5 mb-8">
+            {/* FEATURED BOOKS SECTION */}
+            <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 mt-4">
+                <div className="flex items-center justify-between border-b border-border pb-5 mb-8">
                     <div className="space-y-1">
-                        <h2 className="text-xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+                        <h2
+                            className="text-xl font-extrabold text-foreground tracking-tight flex items-center gap-2"
+                            style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
+                        >
                             <Flame className="h-5 w-5 text-rose-500 fill-rose-500/20" />
                             Recently Added Books
                         </h2>
-                        <p className="text-xs text-slate-400 font-medium">Explore the latest hand-picked additions to our storefront.</p>
+                        <p className="text-xs text-secondary font-medium">
+                            Explore the latest hand-picked additions to our storefront.
+                        </p>
                     </div>
-                    
-                    <Link
-                        href="#"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline group"
-                    >
-                        <span>View All Books</span>
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
+
+                    <div className="relative">
+                        <button
+                            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                            className="flex items-center gap-1.5 cursor-pointer group text-sm font-semibold text-secondary hover:text-primary transition-colors focus:outline-none"
+                        >
+                            <span>
+                                {selectedCategoryId
+                                    ? categories.find(c => c.id === selectedCategoryId)?.name
+                                    : 'Browse by Category'}
+                            </span>
+                            <ChevronDown className="h-4 w-4 text-secondary/60 group-hover:translate-y-0.5 transition-transform" />
+                        </button>
+
+                        {isDropdownOpen && (
+                            <>
+                                {/* Overlay to close dropdown when clicking outside */}
+                                <div
+                                    className="fixed inset-0 z-40 cursor-default"
+                                    onClick={() => setIsDropdownOpen(false)}
+                                />
+                                <div className="absolute right-0 mt-2 w-48 bg-white border border-border rounded-lg shadow-md py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-100">
+                                    <button
+                                        onClick={() => {
+                                            setSelectedCategoryId(null);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className={`w-full text-left px-4 py-2 text-xs font-semibold transition-colors hover:bg-slate-50 cursor-pointer ${
+                                            !selectedCategoryId ? 'text-primary' : 'text-slate-600'
+                                        }`}
+                                    >
+                                        All Categories
+                                    </button>
+                                    <div className="h-px bg-border my-1" />
+                                    {categories.map(category => (
+                                        <button
+                                            key={category.id}
+                                            onClick={() => {
+                                                setSelectedCategoryId(category.id);
+                                                setIsDropdownOpen(false);
+                                            }}
+                                            className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors hover:bg-slate-50 cursor-pointer ${
+                                                selectedCategoryId === category.id ? 'text-primary font-semibold' : 'text-slate-600'
+                                            }`}
+                                        >
+                                            {category.name}
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </div>
                 </div>
 
-                {books.length > 0 ? (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                        {books.map((book) => {
+                {filteredBooks.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+                        {filteredBooks.map((book) => {
                             const coverImage = book.images?.find(img => img.is_cover) || book.images?.[0];
                             return (
                                 <BookCard
@@ -85,13 +144,22 @@ const Home = ({ books = [] }) => {
                         })}
                     </div>
                 ) : (
-                    <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center shadow-xs">
-                        <BookOpenCheck className="h-16 w-16 text-slate-200 mx-auto mb-4 stroke-[1.5]" />
-                        <h3 className="text-base font-bold text-slate-700">No books listed yet</h3>
-                        <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Check back later or register as a seller to list your own bookstore collection!</p>
+                    <div className="bg-white border border-border rounded-xl p-12 text-center">
+                        <BookOpenCheck className="h-16 w-16 text-secondary/20 mx-auto mb-4 stroke-[1.5]" />
+                        <h3
+                            className="text-lg font-bold text-foreground"
+                            style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
+                        >
+                            No books listed yet
+                        </h3>
+                        <p className="text-xs text-secondary mt-2 max-w-xs mx-auto">
+                            Check back later or register as a seller to list your own bookstore collection!
+                        </p>
                     </div>
                 )}
+
             </section>
+
         </div>
     );
 };

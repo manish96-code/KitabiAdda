@@ -50,13 +50,13 @@ export default function Show({ orderItem }) {
                 <div className="space-y-1">
                     <Link
                         href={route('seller.orders.index')}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-650 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
                     >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Received Orders
                     </Link>
                     <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                        Order Details: <span className="font-mono text-indigo-650">#{order.order_number}</span>
+                        Order Details: <span className="font-mono text-primary">#{order.order_number}</span>
                     </h2>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -73,7 +73,7 @@ export default function Show({ orderItem }) {
                 {/* 1. Customer Details */}
                 <div className="border border-slate-150 rounded-xl p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <User className="h-4 w-4 text-indigo-500" />
+                        <User className="h-4 w-4 text-primary" />
                         Buyer Information
                     </h3>
                     <div className="text-xs space-y-2 leading-relaxed">
@@ -86,7 +86,7 @@ export default function Show({ orderItem }) {
                 {/* 2. Shipping Address */}
                 <div className="border border-slate-150 rounded-xl p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <MapPin className="h-4 w-4 text-indigo-500" />
+                        <MapPin className="h-4 w-4 text-primary" />
                         Shipping Address
                     </h3>
                     <div className="text-xs space-y-1.5 leading-relaxed">
@@ -104,7 +104,7 @@ export default function Show({ orderItem }) {
                 {/* 3. Payment details */}
                 <div className="border border-slate-150 rounded-xl p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <CreditCard className="h-4 w-4 text-indigo-500" />
+                        <CreditCard className="h-4 w-4 text-primary" />
                         Payment Records
                     </h3>
                     <div className="text-xs space-y-2.5 leading-relaxed">
@@ -137,7 +137,7 @@ export default function Show({ orderItem }) {
                 {/* Book Details (Left 8 grids) */}
                 <div className="lg:col-span-8 border border-slate-150 rounded-xl bg-white p-5 space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <BookOpen className="h-4 w-4 text-indigo-500" />
+                        <BookOpen className="h-4 w-4 text-primary" />
                         Book Details
                     </h3>
 
@@ -151,8 +151,8 @@ export default function Show({ orderItem }) {
                         </div>
                         
                         <div className="min-w-0 flex-1 space-y-2">
-                            <div>
-                                <span className="inline-flex bg-slate-100 text-slate-650 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider mb-1">
+                             <div>
+                                <span className="inline-flex bg-slate-100 text-secondary px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider mb-1">
                                     {details.category_name || 'Book'}
                                 </span>
                                 <h4 className="text-base font-extrabold text-slate-800 leading-tight">{orderItem.title}</h4>
@@ -215,17 +215,17 @@ export default function Show({ orderItem }) {
                 {/* Earnings & Invoice Summary (Right 4 grids) */}
                 <div className="lg:col-span-4 border border-slate-150 rounded-xl bg-white p-5 space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <Info className="h-4 w-4 text-indigo-500" />
+                        <Info className="h-4 w-4 text-primary" />
                         Earning Invoice Breakdown
                     </h3>
 
                     <div className="text-xs space-y-3 leading-relaxed">
                         <div className="flex justify-between">
-                            <span className="text-slate-450 font-medium">Subtotal</span>
+                            <span className="text-slate-455 font-medium">Subtotal</span>
                             <span className="text-slate-800 font-bold">{formatCurrency(subtotal)}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className="text-slate-450 font-medium">Admin Commission ({parseFloat(orderItem.admin_commission_percent)}%)</span>
+                            <span className="text-slate-455 font-medium">Admin Commission ({parseFloat(orderItem.admin_commission_percent)}%)</span>
                             <span className="text-rose-600 font-semibold">-{formatCurrency(commission)}</span>
                         </div>
                         
@@ -233,7 +233,7 @@ export default function Show({ orderItem }) {
                         
                         <div className="flex justify-between items-baseline pt-1">
                             <span className="text-sm font-extrabold text-slate-900">Net Earning ({100 - parseFloat(orderItem.admin_commission_percent)}%)</span>
-                            <span className="text-lg font-black text-indigo-650 tracking-tight">{formatCurrency(totalEarnings)}</span>
+                            <span className="text-lg font-black text-primary tracking-tight">{formatCurrency(totalEarnings)}</span>
                         </div>
                     </div>
                 </div>

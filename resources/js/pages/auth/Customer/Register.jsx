@@ -38,7 +38,7 @@ export default function Register() {
                         <span className="text-xl font-bold tracking-tight text-white">
                             {appName === 'KitabiAdda' ? (
                                 <>
-                                    Kitabi<span className="font-semibold text-indigo-400">Adda</span>
+                                    Kitabi<span className="font-semibold text-primary">Adda</span>
                                 </>
                             ) : appName}
                         </span>
@@ -46,7 +46,7 @@ export default function Register() {
 
                     {/* Middle: Clean Minimalist Heading */}
                     <div className="relative z-10 space-y-4 my-auto max-w-lg">
-                        <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">
+                        <p className="text-xs font-bold uppercase tracking-widest text-primary">
                             Join Our Reading Community
                         </p>
                         <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight text-white tracking-tight">

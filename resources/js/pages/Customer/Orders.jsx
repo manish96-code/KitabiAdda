@@ -27,7 +27,7 @@ export default function Orders({ orders = [] }) {
             case 'confirmed':
                 return 'bg-blue-50 text-blue-600 border border-blue-100';
             case 'processing':
-                return 'bg-indigo-50 text-indigo-600 border border-indigo-100';
+                return 'bg-primary/10 text-primary border border-primary/20';
             case 'shipped':
                 return 'bg-purple-50 text-purple-600 border border-purple-100';
             case 'delivered':

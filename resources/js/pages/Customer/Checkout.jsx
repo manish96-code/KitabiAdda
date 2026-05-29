@@ -11,7 +11,7 @@ import AddressForm from '../../components/AddressForm';
 import toast from 'react-hot-toast';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 
-// --- Stepper Steps Config ---
+// Stepper Steps Config
 const STEPS = [
     { id: 1, label: 'Delivery Address', icon: MapPin },
     { id: 2, label: 'Order Review', icon: Package },
@@ -42,7 +42,7 @@ export default function Checkout({
         total = 0,
     } = summary;
 
-    // --- Address Form (for adding new address inline) ---
+    // Address Form (for adding new address inline)
     const addressForm = useForm({
         receiver_name: '',
         receiver_phone: '',
@@ -81,7 +81,7 @@ export default function Checkout({
 
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-    // --- Navigation ---
+    // Navigation
     const canProceedFromStep1 = selectedAddressId != null;
     const canProceedFromStep2 = true;
     const canProceedFromStep3 = paymentMethod === 'cod';
@@ -98,7 +98,7 @@ export default function Checkout({
         if (currentStep > 1) setCurrentStep(currentStep - 1);
     };
 
-    // --- Place Order ---
+    // Place Order
     const handlePlaceOrder = () => {
         if (!selectedAddressId) {
             toast.error('Please select a delivery address');
@@ -122,16 +122,13 @@ export default function Checkout({
         });
     };
 
-    // ====================================================
-    //  RENDER
-    // ====================================================
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 py-8 sm:py-12">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-primary/5 py-8 sm:py-12">
             <Head title="Checkout - KitabiAdda" />
 
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
-                {/* ===== HEADER ===== */}
+                {/* HEADER */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6 mb-8 gap-4">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
@@ -153,7 +150,7 @@ export default function Checkout({
                     </Link>
                 </div>
 
-                {/* ===== STEPPER ===== */}
+                {/* STEPPER */}
                 <div className="mb-10">
                     <div className="flex items-center justify-center gap-0">
                         {STEPS.map((step, index) => {
@@ -504,7 +501,7 @@ export default function Checkout({
                                 <button
                                     onClick={handlePlaceOrder}
                                     disabled={isPlacingOrder || !canProceedFromStep3}
-                                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-primary to-indigo-600 text-white text-sm font-extrabold shadow-lg shadow-primary/30 hover:shadow-primary/40 hover:scale-[1.02] active:scale-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-white text-sm font-extrabold shadow-lg shadow-primary/30 hover:shadow-primary/40 hover:scale-[1.02] active:scale-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     {isPlacingOrder ? (
                                         <>

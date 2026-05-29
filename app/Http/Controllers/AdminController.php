@@ -11,9 +11,45 @@ use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
+    // admin login form
+    public function login()
+    {
+        return inertia('auth/Admin/Login');
+    }
+
+    // handle admin login
+    public function loginSave(Request $request)
+    {
+        $data = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|min:6',
+        ]);
+
+        if (Auth::attempt($data)) {
+            $user = Auth::user();
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard')->with('success', 'Welcome to Admin Dashboard!');
+            }
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->back()->with('error', 'Only Admins can sign in here.');
+        }
+        return redirect()->back()->with('error', 'Invalid credentials');
+    }
+
+    // handle admin logout
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('admin.login')->with('success', 'Logged out successfully.');
+    }
     // dashboard
     public function dashboard()
     {
@@ -37,7 +73,7 @@ class AdminController extends Controller
     {
         $sellers = Seller::with('user')->latest()->get();
 
-        return inertia('Admin/Sellers', [
+        return inertia('Admin/Sellers/Index', [
             'sellers' => $sellers
         ]);
     }

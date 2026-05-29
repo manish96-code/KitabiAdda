@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
-import { BookOpen, ArrowRight, Heart } from 'lucide-react';
+import { BookOpen, Heart } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
 import toast from 'react-hot-toast';
 
@@ -33,7 +33,6 @@ export default function BookCard({ book, ...individualProps }) {
 
     const { auth } = usePage().props;
     const isWishlisted = auth?.wishlist_book_ids?.includes(id) || false;
-    const [isHovered, setIsHovered] = useState(false);
 
     const handleWishlistToggle = (e) => {
         e.preventDefault();
@@ -53,32 +52,30 @@ export default function BookCard({ book, ...individualProps }) {
             style: 'currency', currency: 'INR', maximumFractionDigits: 0,
         }).format(value);
 
-
-
     return (
         <Link
             href={`/books/${id}`}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className="group relative flex flex-col bg-white rounded-2xl overflow-hidden ring-1 ring-slate-200 hover:ring-primary/45 hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 hover:-translate-y-1"
+            className="group relative flex flex-col bg-white rounded-xl border border-border hover:border-primary/50 overflow-hidden shadow-xs hover:shadow-sm transition-all duration-300 hover:-translate-y-1"
         >
-            {/* Image */}
-            <div className="relative aspect-[3/4] bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
-                {activeImage ? (
-                    <img
-                        src={activeImage}
-                        alt={title}
-                        className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-110"
+            {/* ── Cover Image Area ── */}
+            <div className="relative aspect-[4/5] bg-slate-50 flex items-center justify-center p-6 overflow-hidden">
+                {/* Wishlist Button */}
+                <button
+                    onClick={handleWishlistToggle}
+                    className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-white/90 backdrop-blur-xs shadow-xs hover:bg-white transition-all duration-200 cursor-pointer"
+                    aria-label={isWishlisted ? 'In wishlist' : 'Add to wishlist'}
+                >
+                    <Heart
+                        className={`h-4.5 w-4.5 transition-colors ${
+                            isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-600 hover:text-rose-500'
+                        }`}
+                        stroke="currentColor"
+                        strokeWidth={2}
                     />
-                ) : (
-                    <div className="h-full w-full flex flex-col items-center justify-center text-slate-300">
-                        <BookOpen className="h-10 w-10 mb-2" />
-                        <span className="text-xs">No Cover</span>
-                    </div>
-                )}
+                </button>
 
-                {/* Badges */}
-                <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+                {/* Discount Badge */}
+                <div className="absolute top-4 left-4 z-10">
                     <DiscountBadge
                         mrp={mrp}
                         sellingPrice={selling_price}
@@ -86,45 +83,49 @@ export default function BookCard({ book, ...individualProps }) {
                     />
                 </div>
 
-                {/* Wishlist */}
-                <button
-                    onClick={handleWishlistToggle}
-                    className={`absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm transition-all ${
-                        isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
-                    }`}
-                >
-                    <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
-                </button>
+                {/* Book Cover */}
+                {activeImage ? (
+                    <img
+                        src={activeImage}
+                        alt={title}
+                        className="h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    />
+                ) : (
+                    <div className="h-full w-full flex flex-col items-center justify-center text-slate-300">
+                        <BookOpen className="h-10 w-10 mb-2 stroke-[1.5]" />
+                        <span className="text-xs">No Cover</span>
+                    </div>
+                )}
             </div>
 
-            {/* Info */}
-            <div className="flex flex-col flex-1 p-4 gap-3">
-                <div className="flex-1">
-                    {categoryName && (
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-primary mb-1">
-                            {categoryName}
-                        </p>
-                    )}
-                    <h3 className="text-sm font-semibold text-slate-900 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                        {title}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-1">by {author}</p>
-                </div>
+            {/* ── Book Info ── */}
+            <div className="p-4 flex flex-col flex-grow">
+                {categoryName && (
+                    <span className="text-[9px] tracking-[0.12em] font-bold text-secondary/70 mb-1 uppercase">
+                        {categoryName}
+                    </span>
+                )}
 
-                <div className="flex items-end justify-between pt-2 border-t border-slate-100">
-                    <div>
-                        <p className="text-base font-bold text-slate-900">
-                            {formatCurrency(selling_price)}
-                        </p>
-                        {mrp > selling_price && (
-                            <p className="text-xs text-slate-400 line-through">
-                                {formatCurrency(mrp)}
-                            </p>
-                        )}
-                    </div>
-                    <div className="h-9 w-9 rounded-full bg-slate-900 text-white flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all">
-                        <ArrowRight className="h-4 w-4" />
-                    </div>
+                <h3
+                    className="text-sm font-semibold text-foreground mb-0.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors"
+                    style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
+                >
+                    {title}
+                </h3>
+
+                <p className="text-[11px] text-secondary mt-0.5 mb-3 italic">
+                    by {author}
+                </p>
+
+                <div className="mt-auto flex items-baseline gap-1.5">
+                    <span className="text-sm font-bold text-foreground">
+                        {formatCurrency(selling_price)}
+                    </span>
+                    {mrp > selling_price && (
+                        <span className="text-[11px] text-secondary/60 line-through">
+                            {formatCurrency(mrp)}
+                        </span>
+                    )}
                 </div>
             </div>
         </Link>

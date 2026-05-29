@@ -70,6 +70,61 @@ export default function BookDetailView({ book, ...individualProps }) {
     const { auth } = usePage().props;
     const isWishlisted = auth?.wishlist_book_ids?.includes(id) || false;
     const isInCart = auth?.cart_book_ids?.includes(id) || false;
+    const isLocalDelivery = auth?.default_address?.pincode && seller?.seller?.pincode &&
+        String(auth.default_address.pincode).trim() === String(seller.seller.pincode).trim();
+
+    const [manualPincode, setManualPincode] = useState('');
+    const [manualDeliveryStatus, setManualDeliveryStatus] = useState(null); // 'local', 'standard', or null
+    const [isCheckingPincode, setIsCheckingPincode] = useState(false);
+    const [pincodeError, setPincodeError] = useState(null);
+    const [manualAreaInfo, setManualAreaInfo] = useState('');
+
+    const handleCheckPincode = async (e) => {
+        e.preventDefault();
+        setPincodeError(null);
+        setManualAreaInfo('');
+        const pin = manualPincode.trim();
+        if (!pin) {
+            setPincodeError('Please enter a pincode.');
+            return;
+        }
+        
+        const pincodeRegex = /^[1-9][0-9]{5}$/;
+        if (!pincodeRegex.test(pin)) {
+            setPincodeError('Pincode must be 6 digits and cannot start with 0.');
+            setManualDeliveryStatus(null);
+            return;
+        }
+
+        setIsCheckingPincode(true);
+        let areaInfo = 'your location';
+        try {
+            const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+            const data = await res.json();
+            
+            if (data && data[0] && data[0].Status === 'Success') {
+                const postOffice = data[0].PostOffice?.[0];
+                if (postOffice) {
+                    areaInfo = `${postOffice.Name}, ${postOffice.District}, ${postOffice.State}`;
+                }
+            } else {
+                setManualDeliveryStatus(null);
+                setPincodeError('Enter a valid pincode');
+                setIsCheckingPincode(false);
+                return;
+            }
+        } catch (error) {
+            // API down/offline, fall back using default 'your location'
+        }
+
+        setManualAreaInfo(areaInfo);
+        if (seller?.seller?.pincode && String(seller.seller.pincode).trim() === pin) {
+            setManualDeliveryStatus('local');
+        } else {
+            setManualDeliveryStatus('standard');
+        }
+        setIsCheckingPincode(false);
+    };
 
     const handleWishlistToggle = () => {
         if (!auth?.user) {
@@ -77,7 +132,7 @@ export default function BookDetailView({ book, ...individualProps }) {
             router.get(route('customer.login'));
             return;
         }
-        router.post(route('customer.wishlist.toggle', {book: id}), {}, {
+        router.post(route('customer.wishlist.toggle', { book: id }), {}, {
             preserveScroll: true,
         });
     };
@@ -88,7 +143,7 @@ export default function BookDetailView({ book, ...individualProps }) {
             router.get(route('customer.login'));
             return;
         }
-        router.post(route('customer.cart.add', {book: id}), {}, {
+        router.post(route('customer.cart.add', { book: id }), {}, {
             preserveScroll: true,
             preserveState: false,
         });
@@ -127,7 +182,8 @@ export default function BookDetailView({ book, ...individualProps }) {
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
             <Head title={title} />
-            <style dangerouslySetInnerHTML={{__html: `
+            <style dangerouslySetInnerHTML={{
+                __html: `
                 .hide-scrollbar::-webkit-scrollbar {
                     display: none !important;
                 }
@@ -139,13 +195,19 @@ export default function BookDetailView({ book, ...individualProps }) {
 
             {/* Breadcrumb */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                <Link
-                    href="/books"
-                    className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-primary transition-colors"
-                >
-                    <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                    Back to Bookstore Catalog
-                </Link>
+                <nav className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <Link href={route('home')} className="hover:text-primary transition-colors">Home</Link>
+                    <span>&gt;</span>
+                    <Link href={route('home')} className="hover:text-primary transition-colors">Books</Link>
+                    {categoryName && (
+                        <>
+                            <span>&gt;</span>
+                            <span className="hover:text-primary cursor-pointer">{categoryName}</span>
+                        </>
+                    )}
+                    <span>&gt;</span>
+                    <span className="text-slate-800 font-semibold truncate max-w-[200px] sm:max-w-xs">{title}</span>
+                </nav>
             </div>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -153,7 +215,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                     {/* LEFT — Gallery */}
                     <div className="lg:col-span-5 lg:sticky lg:top-8 lg:self-start">
-                        <div className="relative group rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/60 ring-1 ring-slate-200/60 overflow-hidden">
+                        <div className="relative group rounded-xl bg-white p-6 border border-border shadow-xs overflow-hidden">
                             {discountPercent > 0 && (
                                 <div className="absolute top-5 left-5 z-10">
                                     <DiscountBadge
@@ -203,11 +265,10 @@ export default function BookDetailView({ book, ...individualProps }) {
                                         <button
                                             key={idx}
                                             onClick={() => setSelectedImage(imgUrl)}
-                                            className={`relative h-20 w-20 shrink-0 rounded-2xl overflow-hidden ring-2 transition-all ${
-                                                isActive
-                                                    ? 'ring-primary shadow-lg shadow-primary/20 scale-105'
-                                                    : 'ring-slate-200 hover:ring-slate-400'
-                                            }`}
+                                            className={`relative h-20 w-20 shrink-0 rounded-lg overflow-hidden border transition-all ${isActive
+                                                ? 'border-primary shadow-xs scale-102'
+                                                : 'border-slate-200 hover:border-slate-400'
+                                                }`}
                                         >
                                             <img src={imgUrl} alt="" className="h-full w-full object-cover" />
                                             {img.is_cover && (
@@ -234,11 +295,10 @@ export default function BookDetailView({ book, ...individualProps }) {
                                         {categoryName}
                                     </span>
                                 )}
-                                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
-                                    condition === 'new'
-                                        ? 'bg-emerald-50 text-emerald-700'
-                                        : 'bg-amber-50 text-amber-700'
-                                }`}>
+                                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${condition === 'new'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-amber-50 text-amber-700'
+                                    }`}>
                                     <CheckCircle2 className="h-3 w-3" />
                                     {condition === 'new' ? 'Brand New' : 'Pre-owned'}
                                 </span>
@@ -263,7 +323,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     4.5 <Star className="h-3 w-3 fill-current" />
                                 </div>
                                 <div className="flex items-center">
-                                    {[1,2,3,4,5].map(i => (
+                                    {[1, 2, 3, 4, 5].map(i => (
                                         <Star key={i} className={`h-4 w-4 ${i <= 4 ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />
                                     ))}
                                 </div>
@@ -272,7 +332,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                         </div>
 
                         {/* Price card */}
-                        <div className="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-6">
+                        <div className="rounded-xl bg-white border border-border shadow-xs p-6">
                             <div className="flex items-baseline gap-3 flex-wrap">
                                 <span className="text-4xl font-bold text-slate-900">
                                     {formatCurrency(selling_price)}
@@ -296,18 +356,71 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 </p>
                             )}
 
-                            <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-3">
-                                <div className={`flex items-center gap-2 text-sm font-semibold ${stock > 0 ? (stock < 5 ? 'text-amber-600' : 'text-emerald-600') : 'text-rose-500'}`}>
-                                    <span className={`h-2 w-2 rounded-full ${stock > 0 ? (stock < 5 ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500 animate-pulse') : 'bg-rose-500'}`} />
-                                    {stock > 0 
-                                        ? (stock < 5 ? `Only ${stock} left in stock!` : 'In Stock')
-                                        : 'Out of Stock'
-                                    }
+                            <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                                <div className="flex items-center justify-between flex-wrap gap-3">
+                                    <div className={`flex items-center gap-2 text-sm font-semibold ${stock > 0 ? (stock < 5 ? 'text-amber-600' : 'text-emerald-600') : 'text-rose-500'}`}>
+                                        <span className={`h-2 w-2 rounded-full ${stock > 0 ? (stock < 5 ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500 animate-pulse') : 'bg-rose-500'}`} />
+                                        {stock > 0
+                                            ? (stock < 5 ? `Only ${stock} left in stock!` : 'In Stock')
+                                            : 'Out of Stock'
+                                        }
+                                    </div>
+                                    {stock > 0 && auth?.default_address && (
+                                        isLocalDelivery ? (
+                                            <div className="flex items-center gap-1.5 text-sm text-emerald-600 font-bold">
+                                                <Truck className="h-4 w-4 text-emerald-500 animate-bounce" />
+                                                Quick Delivery
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-1.5 text-sm text-slate-600">
+                                                <Truck className="h-4 w-4" />
+                                                Ships in 2–4 days
+                                            </div>
+                                        )
+                                    )}
                                 </div>
-                                {stock > 0 && (
-                                    <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                                        <Truck className="h-4 w-4" />
-                                        Ships in 2–4 days
+
+                                {stock > 0 && !auth?.default_address && (
+                                    <div className="pt-2.5 border-t border-slate-100/50 space-y-2">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            <Truck className={`h-4 w-4 ${manualDeliveryStatus === 'local' ? 'text-emerald-500 animate-bounce' : 'text-slate-400'}`} />
+                                            {manualDeliveryStatus === 'local' ? (
+                                                <span className="text-xs text-emerald-600 font-bold">
+                                                    Quick Delivery available for {manualAreaInfo}!
+                                                </span>
+                                            ) : manualDeliveryStatus === 'standard' ? (
+                                                <span className="text-xs text-slate-600 font-medium">
+                                                    Standard Delivery for {manualAreaInfo} (Ships in 2-4 days)
+                                                </span>
+                                            ) : (
+                                                <span className="text-xs text-slate-500 font-medium">Check delivery status for your location</span>
+                                            )}
+                                        </div>
+                                        <form onSubmit={handleCheckPincode} className="flex gap-2 items-center">
+                                            <input
+                                                type="text"
+                                                placeholder="Enter 6-digit Pincode"
+                                                value={manualPincode}
+                                                onChange={(e) => {
+                                                    setManualPincode(e.target.value.replace(/\D/g, ''));
+                                                    setManualDeliveryStatus(null);
+                                                    setPincodeError(null);
+                                                }}
+                                                maxLength={6}
+                                                disabled={isCheckingPincode}
+                                                className="rounded-md border border-border bg-slate-50 px-3 py-1.5 text-xs text-slate-800 focus:border-primary focus:bg-white focus:outline-none w-36 disabled:opacity-75"
+                                            />
+                                            <button
+                                                type="submit"
+                                                disabled={isCheckingPincode}
+                                                className="bg-primary text-white px-3.5 py-1.5 rounded-md text-xs font-bold hover:bg-primary/95 transition cursor-pointer disabled:opacity-75"
+                                            >
+                                                {isCheckingPincode ? 'Checking...' : 'Check'}
+                                            </button>
+                                        </form>
+                                        {pincodeError && (
+                                            <p className="text-[11px] font-bold text-rose-600 animate-in fade-in slide-in-from-top-1 duration-150">{pincodeError}</p>
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -347,7 +460,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Description */}
                         {description && (
-                            <div className="rounded-2xl bg-white ring-1 ring-slate-200 p-6">
+                            <div className="rounded-xl bg-white border border-border p-6 shadow-xs">
                                 <h3 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
                                     <FileText className="h-4 w-4 text-primary" />
                                     About this book
@@ -377,10 +490,10 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     { icon: Globe, label: 'Language', value: language },
                                     { icon: Store, label: 'Imprint', value: publisher || 'N/A' },
                                     { icon: Scale, label: 'Weight', value: weight ? `${weight} g` : 'N/A' },
-                                    { icon: Ruler, label: 'Dimensions', value: (height || breadth || length) ? `${height ? Math.round(height*10) : 0}×${breadth ? Math.round(breadth*10) : 0}×${length ? Math.round(length*10) : 0} mm` : 'N/A' },
+                                    { icon: Ruler, label: 'Dimensions', value: (height || breadth || length) ? `${height ? Math.round(height * 10) : 0}×${breadth ? Math.round(breadth * 10) : 0}×${length ? Math.round(length * 10) : 0} mm` : 'N/A' },
                                     { icon: FileText, label: 'Pages', value: pages || 'N/A' },
                                 ].map((spec, i) => (
-                                    <div key={i} className="shrink-0 w-32 rounded-xl bg-white ring-1 ring-slate-200 p-3 text-center">
+                                    <div key={i} className="shrink-0 w-32 rounded-lg bg-white border border-border p-3 text-center">
                                         <spec.icon className="h-4 w-4 text-primary mx-auto mb-1.5" />
                                         <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{spec.label}</p>
                                         <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">{spec.value}</p>
@@ -388,7 +501,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 ))}
                             </div>
 
-                            <button onClick={() => scroll('right')} className="h-9 w-9 shrink-0 rounded-full bg-white ring-1 ring-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:ring-primary/40 transition">
+                            <button onClick={() => scroll('right')} className="h-9 w-9 shrink-0 rounded-full bg-white border border-border flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/40 transition">
                                 <ArrowRight className="h-4 w-4" />
                             </button>
                         </div>
@@ -403,7 +516,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 { icon: ThumbsUp, label: 'Money Back' },
                                 { icon: Clock, label: 'On Time' },
                             ].map((b, i) => (
-                                <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white ring-1 ring-slate-100 hover:ring-primary/30 hover:shadow-sm transition">
+                                <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-white border border-border hover:border-primary/30 transition">
                                     <b.icon className="h-5 w-5 text-primary" />
                                     <span className="text-[10px] font-semibold text-slate-600 text-center">{b.label}</span>
                                 </div>
@@ -411,7 +524,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                         </div>
 
                         {/* Product details table */}
-                        <div className="rounded-2xl bg-white ring-1 ring-slate-200 p-6">
+                        <div className="rounded-xl bg-white border border-border p-6 shadow-xs">
                             <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                                 <Info className="h-4 w-4 text-primary" />
                                 Product Details
@@ -426,9 +539,9 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     ['Language', language],
                                     ['Pages', pages],
                                     ['Weight', weight ? `${weight} g` : null],
-                                    ['Height', height ? `${height} cm` : null],
+                                    ['Length', length ? `${length} cm` : null],
                                     ['Width', breadth ? `${breadth} cm` : null],
-                                    ['Spine', length ? `${length} cm` : null],
+                                    ['Height', height ? `${height} cm` : null],
                                 ].map(([k, v]) => (
                                     <div key={k} className="flex justify-between py-2 border-b border-slate-100">
                                         <span className="text-slate-500">{k}</span>
@@ -440,14 +553,14 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Seller card */}
                         {seller && (
-                            <div className="rounded-2xl bg-gradient-to-br from-primary/5 via-white to-primary/5 ring-1 ring-primary/20 p-5">
+                            <div className="rounded-xl bg-slate-50 border border-border p-5">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Store className="h-4 w-4 text-primary" />
                                     <h3 className="font-semibold text-slate-900 text-sm">Sold by</h3>
                                 </div>
                                 <div className="flex items-start gap-4">
-                                    <div className="h-14 w-14 shrink-0 rounded-2xl bg-gradient-to-br from-primary to-primary text-white font-bold flex items-center justify-center text-lg shadow-md">
-                                        {(seller?.seller?.shop_name || seller?.name || 'S').substring(0,2).toUpperCase()}
+                                    <div className="h-14 w-14 shrink-0 rounded-lg bg-primary text-white font-bold flex items-center justify-center text-lg shadow-xs">
+                                        {(seller?.seller?.shop_name || seller?.name || 'S').substring(0, 2).toUpperCase()}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="font-semibold text-slate-900 truncate">

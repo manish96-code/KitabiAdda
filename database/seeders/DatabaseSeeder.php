@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -30,6 +31,17 @@ class DatabaseSeeder extends Seeder
         foreach ($categories as $cat) {
             \App\Models\Category::updateOrCreate(['slug' => $cat['slug']], $cat);
         }
+
+        // Seed default Admin User
+        User::updateOrCreate(
+            ['email' => 'admin@kitabiadda.com'],
+            [
+                'name' => 'Admin',
+                'mobile' => '9999999999',
+                'password' => Hash::make('123456789'),
+                'role' => 'admin',
+            ]
+        );
 
         User::factory()->create([
             'name' => 'Test User',

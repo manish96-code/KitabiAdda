@@ -33,7 +33,7 @@ export default function OrderSuccess({ order }) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-emerald-50/40 via-white to-indigo-50/30 py-10 sm:py-16">
+        <div className="min-h-screen bg-gradient-to-br from-emerald-50/40 via-white to-primary/5 py-10 sm:py-16">
             <Head title={`Order Confirmed #${order.order_number} - KitabiAdda`} />
 
             <div className="mx-auto max-w-3xl px-4 sm:px-6">
@@ -67,7 +67,7 @@ export default function OrderSuccess({ order }) {
                 <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden animate-[fadeIn_0.5s_ease-out]">
 
                     {/* Status Timeline */}
-                    <div className="bg-gradient-to-r from-primary/5 to-indigo-50/50 px-6 py-4 border-b border-slate-100">
+                    <div className="bg-gradient-to-r from-primary/5 to-primary/5 px-6 py-4 border-b border-slate-100">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
                                 {/* Step 1: Confirmed */}
@@ -183,7 +183,7 @@ export default function OrderSuccess({ order }) {
                         </div>
 
                         {/* Price Summary */}
-                        <div className="bg-gradient-to-r from-primary/5 to-indigo-50/30 rounded-2xl p-5 space-y-3">
+                        <div className="bg-gradient-to-r from-primary/5 to-primary/5 rounded-2xl p-5 space-y-3">
                             <div className="flex justify-between text-xs">
                                 <span className="text-slate-500 font-medium">Subtotal</span>
                                 <span className="text-slate-700 font-bold">{formatCurrency(order.subtotal)}</span>
