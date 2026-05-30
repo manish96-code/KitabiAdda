@@ -314,5 +314,15 @@ class DatabaseSeeder extends Seeder
                 ]
             );
         }
+
+        // Assign random approved riders to some existing orders
+        $approvedRiders = \App\Models\Rider::where('status', 'approved')->get();
+        if ($approvedRiders->isNotEmpty()) {
+            $ordersToAssign = \App\Models\Order::inRandomOrder()->take(20)->get();
+            foreach ($ordersToAssign as $ord) {
+                $randomRider = $approvedRiders->random();
+                $ord->update(['rider_id' => $randomRider->id]);
+            }
+        }
     }
 }

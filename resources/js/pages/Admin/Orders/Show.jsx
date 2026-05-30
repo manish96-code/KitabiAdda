@@ -1,10 +1,33 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import { formatCurrency, getImageUrl } from '../../../utils/helpers';
-import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock } from 'lucide-react';
+import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw } from 'lucide-react';
+import toast from 'react-hot-toast';
 
-export default function Show({ order }) {
+export default function Show({ order, riders = [] }) {
+    const [isEditingRider, setIsEditingRider] = useState(false);
+    const [selectedRiderId, setSelectedRiderId] = useState(order.rider_id || '');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleAssignRider = (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        router.post(route('admin.orders.assignRider', order.id), {
+            rider_id: selectedRiderId || null
+        }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setIsEditingRider(false);
+                setIsSubmitting(false);
+            },
+            onError: () => {
+                setIsSubmitting(false);
+                toast.error('Failed to update rider assignment.');
+            }
+        });
+    };
+
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
             day: 'numeric',
@@ -215,53 +238,169 @@ export default function Show({ order }) {
                     </div>
                 </div>
 
-                {/* Billing Summary (Right 4 grids) */}
-                <div className="lg:col-span-4 border border-slate-200 rounded-xl bg-white p-5 space-y-4">
-                    <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                        <Info className="h-4 w-4 text-primary" />
-                        Billing Breakdown summary
-                    </h3>
+                {/* Billing & Logistics Column (Right 4 grids) */}
+                <div className="lg:col-span-4 space-y-6">
+                    
+                    {/* Logistics & Rider Assignment Panel */}
+                    <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">
+                        <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                            <Bike className="h-4 w-4 text-primary" />
+                            Logistics & Delivery Assignment
+                        </h3>
 
-                    <div className="text-xs space-y-3 leading-relaxed">
-                        <div className="flex justify-between">
-                            <span className="text-slate-450 font-medium">Subtotal</span>
-                            <span className="text-slate-850 font-bold">{formatCurrency(order.subtotal)}</span>
-                        </div>
-                        {order.discount > 0 && (
-                            <div className="flex justify-between">
-                                <span className="text-slate-450 font-medium">MRP Discount</span>
-                                <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount)}</span>
-                            </div>
-                        )}
-                        {order.coupon_discount > 0 && (
-                            <div className="flex justify-between">
-                                <span className="text-slate-450 font-medium">Coupon Discount ({order.coupon_code})</span>
-                                <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
-                            </div>
-                        )}
-                        <div className="flex justify-between">
-                            <span className="text-slate-450 font-medium">Shipping Charges</span>
-                            <span className={`font-bold ${order.shipping == 0 ? 'text-emerald-600' : 'text-slate-800'}`}>
-                                {order.shipping == 0 ? 'FREE' : formatCurrency(order.shipping)}
-                            </span>
-                        </div>
-                        
-                        <div className="h-px bg-slate-100" />
-                        
-                        <div className="flex justify-between items-baseline pt-1">
-                            <span className="text-sm font-extrabold text-slate-900">Grand Total</span>
-                            <span className="text-lg font-black text-primary tracking-tight">{formatCurrency(order.total)}</span>
-                        </div>
+                        {!isEditingRider && order.rider ? (
+                            /* Rider is Assigned */
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-3 p-3 bg-orange-50/50 rounded-xl border border-orange-100/50">
+                                    <div className="h-10 w-10 rounded-lg bg-orange-500 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+                                        {order.rider.user?.name ? order.rider.user.name.substring(0, 2).toUpperCase() : 'RD'}
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1.5 justify-between">
+                                            <p className="text-xs font-extrabold text-slate-800 capitalize truncate">
+                                                {order.rider.user?.name || 'Assigned Rider'}
+                                            </p>
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-wider shrink-0 ${
+                                                order.rider_status === 'accepted' 
+                                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
+                                                    : order.rider_status === 'rejected'
+                                                    ? 'bg-rose-50 text-rose-700 border border-rose-100'
+                                                    : 'bg-amber-50 text-amber-700 border border-amber-100'
+                                            }`}>
+                                                {order.rider_status || 'pending'}
+                                            </span>
+                                        </div>
+                                        <p className="text-[10px] text-slate-500 mt-0.5 capitalize truncate">
+                                            {order.rider.vehicle_type} • <span className="font-mono font-bold uppercase text-slate-600">{order.rider.vehicle_number}</span>
+                                        </p>
+                                    </div>
+                                </div>
 
-                        <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-[10px]">
-                            <p className="font-extrabold text-slate-450 uppercase tracking-wider text-[9px] mb-1">Commission Split (30% / 70%)</p>
-                            <div className="flex justify-between text-slate-600">
-                                <span className="font-medium">Admin Earnings (30% Commission):</span>
-                                <span className="font-bold text-slate-800">{formatCurrency(adminCommissionTotal)}</span>
+                                <div className="text-[10px] space-y-2 border-t border-slate-100 pt-3">
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400 font-bold">Contact Number:</span>
+                                        <span className="font-bold text-slate-750">{order.rider.user?.mobile || 'N/A'}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400 font-bold">License Number:</span>
+                                        <span className="font-mono font-bold text-slate-700 uppercase">{order.rider.driving_license_no || 'N/A'}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400 font-bold">Pincode Reach:</span>
+                                        <span className="font-mono font-bold text-slate-700">{order.rider.pincode || 'N/A'}</span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedRiderId(order.rider_id || '');
+                                        setIsEditingRider(true);
+                                    }}
+                                    className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 hover:text-slate-805 hover:border-slate-350 transition-all cursor-pointer"
+                                >
+                                    <RefreshCw className="h-3.5 w-3.5 text-slate-500" />
+                                    <span>Reassign / Change Rider</span>
+                                </button>
                             </div>
-                            <div className="flex justify-between text-slate-600">
-                                <span className="font-medium">Seller Net Payouts (70%):</span>
-                                <span className="font-bold text-slate-800">{formatCurrency(sellerPayoutsTotal)}</span>
+                        ) : isEditingRider || !order.rider ? (
+                            /* Selector / Dropdown Mode */
+                            <form onSubmit={handleAssignRider} className="space-y-4">
+                                <div className="space-y-1.5">
+                                    <label htmlFor="rider-select" className="block text-[10px] font-bold text-slate-450 uppercase tracking-wider">
+                                        Select Approved Rider
+                                    </label>
+                                    <select
+                                        id="rider-select"
+                                        value={selectedRiderId}
+                                        onChange={(e) => setSelectedRiderId(e.target.value)}
+                                        className="w-full rounded-lg border border-slate-200 bg-white py-2 px-3 text-xs text-slate-750 focus:border-primary focus:outline-none"
+                                    >
+                                        <option value="">-- Unassigned / None --</option>
+                                        {riders.map((r) => (
+                                            <option key={r.id} value={r.id}>
+                                                {r.user?.name} ({r.vehicle_type?.toUpperCase()} - {r.pincode})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {riders.length === 0 && (
+                                    <p className="text-[10px] text-amber-600 bg-amber-50/55 border border-amber-100 p-2.5 rounded-lg leading-normal">
+                                        No verified & approved riders are currently online. Approve riders in the Riders menu first.
+                                    </p>
+                                )}
+
+                                <div className="flex gap-2">
+                                    <button
+                                        type="submit"
+                                        disabled={isSubmitting}
+                                        className="flex-1 flex h-9 items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-white shadow-sm hover:bg-primary/95 transition-all cursor-pointer disabled:opacity-50"
+                                    >
+                                        {isSubmitting ? 'Saving...' : 'Save Assignment'}
+                                    </button>
+                                    {order.rider && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsEditingRider(false)}
+                                            className="flex h-9 px-3 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 transition-all cursor-pointer"
+                                        >
+                                            Cancel
+                                        </button>
+                                    )}
+                                </div>
+                            </form>
+                        ) : null}
+                    </div>
+
+                    {/* Billing Summary */}
+                    <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">
+                        <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                            <Info className="h-4 w-4 text-primary" />
+                            Billing Breakdown summary
+                        </h3>
+
+                        <div className="text-xs space-y-3 leading-relaxed">
+                            <div className="flex justify-between">
+                                <span className="text-slate-450 font-medium">Subtotal</span>
+                                <span className="text-slate-850 font-bold">{formatCurrency(order.subtotal)}</span>
+                            </div>
+                            {order.discount > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-slate-450 font-medium">MRP Discount</span>
+                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount)}</span>
+                                </div>
+                            )}
+                            {order.coupon_discount > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-slate-450 font-medium">Coupon Discount ({order.coupon_code})</span>
+                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between">
+                                <span className="text-slate-450 font-medium">Shipping Charges</span>
+                                <span className={`font-bold ${order.shipping == 0 ? 'text-emerald-600' : 'text-slate-800'}`}>
+                                    {order.shipping == 0 ? 'FREE' : formatCurrency(order.shipping)}
+                                </span>
+                            </div>
+                            
+                            <div className="h-px bg-slate-100" />
+                            
+                            <div className="flex justify-between items-baseline pt-1">
+                                <span className="text-sm font-extrabold text-slate-900">Grand Total</span>
+                                <span className="text-lg font-black text-primary tracking-tight">{formatCurrency(order.total)}</span>
+                            </div>
+
+                            <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-[10px]">
+                                <p className="font-extrabold text-slate-455 uppercase tracking-wider text-[9px] mb-1">Commission Split (30% / 70%)</p>
+                                <div className="flex justify-between text-slate-600">
+                                    <span className="font-medium">Admin Earnings (30% Commission):</span>
+                                    <span className="font-bold text-slate-800">{formatCurrency(adminCommissionTotal)}</span>
+                                </div>
+                                <div className="flex justify-between text-slate-600">
+                                    <span className="font-medium">Seller Net Payouts (70%):</span>
+                                    <span className="font-bold text-slate-800">{formatCurrency(sellerPayoutsTotal)}</span>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -322,7 +322,7 @@ class AdminController extends Controller
     // Admin orders history list
     public function ordersIndex()
     {
-        $orders = Order::with(['user', 'payment', 'items'])->latest()->get();
+        $orders = Order::with(['user', 'payment', 'items', 'rider.user'])->latest()->get();
 
         return inertia('Admin/Orders/Index', [
             'orders' => $orders,
@@ -332,10 +332,29 @@ class AdminController extends Controller
     // Admin order details
     public function ordersShow($id)
     {
-        $order = Order::with(['user', 'payment', 'items.book.seller.seller'])->findOrFail($id);
+        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'rider.user'])->findOrFail($id);
+        $riders = Rider::with('user')->where('status', 'approved')->get();
 
         return inertia('Admin/Orders/Show', [
             'order' => $order,
+            'riders' => $riders,
         ]);
+    }
+
+    // assign rider to order
+    public function assignRider(Request $request, $id)
+    {
+        $request->validate([
+            'rider_id' => 'nullable|exists:riders,id'
+        ]);
+
+        $order = Order::findOrFail($id);
+        $order->update([
+            'rider_id' => $request->rider_id,
+            'rider_status' => $request->rider_id ? 'pending' : null
+        ]);
+
+        $statusMessage = $request->rider_id ? 'Rider assigned to order successfully.' : 'Rider unassigned from order successfully.';
+        return back()->with('success', $statusMessage);
     }
 }

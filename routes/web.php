@@ -56,6 +56,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
     Route::get('/admin/orders', [AdminController::class, 'ordersIndex'])->name('admin.orders');
     Route::get('/admin/orders/{id}', [AdminController::class, 'ordersShow'])->name('admin.orders.show');
+    Route::post('/admin/orders/{id}/assign-rider', [AdminController::class, 'assignRider'])->name('admin.orders.assignRider');
     Route::get('/admin/riders', [AdminController::class, 'riders'])->name('admin.riders');
     Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
     Route::post('/admin/riders/{id}/status', [AdminController::class, 'updateRiderStatus'])->name('admin.riders.status');
@@ -98,6 +99,8 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 
 Route::middleware(['auth', 'role:rider'])->group(function () {
     Route::get('/rider/dashboard', [RiderController::class, 'dashboard'])->name('rider.dashboard');
+    Route::post('/rider/orders/{id}/accept', [RiderController::class, 'acceptOrder'])->name('rider.orders.accept');
+    Route::post('/rider/orders/{id}/reject', [RiderController::class, 'rejectOrder'])->name('rider.orders.reject');
     Route::post('/rider/logout', [RiderController::class, 'logout'])->name('rider.logout');
 });
 

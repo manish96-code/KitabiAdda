@@ -9,6 +9,8 @@ class Order extends Model
     protected $fillable = [
         'order_number',
         'user_id',
+        'rider_id',
+        'rider_status',
         'shipping_address',
         'subtotal',
         'tax_amount',
@@ -26,6 +28,14 @@ class Order extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the rider assigned to the order.
+     */
+    public function rider()
+    {
+        return $this->belongsTo(Rider::class);
     }
 
     /**

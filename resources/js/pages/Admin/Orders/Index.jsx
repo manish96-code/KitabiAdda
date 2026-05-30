@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import { formatCurrency } from '../../../utils/helpers';
 import { 
-    ShoppingBag, Eye, Search, Calendar, X
+    ShoppingBag, Eye, Search, Calendar, X, Bike
 } from 'lucide-react';
 
 export default function Index({ orders = [] }) {
@@ -129,6 +129,7 @@ export default function Index({ orders = [] }) {
                                 <tr className="bg-slate-50 border-b border-slate-150 text-slate-500 font-bold uppercase tracking-wider text-[9px]">
                                     <th className="p-3.5 pl-5">Order ID / Date</th>
                                     <th className="p-3.5">Customer</th>
+                                    <th className="p-3.5">Delivery Partner</th>
                                     <th className="p-3.5 text-center">Items</th>
                                     <th className="p-3.5">Grand Total</th>
                                     <th className="p-3.5">Payment Method</th>
@@ -166,6 +167,20 @@ export default function Index({ orders = [] }) {
                                                         <p className="text-[10px] text-slate-400 truncate max-w-[150px]">{user.email}</p>
                                                     </div>
                                                 </div>
+                                            </td>
+
+                                            {/* Delivery Partner (Rider Assignment) */}
+                                            <td className="p-3.5">
+                                                {order.rider ? (
+                                                    <div className="flex items-center gap-1.5 text-slate-700">
+                                                        <Bike className="h-4 w-4 text-orange-500 shrink-0" />
+                                                        <span className="font-semibold capitalize text-[11px] truncate max-w-[120px]" title={order.rider.user?.name}>
+                                                            {order.rider.user?.name}
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-[10px] text-slate-400 italic font-medium">Unassigned</span>
+                                                )}
                                             </td>
 
                                             {/* Items count */}

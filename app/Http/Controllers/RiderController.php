@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Rider;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -16,9 +17,44 @@ class RiderController extends Controller
         $user = Auth::user();
         $rider = $user ? $user->rider : null;
 
+        $orders = [];
+        if ($rider) {
+            $orders = Order::with(['user', 'payment', 'items'])
+                ->where('rider_id', $rider->id)
+                ->latest()
+                ->get();
+        }
+
         return inertia('Rider/Dashboard', [
-            'rider' => $rider
+            'rider' => $rider,
+            'orders' => $orders
         ]);
+    }
+
+    // Rider accepts delivery request
+    public function acceptOrder($id)
+    {
+        $rider = Auth::user()->rider;
+        $order = Order::where('rider_id', $rider->id)->findOrFail($id);
+        
+        $order->update([
+            'rider_status' => 'accepted'
+        ]);
+
+        return back()->with('success', 'Order delivery request accepted successfully!');
+    }
+
+    // Rider rejects delivery request
+    public function rejectOrder($id)
+    {
+        $rider = Auth::user()->rider;
+        $order = Order::where('rider_id', $rider->id)->findOrFail($id);
+        
+        $order->update([
+            'rider_status' => 'rejected'
+        ]);
+
+        return back()->with('success', 'Order delivery request declined.');
     }
 
     public function register()
