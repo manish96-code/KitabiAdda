@@ -1,14 +1,48 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import { formatCurrency, getImageUrl } from '../../../utils/helpers';
 import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
+import DeliveryTimeline from '../../../components/DeliveryTimeline';
+
 
 export default function Show({ order, riders = [] }) {
     const [isEditingRider, setIsEditingRider] = useState(false);
     const [selectedRiderId, setSelectedRiderId] = useState(order.rider_id || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (!order?.id) return;
+
+        const channel = window.Echo?.private('admin.orders');
+        if (channel) {
+            channel.listen('.rider.accepted', (data) => {
+                if (data.order_id === order.id) {
+                    toast.success(`Rider ${data.rider_name} accepted order #${data.order_number}!`, {
+                        duration: 5000,
+                        icon: '🚴',
+                    });
+                    router.reload();
+                }
+            });
+
+            channel.listen('.order.status.updated', (data) => {
+                if (data.order_id === order.id) {
+                    toast.success(data.message || `Order #${data.order_number} status updated!`, {
+                        duration: 5000,
+                    });
+                    router.reload();
+                }
+            });
+        }
+
+        return () => {
+            if (window.Echo) {
+                window.Echo.leave('admin.orders');
+            }
+        };
+    }, [order?.id]);
 
     const handleAssignRider = (e) => {
         e.preventDefault();
@@ -261,7 +295,9 @@ export default function Show({ order, riders = [] }) {
                                                 {order.rider.user?.name || 'Assigned Rider'}
                                             </p>
                                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-wider shrink-0 ${
-                                                order.rider_status === 'accepted' 
+                                                order.rider_status === 'delivered'
+                                                    ? 'bg-emerald-50 text-emerald-750 border border-emerald-200'
+                                                    : order.rider_status === 'accepted' 
                                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
                                                     : order.rider_status === 'rejected'
                                                     ? 'bg-rose-50 text-rose-700 border border-rose-100'
@@ -274,6 +310,15 @@ export default function Show({ order, riders = [] }) {
                                             {order.rider.vehicle_type} • <span className="font-mono font-bold uppercase text-slate-600">{order.rider.vehicle_number}</span>
                                         </p>
                                     </div>
+                                </div>
+
+                                {/* Compact Delivery Timeline */}
+                                <div className="border-t border-slate-100 pt-4 pb-1">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1">
+                                        <Clock className="h-3 w-3 text-primary animate-pulse" />
+                                        Live Delivery Progress
+                                    </p>
+                                    <DeliveryTimeline order={order} compact={true} />
                                 </div>
 
                                 <div className="text-[10px] space-y-2 border-t border-slate-100 pt-3">
@@ -291,17 +336,19 @@ export default function Show({ order, riders = [] }) {
                                     </div>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSelectedRiderId(order.rider_id || '');
-                                        setIsEditingRider(true);
-                                    }}
-                                    className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 hover:text-slate-805 hover:border-slate-350 transition-all cursor-pointer"
-                                >
-                                    <RefreshCw className="h-3.5 w-3.5 text-slate-500" />
-                                    <span>Reassign / Change Rider</span>
-                                </button>
+                                {order.rider_status !== 'delivered' && order.status !== 'cancelled' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSelectedRiderId(order.rider_id || '');
+                                            setIsEditingRider(true);
+                                        }}
+                                        className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 hover:text-slate-805 hover:border-slate-350 transition-all cursor-pointer"
+                                    >
+                                        <RefreshCw className="h-3.5 w-3.5 text-slate-500" />
+                                        <span>Reassign / Change Rider</span>
+                                    </button>
+                                )}
                             </div>
                         ) : isEditingRider || !order.rider ? (
                             /* Selector / Dropdown Mode */

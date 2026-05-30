@@ -10,6 +10,8 @@ use App\Models\Order;
 use App\Models\Rider;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
+use App\Events\OrderAssignedToRider;
+use App\Jobs\AutoRejectRiderJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -349,12 +351,52 @@ class AdminController extends Controller
         ]);
 
         $order = Order::findOrFail($id);
+
+        if ($request->rider_id) {
+            // Cancel and reset any previous assignment fields first
+            $this->cancelAssignRider($order);
+
+            // Assign rider
+            $order->update([
+                'rider_id' => $request->rider_id,
+                'rider_status' => 'pending',
+                'rider_assigned_at' => now(),
+            ]);
+
+            // Dispatch auto-reject job
+            AutoRejectRiderJob::dispatch($order->id, $order->rider_id)
+                ->delay(now()->addMinutes(5));
+
+            // Broadcast to rider dashboard
+            broadcast(new OrderAssignedToRider($order))->toOthers();
+
+            return back()->with('success', 'Rider assigned to order successfully.');
+        } else {
+            // Unassign rider
+            $this->cancelAssignRider($order);
+
+            return back()->with('success', 'Rider unassigned from order successfully.');
+        }
+    }
+
+    /**
+     * Reset and cancel rider assignment fields on the order.
+     */
+    private function cancelAssignRider(Order $order): void
+    {
         $order->update([
-            'rider_id' => $request->rider_id,
-            'rider_status' => $request->rider_id ? 'pending' : null
+            'rider_id' => null,
+            'rider_status' => null,
+            'rider_assigned_at' => null,
+            'delivery_otp' => null,
+            'delivery_otp_expires_at' => null,
+            'rider_accepted_at' => null,
+            'picked_up_at' => null,
+            'on_the_way_at' => null,
+            'delivered_at' => null,
         ]);
 
-        $statusMessage = $request->rider_id ? 'Rider assigned to order successfully.' : 'Rider unassigned from order successfully.';
-        return back()->with('success', $statusMessage);
+        // Reset item-level pickup timestamps
+        $order->items()->update(['picked_up_at' => null]);
     }
 }

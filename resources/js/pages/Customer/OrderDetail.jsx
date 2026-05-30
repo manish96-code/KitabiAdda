@@ -1,15 +1,17 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useEffect, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     CheckCircle2, Package, Truck, MapPin, CreditCard, ShoppingBag,
-    ArrowLeft, Home, Clock, Receipt, Banknote, HelpCircle,
-    Info, BookOpen, Compass
+    ArrowLeft, Home, Clock, Banknote, Info, Bike, ShieldCheck, 
+    Phone, Copy, CheckCheck
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
+import DeliveryTimeline from '../../components/DeliveryTimeline';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
+import toast from 'react-hot-toast';
 
 export default function OrderDetail({ order }) {
-
+    const [otpCopied, setOtpCopied] = useState(false);
 
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
@@ -21,8 +23,6 @@ export default function OrderDetail({ order }) {
         });
     };
 
-
-
     // Estimated delivery (5-7 business days from order date)
     const estimatedDelivery = () => {
         const start = new Date(order.created_at);
@@ -33,10 +33,62 @@ export default function OrderDetail({ order }) {
         return `${start.toLocaleDateString('en-IN', opts)} - ${end.toLocaleDateString('en-IN', opts)}`;
     };
 
+    const copyOtp = () => {
+        if (order.delivery_otp) {
+            navigator.clipboard.writeText(order.delivery_otp);
+            setOtpCopied(true);
+            toast.success('OTP copied to clipboard!');
+            setTimeout(() => setOtpCopied(false), 2000);
+        }
+    };
+
+    // ──── REAL-TIME ECHO LISTENER ────
+    useEffect(() => {
+        if (!order?.id) return;
+
+        const channel = window.Echo?.private(`order.${order.id}`);
+        if (channel) {
+            channel.listen('.rider.accepted', (data) => {
+                toast.success(`Rider ${data.rider_name} accepted your delivery!`, {
+                    duration: 5000, icon: '🚴',
+                    style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
+                });
+                router.reload();
+            });
+
+            channel.listen('.order.status.updated', (data) => {
+                const messages = {
+                    'picking_up': '📦 Rider is picking up your items from sellers!',
+                    'on_the_way': '🚴 Your order is on the way!',
+                    'delivered': '✅ Your order has been delivered!',
+                };
+                toast.success(data.message || messages[data.rider_status] || 'Order status updated!', {
+                    duration: 5000,
+                    style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
+                });
+                router.reload();
+            });
+
+            channel.listen('.order.assigned', () => {
+                router.reload();
+            });
+        }
+
+        return () => {
+            if (window.Echo) {
+                window.Echo.leave(`order.${order.id}`);
+            }
+        };
+    }, [order?.id]);
+
     const address = order.shipping_address || {};
     const payment = order.payment || {};
+    const rider = order.rider;
+    const riderUser = rider?.user;
+    const hasRider = !!rider;
+    const riderStatus = order.rider_status;
 
-    // Determine status steps progress
+    // Determine status steps progress (original 4-step for basic tracking)
     const steps = [
         { name: 'Confirmed', icon: CheckCircle2, done: true },
         { name: 'Processing', icon: Package, done: ['processing', 'shipped', 'delivered'].includes(order.status) },
@@ -128,6 +180,127 @@ export default function OrderDetail({ order }) {
                             <p className="text-[11px] font-semibold mt-0.5 leading-relaxed">
                                 This order transaction has been cancelled/returned. Let us know if you need any assistance regarding refunds or cancellation details.
                             </p>
+                        </div>
+                    </div>
+                )}
+
+                {/* ===== DELIVERY TRACKING SECTION (NEW) ===== */}
+                {hasRider && order.status !== 'cancelled' && order.status !== 'returned' && (
+                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 mb-8 space-y-5">
+                        <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <Bike className="h-4.5 w-4.5 text-primary" />
+                            Live Delivery Tracking
+                        </h3>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            {/* Left: Delivery Timeline */}
+                            <div>
+                                <DeliveryTimeline order={order} compact={false} />
+                            </div>
+
+                            {/* Right: Rider Info + OTP */}
+                            <div className="space-y-4">
+                                {/* Rider Info Card */}
+                                <div className="rounded-2xl border border-slate-200 p-4 bg-gradient-to-br from-slate-50 to-white space-y-3">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Your Delivery Rider</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center font-black text-sm shadow-lg shadow-orange-200 shrink-0">
+                                            {riderUser?.name ? riderUser.name.substring(0, 2).toUpperCase() : 'RD'}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs font-extrabold text-slate-800 capitalize truncate">
+                                                {riderUser?.name || 'Assigned Rider'}
+                                            </p>
+                                            <div className="flex items-center gap-2 mt-0.5">
+                                                <span className="text-[10px] text-slate-500 font-semibold capitalize">
+                                                    {rider.vehicle_type || 'Vehicle'}
+                                                </span>
+                                                {rider.vehicle_number && (
+                                                    <>
+                                                        <span className="text-slate-300">•</span>
+                                                        <span className="text-[10px] font-mono font-bold text-slate-600 uppercase">
+                                                            {rider.vehicle_number}
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                        {/* Status badge */}
+                                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[8px] font-black uppercase tracking-wider shrink-0 ${
+                                            riderStatus === 'delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                                            riderStatus === 'on_the_way' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
+                                            riderStatus === 'picking_up' ? 'bg-purple-50 text-purple-700 border border-purple-100' :
+                                            riderStatus === 'accepted' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                                            'bg-amber-50 text-amber-700 border border-amber-100'
+                                        }`}>
+                                            <span className={`h-1.5 w-1.5 rounded-full ${
+                                                riderStatus === 'delivered' ? 'bg-emerald-500' :
+                                                ['on_the_way', 'picking_up', 'accepted'].includes(riderStatus) ? 'bg-blue-500 animate-pulse' :
+                                                'bg-amber-500'
+                                            }`} />
+                                            {riderStatus === 'on_the_way' ? 'On The Way' :
+                                             riderStatus === 'picking_up' ? 'Picking Up' :
+                                             riderStatus || 'Pending'}
+                                        </span>
+                                    </div>
+
+                                    {/* Contact info */}
+                                    {riderUser?.mobile && (
+                                        <div className="flex items-center gap-2 bg-slate-100/60 rounded-xl px-3 py-2 border border-slate-200/50">
+                                            <Phone className="h-3.5 w-3.5 text-slate-400" />
+                                            <span className="text-[11px] font-bold text-slate-600">{riderUser.mobile}</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* OTP Display Card */}
+                                {order.delivery_otp && riderStatus !== 'delivered' && (
+                                    <div className="rounded-2xl border-2 border-dashed border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50/50 p-5 text-center space-y-3">
+                                        <div className="flex items-center justify-center gap-2">
+                                            <ShieldCheck className="h-5 w-5 text-orange-500" />
+                                            <p className="text-xs font-extrabold text-orange-800 uppercase tracking-wider">Delivery OTP</p>
+                                        </div>
+                                        <p className="text-[10px] text-orange-600/80 font-medium">
+                                            Share this OTP with the rider to confirm delivery
+                                        </p>
+ 
+                                        {/* Large OTP display */}
+                                        <div className="flex justify-center gap-2">
+                                            {String(order.delivery_otp).split('').map((digit, i) => (
+                                                <div key={i} className="h-12 w-10 rounded-xl bg-white border-2 border-orange-200 flex items-center justify-center text-lg font-black text-slate-900 shadow-sm">
+                                                    {digit}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* Copy button */}
+                                        <button
+                                            type="button"
+                                            onClick={copyOtp}
+                                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-orange-200 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-colors cursor-pointer shadow-sm"
+                                        >
+                                            {otpCopied ? (
+                                                <><CheckCheck className="h-3.5 w-3.5 text-emerald-500" /> Copied!</>
+                                            ) : (
+                                                <><Copy className="h-3.5 w-3.5" /> Copy OTP</>
+                                            )}
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Delivered success message */}
+                                {riderStatus === 'delivered' && (
+                                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-1">
+                                        <CheckCircle2 className="h-8 w-8 text-emerald-500 mx-auto" />
+                                        <p className="text-xs font-extrabold text-emerald-800">Order Delivered Successfully!</p>
+                                        {order.delivered_at && (
+                                            <p className="text-[10px] text-emerald-600 font-semibold">
+                                                Delivered on {formatDate(order.delivered_at)}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 )}

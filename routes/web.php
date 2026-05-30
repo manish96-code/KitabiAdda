@@ -101,6 +101,9 @@ Route::middleware(['auth', 'role:rider'])->group(function () {
     Route::get('/rider/dashboard', [RiderController::class, 'dashboard'])->name('rider.dashboard');
     Route::post('/rider/orders/{id}/accept', [RiderController::class, 'acceptOrder'])->name('rider.orders.accept');
     Route::post('/rider/orders/{id}/reject', [RiderController::class, 'rejectOrder'])->name('rider.orders.reject');
+    Route::post('/rider/orders/{id}/pickup-item/{itemId}', [RiderController::class, 'pickupItem'])->name('rider.orders.pickupItem');
+    Route::post('/rider/orders/{id}/on-the-way', [RiderController::class, 'markOnTheWay'])->name('rider.orders.onTheWay');
+    Route::post('/rider/orders/{id}/deliver', [RiderController::class, 'deliverOrder'])->name('rider.orders.deliver');
     Route::post('/rider/logout', [RiderController::class, 'logout'])->name('rider.logout');
 });
 

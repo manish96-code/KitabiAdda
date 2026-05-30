@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Rider;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Events\RiderAcceptedOrder;
+use App\Events\OrderStatusUpdated;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +22,7 @@ class RiderController extends Controller
 
         $orders = [];
         if ($rider) {
-            $orders = Order::with(['user', 'payment', 'items'])
+            $orders = Order::with(['user', 'payment', 'items.book.seller.seller'])
                 ->where('rider_id', $rider->id)
                 ->latest()
                 ->get();
@@ -37,9 +40,23 @@ class RiderController extends Controller
         $rider = Auth::user()->rider;
         $order = Order::where('rider_id', $rider->id)->findOrFail($id);
         
+        // Only allow accepting if still pending
+        if ($order->rider_status !== 'pending') {
+            return back()->with('error', 'This delivery request has already been processed.');
+        }
+
+        // Generate 6-digit OTP
+        $otp = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+
         $order->update([
-            'rider_status' => 'accepted'
+            'rider_status' => 'accepted',
+            'delivery_otp' => $otp,
+            'delivery_otp_expires_at' => now()->addHours(24),
+            'rider_accepted_at' => now(),
         ]);
+
+        // Broadcast to customer and admin
+        broadcast(new RiderAcceptedOrder($order))->toOthers();
 
         return back()->with('success', 'Order delivery request accepted successfully!');
     }
@@ -49,12 +66,116 @@ class RiderController extends Controller
     {
         $rider = Auth::user()->rider;
         $order = Order::where('rider_id', $rider->id)->findOrFail($id);
+
+        if ($order->rider_status !== 'pending') {
+            return back()->with('error', 'This delivery request has already been processed.');
+        }
         
+        // Clear rider assignment so admin can re-assign
         $order->update([
-            'rider_status' => 'rejected'
+            'rider_id' => null,
+            'rider_status' => null,
+            'rider_assigned_at' => null,
         ]);
 
+        // Broadcast rejection
+        broadcast(new OrderStatusUpdated($order, 'Rider rejected the delivery request.'))->toOthers();
+
         return back()->with('success', 'Order delivery request declined.');
+    }
+
+    // Rider marks an individual order item as picked up from seller
+    public function pickupItem($orderId, $itemId)
+    {
+        $rider = Auth::user()->rider;
+        $order = Order::where('rider_id', $rider->id)->findOrFail($orderId);
+
+        if (!in_array($order->rider_status, ['accepted', 'picking_up'])) {
+            return back()->with('error', 'You cannot pick up items in the current status.');
+        }
+
+        $item = $order->items()->findOrFail($itemId);
+        $item->update(['picked_up_at' => now()]);
+
+        // Update rider_status to picking_up if not already
+        if ($order->rider_status === 'accepted') {
+            $order->update(['rider_status' => 'picking_up']);
+        }
+
+        // Broadcast status update
+        broadcast(new OrderStatusUpdated($order, 'Rider picked up an item from seller.'))->toOthers();
+
+        return back()->with('success', 'Item marked as picked up.');
+    }
+
+    // Rider marks order as on the way (all items should be picked up)
+    public function markOnTheWay($orderId)
+    {
+        $rider = Auth::user()->rider;
+        $order = Order::where('rider_id', $rider->id)->findOrFail($orderId);
+
+        if (!in_array($order->rider_status, ['accepted', 'picking_up'])) {
+            return back()->with('error', 'Cannot update status. Invalid current state.');
+        }
+
+        // Check if all items are picked up
+        if (!$order->isPickupComplete()) {
+            return back()->with('error', 'Please pick up all items from sellers before proceeding.');
+        }
+
+        $order->update([
+            'rider_status' => 'on_the_way',
+            'picked_up_at' => $order->picked_up_at ?? now(),
+            'on_the_way_at' => now(),
+            'status' => 'shipped',
+        ]);
+
+        broadcast(new OrderStatusUpdated($order, 'Rider is on the way to deliver your order.'))->toOthers();
+
+        return back()->with('success', 'Status updated to On The Way!');
+    }
+
+    // Rider delivers order with OTP verification
+    public function deliverOrder(Request $request, $orderId)
+    {
+        $request->validate([
+            'otp' => 'required|string|size:6',
+        ]);
+
+        $rider = Auth::user()->rider;
+        $order = Order::where('rider_id', $rider->id)->findOrFail($orderId);
+
+        if ($order->rider_status !== 'on_the_way') {
+            throw ValidationException::withMessages([
+                'otp' => 'Order must be on the way before delivery confirmation.'
+            ]);
+        }
+
+        // Verify OTP
+        if ($order->delivery_otp !== $request->otp) {
+            throw ValidationException::withMessages([
+                'otp' => 'Invalid OTP. Please check and try again.'
+            ]);
+        }
+
+        // Check OTP expiry
+        if ($order->delivery_otp_expires_at && now()->isAfter($order->delivery_otp_expires_at)) {
+            throw ValidationException::withMessages([
+                'otp' => 'OTP has expired. Please contact admin support.'
+            ]);
+        }
+
+        $order->update([
+            'rider_status' => 'delivered',
+            'delivered_at' => now(),
+            'status' => 'delivered',
+            'delivery_otp' => null,
+            'delivery_otp_expires_at' => null,
+        ]);
+
+        broadcast(new OrderStatusUpdated($order, 'Order has been delivered successfully!'))->toOthers();
+
+        return back()->with('success', 'Order delivered successfully! Great work! 🎉');
     }
 
     public function register()

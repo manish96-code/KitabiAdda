@@ -19,6 +19,7 @@ class OrderItem extends Model
         'admin_commission_amount',
         'seller_earning',
         'book_details',
+        'picked_up_at',
     ];
 
     /**
@@ -44,6 +45,7 @@ class OrderItem extends Model
     {
         return [
             'book_details' => 'array',
+            'picked_up_at' => 'datetime',
         ];
     }
 }
