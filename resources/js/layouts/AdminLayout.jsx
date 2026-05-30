@@ -20,7 +20,8 @@ import {
     User,
     ExternalLink,
     Activity,
-    Ticket
+    Ticket,
+    Bike
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -57,6 +58,7 @@ export default function AdminLayout({ children }) {
     const menuItems = [
         { name: 'Dashboard', icon: LayoutDashboard, href: route('admin.dashboard'), pattern: /^\/admin\/dashboard/ },
         { name: 'Sellers', icon: Users, href: route('admin.sellers'), pattern: /^\/admin\/sellers/ },
+        { name: 'Riders', icon: Bike, href: route('admin.riders'), pattern: /^\/admin\/riders/ },
         { name: 'Books Catalog', icon: BookOpen, href: route('admin.books'), pattern: /^\/admin\/books/ },
         { name: 'Categories', icon: Layers, href: route('admin.categories.index'), pattern: /^\/admin\/categories/ },
         { name: 'Coupons', icon: Ticket, href: route('admin.coupons.index'), pattern: /^\/admin\/coupons/ },

@@ -74,7 +74,7 @@ export default function BookDetailView({ book, ...individualProps }) {
         String(auth.default_address.pincode).trim() === String(seller.seller.pincode).trim();
 
     const [manualPincode, setManualPincode] = useState('');
-    const [manualDeliveryStatus, setManualDeliveryStatus] = useState(null); // 'local', 'standard', or null
+    const [manualDeliveryStatus, setManualDeliveryStatus] = useState(null);
     const [isCheckingPincode, setIsCheckingPincode] = useState(false);
     const [pincodeError, setPincodeError] = useState(null);
     const [manualAreaInfo, setManualAreaInfo] = useState('');
@@ -88,7 +88,7 @@ export default function BookDetailView({ book, ...individualProps }) {
             setPincodeError('Please enter a pincode.');
             return;
         }
-        
+
         const pincodeRegex = /^[1-9][0-9]{5}$/;
         if (!pincodeRegex.test(pin)) {
             setPincodeError('Pincode must be 6 digits and cannot start with 0.');
@@ -101,7 +101,7 @@ export default function BookDetailView({ book, ...individualProps }) {
         try {
             const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
             const data = await res.json();
-            
+
             if (data && data[0] && data[0].Status === 'Success') {
                 const postOffice = data[0].PostOffice?.[0];
                 if (postOffice) {

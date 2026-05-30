@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RiderController;
 use App\Http\Controllers\SellerController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\WishlistController;
@@ -21,6 +22,9 @@ Route::middleware('auth')->group(function () {
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/books/{id}', [CustomerController::class, 'showBook'])->name('customer.books.show');
 
+Route::get('/rider/register', [RiderController::class, 'register'])->name('rider.register');
+Route::post('/rider/register', [RiderController::class, 'registerSave'])->name('rider.register.save');
+
 Route::middleware('guest')->group(function () {
     Route::get('/customer/register', [CustomerController::class, 'register'])->name('customer.register');
     Route::post('/customer/register', [CustomerController::class, 'registerSave'])->name('customer.register.save');
@@ -31,6 +35,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/seller/register', [SellerController::class, 'registerSave'])->name('seller.register.save');
     Route::get('/seller/login', [SellerController::class, 'login'])->name('seller.login');
     Route::post('/seller/login', [SellerController::class, 'loginSave'])->name('seller.login.save');
+
+    Route::get('/rider/login', [RiderController::class, 'login'])->name('rider.login');
+    Route::post('/rider/login', [RiderController::class, 'loginSave'])->name('rider.login.save');
 
     Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
     Route::post('/admin/login', [AdminController::class, 'loginSave'])->name('admin.login.save');
@@ -49,6 +56,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
     Route::get('/admin/orders', [AdminController::class, 'ordersIndex'])->name('admin.orders');
     Route::get('/admin/orders/{id}', [AdminController::class, 'ordersShow'])->name('admin.orders.show');
+    Route::get('/admin/riders', [AdminController::class, 'riders'])->name('admin.riders');
+    Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
+    Route::post('/admin/riders/{id}/status', [AdminController::class, 'updateRiderStatus'])->name('admin.riders.status');
     Route::get('/admin/settings', [AdminController::class, 'dashboard'])->name('admin.settings');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
@@ -84,6 +94,11 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     // Seller Orders Received
     Route::get('/seller/orders', [SellerController::class, 'orders'])->name('seller.orders.index');
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
+});
+
+Route::middleware(['auth', 'role:rider'])->group(function () {
+    Route::get('/rider/dashboard', [RiderController::class, 'dashboard'])->name('rider.dashboard');
+    Route::post('/rider/logout', [RiderController::class, 'logout'])->name('rider.logout');
 });
 
 Route::middleware(['auth', 'role:customer'])->group(function () {

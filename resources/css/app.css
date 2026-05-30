@@ -11,11 +11,18 @@
     --color-border: #e2e8f0;
 }
 
-/* Seller Theme Overrides (Emerald & Cyan Commerce Palette) */
+/* Seller Theme */
 .theme-seller {
     --color-primary: #10b981; /* Solid Emerald-600 */
     --color-secondary: #64748b; /* Solid Slate-500 */
     --color-tertiary: #06b6d4; /* Solid Cyan-500 */
+}
+
+/* Rider Theme */
+.theme-rider {
+    --color-primary: #fdbc16; /* Solid Orange-500 */
+    --color-secondary: #64748b; /* Solid Slate-500 */
+    --color-tertiary: #f59e0b; /* Solid Amber-500 */
 }
 
 /* Admin Theme Overrides (Indigo & Teal Admin Palette) */

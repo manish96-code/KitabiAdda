@@ -3,9 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Category;
+use App\Models\Seller;
+use App\Models\Book;
+use App\Models\BookImage;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,8 +21,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         // Seed default bookstore categories
         $categories = [
             ['name' => 'Fiction & Literature', 'slug' => 'fiction-literature'],
@@ -25,11 +28,13 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Academic & Science', 'slug' => 'academic-science'],
             ['name' => 'Biography & Memoir', 'slug' => 'biography-memoir'],
             ['name' => 'Business & Finance', 'slug' => 'business-finance'],
-            ['name' => 'Children & Kids', 'slug' => 'children-kids']
+            ['name' => 'Children & Kids', 'slug' => 'children-kids'],
+            ['name' => 'Aeronautical Engineering', 'slug' => 'aeronautical-engineering']
         ];
 
+        $categoryModels = [];
         foreach ($categories as $cat) {
-            \App\Models\Category::updateOrCreate(['slug' => $cat['slug']], $cat);
+            $categoryModels[] = Category::updateOrCreate(['slug' => $cat['slug']], $cat);
         }
 
         // Seed default Admin User
@@ -40,13 +45,274 @@ class DatabaseSeeder extends Seeder
                 'mobile' => '9999999999',
                 'password' => Hash::make('123456789'),
                 'role' => 'admin',
+                'account_status' => 'active',
             ]
         );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test12@example.com',
-            'mobile' => '9876543110',
-        ]);
+        // 1. Seed 10 Customer Users with password 123456789
+        for ($i = 1; $i <= 10; $i++) {
+            User::updateOrCreate(
+                ['email' => "user{$i}@example.com"],
+                [
+                    'name' => "Customer User {$i}",
+                    'mobile' => '987654321' . ($i - 1),
+                    'password' => Hash::make('123456789'),
+                    'role' => 'customer',
+                    'account_status' => 'active',
+                ]
+            );
+        }
+
+        // 2. Seed 10 Sellers with password 123456789
+        $sellersList = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $user = User::updateOrCreate(
+                ['email' => "seller{$i}@example.com"],
+                [
+                    'name' => "Seller Partner {$i}",
+                    'mobile' => '987654322' . ($i - 1),
+                    'password' => Hash::make('123456789'),
+                    'role' => 'seller',
+                    'account_status' => 'active',
+                ]
+            );
+
+            $seller = Seller::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'shop_name' => "BookShop Hub {$i}",
+                    'gst_number' => "27AAAAA0000A1Z" . ($i - 1),
+                    'gst_photo' => 'sellers/documents/gst_placeholder.jpg',
+                    'address' => "{$i}02, Retail Galleria Complex, MG Road",
+                    'city' => 'Mumbai',
+                    'state' => 'Maharashtra',
+                    'pincode' => '400001',
+                    'status' => 'approved',
+                    'bank_name' => 'State Bank of India',
+                    'account_holder_name' => "Seller Partner {$i}",
+                    'bank_account' => '1234567890' . ($i - 1),
+                    'ifsc_code' => 'SBIN0000001',
+                ]
+            );
+
+            $sellersList[] = $user;
+        }
+
+        // 3. Seed 25 Books
+        $bookTitles = [
+            // Fiction & Literature
+            ['title' => 'The Great Gatsby', 'category' => 'fiction-literature', 'author' => 'F. Scott Fitzgerald'],
+            ['title' => 'To Kill a Mockingbird', 'category' => 'fiction-literature', 'author' => 'Harper Lee'],
+            ['title' => '1984', 'category' => 'fiction-literature', 'author' => 'George Orwell'],
+            ['title' => 'The Catcher in the Rye', 'category' => 'fiction-literature', 'author' => 'J.D. Salinger'],
+            ['title' => 'Pride and Prejudice', 'category' => 'fiction-literature', 'author' => 'Jane Austen'],
+            
+            // Self-Help & Mindset
+            ['title' => 'Atomic Habits', 'category' => 'self-help-mindset', 'author' => 'James Clear'],
+            ['title' => 'The Power of Now', 'category' => 'self-help-mindset', 'author' => 'Eckhart Tolle'],
+            ['title' => 'Thinking, Fast and Slow', 'category' => 'self-help-mindset', 'author' => 'Daniel Kahneman'],
+            ['title' => 'The 7 Habits of Highly Effective People', 'category' => 'self-help-mindset', 'author' => 'Stephen R. Covey'],
+            ['title' => 'Mindset: The New Psychology of Success', 'category' => 'self-help-mindset', 'author' => 'Carol S. Dweck'],
+            
+            // Academic & Science
+            ['title' => 'A Brief History of Time', 'category' => 'academic-science', 'author' => 'Stephen Hawking'],
+            ['title' => 'The Selfish Gene', 'category' => 'academic-science', 'author' => 'Richard Dawkins'],
+            ['title' => 'Cosmos', 'category' => 'academic-science', 'author' => 'Carl Sagan'],
+            ['title' => 'Sapiens: A Brief History of Humankind', 'category' => 'academic-science', 'author' => 'Yuval Noah Harari'],
+            ['title' => 'The Elegant Universe', 'category' => 'academic-science', 'author' => 'Brian Greene'],
+
+            // Biography & Memoir
+            ['title' => 'Steve Jobs', 'category' => 'biography-memoir', 'author' => 'Walter Isaacson'],
+            ['title' => 'Becoming', 'category' => 'biography-memoir', 'author' => 'Michelle Obama'],
+            ['title' => 'The Diary of a Young Girl', 'category' => 'biography-memoir', 'author' => 'Anne Frank'],
+            ['title' => 'Long Walk to Freedom', 'category' => 'biography-memoir', 'author' => 'Nelson Mandela'],
+            ['title' => 'Elon Musk', 'category' => 'biography-memoir', 'author' => 'Walter Isaacson'],
+
+            // Business & Finance
+            ['title' => 'Rich Dad Poor Dad', 'category' => 'business-finance', 'author' => 'Robert T. Kiyosaki'],
+            ['title' => 'The Intelligent Investor', 'category' => 'business-finance', 'author' => 'Benjamin Graham'],
+            ['title' => 'Zero to One', 'category' => 'business-finance', 'author' => 'Peter Thiel'],
+            ['title' => 'The Lean Startup', 'category' => 'business-finance', 'author' => 'Eric Ries'],
+            ['title' => 'Good to Great', 'category' => 'business-finance', 'author' => 'Jim Collins'],
+
+            // Aeronautical Engineering
+            ['title' => 'Introduction to Flight', 'category' => 'aeronautical-engineering', 'author' => 'John D. Anderson'],
+            ['title' => 'Fundamentals of Aerodynamics', 'category' => 'aeronautical-engineering', 'author' => 'John D. Anderson'],
+            ['title' => 'Rocket Propulsion Elements', 'category' => 'aeronautical-engineering', 'author' => 'George P. Sutton'],
+            ['title' => 'Aircraft Design: A Conceptual Approach', 'category' => 'aeronautical-engineering', 'author' => 'Daniel P. Raymer'],
+            ['title' => 'Orbital Mechanics for Engineering Students', 'category' => 'aeronautical-engineering', 'author' => 'Howard D. Curtis']
+        ];
+
+        foreach ($bookTitles as $index => $bookData) {
+            $catSlug = $bookData['category'];
+            $category = Category::where('slug', $catSlug)->first() ?? $categoryModels[0];
+            $randomSeller = $sellersList[array_rand($sellersList)];
+
+            $mrp = rand(299, 999);
+            $discountPercent = rand(10, 50);
+            $sellingPrice = round($mrp * (1 - ($discountPercent / 100)));
+
+            $book = Book::updateOrCreate(
+                ['slug' => Str::slug($bookData['title'])],
+                [
+                    'seller_id' => $randomSeller->id,
+                    'category_id' => $category->id,
+                    'title' => $bookData['title'],
+                    'author' => $bookData['author'],
+                    'isbn_10' => rand(1000000000, 9999999999),
+                    'isbn_13' => '978' . rand(1000000000, 9999999999),
+                    'publisher' => 'KitabiAdda Publications',
+                    'edition' => rand(1, 10) . 'th',
+                    'language' => 'English',
+                    'condition' => array_rand(array_flip(['new', 'old'])),
+                    'pages' => rand(150, 600),
+                    'publication_year' => rand(2000, 2026),
+                    'mrp' => $mrp,
+                    'selling_price' => $sellingPrice,
+                    'stock' => rand(5, 50),
+                    'description' => "This is a premium seeded copy of the classic book '{$bookData['title']}' by {$bookData['author']}. Incredibly well-preserved and curated for the passionate book lovers at KitabiAdda.",
+                    'weight' => rand(200, 800),
+                    'length' => 19.8,
+                    'breadth' => 12.9,
+                    'height' => 2.5,
+                    'status' => 'active',
+                ]
+            );
+
+            // Seed a sample cover image for the book
+            BookImage::updateOrCreate(
+                ['book_id' => $book->id, 'is_cover' => true],
+                [
+                    'image_path' => 'books/cover_placeholder.jpg',
+                    'imagekit_id' => null,
+                ]
+            );
+        }
+
+        // 4. Seed 50 realistic Orders
+        $customers = User::where('role', 'customer')->get();
+        $allBooks = Book::all();
+
+        for ($o = 1; $o <= 50; $o++) {
+            $customer = $customers->random();
+            $numItems = rand(1, 3);
+            $selectedBooks = $allBooks->random($numItems);
+
+            $subtotal = 0;
+            $itemsData = [];
+
+            foreach ($selectedBooks as $book) {
+                $qty = rand(1, 2);
+                $itemTotal = $book->selling_price * $qty;
+                $subtotal += $itemTotal;
+
+                $commissionPercent = 30;
+                $commissionAmount = round($itemTotal * ($commissionPercent / 100));
+                $sellerEarning = $itemTotal - $commissionAmount;
+
+                $itemsData[] = [
+                    'book_id' => $book->id,
+                    'title' => $book->title,
+                    'author' => $book->author,
+                    'mrp' => $book->mrp,
+                    'selling_price' => $book->selling_price,
+                    'quantity' => $qty,
+                    'total_price' => $itemTotal,
+                    'admin_commission_percent' => $commissionPercent,
+                    'admin_commission_amount' => $commissionAmount,
+                    'seller_earning' => $sellerEarning,
+                    'book_details' => [
+                        'condition' => $book->condition,
+                        'language' => $book->language,
+                    ]
+                ];
+            }
+
+            $shipping = $subtotal > 499 ? 0 : 49;
+            $total = $subtotal + $shipping;
+
+            $status = array_rand(array_flip(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned']));
+
+            $order = \App\Models\Order::create([
+                'order_number' => \App\Models\Order::generateOrderNumber(),
+                'user_id' => $customer->id,
+                'shipping_address' => [
+                    'name' => $customer->name,
+                    'phone' => $customer->mobile,
+                    'address' => rand(1, 999) . ', Park Avenue Colony, Sector ' . rand(1, 15),
+                    'city' => 'Mumbai',
+                    'state' => 'Maharashtra',
+                    'pincode' => '400001',
+                ],
+                'subtotal' => $subtotal,
+                'tax_amount' => 0,
+                'discount' => 0,
+                'coupon_discount' => 0,
+                'coupon_code' => null,
+                'shipping' => $shipping,
+                'total' => $total,
+                'status' => $status,
+                'created_at' => now()->subDays(50 - $o)->subHours(rand(1, 23)),
+            ]);
+
+            foreach ($itemsData as $item) {
+                $order->items()->create($item);
+            }
+
+            // Seed Payment
+            $method = array_rand(array_flip(['cod', 'online']));
+            $payStatus = 'pending';
+            if ($status === 'delivered' || $status === 'shipped' || $status === 'processing') {
+                $payStatus = 'success';
+            } elseif ($status === 'cancelled') {
+                $payStatus = 'failed';
+            }
+
+            \App\Models\Payment::create([
+                'order_id' => $order->id,
+                'user_id' => $customer->id,
+                'payment_method' => $method,
+                'transaction_id' => $method === 'online' ? 'pay_' . Str::random(10) : null,
+                'amount' => $total,
+                'payment_status' => $payStatus,
+                'created_at' => $order->created_at,
+            ]);
+        }
+
+        // 5. Seed 5 Riders with password 123456789 and varied statuses
+        $riderStatuses = ['pending', 'approved', 'suspended', 'pending', 'approved'];
+        $vehicles = ['bike', 'scooter', 'cycle', 'bike', 'scooter'];
+        
+        for ($r = 1; $r <= 5; $r++) {
+            $user = User::updateOrCreate(
+                ['email' => "rider{$r}@example.com"],
+                [
+                    'name' => "Rider Partner {$r}",
+                    'mobile' => '987654333' . ($r - 1),
+                    'password' => Hash::make('123456789'),
+                    'role' => 'rider',
+                    'account_status' => 'active',
+                ]
+            );
+
+            \App\Models\Rider::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'vehicle_type' => $vehicles[$r - 1],
+                    'vehicle_number' => "MH12AB" . rand(1000, 9999),
+                    'driving_license_no' => "MH12DL" . rand(100000, 999999),
+                    'aadhaar_no' => "12345678901" . ($r - 1),
+                    'dl_photo_front' => 'riders/documents/dl_front_placeholder.jpg',
+                    'dl_photo_back' => 'riders/documents/dl_back_placeholder.jpg',
+                    'aadhaar_photo_front' => 'riders/documents/aadhaar_front_placeholder.jpg',
+                    'aadhaar_photo_back' => 'riders/documents/aadhaar_back_placeholder.jpg',
+                    'address' => "{$r}05, Delivery Hub Street, Bandra West",
+                    'city' => 'Mumbai',
+                    'state' => 'Maharashtra',
+                    'pincode' => '400050',
+                    'status' => $riderStatuses[$r - 1],
+                ]
+            );
+        }
     }
 }

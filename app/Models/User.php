@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'mobile', 'gender', 'profile_image', 'dob', 'password', 'role'])]
+#[Fillable(['name', 'email', 'mobile', 'gender', 'profile_image', 'dob', 'password', 'role', 'account_status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -31,6 +31,12 @@ class User extends Authenticatable
     public function seller(): HasOne
     {
         return $this->hasOne(Seller::class);
+    }
+
+    // get rider profile
+    public function rider(): HasOne
+    {
+        return $this->hasOne(Rider::class);
     }
 
     // get cart

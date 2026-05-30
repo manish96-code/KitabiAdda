@@ -7,6 +7,7 @@ use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
 use App\Models\Order;
+use App\Models\Rider;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
@@ -179,7 +180,7 @@ class AdminController extends Controller
     public function updateSellerStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:approved,rejected,pending'
+            'status' => 'required|in:approved,suspended,pending'
         ]);
 
         $seller = Seller::findOrFail($id);
@@ -189,6 +190,43 @@ class AdminController extends Controller
 
         return back()->with('success', 'Seller status updated to ' . ucfirst($request->status) . ' successfully.');
     }
+
+    // rider index
+    public function riders()
+    {
+        $riders = Rider::with('user')->latest()->get();
+
+        return inertia('Admin/Riders/Index', [
+            'riders' => $riders
+        ]);
+    }
+
+    // view single rider profile and documents
+    public function showRider($id)
+    {
+        $rider = Rider::with('user')->findOrFail($id);
+
+        return inertia('Admin/Riders/Show', [
+            'rider' => $rider,
+            'user' => $rider->user
+        ]);
+    }
+
+    // update rider verification status
+    public function updateRiderStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:approved,suspended,pending'
+        ]);
+
+        $rider = Rider::findOrFail($id);
+        $rider->update([
+            'status' => $request->status
+        ]);
+
+        return back()->with('success', 'Rider status updated to ' . ucfirst($request->status) . ' successfully.');
+    }
+
 
     // category index
     public function categoriesIndex(Request $request)

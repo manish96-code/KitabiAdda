@@ -18,7 +18,7 @@ const Sellers = ({ sellers = [] }) => {
     const totalCount = sellers.length;
     const pendingCount = sellers.filter(s => s.status === 'pending').length;
     const approvedCount = sellers.filter(s => s.status === 'approved').length;
-    const rejectedCount = sellers.filter(s => s.status === 'rejected').length;
+    const rejectedCount = sellers.filter(s => s.status === 'suspended').length;
 
     // --- Action handler to trigger status updates ---
     const handleStatusUpdate = (id, newStatus) => {
@@ -37,7 +37,7 @@ const Sellers = ({ sellers = [] }) => {
     const filteredSellers = sellers.filter(seller => {
         if (activeTab === 'Pending' && seller.status !== 'pending') return false;
         if (activeTab === 'Approved' && seller.status !== 'approved') return false;
-        if (activeTab === 'Rejected' && seller.status !== 'rejected') return false;
+        if (activeTab === 'Rejected' && seller.status !== 'suspended') return false;
 
         const term = searchQuery.toLowerCase();
         return (
@@ -168,7 +168,7 @@ const Sellers = ({ sellers = [] }) => {
                                             <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                                 seller.status === 'approved' 
                                                     ? 'bg-emerald-50 text-emerald-700' 
-                                                    : seller.status === 'rejected'
+                                                    : seller.status === 'suspended'
                                                     ? 'bg-rose-50 text-rose-700'
                                                     : 'bg-amber-50 text-amber-700'
                                             }`}>
@@ -194,7 +194,7 @@ const Sellers = ({ sellers = [] }) => {
                                                         <span>Approve</span>
                                                     </button>
                                                     <button
-                                                        onClick={() => handleStatusUpdate(seller.id, 'rejected')}
+                                                        onClick={() => handleStatusUpdate(seller.id, 'suspended')}
                                                         className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer"
                                                         title="Reject Request"
                                                     >
