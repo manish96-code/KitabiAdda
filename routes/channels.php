@@ -27,6 +27,13 @@ Broadcast::channel('order.{orderId}', function ($user, $orderId) {
     // Admin
     if ($user->role === 'admin') return true;
 
+    // Seller who sold a book in this order
+    if ($user->role === 'seller') {
+        return $order->items()->whereHas('book', function ($q) use ($user) {
+            $q->where('seller_id', $user->id);
+        })->exists();
+    }
+
     return false;
 });
 

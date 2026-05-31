@@ -1,8 +1,9 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useEffect } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import SellerLayout from '../../../layouts/SellerLayout';
 import { formatCurrency, getImageUrl } from '../../../utils/helpers';
 import { ArrowLeft, User, MapPin, CreditCard, BookOpen, Info } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export default function Show({ orderItem }) {
     const formatDate = (dateString) => {
@@ -40,6 +41,33 @@ export default function Show({ orderItem }) {
     const subtotal = orderItem.selling_price * orderItem.quantity;
     const commission = orderItem.admin_commission_amount;
     const totalEarnings = orderItem.seller_earning;
+
+    useEffect(() => {
+        if (!order?.id) return;
+
+        // Listen for real-time order status updates via Echo
+        const channel = window.Echo?.private(`order.${order.id}`);
+
+        if (channel) {
+            channel.listen('.order.status.updated', (data) => {
+                toast.success(data.message || 'Order status updated!', {
+                    duration: 5000,
+                    style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
+                });
+                router.reload();
+            });
+
+            channel.listen('.order.assigned', () => {
+                router.reload();
+            });
+        }
+
+        return () => {
+            if (window.Echo) {
+                window.Echo.leave(`order.${order.id}`);
+            }
+        };
+    }, [order?.id]);
 
     return (
         <div className="space-y-6 text-slate-700">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
+import AdminHeader from '@/components/AdminHeader';
 import { 
     BookOpen, 
     Users, 
@@ -95,45 +96,39 @@ const Dashboard = ({ dbStats }) => {
     ];
 
     return (
-        <div className="space-y-8 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
             {/* ─── TITLE HEADER ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h2 className="text-xl font-bold text-slate-800 tracking-tight">
-                        Dashboard Overview
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                        Real-time analytics, verified seller listings, and recent system operations.
-                    </p>
-                </div>
-                
-                {/* Actions Panel */}
-                <div className="flex items-center gap-2">
-                    <button 
-                        onClick={() => toast.success('Report download started...')}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 transition-all cursor-pointer"
-                    >
-                        <Download className="h-3.5 w-3.5" />
-                        Export Data
-                    </button>
-                    <button 
-                        onClick={() => toast.success('Analytics filters refreshed')}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-opacity-95 transition-all cursor-pointer"
-                    >
-                        <Filter className="h-3.5 w-3.5" />
-                        Quick Filter
-                    </button>
-                </div>
-            </div>
+            <AdminHeader
+                title="Dashboard Overview"
+                subtitle="Real-time analytics, verified seller listings, and recent system operations."
+                actions={
+                    <>
+                        <button 
+                            onClick={() => toast.success('Report download started...')}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 transition-all cursor-pointer"
+                        >
+                            <Download className="h-3.5 w-3.5" />
+                            Export Data
+                        </button>
+                        <button 
+                            onClick={() => toast.success('Analytics filters refreshed')}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-opacity-95 transition-all cursor-pointer"
+                        >
+                            <Filter className="h-3.5 w-3.5" />
+                            Quick Filter
+                        </button>
+                    </>
+                }
+            />
 
             {/* ─── STATS CARDS GRID ─── */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {stats.map((item, idx) => {
                     const Icon = item.icon;
                     return (
                         <div 
                             key={idx} 
-                            className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-slate-300"
+                            className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-slate-350"
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-medium text-slate-400">
@@ -145,7 +140,7 @@ const Dashboard = ({ dbStats }) => {
                             </div>
                             
                             <div className="mt-3">
-                                <h3 className="text-2xl font-bold tracking-tight text-slate-800">
+                                <h3 className="text-lg font-bold tracking-tight text-slate-800">
                                     {item.value}
                                 </h3>
                                 <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold">
@@ -174,13 +169,13 @@ const Dashboard = ({ dbStats }) => {
             </div>
 
             {/* ─── ANALYTICS AREA CHART SECTION ─── */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-5">
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-800">
+                        <h3 className="text-xs font-bold text-slate-800">
                             Growth & Transaction Trends
                         </h3>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[10px] text-slate-400 mt-0.5">
                             Visual overview of bookstore sales value and new customer acquisitions.
                         </p>
                     </div>
@@ -196,7 +191,7 @@ const Dashboard = ({ dbStats }) => {
                                 }}
                                 className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition-all ${
                                     timeframe === t 
-                                        ? 'bg-white text-primary shadow-xs' 
+                                        ? 'bg-white text-indigo-600 shadow-xs' 
                                         : 'text-slate-500 hover:text-slate-800'
                                 }`}
                             >
@@ -260,21 +255,21 @@ const Dashboard = ({ dbStats }) => {
             </div>
 
             {/* ─── SPLIT TABLES ROW: REQUESTS & ACTIVITY ─── */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 
                 {/* 1. SELLER REGISTRATION AUDITS (7 cols) */}
-                <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col justify-between">
+                <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col justify-between">
                     <div>
-                        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                             <div>
-                                <h3 className="text-sm font-bold text-slate-800">
+                                <h3 className="text-xs font-bold text-slate-800">
                                     Seller Registration Requests
                                 </h3>
-                                <p className="text-[10px] text-slate-400 mt-0.5">
+                                <p className="text-[9px] text-slate-400 mt-0.5">
                                     Pending business audits from independent book retailers.
                                 </p>
                             </div>
-                            <span className="rounded bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary uppercase">
+                            <span className="rounded bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-650 uppercase">
                                 Audit Queue
                             </span>
                         </div>
@@ -283,17 +278,17 @@ const Dashboard = ({ dbStats }) => {
                         <div className="overflow-x-auto">
                             <table className="w-full border-collapse text-left">
                                 <thead>
-                                    <tr className="border-b border-slate-100 bg-slate-50/20 text-[10px] font-bold text-slate-400 uppercase">
-                                        <th className="px-5 py-3">Bookstore Shop</th>
-                                        <th className="px-5 py-3">Representative</th>
-                                        <th className="px-5 py-3">Status</th>
-                                        <th className="px-5 py-3 text-right">Actions</th>
+                                    <tr className="border-b border-slate-100 bg-slate-50/20 text-[9px] font-bold text-slate-400 uppercase">
+                                        <th className="px-4 py-2">Bookstore Shop</th>
+                                        <th className="px-4 py-2">Representative</th>
+                                        <th className="px-4 py-2">Status</th>
+                                        <th className="px-4 py-2 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
                                     {sellers.map((seller) => (
                                         <tr key={seller.id} className="hover:bg-slate-50/40 transition-colors">
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <p className="font-semibold text-slate-800 leading-none">
                                                     {seller.shop}
                                                 </p>
@@ -301,10 +296,10 @@ const Dashboard = ({ dbStats }) => {
                                                     {seller.type} • Requested {seller.date}
                                                 </span>
                                             </td>
-                                            <td className="px-5 py-3.5 text-slate-500 font-medium">
+                                            <td className="px-4 py-2.5 text-slate-500 font-medium">
                                                 {seller.name}
                                             </td>
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold ${
                                                     seller.status === 'Approved' 
                                                         ? 'bg-emerald-50 text-emerald-700' 
@@ -315,7 +310,7 @@ const Dashboard = ({ dbStats }) => {
                                                     {seller.status}
                                                 </span>
                                             </td>
-                                            <td className="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
+                                            <td className="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
                                                 {seller.status === 'Pending' ? (
                                                     <>
                                                         <button 
@@ -347,10 +342,10 @@ const Dashboard = ({ dbStats }) => {
                     </div>
                     
                     {/* Table Footer Link */}
-                    <div className="border-t border-slate-100 px-5 py-3.5 flex justify-end">
+                    <div className="border-t border-slate-100 px-4 py-2.5 flex justify-end">
                         <button 
-                            onClick={() => toast.info('Redirecting to full seller management...')}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:opacity-85 transition-colors"
+                            onClick={() => toast.info('Redirecting to seller registrations...')}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:opacity-85 transition-colors"
                         >
                             Manage All Sellers
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -359,31 +354,31 @@ const Dashboard = ({ dbStats }) => {
                 </div>
 
                 {/* 2. RECENT ACTIVITY TIMELINE (5 cols) */}
-                <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col justify-between">
+                <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col justify-between">
                     <div>
-                        <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50">
-                            <h3 className="text-sm font-bold text-slate-800">
+                        <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
+                            <h3 className="text-xs font-bold text-slate-800">
                                 Operations Activity Log
                             </h3>
-                            <p className="text-[10px] text-slate-400 mt-0.5">
+                            <p className="text-[9px] text-slate-400 mt-0.5">
                                 Automated system updates and critical administrator footprints.
                             </p>
                         </div>
 
                         {/* Activity Feed */}
-                        <div className="p-5 space-y-4">
+                        <div className="p-4 space-y-3.5">
                             {activities.map((act) => (
                                 <div key={act.id} className="flex gap-3 text-xs leading-normal">
                                     {/* Timeline accent circle */}
                                     <div className="relative flex flex-col items-center">
-                                        <div className="h-2 w-2 rounded-full bg-primary ring-4 ring-primary/10 mt-1.5" />
+                                        <div className="h-2 w-2 rounded-full bg-indigo-650 ring-4 ring-indigo-500/10 mt-1.5" />
                                         <div className="h-full w-px bg-slate-150 absolute top-4 bottom-0" />
                                     </div>
                                     <div className="flex-1">
-                                        <p className="text-slate-600 text-[11px]">
+                                        <p className="text-slate-650 text-[11px]">
                                             {act.text}
                                         </p>
-                                        <span className="text-[9px] text-slate-400 font-medium block mt-0.5">
+                                        <span className="text-[9px] text-slate-450 font-medium block mt-0.5">
                                             {act.time}
                                         </span>
                                     </div>
@@ -393,12 +388,12 @@ const Dashboard = ({ dbStats }) => {
                     </div>
 
                     {/* View All Actions */}
-                    <div className="border-t border-slate-100 px-5 py-3.5">
+                    <div className="border-t border-slate-100 px-4 py-2.5">
                         <button 
                             onClick={() => toast.info('Opening system audit logs...')}
                             className="w-full inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
                         >
-                            <FileText className="h-3.5 w-3.5 text-slate-400" />
+                            <FileText className="h-3.5 w-3.5 text-slate-450" />
                             View Audit History
                         </button>
                     </div>
@@ -409,7 +404,7 @@ const Dashboard = ({ dbStats }) => {
     );
 };
 
-Dashboard.layout = AdminLayout;
+Dashboard.layout = (page) => <AdminLayout children={page} noCard={true} />;
 
 export default Dashboard;
 

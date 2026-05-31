@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
+import AdminSearchbar from '@/components/AdminSearchbar';
+import AdminHeader from '@/components/AdminHeader';
 import { Link } from '@inertiajs/react';
-import { User, Search, Mail, Phone, Calendar, Eye, Edit2 } from 'lucide-react';
+import { User, Mail, Phone, Calendar, Eye, Edit2 } from 'lucide-react';
 
 const Customers = ({ customers = [] }) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -33,57 +35,45 @@ const Customers = ({ customers = [] }) => {
 
 
     return (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
             {/* ─── TITLE SECTION ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h2 className="text-xl font-bold text-slate-800 tracking-tight">
-                        Registered Customers
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                        View, search, and monitor buyers signed up on the KitabiAdda bookstore platform.
-                    </p>
-                </div>
-            </div>
+            <AdminHeader
+                title="Registered Customers"
+                subtitle="View, search, and monitor buyers signed up on the KitabiAdda bookstore platform."
+            />
 
             {/* ─── QUICK METRICS GRID ─── */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Customer Accounts</span>
-                    <h3 className="text-xl font-bold text-slate-800 mt-1">{totalCount} Users</h3>
+                    <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Users</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
                     <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Active Buyers</span>
-                    <h3 className="text-xl font-bold text-emerald-600 mt-1">{activeCount} Users</h3>
+                    <h3 className="text-lg font-bold text-emerald-600 mt-1">{activeCount} Users</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <span className="text-[10px] font-bold text-primary/70 uppercase tracking-wider">Avg Transaction Value</span>
-                    <h3 className="text-xl font-bold text-primary mt-1">₹480 / order</h3>
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                    <span className="text-[10px] font-bold text-indigo-500/70 uppercase tracking-wider">Avg Transaction Value</span>
+                    <h3 className="text-lg font-bold text-indigo-600 mt-1">₹480 / order</h3>
                 </div>
             </div>
 
             {/* ─── FILTER CONTROL BAR ─── */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-3">
                 {/* Status Indicator Tabs */}
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-slate-500">
-                        Total Matches: <span className="text-primary">{filteredCustomers.length}</span>
+                        Total Matches: <span className="text-indigo-600">{filteredCustomers.length}</span>
                     </span>
                 </div>
 
-                {/* Search Bar */}
-                <div className="relative max-w-xs w-full">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                        <Search className="h-4 w-4" />
-                    </div>
-                    <input
-                        type="text"
-                        placeholder="Search customers by name, email, phone..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-9 text-xs text-slate-700 placeholder-slate-400 focus:border-primary focus:outline-none"
-                    />
-                </div>
+                <AdminSearchbar
+                    placeholder="Search customers by name, email, phone..."
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    onClear={() => setSearchQuery('')}
+                    className="relative max-w-xs w-full"
+                />
             </div>
 
             {/* ─── TABLE VIEW ─── */}
@@ -92,17 +82,17 @@ const Customers = ({ customers = [] }) => {
                     <table className="w-full border-collapse text-left">
                         <thead>
                             <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase">
-                                <th className="px-6 py-4">Customer</th>
-                                <th className="px-6 py-4">Contact Info</th>
-                                <th className="px-6 py-4">Account Created</th>
-                                <th className="px-6 py-4 text-right">Actions</th>
+                                <th className="px-4 py-2.5">Customer</th>
+                                <th className="px-4 py-2.5">Contact Info</th>
+                                <th className="px-4 py-2.5">Account Created</th>
+                                <th className="px-4 py-2.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
                             {filteredCustomers.length > 0 ? (
                                 filteredCustomers.map((customer) => (
                                     <tr key={customer.id} className="hover:bg-slate-50/40 transition-colors">
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-3">
                                                 <div className="h-9 w-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs">
                                                     {customer.name ? customer.name.substring(0, 2).toUpperCase() : 'CU'}
@@ -117,10 +107,10 @@ const Customers = ({ customers = [] }) => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 space-y-1">
+                                        <td className="px-4 py-2.5 space-y-1">
                                             <div className="flex items-center gap-1.5 text-slate-500">
                                                 <Mail className="h-3.5 w-3.5 text-slate-400" />
-                                                <a href={`mailto:${customer.email}`} className="hover:underline hover:text-primary">
+                                                <a href={`mailto:${customer.email}`} className="hover:underline hover:text-indigo-600">
                                                     {customer.email}
                                                 </a>
                                             </div>
@@ -129,23 +119,23 @@ const Customers = ({ customers = [] }) => {
                                                 <span>{customer.mobile || 'N/A'}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-slate-500">
+                                        <td className="px-4 py-2.5 text-slate-500">
                                             <div className="flex items-center gap-1.5">
                                                 <Calendar className="h-3.5 w-3.5 text-slate-450" />
                                                 <span>{formatDate(customer.created_at)}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-right space-x-1 whitespace-nowrap">
+                                        <td className="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
                                             <Link
                                                 href={route('admin.customers.show', customer.id)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-primary/10 hover:text-primary hover:border-primary/20 transition-colors cursor-pointer"
+                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
                                             >
                                                 <Eye className="h-3.5 w-3.5" />
                                                 View
                                             </Link>
                                             <Link
                                                 href={route('admin.customers.show', customer.id)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-primary/20 bg-primary/10 text-xs font-semibold text-primary hover:bg-primary/20 hover:text-primary transition-colors cursor-pointer"
+                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-colors cursor-pointer"
                                             >
                                                 <Edit2 className="h-3.5 w-3.5" />
                                                 Edit
@@ -155,7 +145,7 @@ const Customers = ({ customers = [] }) => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="5" className="px-6 py-12 text-center text-slate-400">
+                                    <td colSpan="5" className="px-4 py-8 text-center text-slate-400">
                                         No customer accounts match your search parameters.
                                     </td>
                                 </tr>
@@ -168,6 +158,6 @@ const Customers = ({ customers = [] }) => {
     );
 };
 
-Customers.layout = AdminLayout;
+Customers.layout = (page) => <AdminLayout children={page} noCard={true} />;
 
 export default Customers;

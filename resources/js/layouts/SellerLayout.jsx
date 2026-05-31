@@ -140,7 +140,15 @@ export default function SellerLayout({ children }) {
                     <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
                         <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
                         <span>Seller Shop status:</span>
-                        <span className="text-primary font-semibold">Active</span>
+                        <span className={`font-semibold capitalize ${
+                            user?.seller?.status === 'approved' 
+                                ? 'text-emerald-500' 
+                                : user?.seller?.status === 'suspended'
+                                ? 'text-rose-500 font-bold'
+                                : 'text-amber-500 animate-pulse'
+                        }`}>
+                            {user?.seller?.status === 'approved' ? 'Active' : (user?.seller?.status || 'Pending')}
+                        </span>
                     </div>
                     <div className="text-[10px] text-slate-600 flex justify-between">
                         <span>Portal v1.2</span>

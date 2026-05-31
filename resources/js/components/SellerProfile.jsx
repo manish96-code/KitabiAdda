@@ -1,11 +1,12 @@
 import React from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, router } from '@inertiajs/react';
 import {
     Save, Loader2, User, Store, Landmark, MapPin, Mail, Phone,
-    Building2, Hash, FileText, CreditCard, ShieldCheck, Clock, Ban, AlertTriangle
+    Building2, Hash, FileText, CreditCard, ShieldCheck, Clock, Ban, AlertTriangle, Check, Lock
 } from 'lucide-react';
 import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 import useIfscAutofill from '@/hooks/useIfscAutofill';
+import toast from 'react-hot-toast';
 
 export default function SellerProfile({
     seller,
@@ -87,6 +88,18 @@ export default function SellerProfile({
         bankName: data.bank_name,
         setData
     });
+
+    const handleStatusUpdate = (newStatus) => {
+        router.post(route('admin.sellers.status', seller.id), { status: newStatus }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                toast.success(`Seller status updated to ${newStatus.toUpperCase()}`);
+            },
+            onError: (errors) => {
+                toast.error(errors?.status || 'Failed to update status.');
+            }
+        });
+    };
 
     /* Input class helper */
     const inputClass = (field, extra = '') =>
@@ -496,6 +509,65 @@ export default function SellerProfile({
                     </button>
                 </div>
             </form>
+
+            {/* ─── ADMIN AUDIT & ACTION BAR ─── */}
+            {isAdmin && (
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-6">
+                    <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="h-9 w-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
+                                <ShieldCheck className="h-4.5 w-4.5 text-slate-600" />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Seller Audit & Action</h3>
+                                <p className="text-[10px] text-slate-400 mt-0.5">Determine seller verification status.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6 bg-slate-50/40">
+                        <div className="flex items-start gap-3">
+                            <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                            <div>
+                                <p className="text-xs font-semibold text-slate-700">Audit Compliance Warning</p>
+                                <p className="text-[10px] text-slate-500 mt-0.5 leading-normal max-w-xl">
+                                    Before approving, make sure that both the GST Number and GST Certificate matches the business name and details entered.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex gap-3 shrink-0">
+                            {seller?.status === 'pending' ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleStatusUpdate('approved')}
+                                        className="inline-flex h-10 px-5 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-xs font-bold text-white shadow-md shadow-emerald-600/10 hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                                    >
+                                        <Check className="h-4 w-4" />
+                                        <span>Verify & Approve</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleStatusUpdate('suspended')}
+                                        className="inline-flex h-10 px-5 items-center justify-center gap-2 rounded-xl bg-rose-600 text-xs font-bold text-white shadow-md shadow-rose-600/10 hover:bg-rose-700 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                                    >
+                                        <Ban className="h-4 w-4" />
+                                        <span>Suspend / Reject</span>
+                                    </button>
+                                </>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => handleStatusUpdate('pending')}
+                                    className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                                >
+                                    <Lock className="h-4 w-4" />
+                                    <span>Reset Verification (Pending Audit)</span>
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

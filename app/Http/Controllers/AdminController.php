@@ -190,6 +190,11 @@ class AdminController extends Controller
             'status' => $request->status
         ]);
 
+        // Notify seller user in real-time
+        if ($seller->user) {
+            $seller->user->notify(new \App\Notifications\SellerStatusUpdatedNotification($seller, $request->status));
+        }
+
         return back()->with('success', 'Seller status updated to ' . ucfirst($request->status) . ' successfully.');
     }
 
@@ -225,6 +230,11 @@ class AdminController extends Controller
         $rider->update([
             'status' => $request->status
         ]);
+
+        // Notify rider user in real-time
+        if ($rider->user) {
+            $rider->user->notify(new \App\Notifications\RiderStatusUpdatedNotification($rider, $request->status));
+        }
 
         return back()->with('success', 'Rider status updated to ' . ucfirst($request->status) . ' successfully.');
     }

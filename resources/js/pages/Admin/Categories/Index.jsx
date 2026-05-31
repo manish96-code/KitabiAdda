@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
+import AdminSearchbar from '@/components/AdminSearchbar';
+import AdminHeader from '@/components/AdminHeader';
 import {
     Layers,
     Plus,
-    Search,
     Edit3,
     Trash2,
     ChevronLeft,
@@ -46,44 +47,35 @@ export default function Index({ categories = { data: [], links: [], current_page
     };
 
     return (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
             <Head title="Categories - Admin" />
 
             {/* ─── HEADER ROW ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
-                <div>
-                    <h2 className="text-xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
-                        <Layers className="h-5 w-5 text-indigo-600" />
-                        Categories
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                        Manage book categories — {categories.total} total categor{categories.total !== 1 ? 'ies' : 'y'}
-                    </p>
-                </div>
-                <Link
-                    href={route('admin.categories.create')}
-                    className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
-                >
-                    <Plus className="h-4 w-4" />
-                    <span>Add Category</span>
-                </Link>
-            </div>
+            <AdminHeader
+                title="Categories"
+                subtitle={`Manage book categories — ${categories.total} total categor${categories.total !== 1 ? 'ies' : 'y'}`}
+                icon={Layers}
+                border={true}
+                actions={
+                    <Link
+                        href={route('admin.categories.create')}
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
+                    >
+                        <Plus className="h-4 w-4" />
+                        <span>Add Category</span>
+                    </Link>
+                }
+            />
 
             {/* ─── SEARCH ─── */}
-            <div className="max-w-md">
-                <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                        <Search className="h-4 w-4" />
-                    </div>
-                    <input
-                        type="text"
-                        placeholder="Search categories by name..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-slate-700 placeholder-slate-400 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
-                    />
-                </div>
-            </div>
+            <AdminSearchbar
+                placeholder="Search categories by name..."
+                value={search}
+                onChange={setSearch}
+                onClear={() => setSearch('')}
+                size="md"
+                className="max-w-md w-full"
+            />
 
             {/* ─── TABLE ─── */}
             {categories.data.length > 0 ? (
@@ -93,25 +85,25 @@ export default function Index({ categories = { data: [], links: [], current_page
                             <table className="w-full border-collapse text-left">
                                 <thead>
                                     <tr className="border-b border-slate-100 bg-slate-50/40">
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             <div className="flex items-center gap-1.5">
                                                 <Hash className="h-3 w-3" />
                                                 ID
                                             </div>
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Category Name
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Slug
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             <div className="flex items-center gap-1.5">
                                                 <BookOpen className="h-3 w-3" />
                                                 Books
                                             </div>
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
                                             Actions
                                         </th>
                                     </tr>
@@ -119,18 +111,18 @@ export default function Index({ categories = { data: [], links: [], current_page
                                 <tbody className="divide-y divide-slate-100">
                                     {categories.data.map((category) => (
                                         <tr key={category.id} className="hover:bg-slate-50/40 transition-colors duration-150">
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className="text-xs font-bold text-slate-400">#{category.id}</span>
                                             </td>
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className="text-xs font-bold text-slate-800">{category.name}</span>
                                             </td>
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-500 font-mono">
                                                     {category.slug}
                                                 </span>
                                             </td>
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                                     category.books_count > 0
                                                         ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/50'
@@ -140,7 +132,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                                                     {category.books_count}
                                                 </span>
                                             </td>
-                                            <td className="px-5 py-3.5 text-right">
+                                            <td className="px-4 py-2.5 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <Link
                                                         href={route('admin.categories.edit', category.id)}
@@ -234,4 +226,4 @@ export default function Index({ categories = { data: [], links: [], current_page
     );
 }
 
-Index.layout = AdminLayout;
+Index.layout = (page) => <AdminLayout children={page} noCard={true} />;

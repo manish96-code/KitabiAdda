@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
+import AdminSearchbar from '@/components/AdminSearchbar';
 import {
     Ticket,
     Plus,
-    Search,
     Edit3,
     Trash2,
     ChevronLeft,
@@ -87,13 +87,13 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
     };
 
     return (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
             <Head title="Coupons - Admin" />
 
             {/* ─── HEADER ROW ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-3">
                 <div>
-                    <h2 className="text-xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-slate-800 tracking-tight flex items-center gap-2">
                         <Ticket className="h-5 w-5 text-indigo-600" />
                         Coupons & Offers
                     </h2>
@@ -111,20 +111,14 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
             </div>
 
             {/* ─── SEARCH ─── */}
-            <div className="max-w-md">
-                <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                        <Search className="h-4 w-4" />
-                    </div>
-                    <input
-                        type="text"
-                        placeholder="Search coupons by code..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-slate-700 placeholder-slate-400 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
-                    />
-                </div>
-            </div>
+            <AdminSearchbar
+                placeholder="Search coupons by code..."
+                value={search}
+                onChange={setSearch}
+                onClear={() => setSearch('')}
+                size="md"
+                className="max-w-md w-full"
+            />
 
             {/* ─── TABLE ─── */}
             {coupons.data.length > 0 ? (
@@ -134,31 +128,31 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                             <table className="w-full border-collapse text-left">
                                 <thead>
                                     <tr className="border-b border-slate-100 bg-slate-50/40">
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             <div className="flex items-center gap-1.5">
                                                 <Hash className="h-3 w-3" />
                                                 ID
                                             </div>
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Coupon Code
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Discount Value
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Min Order Amount
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Usage (Used/Limit)
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Expiry Date
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Status
                                         </th>
-                                        <th className="px-5 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
                                             Actions
                                         </th>
                                     </tr>
@@ -171,12 +165,12 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                         return (
                                             <tr key={coupon.id} className="hover:bg-slate-50/40 transition-colors duration-150">
                                                 {/* ID */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <span className="text-xs font-bold text-slate-400">#{coupon.id}</span>
                                                 </td>
 
                                                 {/* Code */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <div className="flex items-center gap-2">
                                                         <Ticket className="h-4 w-4 text-indigo-500" />
                                                         <span className="text-xs font-extrabold text-slate-800 font-mono tracking-wide">
@@ -186,7 +180,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 </td>
 
                                                 {/* Value */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <span className="text-xs font-bold text-slate-800">
                                                         {coupon.type === 'percent' 
                                                             ? `${parseFloat(coupon.value)}%` 
@@ -201,7 +195,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 </td>
 
                                                 {/* Min Order */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <span className="text-xs font-semibold text-slate-600">
                                                         {coupon.min_order_amount 
                                                             ? `₹${parseFloat(coupon.min_order_amount)}` 
@@ -211,7 +205,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 </td>
 
                                                 {/* Usage limit */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <div className="flex flex-col gap-1 w-28">
                                                         <div className="flex justify-between text-[9px] font-bold text-slate-500">
                                                             <span>{coupon.used_count} used</span>
@@ -239,7 +233,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 </td>
 
                                                 {/* Expiry Date */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <span className="text-xs font-semibold text-slate-500">
                                                         {coupon.end_date 
                                                             ? new Date(coupon.end_date).toLocaleDateString('en-IN', {
@@ -253,7 +247,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 </td>
 
                                                 {/* Status */}
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-2.5">
                                                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${status.classes}`}>
                                                         <StatusIcon className="h-3 w-3" />
                                                         {status.label}
@@ -261,7 +255,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 </td>
 
                                                 {/* Actions */}
-                                                <td className="px-5 py-3.5 text-right">
+                                                <td className="px-4 py-2.5 text-right">
                                                     <div className="flex items-center justify-end gap-1.5">
                                                         <Link
                                                             href={route('admin.coupons.edit', coupon.id)}
@@ -356,4 +350,4 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
     );
 }
 
-Index.layout = AdminLayout;
+Index.layout = (page) => <AdminLayout children={page} noCard={true} />;

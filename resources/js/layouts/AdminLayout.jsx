@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
-export default function AdminLayout({ children }) {
+export default function AdminLayout({ children, noCard = true }) {
     const { auth, appName = 'KitabiAdda' } = usePage().props;
     const user = auth?.user;
 
@@ -359,12 +359,18 @@ export default function AdminLayout({ children }) {
                 </header>
 
                 {/* ─── MAIN CONTENT VIEWPORT ─── */}
-                <main className="flex-grow p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                <main className={`flex-grow overflow-y-auto ${noCard ? 'p-2 sm:p-4' : 'p-4 sm:p-6 lg:p-8'}`}>
                     {/* Inner Content card with soft shadow */}
-                    <div className="mx-auto max-w-7xl">
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 lg:p-8 shadow-sm min-h-[500px]">
-                            {children}
-                        </div>
+                    <div className={noCard ? 'w-full' : 'mx-auto max-w-7xl'}>
+                        {noCard ? (
+                            <div className="min-h-[500px] w-full">
+                                {children}
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 lg:p-8 shadow-sm min-h-[500px]">
+                                {children}
+                            </div>
+                        )}
                     </div>
                 </main>
             </div>
