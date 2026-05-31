@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import SellerLayout from '../../../layouts/SellerLayout';
-import { formatCurrency, getImageUrl } from '../../../utils/helpers';
+import SellerLayout from '@/layouts/SellerLayout';
+import PageHeader from '@/components/PageHeader';
+import { formatCurrency, getImageUrl } from '@/utils/helpers';
 import { ArrowLeft, User, MapPin, CreditCard, BookOpen, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -70,30 +71,30 @@ export default function Show({ orderItem }) {
     }, [order?.id]);
 
     return (
-        <div className="space-y-6 text-slate-700">
+        <div className="space-y-4 text-slate-700 animate-fade-in">
             <Head title={`Order Item #${order.order_number} Details`} />
 
-            {/* Back Navigation & Page Title */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-4">
-                <div className="space-y-1">
+            <PageHeader
+                title={<span>Order Details: <span className="font-mono text-primary">#{order.order_number}</span></span>}
+                subtitle={
                     <Link
                         href={route('seller.orders.index')}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-450 hover:text-primary transition-colors"
                     >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Received Orders
                     </Link>
-                    <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                        Order Details: <span className="font-mono text-primary">#{order.order_number}</span>
-                    </h2>
-                </div>
-                <div className="flex items-center gap-2.5">
-                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold capitalize ${getStatusClass(order.status)}`}>
-                        {order.status}
-                    </span>
-                    <span className="text-xs text-slate-400 font-semibold">{formatDate(order.created_at)}</span>
-                </div>
-            </div>
+                }
+                border={true}
+                actions={
+                    <div className="flex items-center gap-2.5">
+                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold capitalize ${getStatusClass(order.status)}`}>
+                            {order.status}
+                        </span>
+                        <span className="text-xs text-slate-400 font-semibold">{formatDate(order.created_at)}</span>
+                    </div>
+                }
+            />
 
             {/* Main Cards Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -271,4 +272,4 @@ export default function Show({ orderItem }) {
     );
 }
 
-Show.layout = (page) => <SellerLayout children={page} />;
+Show.layout = (page) => <SellerLayout children={page} noCard={true} />;

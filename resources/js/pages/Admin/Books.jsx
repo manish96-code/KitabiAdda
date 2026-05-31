@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { router, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
-import AdminHeader from '@/components/AdminHeader';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import { 
     Book,
     Filter,
@@ -31,7 +31,7 @@ const Books = ({ books, filters }) => {
     return (
         <div className="space-y-4 animate-fade-in">
             {/* ─── TITLE SECTION ─── */}
-            <AdminHeader
+            <PageHeader
                 title="Books Catalog"
                 subtitle="Manage all books uploaded by sellers across the platform."
             />
@@ -43,7 +43,7 @@ const Books = ({ books, filters }) => {
                     <span>Total Books: {books.total}</span>
                 </div>
 
-                <AdminSearchbar
+                <Searchbar
                     placeholder="Search by title, author, ISBN or seller..."
                     value={searchQuery}
                     onChange={setSearchQuery}

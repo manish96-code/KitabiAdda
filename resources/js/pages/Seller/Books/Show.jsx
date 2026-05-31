@@ -15,4 +15,4 @@ export default function Show({ book }) {
     );
 }
 
-Show.layout = SellerLayout;
+Show.layout = (page) => <SellerLayout children={page} noCard={true} />;

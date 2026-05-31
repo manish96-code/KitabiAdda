@@ -16,4 +16,4 @@ export default function Create({ categories }) {
     );
 }
 
-Create.layout = SellerLayout;
+Create.layout = (page) => <SellerLayout children={page} noCard={true} />;

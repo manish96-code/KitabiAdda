@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { router, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
-import AdminHeader from '@/components/AdminHeader';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import { 
     Check, 
     X, 
@@ -53,7 +53,7 @@ const Sellers = ({ sellers = [] }) => {
     return (
         <div className="space-y-4 animate-fade-in">
             {/* ─── TITLE SECTION ─── */}
-            <AdminHeader
+            <PageHeader
                 title="Seller Registrations"
                 subtitle="Manage and review independent bookstore seller registrations and GST documents."
             />
@@ -100,7 +100,7 @@ const Sellers = ({ sellers = [] }) => {
                     ))}
                 </div>
 
-                <AdminSearchbar
+                <Searchbar
                     placeholder="Search by shop name, representative, GST..."
                     value={searchQuery}
                     onChange={setSearchQuery}

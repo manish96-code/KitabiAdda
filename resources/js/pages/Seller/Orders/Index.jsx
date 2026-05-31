@@ -1,7 +1,9 @@
 import React from 'react';
 import { Head } from '@inertiajs/react';
-import SellerLayout from '../../../layouts/SellerLayout';
-import { formatCurrency, getImageUrl } from '../../../utils/helpers';
+import SellerLayout from '@/layouts/SellerLayout';
+import PageHeader from '@/components/PageHeader';
+import { ShoppingBag } from 'lucide-react';
+import { formatCurrency, getImageUrl } from '@/utils/helpers';
 
 export default function Index({ orderItems = [] }) {
     const formatDate = (dateString) => {
@@ -30,41 +32,39 @@ export default function Index({ orderItems = [] }) {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 text-slate-700 animate-fade-in">
             <Head title="Orders Received" />
 
-            {/* Header & Quick Stats */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-4">
-                <div>
-                    <h2 className="text-xl font-bold text-slate-800">Orders Received</h2>
-                    <p className="text-xs text-slate-400 mt-1">List of all purchase orders for your listed books.</p>
-                </div>
-                {orderItems.length > 0 && (
-                    <div className="flex items-center gap-4 text-xs font-semibold text-slate-650 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-100">
-                        <div>
-                            Orders: <span className="text-slate-900 font-bold">{totalOrders}</span>
+            <PageHeader
+                title="Orders Received"
+                subtitle="List of all purchase orders for your listed books."
+                icon={ShoppingBag}
+                iconBg="bg-primary/10"
+                iconColor="text-primary"
+                actions={
+                    orderItems.length > 0 && (
+                        <div className="flex items-center gap-3 text-xs font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                            <div>Orders: <span className="text-slate-950 font-bold">{totalOrders}</span></div>
+                            <div className="h-3 w-px bg-slate-200" />
+                            <div>Total Earnings: <span className="text-primary font-bold">{formatCurrency(totalEarnings)}</span></div>
                         </div>
-                        <div className="h-3 w-px bg-slate-200" />
-                        <div>
-                            Total Earnings: <span className="text-primary font-bold">{formatCurrency(totalEarnings)}</span>
-                        </div>
-                    </div>
-                )}
-            </div>
+                    )
+                }
+            />
 
             {/* Simple Orders Table */}
             {orderItems.length > 0 ? (
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                                    <th className="p-4">Order / Date</th>
-                                    <th className="p-4">Book Details</th>
-                                    <th className="p-4 text-center">Qty</th>
-                                    <th className="p-4">Earning</th>
-                                    <th className="p-4">Customer Details</th>
-                                    <th className="p-4 text-center">Status</th>
+                                    <th className="px-4 py-2.5">Order / Date</th>
+                                    <th className="px-4 py-2.5">Book Details</th>
+                                    <th className="px-4 py-2.5 text-center">Qty</th>
+                                    <th className="px-4 py-2.5">Earning</th>
+                                    <th className="px-4 py-2.5">Customer Details</th>
+                                    <th className="px-4 py-2.5 text-center">Status</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 text-slate-700">
@@ -78,13 +78,13 @@ export default function Index({ orderItems = [] }) {
                                     return (
                                         <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
                                             {/* Order Ref & Date */}
-                                            <td className="p-4">
+                                            <td className="px-4 py-2.5">
                                                 <p className="font-mono font-bold text-slate-800 uppercase">{order.order_number}</p>
                                                 <p className="text-[10px] text-slate-450 mt-0.5">{formatDate(order.created_at)}</p>
                                             </td>
 
                                             {/* Book Details */}
-                                            <td className="p-4">
+                                            <td className="px-4 py-2.5">
                                                 <div className="flex items-center gap-3">
                                                     <div className="h-12 w-9 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-0.5">
                                                         {imageUrl ? (
@@ -101,12 +101,12 @@ export default function Index({ orderItems = [] }) {
                                             </td>
 
                                             {/* Qty */}
-                                            <td className="p-4 text-center font-bold text-slate-800">
+                                            <td className="px-4 py-2.5 text-center font-bold text-slate-800">
                                                 {item.quantity}
                                             </td>
 
                                             {/* Total Earning */}
-                                            <td className="p-4">
+                                            <td className="px-4 py-2.5">
                                                 <p className="font-bold text-slate-900">
                                                     {formatCurrency(item.seller_earning)}
                                                 </p>
@@ -116,16 +116,16 @@ export default function Index({ orderItems = [] }) {
                                             </td>
 
                                             {/* Customer & Address */}
-                                            <td className="p-4 text-[11px] leading-normal max-w-[200px]">
+                                            <td className="px-4 py-2.5 text-[11px] leading-normal max-w-[200px]">
                                                 <p className="font-bold text-slate-800 capitalize">{address.receiver_name || order.user?.name}</p>
-                                                <p className="text-slate-450 text-[10px]">{address.receiver_phone || order.user?.mobile}</p>
+                                                <p className="text-slate-455 text-[10px]">{address.receiver_phone || order.user?.mobile}</p>
                                                 <p className="text-slate-500 truncate mt-0.5" title={`${address.address_line_1}, ${address.city}`}>
                                                     {address.address_line_1}, {address.city}
                                                 </p>
                                             </td>
 
                                             {/* Order Status */}
-                                            <td className="p-4 text-center">
+                                            <td className="px-4 py-2.5 text-center">
                                                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold capitalize ${getStatusClass(order.status)}`}>
                                                     {order.status}
                                                 </span>
@@ -148,6 +148,6 @@ export default function Index({ orderItems = [] }) {
     );
 }
 
-Index.layout = (page) => <SellerLayout children={page} />;
+Index.layout = (page) => <SellerLayout children={page} noCard={true} />;
 
 

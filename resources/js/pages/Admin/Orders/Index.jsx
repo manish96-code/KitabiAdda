@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import AdminLayout from '../../../layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
+import AdminLayout from '@/layouts/AdminLayout';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import { formatCurrency } from '../../../utils/helpers';
 import { 
     ShoppingBag, Eye, Calendar, Bike
@@ -58,22 +59,17 @@ export default function Index({ orders = [] }) {
         <div className="space-y-4 text-slate-700">
             <Head title="Orders & Sales - Admin Portal" />
 
-            {/* MINIMALIST HEADER */}
-            <div className="pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <ShoppingBag className="h-5 w-5 text-indigo-650" />
-                        Orders & Sales Manager
-                    </h1>
-                    <p className="text-xs text-slate-400 font-medium">
-                        Monitor platform purchases, invoice breakdowns, and multi-seller fulfillment pipelines.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                title="Orders & Sales Manager"
+                subtitle="Monitor platform purchases, invoice breakdowns, and multi-seller fulfillment pipelines."
+                icon={ShoppingBag}
+                iconColor="text-indigo-650"
+                border={true}
+            />
 
             {/* SEARCH & FILTERS BAR */}
             <div className="flex flex-col xl:flex-row gap-3 items-center justify-between bg-white border border-slate-200/80 rounded-xl p-3 shadow-xs">
-                <AdminSearchbar
+                <Searchbar
                     placeholder="Search by Order ID or Customer..."
                     value={searchTerm}
                     onChange={setSearchTerm}

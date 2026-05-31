@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import SellerLayout from '@/layouts/SellerLayout';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import {
     BookOpen,
     Plus,
@@ -72,44 +74,36 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
     };
 
     return (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
             <Head title="My Books - KitabiAdda" />
 
-            {/* ─── HEADER ROW ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
-                <div>
-                    <h2 className="text-xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
-                        <BookOpen className="h-5 w-5 text-primary" />
-                        My Book Listings
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                        Manage your entire book catalog — {books.total} total listing{books.total !== 1 ? 's' : ''}
-                    </p>
-                </div>
-                <Link
-                    href={route('seller.books.create')}
-                    className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 transition-all duration-200 hover:bg-opacity-95"
-                >
-                    <Plus className="h-4 w-4" />
-                    <span>Add New Book</span>
-                </Link>
-            </div>
+            <PageHeader
+                title="My Book Listings"
+                subtitle={`Manage your entire book catalog — ${books.total} total listing${books.total !== 1 ? 's' : ''}`}
+                icon={BookOpen}
+                iconBg="bg-primary/10"
+                iconColor="text-primary"
+                actions={
+                    <Link
+                        href={route('seller.books.create')}
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 transition-all duration-200 hover:bg-opacity-95"
+                    >
+                        <Plus className="h-4 w-4" />
+                        <span>Add New Book</span>
+                    </Link>
+                }
+            />
 
             {/* ─── SEARCH & FILTERS ─── */}
             <div className="flex flex-col sm:flex-row gap-3">
-                {/* Search */}
-                <div className="relative flex-1">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                        <Search className="h-3.5 w-3.5" />
-                    </div>
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search by title, author, or ISBN..."
-                        className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-9 text-xs text-slate-700 placeholder-slate-400 transition-colors focus:border-primary focus:outline-none"
-                    />
-                </div>
+                <Searchbar
+                    placeholder="Search by title, author, or ISBN..."
+                    value={search}
+                    onChange={setSearch}
+                    onClear={() => setSearch('')}
+                    focusClass="focus:border-primary focus:ring-primary"
+                    className="relative flex-1"
+                />
 
                 {/* Status Filter */}
                 <div className="flex items-center gap-2">
@@ -129,18 +123,18 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
 
             {/* ─── BOOKS TABLE ─── */}
             {books.data.length > 0 ? (
-                <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-left text-xs">
                             <thead>
                                 <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-450 uppercase tracking-wider">
-                                    <th className="px-5 py-3.5">Book</th>
-                                    <th className="px-5 py-3.5">Category</th>
-                                    <th className="px-5 py-3.5">Condition</th>
-                                    <th className="px-5 py-3.5">Price</th>
-                                    <th className="px-5 py-3.5">Stock</th>
-                                    <th className="px-5 py-3.5">Status</th>
-                                    <th className="px-5 py-3.5 text-right">Actions</th>
+                                    <th className="px-4 py-2.5">Book</th>
+                                    <th className="px-4 py-2.5">Category</th>
+                                    <th className="px-4 py-2.5">Condition</th>
+                                    <th className="px-4 py-2.5">Price</th>
+                                    <th className="px-4 py-2.5">Stock</th>
+                                    <th className="px-4 py-2.5">Status</th>
+                                    <th className="px-4 py-2.5 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 text-slate-600">
@@ -149,7 +143,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                     return (
                                         <tr key={book.id} className="hover:bg-slate-50/50 transition-colors">
                                             {/* Book Info with Thumbnail */}
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <div className="flex items-center gap-3">
                                                     <div className="h-14 w-10 rounded-md overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 shadow-xs">
                                                         {coverUrl ? (
@@ -180,21 +174,21 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             </td>
 
                                             {/* Category */}
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600">
                                                     {book.category?.name || '—'}
                                                 </span>
                                             </td>
 
                                             {/* Condition */}
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className="text-[10px] font-semibold text-slate-600 capitalize">
                                                     {book.condition}
                                                 </span>
                                             </td>
 
                                             {/* Price */}
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <p className="font-extrabold text-slate-800">
                                                     {formatCurrency(book.selling_price)}
                                                 </p>
@@ -206,17 +200,17 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             </td>
 
                                             {/* Stock */}
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 <span className="text-xs font-bold text-slate-700">{book.stock}</span>
                                             </td>
 
                                             {/* Status */}
-                                            <td className="px-5 py-3.5">
+                                            <td className="px-4 py-2.5">
                                                 {getStatusBadge(book.status)}
                                             </td>
 
                                             {/* Actions */}
-                                            <td className="px-5 py-3.5 text-right">
+                                            <td className="px-4 py-2.5 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <Link
                                                         href={route('seller.books.show', book.id)}
@@ -314,4 +308,4 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
     );
 }
 
-Index.layout = SellerLayout;
+Index.layout = (page) => <SellerLayout children={page} noCard={true} />;

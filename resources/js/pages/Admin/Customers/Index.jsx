@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
-import AdminHeader from '@/components/AdminHeader';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import { Link } from '@inertiajs/react';
 import { User, Mail, Phone, Calendar, Eye, Edit2 } from 'lucide-react';
 
@@ -37,7 +37,7 @@ const Customers = ({ customers = [] }) => {
     return (
         <div className="space-y-4 animate-fade-in">
             {/* ─── TITLE SECTION ─── */}
-            <AdminHeader
+            <PageHeader
                 title="Registered Customers"
                 subtitle="View, search, and monitor buyers signed up on the KitabiAdda bookstore platform."
             />
@@ -67,7 +67,7 @@ const Customers = ({ customers = [] }) => {
                     </span>
                 </div>
 
-                <AdminSearchbar
+                <Searchbar
                     placeholder="Search customers by name, email, phone..."
                     value={searchQuery}
                     onChange={setSearchQuery}

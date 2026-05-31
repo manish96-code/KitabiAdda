@@ -17,4 +17,4 @@ export default function Edit({ book, categories }) {
     );
 }
 
-Edit.layout = SellerLayout;
+Edit.layout = (page) => <SellerLayout children={page} noCard={true} />;

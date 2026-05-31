@@ -66,11 +66,11 @@ export default function Dashboard({
     };
 
     return (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
             <Head title="Seller Dashboard - KitabiAdda" />
 
             {/* ─── WELCOME & SHOP SUMMARY CARD ─── */}
-            <div className="relative rounded-2xl bg-gradient-to-r from-primary to-primary/80 p-6 sm:p-8 text-white overflow-hidden shadow-md shadow-primary/10">
+            <div className="relative rounded-2xl bg-gradient-to-r from-primary to-primary/80 p-5 sm:p-6 text-white overflow-hidden shadow-md shadow-primary/10">
                 {/* Visual abstract overlay patterns */}
                 <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-white/5 blur-3xl pointer-events-none" />
                 <div className="absolute -left-10 -bottom-10 h-48 w-48 rounded-full bg-black/5 blur-2xl pointer-events-none" />
@@ -112,9 +112,9 @@ export default function Dashboard({
             </div>
 
             {/* ─── COMMERCE METRICS GRID ─── */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {/* Revenue Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Sales Revenue</span>
                         <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -136,7 +136,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Orders Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Orders Received</span>
                         <span className="p-1.5 rounded-lg bg-sky-50 text-sky-600">
@@ -158,7 +158,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Catalog Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Book Listings</span>
                         <span className="p-1.5 rounded-lg bg-violet-50 text-violet-600">
@@ -180,7 +180,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Rating Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Shop Reputation</span>
                         <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
@@ -199,9 +199,9 @@ export default function Dashboard({
             </div>
 
             {/* ─── SALES CHART & INVENTORY HIGHLIGHTS ─── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* SVG Earnings Trend Chart */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2 space-y-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-2 space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h4 className="text-xs font-bold text-slate-800 tracking-tight">Weekly Earnings Trend</h4>
@@ -261,7 +261,7 @@ export default function Dashboard({
                 </div>
 
                 {/* High Priority Inventory Highlights */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h4 className="text-xs font-bold text-slate-800 tracking-tight">Active Catalog Highlights</h4>
@@ -304,8 +304,8 @@ export default function Dashboard({
             </div>
 
             {/* ─── RECENT ORDERS ─── */}
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-                <div className="p-5 flex items-center justify-between border-b border-slate-200/80 bg-slate-50/50">
+            <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="px-4 py-3 flex items-center justify-between border-b border-slate-200/80 bg-slate-50/50">
                     <div>
                         <h4 className="text-xs font-bold text-slate-800 tracking-tight">Recent Orders Received</h4>
                         <p className="text-[10px] text-slate-450 mt-0.5">Status updates of transactions processed on your listed books</p>
@@ -323,13 +323,13 @@ export default function Dashboard({
                     <table className="w-full border-collapse text-left text-xs">
                         <thead>
                             <tr className="border-b border-slate-200 bg-slate-50/20 text-[10px] font-bold text-slate-450 uppercase tracking-wider">
-                                <th className="px-6 py-4">Order ID</th>
-                                <th className="px-6 py-4">Customer</th>
-                                <th className="px-6 py-4">Book Title</th>
-                                <th className="px-6 py-4">Transaction Date</th>
-                                <th className="px-6 py-4">Amount</th>
-                                <th className="px-6 py-4">Order Status</th>
-                                <th className="px-6 py-4 text-right">Actions</th>
+                                <th className="px-4 py-2.5">Order ID</th>
+                                <th className="px-4 py-2.5">Customer</th>
+                                <th className="px-4 py-2.5">Book Title</th>
+                                <th className="px-4 py-2.5">Transaction Date</th>
+                                <th className="px-4 py-2.5">Amount</th>
+                                <th className="px-4 py-2.5">Order Status</th>
+                                <th className="px-4 py-2.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-slate-600">
@@ -345,24 +345,24 @@ export default function Dashboard({
 
                                 return (
                                     <tr key={order.id} className="hover:bg-slate-50/20 transition-colors">
-                                        <td className="px-6 py-4 font-bold text-slate-700">#{order.id}</td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-2.5 font-bold text-slate-700">#{order.id}</td>
+                                        <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-2">
-                                                <div className="h-7 w-7 rounded-full bg-slate-100 text-slate-650 flex items-center justify-center font-bold text-[10px]">
+                                                <div className="h-7 w-7 rounded-full bg-slate-100 text-slate-655 flex items-center justify-center font-bold text-[10px]">
                                                     {order.customer.substring(0, 2).toUpperCase()}
                                                 </div>
                                                 <span className="font-semibold text-slate-700">{order.customer}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 font-medium text-slate-700">{order.title}</td>
-                                        <td className="px-6 py-4 text-slate-400 font-semibold">{order.date}</td>
-                                        <td className="px-6 py-4 font-extrabold text-slate-800">{formatCurrency(order.amount)}</td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-2.5 font-medium text-slate-700">{order.title}</td>
+                                        <td className="px-4 py-2.5 text-slate-400 font-semibold">{order.date}</td>
+                                        <td className="px-4 py-2.5 font-extrabold text-slate-800">{formatCurrency(order.amount)}</td>
+                                        <td className="px-4 py-2.5">
                                             <span className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${badgeColor}`}>
                                                 {order.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-right space-x-1.5 whitespace-nowrap">
+                                        <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                                             <button 
                                                 onClick={() => handleQuickAction(`Process Order #${order.id}`)}
                                                 className="inline-flex h-8 px-2.5 items-center justify-center rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
@@ -389,4 +389,4 @@ export default function Dashboard({
     );
 }
 
-Dashboard.layout = SellerLayout;
+Dashboard.layout = (page) => <SellerLayout children={page} noCard={true} />;

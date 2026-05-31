@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import {
     Ticket,
     Plus,
@@ -90,28 +91,24 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
         <div className="space-y-4 animate-fade-in">
             <Head title="Coupons - Admin" />
 
-            {/* ─── HEADER ROW ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-3">
-                <div>
-                    <h2 className="text-lg font-bold text-slate-800 tracking-tight flex items-center gap-2">
-                        <Ticket className="h-5 w-5 text-indigo-600" />
-                        Coupons & Offers
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                        Manage discount codes — {coupons.total} total coupon{coupons.total !== 1 ? 's' : ''}
-                    </p>
-                </div>
-                <Link
-                    href={route('admin.coupons.create')}
-                    className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
-                >
-                    <Plus className="h-4 w-4" />
-                    <span>Add Coupon</span>
-                </Link>
-            </div>
+            <PageHeader
+                title="Coupons & Offers"
+                subtitle={`Manage discount codes — ${coupons.total} total coupon${coupons.total !== 1 ? 's' : ''}`}
+                icon={Ticket}
+                border={true}
+                actions={
+                    <Link
+                        href={route('admin.coupons.create')}
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
+                    >
+                        <Plus className="h-4 w-4" />
+                        <span>Add Coupon</span>
+                    </Link>
+                }
+            />
 
             {/* ─── SEARCH ─── */}
-            <AdminSearchbar
+            <Searchbar
                 placeholder="Search coupons by code..."
                 value={search}
                 onChange={setSearch}

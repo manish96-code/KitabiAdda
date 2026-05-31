@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { router, Link, Head } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
-import AdminHeader from '@/components/AdminHeader';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import { 
     Check, 
     X, 
@@ -59,7 +59,7 @@ const Riders = ({ riders = [] }) => {
             <Head title="Riders Management - Admin" />
 
             {/* ─── TITLE SECTION ─── */}
-            <AdminHeader
+            <PageHeader
                 title="Rider Registrations"
                 subtitle="Manage, verify and audit delivery partner profiles, drivers licenses and Aadhaar information."
             />
@@ -106,7 +106,7 @@ const Riders = ({ riders = [] }) => {
                     ))}
                 </div>
 
-                <AdminSearchbar
+                <Searchbar
                     placeholder="Search name, DL, vehicle number, mobile..."
                     value={searchQuery}
                     onChange={setSearchQuery}

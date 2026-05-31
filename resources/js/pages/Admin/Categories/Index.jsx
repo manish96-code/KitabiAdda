@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminSearchbar from '@/components/AdminSearchbar';
-import AdminHeader from '@/components/AdminHeader';
+import Searchbar from '@/components/Searchbar';
+import PageHeader from '@/components/PageHeader';
 import {
     Layers,
     Plus,
@@ -51,7 +51,7 @@ export default function Index({ categories = { data: [], links: [], current_page
             <Head title="Categories - Admin" />
 
             {/* ─── HEADER ROW ─── */}
-            <AdminHeader
+            <PageHeader
                 title="Categories"
                 subtitle={`Manage book categories — ${categories.total} total categor${categories.total !== 1 ? 'ies' : 'y'}`}
                 icon={Layers}
@@ -68,7 +68,7 @@ export default function Index({ categories = { data: [], links: [], current_page
             />
 
             {/* ─── SEARCH ─── */}
-            <AdminSearchbar
+            <Searchbar
                 placeholder="Search categories by name..."
                 value={search}
                 onChange={setSearch}

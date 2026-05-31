@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import AdminHeader from '@/components/AdminHeader';
+import PageHeader from '@/components/PageHeader';
 import { 
     BookOpen, 
     Users, 
@@ -98,7 +98,7 @@ const Dashboard = ({ dbStats }) => {
     return (
         <div className="space-y-4 animate-fade-in">
             {/* ─── TITLE HEADER ─── */}
-            <AdminHeader
+            <PageHeader
                 title="Dashboard Overview"
                 subtitle="Real-time analytics, verified seller listings, and recent system operations."
                 actions={
