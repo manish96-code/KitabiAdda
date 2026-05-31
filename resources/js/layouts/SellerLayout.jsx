@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
-import useNotifications from '../hooks/useNotifications';
+import NotificationDropdown from '../components/NotificationDropdown';
 import { 
     LayoutDashboard, 
     BookOpen, 
@@ -11,7 +11,6 @@ import {
     Menu, 
     X, 
     ChevronDown, 
-    Bell, 
     LogOut, 
     Search,
     User,
@@ -24,25 +23,19 @@ export default function SellerLayout({ children }) {
     const { auth, appName = 'KitabiAdda' } = usePage().props;
     const user = auth?.user;
 
-    const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
     const { url = '/seller/dashboard' } = usePage();
 
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
     const profileRef = useRef(null);
-    const notificationsRef = useRef(null);
 
     // --- Close dropdowns on clicking outside ---
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (profileRef.current && !profileRef.current.contains(event.target)) {
                 setIsProfileDropdownOpen(false);
-            }
-            if (notificationsRef.current && !notificationsRef.current.contains(event.target)) {
-                setIsNotificationsOpen(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -272,77 +265,9 @@ export default function SellerLayout({ children }) {
                     <div className="flex items-center gap-3.5">
                         
                         {/* 🔔 Notifications Dropdown */}
-                        <div className="relative" ref={notificationsRef}>
-                            <button
-                                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                                className={`relative p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors focus:outline-none ${
-                                    isNotificationsOpen ? 'bg-slate-100 text-slate-800' : ''
-                                }`}
-                                aria-label="Notifications"
-                            >
-                                <Bell className="h-4.5 w-4.5" />
-                                {unreadCount > 0 && (
-                                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] font-bold text-white ring-2 ring-white animate-bounce">
-                                        {unreadCount}
-                                    </span>
-                                )}
-                            </button>
-
-                            {/* Notifications Dropdown Card */}
-                            {isNotificationsOpen && (
-                                <div className="absolute right-0 mt-2.5 w-80 rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in animate-duration-150">
-                                    <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-100">
-                                        <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                                            Shop Notifications
-                                            {unreadCount > 0 && (
-                                                <span className="bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded-full text-[9px] font-bold">
-                                                    {unreadCount} New
-                                                </span>
-                                            )}
-                                        </span>
-                                        {unreadCount > 0 && (
-                                            <button 
-                                                onClick={markAllAsRead}
-                                                className="text-[10px] text-primary hover:opacity-90 font-semibold"
-                                            >
-                                                Mark all read
-                                            </button>
-                                        )}
-                                    </div>
-                                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                                        {notifications.length > 0 ? (
-                                            notifications.map((notif) => (
-                                                <div 
-                                                    key={notif.id}
-                                                    onClick={() => !notif.read && markAsRead(notif.id)}
-                                                    className={`p-3.5 hover:bg-slate-50/80 transition-colors flex flex-col gap-1 cursor-pointer ${
-                                                        !notif.read ? 'bg-primary/5 border-l-2 border-primary' : ''
-                                                    }`}
-                                                >
-                                                    <p className="text-[11px] text-slate-700 leading-normal">
-                                                        {notif.message}
-                                                    </p>
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-[9px] text-slate-400 font-medium">
-                                                            {notif.time}
-                                                        </span>
-                                                        {!notif.read && (
-                                                            <span className="text-[8px] bg-emerald-100 text-emerald-600 px-1.5 py-0.5 rounded-full font-semibold">
-                                                                NEW
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className="p-6 text-center text-[11px] text-slate-400">
-                                                No notifications yet
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        <NotificationDropdown 
+                            buttonClassName="relative p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors focus:outline-none cursor-pointer"
+                        />
 
                         {/* Split line */}
                         <div className="h-6 w-px bg-slate-200" />

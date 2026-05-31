@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\User;
 use App\Models\Address;
+use App\Notifications\UserRegisteredNotification;
 use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -31,6 +33,10 @@ class CustomerController extends Controller
             'mobile' => $data['phone'],
             'password' => $data['password'],
         ]);
+
+        // Notify admins
+        $admins = User::where('role', 'admin')->get();
+        Notification::send($admins, new UserRegisteredNotification($user, 'customer'));
 
         Auth::login($user);
 

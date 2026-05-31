@@ -8,9 +8,12 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Events\RiderAcceptedOrder;
 use App\Events\OrderStatusUpdated;
+use App\Notifications\OrderDeliveredNotification;
+use App\Notifications\UserRegisteredNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class RiderController extends Controller
@@ -173,6 +176,11 @@ class RiderController extends Controller
             'delivery_otp_expires_at' => null,
         ]);
 
+        // Notify customer
+        if ($order->user) {
+            $order->user->notify(new OrderDeliveredNotification($order));
+        }
+
         broadcast(new OrderStatusUpdated($order, 'Order has been delivered successfully!'))->toOthers();
 
         return back()->with('success', 'Order delivered successfully! Great work! 🎉');
@@ -226,6 +234,11 @@ class RiderController extends Controller
             ]);
 
             $user->rider()->create(['status' => 'pending']);
+
+            // Notify admins
+            $admins = User::where('role', 'admin')->get();
+            Notification::send($admins, new UserRegisteredNotification($user, 'rider'));
+
             Auth::login($user);
 
             return redirect()->route('rider.register');

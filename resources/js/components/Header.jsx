@@ -12,6 +12,7 @@ import {
     LogOut,
     Store,
 } from 'lucide-react';
+import NotificationDropdown from './NotificationDropdown';
 
 const Header = () => {
     const { auth, appName, search } = usePage().props;
@@ -133,6 +134,11 @@ const Header = () => {
                             )}
                         </Link>
 
+                        {/* Notifications Dropdown (Logged in only) */}
+                        {user && (
+                            <NotificationDropdown />
+                        )}
+
                         <div className="h-4 w-px bg-border" />
 
                         {/* Auth Buttons / Profile Dropdown */}
@@ -208,6 +214,13 @@ const Header = () => {
 
                     {/* Mobile Menu Button */}
                     <div className="flex items-center gap-2 md:hidden">
+                        {/* Mobile Bell Icon Dropdown */}
+                        {user && (
+                            <div className="mr-1">
+                                <NotificationDropdown mobile={true} />
+                            </div>
+                        )}
+
                         <button
                             onClick={() =>
                                 setIsMobileMenuOpen(!isMobileMenuOpen)

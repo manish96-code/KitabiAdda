@@ -32,15 +32,13 @@ class OrderStatusUpdated implements ShouldBroadcast
         ];
     }
 
-    /**
-     * Get the channels the event should broadcast on.
-     */
+  
     public function broadcastOn(): array
     {
         $channels = [
-            // Notify customer tracking this order
+            // Notify customer
             new PrivateChannel('order.' . $this->order->id),
-            // Notify admin live board
+            // Notify admin
             new PrivateChannel('admin.orders'),
         ];
 

@@ -8,11 +8,12 @@ use App\Models\Category;
 use App\Models\Book;
 use App\Models\BookImage;
 use App\Models\OrderItem;
-// use App\Services\ImageKitService; // ImageKit disabled - using local storage
+use App\Notifications\UserRegisteredNotification;
 use App\Services\SellerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -80,6 +81,10 @@ class SellerController extends Controller
             'pincode' => $data['pincode'],
             'status' => 'pending',
         ]);
+
+        // Notify admins
+        $admins = User::where('role', 'admin')->get();
+        Notification::send($admins, new UserRegisteredNotification($user, 'seller'));
 
         return redirect()->route('seller.login')->with('success', 'Registration successful! Your seller account is pending admin approval. You can log in once approved.');
     }
