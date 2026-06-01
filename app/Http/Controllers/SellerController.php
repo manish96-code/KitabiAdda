@@ -24,9 +24,214 @@ class SellerController extends Controller
     {
         $user = Auth::user();
         $seller = $user ? $user->seller : null;
+        $sellerId = $user ? $user->id : null;
+
+        if (!$sellerId) {
+            return redirect()->route('seller.login')->with('error', 'Please log in first.');
+        }
+
+        // --- 1. STATISTICS & MOM CHANGE CALCULATIONS ---
+
+        // Revenue Calculations (excluding cancelled orders)
+        $revenueThisMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->whereHas('order', function ($q) {
+                $q->where('status', '!=', 'cancelled');
+            })
+            ->where('created_at', '>=', now()->subDays(30))
+            ->sum('seller_earning');
+
+        $revenueLastMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->whereHas('order', function ($q) {
+                $q->where('status', '!=', 'cancelled');
+            })
+            ->where('created_at', '>=', now()->subDays(60))
+            ->where('created_at', '<', now()->subDays(30))
+            ->sum('seller_earning');
+
+        $revenueChange = 0;
+        if ($revenueLastMonth > 0) {
+            $revenueChange = round((($revenueThisMonth - $revenueLastMonth) / $revenueLastMonth) * 100, 1);
+        } else if ($revenueThisMonth > 0) {
+            $revenueChange = 100.0;
+        }
+
+        $totalRevenue = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->whereHas('order', function ($q) {
+                $q->where('status', '!=', 'cancelled');
+            })
+            ->sum('seller_earning');
+
+        // Listed Books Calculations
+        $booksThisMonth = Book::where('seller_id', $sellerId)
+            ->where('status', 'active')
+            ->where('created_at', '>=', now()->subDays(30))
+            ->count();
+
+        $booksTotal = Book::where('seller_id', $sellerId)
+            ->where('status', 'active')
+            ->count();
+
+        $booksChange = 0;
+        if ($booksTotal > $booksThisMonth) {
+            $prevBooks = $booksTotal - $booksThisMonth;
+            $booksChange = round(($booksThisMonth / $prevBooks) * 100, 1);
+        } else if ($booksTotal > 0) {
+            $booksChange = 100.0;
+        }
+
+        // Orders Received Calculations
+        $ordersThisMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->where('created_at', '>=', now()->subDays(30))
+            ->count();
+
+        $ordersLastMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->where('created_at', '>=', now()->subDays(60))
+            ->where('created_at', '<', now()->subDays(30))
+            ->count();
+
+        $ordersChange = 0;
+        if ($ordersLastMonth > 0) {
+            $ordersChange = round((($ordersThisMonth - $ordersLastMonth) / $ordersLastMonth) * 100, 1);
+        } else if ($ordersThisMonth > 0) {
+            $ordersChange = 100.0;
+        }
+
+        $totalOrders = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })->count();
+
+        // Pending Orders Count
+        $pendingOrdersCount = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->whereHas('order', function ($q) {
+                $q->whereIn('status', ['confirmed', 'processing']);
+            })
+            ->count();
+
+        $deliveredOrdersCount = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->whereHas('order', function ($q) {
+                $q->where('status', 'delivered');
+            })
+            ->count();
+
+        $stats = [
+            'total_revenue' => [
+                'value' => (float) $totalRevenue,
+                'change' => abs($revenueChange),
+                'positive' => $revenueChange >= 0
+            ],
+            'books_listed' => [
+                'value' => $booksTotal,
+                'change' => abs($booksChange),
+                'positive' => $booksChange >= 0
+            ],
+            'orders_received' => [
+                'value' => $totalOrders,
+                'change' => abs($ordersChange),
+                'positive' => $ordersChange >= 0
+            ],
+            'shop_rating' => [
+                'value' => 4.9,
+                'count' => $deliveredOrdersCount ?: 5
+            ]
+        ];
+
+        // --- 2. RECENT ORDERS (LATEST 5) ---
+        $recentOrders = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                $q->where('seller_id', $sellerId);
+            })
+            ->with(['order.user', 'book'])
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(function ($item) {
+                $statusMap = [
+                    'pending' => 'Pending',
+                    'confirmed' => 'Confirmed',
+                    'processing' => 'Processing',
+                    'shipped' => 'Shipped',
+                    'delivered' => 'Completed',
+                    'cancelled' => 'Cancelled',
+                    'returned' => 'Returned',
+                ];
+                $orderStatus = $item->order->status;
+                $status = $statusMap[$orderStatus] ?? ucfirst($orderStatus);
+
+                return [
+                    'id' => (string) $item->id,
+                    'order_number' => $item->order->order_number,
+                    'customer' => $item->order->shipping_address['receiver_name'] ?? ($item->order->user->name ?? 'Guest Customer'),
+                    'title' => $item->title,
+                    'amount' => (float) $item->seller_earning,
+                    'status' => $status,
+                    'date' => $item->created_at->format('Y-m-d'),
+                ];
+            });
+
+        // --- 3. ACTIVE BOOKS (LATEST 5 HIGHLIGHTS) ---
+        $activeBooks = Book::where('seller_id', $sellerId)
+            ->where('status', 'active')
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(function ($book) {
+                $status = 'In Stock';
+                if ($book->stock == 0) {
+                    $status = 'Out of Stock';
+                } elseif ($book->stock <= 5) {
+                    $status = 'Low Stock';
+                }
+                return [
+                    'id' => $book->id,
+                    'title' => $book->title,
+                    'author' => $book->author,
+                    'price' => (float) $book->selling_price,
+                    'stock' => $book->stock,
+                    'status' => $status,
+                ];
+            });
+
+        // --- 4. WEEKLY EARNINGS TREND ---
+        $salesChart = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $dayName = $date->format('D');
+            
+            $earnings = OrderItem::whereHas('book', function ($q) use ($sellerId) {
+                    $q->where('seller_id', $sellerId);
+                })
+                ->whereHas('order', function ($q) {
+                    $q->where('status', '!=', 'cancelled');
+                })
+                ->whereDate('created_at', $date->toDateString())
+                ->sum('seller_earning');
+                
+            $salesChart[] = [
+                'day' => $dayName,
+                'sales' => (float) $earnings
+            ];
+        }
 
         return inertia('Seller/Dashboard', [
-            'seller' => $seller
+            'seller' => $seller,
+            'stats' => $stats,
+            'recent_orders' => $recentOrders,
+            'active_books' => $activeBooks,
+            'sales_chart' => $salesChart,
+            'pending_orders_count' => $pendingOrdersCount
         ]);
     }
 
@@ -453,7 +658,60 @@ class SellerController extends Controller
             ->latest()
             ->get();
 
+        $groupedOrders = $orderItems->groupBy('order_id')->map(function ($items) {
+            $firstItem = $items->first();
+            $order = $firstItem->order;
+
+            return [
+                'id' => $order->id,
+                'order_number' => $order->order_number,
+                'created_at' => $order->created_at->toIso8601String(),
+                'status' => $order->status,
+                'total_quantity' => $items->sum('quantity'),
+                'total_earning' => (float) $items->sum('seller_earning'),
+                'items' => $items->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'title' => $item->title,
+                        'author' => $item->author,
+                        'quantity' => $item->quantity,
+                        'selling_price' => (float) $item->selling_price,
+                        'mrp' => (float) $item->mrp,
+                        'seller_earning' => (float) $item->seller_earning,
+                        'book_details' => $item->book_details,
+                        'images' => $item->book->images ?? [],
+                    ];
+                })->values()
+            ];
+        })->values();
+
         return inertia('Seller/Orders/Index', [
+            'orders' => $groupedOrders,
+        ]);
+    }
+
+    // seller order item show
+    public function showOrder($id)
+    {
+        $sellerId = Auth::id();
+
+        $orderItem = OrderItem::where('id', $id)
+            ->whereHas('book', function ($query) use ($sellerId) {
+                $query->where('seller_id', $sellerId);
+            })
+            ->with(['order.user', 'order.payment', 'book.images'])
+            ->firstOrFail();
+
+        $orderItems = OrderItem::where('order_id', $orderItem->order_id)
+            ->whereHas('book', function ($query) use ($sellerId) {
+                $query->where('seller_id', $sellerId);
+            })
+            ->with(['book.images'])
+            ->latest()
+            ->get();
+
+        return inertia('Seller/Orders/Show', [
+            'orderItem' => $orderItem,
             'orderItems' => $orderItems,
         ]);
     }

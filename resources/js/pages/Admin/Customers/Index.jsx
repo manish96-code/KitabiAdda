@@ -3,7 +3,8 @@ import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
 import { Link } from '@inertiajs/react';
-import { User, Mail, Phone, Calendar, Eye, Edit2 } from 'lucide-react';
+import ViewButton from '@/components/ViewButton';
+import { User, Mail, Phone, Calendar, Edit2 } from 'lucide-react';
 
 const Customers = ({ customers = [] }) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -126,13 +127,7 @@ const Customers = ({ customers = [] }) => {
                                             </div>
                                         </td>
                                         <td className="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
-                                            <Link
-                                                href={route('admin.customers.show', customer.id)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
-                                            >
-                                                <Eye className="h-3.5 w-3.5" />
-                                                View
-                                            </Link>
+                                            <ViewButton href={route('admin.customers.show', customer.id)} />
                                             <Link
                                                 href={route('admin.customers.show', customer.id)}
                                                 className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-colors cursor-pointer"

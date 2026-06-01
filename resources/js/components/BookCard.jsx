@@ -1,8 +1,8 @@
 import React from 'react';
-import { Link, usePage, router } from '@inertiajs/react';
-import { BookOpen, Heart } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { BookOpen } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
-import toast from 'react-hot-toast';
+import WishlistButton from '@/components/WishlistButton';
 
 export default function BookCard({ book, ...individualProps }) {
     const b = book || individualProps;
@@ -31,21 +31,7 @@ export default function BookCard({ book, ...individualProps }) {
     const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
     const activeImage = getImageUrl(coverImage);
 
-    const { auth } = usePage().props;
-    const isWishlisted = auth?.wishlist_book_ids?.includes(id) || false;
 
-    const handleWishlistToggle = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!auth?.user) {
-            toast.error('Please login to manage your wishlist');
-            router.get('/customer/login');
-            return;
-        }
-        router.post(`/wishlist/${id}/toggle`, {}, {
-            preserveScroll: true,
-        });
-    };
 
     const formatCurrency = (value) =>
         new Intl.NumberFormat('en-IN', {
@@ -60,19 +46,10 @@ export default function BookCard({ book, ...individualProps }) {
             {/* ── Cover Image Area ── */}
             <div className="relative aspect-[4/5] bg-slate-50 flex items-center justify-center p-6 overflow-hidden">
                 {/* Wishlist Button */}
-                <button
-                    onClick={handleWishlistToggle}
-                    className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-white/90 backdrop-blur-xs shadow-xs hover:bg-white transition-all duration-200 cursor-pointer"
-                    aria-label={isWishlisted ? 'In wishlist' : 'Add to wishlist'}
-                >
-                    <Heart
-                        className={`h-4.5 w-4.5 transition-colors ${
-                            isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-600 hover:text-rose-500'
-                        }`}
-                        stroke="currentColor"
-                        strokeWidth={2}
-                    />
-                </button>
+                <WishlistButton
+                    bookId={id}
+                    className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-white/90 backdrop-blur-xs shadow-xs hover:bg-white transition-all duration-200 cursor-pointer"
+                />
 
                 {/* Discount Badge */}
                 <div className="absolute top-4 left-4 z-10">

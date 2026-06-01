@@ -3,11 +3,11 @@ import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
+import EditButton from '@/components/EditButton';
+import DeleteButton from '@/components/DeleteButton';
 import {
     Layers,
     Plus,
-    Edit3,
-    Trash2,
     ChevronLeft,
     ChevronRight,
     BookOpen,
@@ -134,20 +134,12 @@ export default function Index({ categories = { data: [], links: [], current_page
                                             </td>
                                             <td className="px-4 py-2.5 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    <Link
-                                                        href={route('admin.categories.edit', category.id)}
-                                                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-indigo-600 transition-colors cursor-pointer"
-                                                        title="Edit Category"
-                                                    >
-                                                        <Edit3 className="h-3.5 w-3.5" />
-                                                    </Link>
-                                                    <button
-                                                        onClick={() => handleDelete(category)}
-                                                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
-                                                        title="Delete Category"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                    </button>
+                                                    <EditButton 
+                                                         href={route('admin.categories.edit', category.id)} 
+                                                         className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-indigo-600 transition-colors cursor-pointer"
+                                                         title="Edit Category" 
+                                                     />
+                                                     <DeleteButton onClick={() => handleDelete(category)} title="Delete Category" />
                                                 </div>
                                             </td>
                                         </tr>

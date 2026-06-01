@@ -3,14 +3,14 @@ import { Head, Link, router } from '@inertiajs/react';
 import SellerLayout from '@/layouts/SellerLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
+import ViewButton from '@/components/ViewButton';
+import EditButton from '@/components/EditButton';
+import DeleteButton from '@/components/DeleteButton';
 import {
     BookOpen,
     Plus,
     Search,
     Filter,
-    Eye,
-    Edit3,
-    Trash2,
     ChevronLeft,
     ChevronRight,
     Package,
@@ -23,7 +23,6 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
     const [search, setSearch] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || 'all');
 
-    // Debounced search
     useEffect(() => {
         const timeout = setTimeout(() => {
             router.get(route('seller.books.index'), {
@@ -212,27 +211,9 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             {/* Actions */}
                                             <td className="px-4 py-2.5 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    <Link
-                                                        href={route('seller.books.show', book.id)}
-                                                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors cursor-pointer"
-                                                        title="View Details"
-                                                    >
-                                                        <Eye className="h-3.5 w-3.5" />
-                                                    </Link>
-                                                    <Link
-                                                        href={route('seller.books.edit', book.id)}
-                                                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-primary transition-colors cursor-pointer"
-                                                        title="Edit Book"
-                                                    >
-                                                        <Edit3 className="h-3.5 w-3.5" />
-                                                    </Link>
-                                                    <button
-                                                        onClick={() => toast.error(`Delete action for "${book.title}" (not implemented)`)}
-                                                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
-                                                        title="Delete Book"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                    </button>
+                                                    <ViewButton href={route('seller.books.show', book.id)} />
+                                                    <EditButton href={route('seller.books.edit', book.id)} />
+                                                    <DeleteButton onClick={() => toast.error(`Delete action for "${book.title}" (not implemented)`)} />
                                                 </div>
                                             </td>
                                         </tr>
@@ -262,11 +243,10 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             href={link.url}
                                             preserveState
                                             preserveScroll
-                                            className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${
-                                                link.active
+                                            className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${link.active
                                                     ? 'bg-primary text-white shadow-sm'
                                                     : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                            }`}
+                                                }`}
                                         >
                                             {isPrev ? <ChevronLeft className="h-3.5 w-3.5" /> : isNext ? <ChevronRight className="h-3.5 w-3.5" /> : <span dangerouslySetInnerHTML={{ __html: label }} />}
                                         </Link>

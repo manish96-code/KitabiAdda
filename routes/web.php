@@ -94,6 +94,7 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 
     // Seller Orders Received
     Route::get('/seller/orders', [SellerController::class, 'orders'])->name('seller.orders.index');
+    Route::get('/seller/orders/{id}', [SellerController::class, 'showOrder'])->name('seller.orders.show');
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
 });
 

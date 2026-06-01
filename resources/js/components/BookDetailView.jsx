@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Link, Head, usePage, router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
+import WishlistButton from '@/components/WishlistButton';
 import {
     BookOpen, Star, ArrowRight, ArrowLeft, Heart, Share2,
     Info, Globe, Award, Truck, Ruler, Scale, FileText,
@@ -68,7 +69,6 @@ export default function BookDetailView({ book, ...individualProps }) {
     const [selectedImage, setSelectedImage] = useState(null);
     const [prevId, setPrevId] = useState(id);
     const { auth } = usePage().props;
-    const isWishlisted = auth?.wishlist_book_ids?.includes(id) || false;
     const isInCart = auth?.cart_book_ids?.includes(id) || false;
     const isLocalDelivery = auth?.default_address?.pincode && seller?.seller?.pincode &&
         String(auth.default_address.pincode).trim() === String(seller.seller.pincode).trim();
@@ -126,16 +126,7 @@ export default function BookDetailView({ book, ...individualProps }) {
         setIsCheckingPincode(false);
     };
 
-    const handleWishlistToggle = () => {
-        if (!auth?.user) {
-            toast.error('Please login to manage your wishlist');
-            router.get(route('customer.login'));
-            return;
-        }
-        router.post(route('customer.wishlist.toggle', { book: id }), {}, {
-            preserveScroll: true,
-        });
-    };
+
 
     const handleAddToCart = () => {
         if (!auth?.user) {
@@ -228,14 +219,14 @@ export default function BookDetailView({ book, ...individualProps }) {
                             )}
 
                             <div className="absolute top-5 right-5 z-10 flex flex-col gap-2">
-                                <button
-                                    onClick={handleWishlistToggle}
-                                    className="h-10 w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-                                >
-                                    <Heart className={`h-4 w-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
-                                </button>
+                                <WishlistButton
+                                    bookId={id}
+                                    className="h-10 w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform cursor-pointer"
+                                    iconClassName="h-5 w-5"
+                                    stopPropagation={false}
+                                />
                                 <button className="h-10 w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform">
-                                    <Share2 className="h-4 w-4 text-slate-600" />
+                                    <Share2 className="h-4 w-4 text-slate-600 cursor-pointer" />
                                 </button>
                             </div>
 

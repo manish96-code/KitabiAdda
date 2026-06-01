@@ -13,8 +13,8 @@ import {
     IndianRupee,
     Tag,
     Archive,
-    Eye
 } from 'lucide-react';
+import ViewButton from '@/components/ViewButton';
 
 const Books = ({ books, filters }) => {
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
@@ -128,13 +128,7 @@ const Books = ({ books, filters }) => {
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-2.5 text-right">
-                                                    <Link
-                                                        href={route('admin.books.show', book.id)}
-                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-sm"
-                                                        title="View full details"
-                                                    >
-                                                        <Eye className="h-4 w-4" />
-                                                    </Link>
+                                                     <ViewButton href={route('admin.books.show', book.id)} />
                                                 </td>
                                             </tr>
                                         </React.Fragment>

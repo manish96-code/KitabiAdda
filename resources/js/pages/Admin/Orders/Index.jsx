@@ -3,9 +3,10 @@ import { Head, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
+import ViewButton from '@/components/ViewButton';
 import { formatCurrency } from '../../../utils/helpers';
 import { 
-    ShoppingBag, Eye, Calendar, Bike
+    ShoppingBag, Calendar, Bike
 } from 'lucide-react';
 
 export default function Index({ orders = [] }) {
@@ -197,13 +198,7 @@ export default function Index({ orders = [] }) {
 
                                             {/* Actions Button */}
                                             <td className="px-4 py-2.5 text-right">
-                                                <Link
-                                                    href={route('admin.orders.show', order.id)}
-                                                    className="inline-flex h-7 px-2.5 items-center gap-1 text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200/50 hover:bg-indigo-100 rounded-lg transition-colors cursor-pointer"
-                                                >
-                                                    <Eye className="h-3.5 w-3.5" />
-                                                    View Details
-                                                </Link>
+                                                <ViewButton href={route('admin.orders.show', order.id)} />
                                             </td>
                                         </tr>
                                     );

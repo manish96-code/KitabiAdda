@@ -19,44 +19,24 @@ import toast from 'react-hot-toast';
 
 export default function Dashboard({ 
     stats = {
-        total_revenue: { value: 15450, change: 12.5, positive: true },
-        books_listed: { value: 38, change: 8.2, positive: true },
-        orders_received: { value: 124, change: 15.1, positive: true },
-        shop_rating: { value: 4.8, count: 24 }
+        total_revenue: { value: 0, change: 0, positive: true },
+        books_listed: { value: 0, change: 0, positive: true },
+        orders_received: { value: 0, change: 0, positive: true },
+        shop_rating: { value: 4.9, count: 0 }
     },
-    recent_orders = [
-        { id: '1084', customer: 'Ramesh Kumar', title: 'The Alchemist', amount: 299, status: 'Completed', date: '2026-05-23' },
-        { id: '1083', customer: 'Anjali Sharma', title: 'Wings of Fire', amount: 395, status: 'Pending', date: '2026-05-23' },
-        { id: '1082', customer: 'David Miller', title: 'Rich Dad Poor Dad', amount: 450, status: 'Pending', date: '2026-05-22' },
-        { id: '1081', customer: 'Siddharth Sen', title: 'Atomic Habits', amount: 520, status: 'Completed', date: '2026-05-21' },
-        { id: '1080', customer: 'Neha Patel', title: 'Train to Pakistan', amount: 180, status: 'Cancelled', date: '2026-05-20' }
-    ],
-    active_books = [
-        { id: 1, title: 'The Alchemist', author: 'Paulo Coelho', price: 299, stock: 12, status: 'In Stock' },
-        { id: 2, title: 'Wings of Fire', author: 'A.P.J. Abdul Kalam', price: 395, stock: 2, status: 'Low Stock' },
-        { id: 3, title: 'Rich Dad Poor Dad', author: 'Robert Kiyosaki', price: 450, stock: 15, status: 'In Stock' },
-        { id: 4, title: 'Atomic Habits', author: 'James Clear', price: 520, stock: 0, status: 'Out of Stock' }
-    ],
-    sales_chart = [
-        { day: 'Mon', sales: 1200 },
-        { day: 'Tue', sales: 1900 },
-        { day: 'Wed', sales: 1500 },
-        { day: 'Thu', sales: 2800 },
-        { day: 'Fri', sales: 2200 },
-        { day: 'Sat', sales: 3400 },
-        { day: 'Sun', sales: 2450 }
-    ],
+    recent_orders = [],
+    active_books = [],
+    sales_chart = [],
+    pending_orders_count = 0,
     seller = null
 }) {
     const { auth } = usePage().props;
     const user = auth?.user;
     
-    // Quick notification simulation
     const handleQuickAction = (action) => {
         toast.success(`Action "${action}" simulated successfully.`);
     };
 
-    // Helper to format currency
     const formatCurrency = (value) => {
         return new Intl.NumberFormat('en-IN', {
             style: 'currency',
@@ -64,6 +44,22 @@ export default function Dashboard({
             maximumFractionDigits: 0
         }).format(value);
     };
+
+    // Calculate dynamic points for the Weekly Earnings Trend SVG Chart
+    const maxSales = Math.max(...(sales_chart || []).map(item => item.sales), 1000);
+    const chartPoints = (sales_chart || []).map((item, idx) => {
+        const x = idx * 100;
+        const y = 180 - (item.sales / maxSales) * 140; // Scale between y=40 and y=180
+        return { x, y, sales: item.sales };
+    });
+
+    // Generate paths for SVG
+    const linePath = chartPoints.length > 0 
+        ? chartPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') 
+        : 'M 0 180 L 600 180';
+    const areaPath = chartPoints.length > 0
+        ? `${linePath} L 600 180 L 0 180 Z`
+        : 'M 0 180 L 600 180 Z';
 
     return (
         <div className="space-y-4 animate-fade-in">
@@ -84,7 +80,7 @@ export default function Dashboard({
                             {seller?.shop_name || user?.name || 'Seller Partner'} Hub 📚
                         </h2>
                         <p className="text-xs sm:text-sm text-slate-100 max-w-xl font-medium leading-relaxed opacity-90">
-                            Welcome back! Your bookstore is performing beautifully this week. You have <span className="text-white font-bold underline underline-offset-4 decoration-white/30">2 pending orders</span> to process.
+                            Welcome back! Your bookstore is performing beautifully this week. You have <span className="text-white font-bold underline underline-offset-4 decoration-white/30">{pending_orders_count} pending {pending_orders_count === 1 ? 'order' : 'orders'}</span> to process.
                         </p>
                     </div>
 
@@ -231,13 +227,13 @@ export default function Dashboard({
 
                             {/* Gradient Area Fill */}
                             <path
-                                d="M 0 180 L 0 130 Q 100 80 150 110 T 300 40 T 450 20 T 600 80 L 600 180 Z"
+                                d={areaPath}
                                 fill="url(#chartGradient)"
                             />
 
                             {/* Chart Line Path */}
                             <path
-                                d="M 0 130 Q 100 80 150 110 T 300 40 T 450 20 T 600 80"
+                                d={linePath}
                                 fill="none"
                                 stroke="var(--primary)"
                                 strokeWidth="3"
@@ -245,10 +241,20 @@ export default function Dashboard({
                             />
 
                             {/* Interactive Value Points */}
-                            <circle cx="150" cy="110" r="5" fill="#ffffff" stroke="var(--primary)" strokeWidth="2.5" />
-                            <circle cx="300" cy="40" r="5" fill="#ffffff" stroke="var(--primary)" strokeWidth="2.5" />
-                            <circle cx="450" cy="20" r="5" fill="#ffffff" stroke="var(--primary)" strokeWidth="2.5" />
-                            <circle cx="600" cy="80" r="5" fill="#ffffff" stroke="var(--primary)" strokeWidth="2.5" />
+                            {chartPoints.map((p, idx) => (
+                                <g key={idx}>
+                                    <circle
+                                        cx={p.x}
+                                        cy={p.y}
+                                        r="5"
+                                        fill="#ffffff"
+                                        stroke="var(--primary)"
+                                        strokeWidth="2.5"
+                                        className="transition-all duration-200 hover:scale-125 cursor-pointer"
+                                    />
+                                    <title>{sales_chart[idx].day}: {formatCurrency(p.sales)}</title>
+                                </g>
+                            ))}
                         </svg>
 
                         {/* Chart Custom Labels */}
@@ -273,32 +279,40 @@ export default function Dashboard({
                     </div>
 
                     <div className="divide-y divide-slate-100">
-                        {active_books.map((book) => {
-                            let stockColor = "text-slate-400 bg-slate-50 border border-slate-200/60";
-                            if (book.status === "Low Stock") {
-                                stockColor = "text-amber-600 bg-amber-50 border border-amber-200/50 animate-pulse";
-                            } else if (book.status === "Out of Stock") {
-                                stockColor = "text-rose-600 bg-rose-50 border border-rose-200/50";
-                            } else if (book.status === "In Stock") {
-                                stockColor = "text-primary bg-primary/10 border border-primary/20";
-                            }
+                        {active_books.length > 0 ? (
+                            active_books.map((book) => {
+                                let stockColor = "text-slate-400 bg-slate-50 border border-slate-200/60";
+                                if (book.status === "Low Stock") {
+                                    stockColor = "text-amber-600 bg-amber-50 border border-amber-200/50 animate-pulse";
+                                } else if (book.status === "Out of Stock") {
+                                    stockColor = "text-rose-600 bg-rose-50 border border-rose-200/50";
+                                } else if (book.status === "In Stock") {
+                                    stockColor = "text-primary bg-primary/10 border border-primary/20";
+                                }
 
-                            return (
-                                <div key={book.id} className="py-3 flex items-center justify-between gap-3 text-xs">
-                                    <div className="min-w-0">
-                                        <p className="font-bold text-slate-700 truncate leading-snug">
-                                            {book.title}
-                                        </p>
-                                        <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
-                                            by {book.author} • {formatCurrency(book.price)}
+                                return (
+                                    <div key={book.id} className="py-3 flex items-center justify-between gap-3 text-xs">
+                                        <div className="min-w-0">
+                                            <p className="font-bold text-slate-700 truncate leading-snug">
+                                                {book.title}
+                                            </p>
+                                            <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
+                                                by {book.author} • {formatCurrency(book.price)}
+                                            </span>
+                                        </div>
+                                        <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 uppercase tracking-wider ${stockColor}`}>
+                                            {book.status === "Low Stock" ? `${book.stock} Left` : book.status}
                                         </span>
                                     </div>
-                                    <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 uppercase tracking-wider ${stockColor}`}>
-                                        {book.status === "Low Stock" ? `${book.stock} Left` : book.status}
-                                    </span>
-                                </div>
-                            );
-                        })}
+                                );
+                            })
+                        ) : (
+                            <div className="text-center py-10">
+                                <p className="text-xs text-slate-400 font-semibold italic">
+                                    No active book listings yet.
+                                </p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -310,77 +324,87 @@ export default function Dashboard({
                         <h4 className="text-xs font-bold text-slate-800 tracking-tight">Recent Orders Received</h4>
                         <p className="text-[10px] text-slate-450 mt-0.5">Status updates of transactions processed on your listed books</p>
                     </div>
-                    <button 
-                        onClick={() => handleQuickAction('View All Orders')}
-                        className="inline-flex items-center gap-1 text-[10px] text-primary hover:opacity-80 font-bold uppercase tracking-wider"
+                    <Link 
+                        href={route('seller.orders.index')}
+                        className="inline-flex items-center gap-1 text-[10px] text-primary hover:opacity-80 font-bold uppercase tracking-wider cursor-pointer"
                     >
                         <span>View All Orders</span>
                         <ChevronRight className="h-3.5 w-3.5" />
-                    </button>
+                    </Link>
                 </div>
-
+ 
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-xs">
                         <thead>
                             <tr className="border-b border-slate-200 bg-slate-50/20 text-[10px] font-bold text-slate-450 uppercase tracking-wider">
-                                <th className="px-4 py-2.5">Order ID</th>
+                                <th className="px-4 py-2.5">Order Number</th>
                                 <th className="px-4 py-2.5">Customer</th>
                                 <th className="px-4 py-2.5">Book Title</th>
                                 <th className="px-4 py-2.5">Transaction Date</th>
-                                <th className="px-4 py-2.5">Amount</th>
+                                <th className="px-4 py-2.5">Earning</th>
                                 <th className="px-4 py-2.5">Order Status</th>
                                 <th className="px-4 py-2.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-slate-600">
-                            {recent_orders.map((order) => {
-                                let badgeColor = "bg-slate-50 text-slate-500 border border-slate-200/50";
-                                if (order.status === "Completed") {
-                                    badgeColor = "bg-primary/10 text-primary border border-primary/20";
-                                } else if (order.status === "Pending") {
-                                    badgeColor = "bg-amber-50 text-amber-700 border border-amber-200/50 animate-pulse";
-                                } else if (order.status === "Cancelled") {
-                                    badgeColor = "bg-rose-50 text-rose-600 border border-rose-200/50";
-                                }
+                            {recent_orders.length > 0 ? (
+                                recent_orders.map((order) => {
+                                    let badgeColor = "bg-slate-50 text-slate-500 border border-slate-200/50";
+                                    if (order.status === "Completed" || order.status === "Delivered") {
+                                        badgeColor = "bg-primary/10 text-primary border border-primary/20";
+                                    } else if (order.status === "Pending" || order.status === "Confirmed" || order.status === "Processing") {
+                                        badgeColor = "bg-amber-50 text-amber-700 border border-amber-200/50 animate-pulse";
+                                    } else if (order.status === "Cancelled") {
+                                        badgeColor = "bg-rose-50 text-rose-600 border border-rose-200/50";
+                                    }
 
-                                return (
-                                    <tr key={order.id} className="hover:bg-slate-50/20 transition-colors">
-                                        <td className="px-4 py-2.5 font-bold text-slate-700">#{order.id}</td>
-                                        <td className="px-4 py-2.5">
-                                            <div className="flex items-center gap-2">
-                                                <div className="h-7 w-7 rounded-full bg-slate-100 text-slate-655 flex items-center justify-center font-bold text-[10px]">
-                                                    {order.customer.substring(0, 2).toUpperCase()}
+                                    return (
+                                        <tr key={order.id} className="hover:bg-slate-50/20 transition-colors">
+                                            <td className="px-4 py-2.5 font-bold text-slate-750 font-mono text-[10px] uppercase">
+                                                {order.order_number}
+                                            </td>
+                                            <td className="px-4 py-2.5">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="h-7 w-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[10px]">
+                                                        {(order.customer || 'GC').substring(0, 2).toUpperCase()}
+                                                    </div>
+                                                    <span className="font-semibold text-slate-700">{order.customer}</span>
                                                 </div>
-                                                <span className="font-semibold text-slate-700">{order.customer}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-2.5 font-medium text-slate-700">{order.title}</td>
-                                        <td className="px-4 py-2.5 text-slate-400 font-semibold">{order.date}</td>
-                                        <td className="px-4 py-2.5 font-extrabold text-slate-800">{formatCurrency(order.amount)}</td>
-                                        <td className="px-4 py-2.5">
-                                            <span className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${badgeColor}`}>
-                                                {order.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
-                                            <button 
-                                                onClick={() => handleQuickAction(`Process Order #${order.id}`)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
-                                            >
-                                                Details
-                                            </button>
-                                            {order.status === "Pending" && (
-                                                <button 
-                                                    onClick={() => toast.success(`Order #${order.id} marked as Shipped!`)}
-                                                    className="inline-flex h-8 px-2.5 items-center justify-center rounded-md bg-primary text-xs font-bold text-white hover:opacity-90 transition-colors shadow-sm cursor-pointer"
+                                            </td>
+                                            <td className="px-4 py-2.5 font-medium text-slate-700">{order.title}</td>
+                                            <td className="px-4 py-2.5 text-slate-400 font-semibold">{order.date}</td>
+                                            <td className="px-4 py-2.5 font-extrabold text-slate-800">{formatCurrency(order.amount)}</td>
+                                            <td className="px-4 py-2.5">
+                                                <span className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${badgeColor}`}>
+                                                    {order.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                                                <Link 
+                                                    href={route('seller.orders.show', { id: order.id })}
+                                                    className="inline-flex h-8 px-2.5 items-center justify-center rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
                                                 >
-                                                    Ship
-                                                </button>
-                                            )}
-                                        </td>
-                                    </tr>
-                                );
-                            })}
+                                                    Details
+                                                </Link>
+                                                {(order.status === "Pending" || order.status === "Confirmed" || order.status === "Processing") && (
+                                                    <Link 
+                                                        href={route('seller.orders.show', { id: order.id })}
+                                                        className="inline-flex h-8 px-2.5 items-center justify-center rounded-md bg-primary text-xs font-bold text-white hover:opacity-90 transition-colors shadow-sm cursor-pointer"
+                                                    >
+                                                        Ship
+                                                    </Link>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            ) : (
+                                <tr>
+                                    <td colSpan={7} className="px-4 py-8 text-center text-slate-400 font-semibold italic">
+                                        No recent orders received yet.
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
