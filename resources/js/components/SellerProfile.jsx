@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import {
     Save, Loader2, User, Store, Landmark, MapPin, Mail, Phone,
@@ -7,6 +7,7 @@ import {
 import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 import useIfscAutofill from '@/hooks/useIfscAutofill';
 import toast from 'react-hot-toast';
+import ActionButton from '@/components/ActionButton';
 
 export default function SellerProfile({
     seller,
@@ -89,9 +90,13 @@ export default function SellerProfile({
         setData
     });
 
+    const [statusUpdating, setStatusUpdating] = useState(null);
+
     const handleStatusUpdate = (newStatus) => {
         router.post(route('admin.sellers.status', seller.id), { status: newStatus }, {
             preserveScroll: true,
+            onStart: () => setStatusUpdating(newStatus),
+            onFinish: () => setStatusUpdating(null),
             onSuccess: () => {
                 toast.success(`Seller status updated to ${newStatus.toUpperCase()}`);
             },
@@ -355,7 +360,7 @@ export default function SellerProfile({
                             </div>
                             <div>
                                 <h3 className="text-base font-extrabold text-slate-800 tracking-tight">Bank & Payout Details</h3>
-                                <p className="text-xs text-slate-400 mt-0.5">For receiving payouts from book sales. (Optional)</p>
+                                <p className="text-xs text-slate-400 mt-0.5">For receiving payouts from book sales.</p>
                             </div>
                         </div>
                     </div>
@@ -495,18 +500,16 @@ export default function SellerProfile({
 
                 {/* SAVE BUTTON */}
                 <div className="flex items-center justify-end gap-3 pt-2">
-                    <button
+                    <ActionButton
                         type="submit"
                         disabled={processing}
-                        className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        loading={processing}
+                        variant="primary"
+                        icon={Save}
+                        className="px-6"
                     >
-                        {processing ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <Save className="h-4 w-4" />
-                        )}
-                        <span>{processing ? 'Saving...' : 'Save Changes'}</span>
-                    </button>
+                        Save Changes
+                    </ActionButton>
                 </div>
             </form>
 
@@ -526,43 +529,76 @@ export default function SellerProfile({
                     </div>
                     <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6 bg-slate-50/40">
                         <div className="flex items-start gap-3">
-                            <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                            {seller?.status === 'pending' ? (
+                                <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                            ) : seller?.status === 'approved' ? (
+                                <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+                            ) : (
+                                <Ban className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+                            )}
                             <div>
-                                <p className="text-xs font-semibold text-slate-700">Audit Compliance Warning</p>
+                                <p className="text-xs font-semibold text-slate-700">
+                                    {seller?.status === 'pending' ? (
+                                        'Audit Compliance Warning'
+                                    ) : seller?.status === 'approved' ? (
+                                        'Account Verified & Active'
+                                    ) : (
+                                        'Account Suspended / Blocked'
+                                    )}
+                                </p>
                                 <p className="text-[10px] text-slate-500 mt-0.5 leading-normal max-w-xl">
-                                    Before approving, make sure that both the GST Number and GST Certificate matches the business name and details entered.
+                                    {seller?.status === 'pending' ? (
+                                        'Before approving, make sure that both the GST Number and GST Certificate matches the business name and details entered.'
+                                    ) : seller?.status === 'approved' ? (
+                                        'This bookstore profile is currently verified. You can temporarily suspend this account if they violate store policies.'
+                                    ) : (
+                                        'This account is currently blocked from selling. Reactivating it will restore their listing permissions.'
+                                    )}
                                 </p>
                             </div>
                         </div>
                         <div className="flex gap-3 shrink-0">
                             {seller?.status === 'pending' ? (
                                 <>
-                                    <button
-                                        type="button"
+                                    <ActionButton
                                         onClick={() => handleStatusUpdate('approved')}
-                                        className="inline-flex h-10 px-5 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-xs font-bold text-white shadow-md shadow-emerald-600/10 hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                                        disabled={statusUpdating !== null}
+                                        loading={statusUpdating === 'approved'}
+                                        variant="emerald"
+                                        icon={Check}
                                     >
-                                        <Check className="h-4 w-4" />
-                                        <span>Verify & Approve</span>
-                                    </button>
-                                    <button
-                                        type="button"
+                                        Verify & Approve
+                                    </ActionButton>
+                                    <ActionButton
                                         onClick={() => handleStatusUpdate('suspended')}
-                                        className="inline-flex h-10 px-5 items-center justify-center gap-2 rounded-xl bg-rose-600 text-xs font-bold text-white shadow-md shadow-rose-600/10 hover:bg-rose-700 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                                        disabled={statusUpdating !== null}
+                                        loading={statusUpdating === 'suspended'}
+                                        variant="rose"
+                                        icon={Ban}
                                     >
-                                        <Ban className="h-4 w-4" />
-                                        <span>Suspend / Reject</span>
-                                    </button>
+                                        Suspend / Reject
+                                    </ActionButton>
                                 </>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => handleStatusUpdate('pending')}
-                                    className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                            ) : seller?.status === 'approved' ? (
+                                <ActionButton
+                                    onClick={() => handleStatusUpdate('suspended')}
+                                    disabled={statusUpdating !== null}
+                                    loading={statusUpdating === 'suspended'}
+                                    variant="rose"
+                                    icon={Ban}
                                 >
-                                    <Lock className="h-4 w-4" />
-                                    <span>Reset Verification (Pending Audit)</span>
-                                </button>
+                                    Suspend Seller
+                                </ActionButton>
+                            ) : (
+                                <ActionButton
+                                    onClick={() => handleStatusUpdate('approved')}
+                                    disabled={statusUpdating !== null}
+                                    loading={statusUpdating === 'approved'}
+                                    variant="emerald"
+                                    icon={Check}
+                                >
+                                    Reactivate Seller
+                                </ActionButton>
                             )}
                         </div>
                     </div>

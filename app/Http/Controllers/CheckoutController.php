@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
+use App\Services\PaymentService;
 
 class CheckoutController extends Controller
 {
@@ -65,6 +66,7 @@ class CheckoutController extends Controller
             'cart' => $cartItems,
             'coupon' => $coupon,
             'addresses' => $addresses,
+            'razorpay_key' => config('services.razorpay.key'),
             'summary' => [
                 'subtotal' => $subtotal,
                 'mrpTotal' => $mrpTotal,
@@ -83,7 +85,8 @@ class CheckoutController extends Controller
     {
         $request->validate([
             'address_id' => 'required|exists:addresses,id',
-            'payment_method' => 'required|in:cod',
+            'payment_method' => 'required|in:cod,online',
+            'razorpay_payment_id' => 'required_if:payment_method,online|string|nullable',
             'notes' => 'nullable|string|max:500',
         ]);
 
@@ -125,6 +128,16 @@ class CheckoutController extends Controller
             }
         }
 
+        // If payment method is online, verify the payment directly with Razorpay
+        if ($request->payment_method === 'online') {
+            try {
+                $paymentService = new PaymentService();
+                $paymentService->verifyRazorpayPayment($request->razorpay_payment_id, $total);
+            } catch (\Exception $e) {
+                return redirect()->back()->with('error', 'Payment verification failed: ' . $e->getMessage());
+            }
+        }
+
         // Create order in a transaction
         $order = DB::transaction(function () use ($user, $cart, $address, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $shipping, $total, $request) {
             $order = Order::create([
@@ -146,7 +159,7 @@ class CheckoutController extends Controller
                 'coupon_code' => $couponCode,
                 'shipping' => $shipping,
                 'total' => $total,
-                'status' => 'confirmed',
+                'status' => 'confirmed', // Confirmed immediately for both!
             ]);
 
             // Create Payment record
@@ -154,8 +167,9 @@ class CheckoutController extends Controller
                 'order_id' => $order->id,
                 'user_id' => $user->id,
                 'payment_method' => $request->payment_method,
+                'transaction_id' => $request->payment_method === 'online' ? $request->razorpay_payment_id : null,
                 'amount' => $total,
-                'payment_status' => $request->payment_method === 'cod' ? 'pending' : 'success',
+                'payment_status' => $request->payment_method === 'online' ? 'success' : 'pending',
             ]);
 
             // Create order items and decrease stock
@@ -210,10 +224,8 @@ class CheckoutController extends Controller
                 $item->book->decrement('stock', $item->quantity);
             }
 
-            // Clear cart
+            // Clear cart and coupon immediately for simple flow
             $cart->items()->delete();
-
-            // Clear coupon
             session()->forget('coupon');
 
             return $order;

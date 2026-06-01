@@ -18,7 +18,7 @@ const SellerShow = ({ seller, user, bookCount = 0 }) => {
                 <span>Back to Sellers</span>
             </Link>
 
-            {/* Shared SellerProfile Component */}
+            {/* SellerProfile */}
             <SellerProfile
                 seller={seller}
                 user={user}

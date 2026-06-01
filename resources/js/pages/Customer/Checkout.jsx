@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     MapPin, CreditCard, ShoppingBag, ArrowRight, ArrowLeft,
     Check, ShieldCheck, Truck, Package, Home, Briefcase, Globe,
@@ -24,6 +24,7 @@ export default function Checkout({
     addresses = [],
     summary = {},
     errors = {},
+    razorpay_key = '',
 }) {
     const [currentStep, setCurrentStep] = useState(1);
     const [selectedAddressId, setSelectedAddressId] = useState(
@@ -32,6 +33,20 @@ export default function Checkout({
     const [paymentMethod, setPaymentMethod] = useState('cod');
     const [showAddressForm, setShowAddressForm] = useState(false);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+    const { auth } = usePage().props;
+
+    useEffect(() => {
+        // Load Razorpay Standard Checkout SDK dynamically
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        document.body.appendChild(script);
+        return () => {
+            if (document.body.contains(script)) {
+                document.body.removeChild(script);
+            }
+        };
+    }, []);
 
     const {
         subtotal = 0,
@@ -42,7 +57,7 @@ export default function Checkout({
         total = 0,
     } = summary;
 
-    // Address Form (for adding new address inline)
+    // Address Form
     const addressForm = useForm({
         receiver_name: '',
         receiver_phone: '',
@@ -84,7 +99,7 @@ export default function Checkout({
     // Navigation
     const canProceedFromStep1 = selectedAddressId != null;
     const canProceedFromStep2 = true;
-    const canProceedFromStep3 = paymentMethod === 'cod';
+    const canProceedFromStep3 = paymentMethod === 'cod' || paymentMethod === 'online';
 
     const goNext = () => {
         if (currentStep === 1 && !canProceedFromStep1) {
@@ -105,21 +120,51 @@ export default function Checkout({
             setCurrentStep(1);
             return;
         }
-
-        setIsPlacingOrder(true);
-        router.post(route('customer.checkout.placeOrder'), {
-            address_id: selectedAddressId,
-            payment_method: paymentMethod,
-            notes: '',
-        }, {
-            onSuccess: () => {
-                setIsPlacingOrder(false);
-            },
-            onError: () => {
-                setIsPlacingOrder(false);
-                toast.error('Something went wrong. Please try again.');
-            },
-        });
+        if (paymentMethod === 'online') {
+            setIsPlacingOrder(true);
+            const options = {
+                key: razorpay_key,
+                amount: Math.round(total * 100), // amount in paisa
+                currency: "INR",
+                name: "KitabiAdda",
+                description: "Secure Book Checkout",
+                handler: function (response) {
+                    router.post(route('customer.checkout.placeOrder'), {
+                        address_id: selectedAddressId,
+                        payment_method: 'online',
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        notes: '',
+                    }, {
+                        onFinish: () => setIsPlacingOrder(false)
+                    });
+                },
+                prefill: {
+                    name: auth?.user?.name,
+                    email: auth?.user?.email,
+                    contact: selectedAddress?.receiver_phone
+                },
+                theme: {
+                    color: "#4F46E5"
+                },
+                modal: {
+                    ondismiss: function () {
+                        toast.error("Payment cancelled.");
+                        setIsPlacingOrder(false);
+                    }
+                }
+            };
+            const rzp = new window.Razorpay(options);
+            rzp.open();
+        } else {
+            setIsPlacingOrder(true);
+            router.post(route('customer.checkout.placeOrder'), {
+                address_id: selectedAddressId,
+                payment_method: 'cod',
+                notes: '',
+            }, {
+                onFinish: () => setIsPlacingOrder(false)
+            });
+        }
     };
 
     return (
@@ -430,24 +475,33 @@ export default function Checkout({
                                         </div>
                                     </button>
 
-                                    {/* Online Payment - Coming Soon */}
-                                    <div className="w-full text-left rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-5 relative opacity-60">
-                                        <div className="absolute top-4 right-4">
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-700">
-                                                <Clock className="h-2.5 w-2.5" />
-                                                Coming Soon
-                                            </span>
+                                    {/* Online Payment via Razorpay */}
+                                    <button
+                                        onClick={() => setPaymentMethod('online')}
+                                        type="button"
+                                        className={`w-full text-left rounded-2xl border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
+                                            paymentMethod === 'online'
+                                                ? 'border-primary bg-primary/[0.03] ring-4 ring-primary/10 shadow-md'
+                                                : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                        }`}
+                                    >
+                                        <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${
+                                            paymentMethod === 'online' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
+                                        }`}>
+                                            {paymentMethod === 'online' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <div className="h-12 w-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                                            <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${
+                                                paymentMethod === 'online' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
+                                            }`}>
                                                 <CreditCard className="h-6 w-6" />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-extrabold text-slate-500">Online Payment</p>
-                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">UPI, Debit/Credit Card, Net Banking</p>
+                                                <p className="text-sm font-extrabold text-slate-800">Online Payment</p>
+                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">UPI, Debit/Credit Card, Net Banking (secured by Razorpay)</p>
                                             </div>
                                         </div>
-                                    </div>
+                                    </button>
                                 </div>
 
                                 {/* Delivery Summary on Step 3 */}

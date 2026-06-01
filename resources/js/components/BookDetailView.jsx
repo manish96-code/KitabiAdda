@@ -300,7 +300,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     : 'bg-amber-50 text-amber-700'
                                     }`}>
                                     <CheckCircle2 className="h-3 w-3" />
-                                    {condition === 'new' ? 'Brand New' : 'Pre-owned'}
+                                    {condition === 'new' ? 'Brand New' : 'Old'}
                                 </span>
                             </div>
 
