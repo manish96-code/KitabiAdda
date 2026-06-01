@@ -19,15 +19,76 @@ import {
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
+const GoSidebarCollapse = ({ className = "h-4 w-4" }) => (
+    <svg 
+        viewBox="0 0 16 16" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="1.5" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className={className}
+    >
+        <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
+        <line x1="5.5" y1="1.5" x2="5.5" y2="14.5" />
+        <path d="M11.5 5.5L9.5 8L11.5 10.5" />
+    </svg>
+);
+
+const GoSidebarExpand = ({ className = "h-4 w-4" }) => (
+    <svg 
+        viewBox="0 0 16 16" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="1.5" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className={className}
+    >
+        <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
+        <line x1="5.5" y1="1.5" x2="5.5" y2="14.5" />
+        <path d="M9.5 5.5L11.5 8L9.5 10.5" />
+    </svg>
+);
+
 export default function SellerLayout({ children, noCard = true }) {
-    const { auth, appName = 'KitabiAdda' } = usePage().props;
+    const { auth, appName = 'KitabiAdda', flash } = usePage().props;
     const user = auth?.user;
+
+    useEffect(() => {
+        if (flash?.success) {
+            toast.success(flash.success, {
+                duration: 4000,
+                style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px' }
+            });
+        }
+        if (flash?.error) {
+            toast.error(flash.error, {
+                duration: 4000,
+                style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px' }
+            });
+        }
+    }, [flash]);
 
     const { url = '/seller/dashboard' } = usePage();
 
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('seller_sidebar_collapsed') === 'true';
+        }
+        return false;
+    });
+
+    const toggleSidebarCollapse = () => {
+        setIsSidebarCollapsed(prev => {
+            const next = !prev;
+            localStorage.setItem('seller_sidebar_collapsed', String(next));
+            return next;
+        });
+    };
 
     const profileRef = useRef(null);
 
@@ -70,7 +131,7 @@ export default function SellerLayout({ children, noCard = true }) {
     const handleLogout = () => {
         toast.promise(
             new Promise((resolve, reject) => {
-                router.post('/seller/logout', {}, {
+                router.post(route('seller.logout'), {}, {
                     onSuccess: () => resolve(),
                     onError: () => reject()
                 });
@@ -89,27 +150,54 @@ export default function SellerLayout({ children, noCard = true }) {
             <Toaster position="top-right" reverseOrder={false} />
 
             {/* ─── SIDEBAR: DESKTOP (PERSISTENT) ─── */}
-            <aside className="hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300">
+            <aside className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300 transition-all duration-300 ease-in-out overflow-hidden ${
+                isSidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
+            }`}>
                 {/* Brand Header */}
-                <div className="h-16 flex items-center gap-3 px-6 border-b border-slate-800/80 bg-slate-950/40">
-                    <div className="rounded bg-gradient-to-tr from-primary to-primary/80 p-2 text-white shadow-md shadow-primary/10">
-                        <Store className="h-5 w-5" />
-                    </div>
-                    <div className="flex flex-col">
-                        <span className="font-bold tracking-tight text-white text-base">
-                            Kitabi<span className="text-primary">Adda</span>
-                        </span>
-                        <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
-                            Seller Hub
-                        </span>
-                    </div>
+                <div className={`h-16 flex items-center ${isSidebarCollapsed ? 'justify-center px-4' : 'justify-between px-6'} border-b border-slate-800/80 bg-slate-950/40 shrink-0 transition-all duration-300`}>
+                    {isSidebarCollapsed ? (
+                        <button
+                            onClick={toggleSidebarCollapse}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors focus:outline-none cursor-pointer flex items-center justify-center"
+                            title="Expand Sidebar"
+                        >
+                            <GoSidebarExpand className="h-5 w-5" />
+                        </button>
+                    ) : (
+                        <>
+                            <div className="flex items-center gap-3">
+                                <div className="rounded bg-gradient-to-tr from-primary to-primary/80 p-2 text-white shadow-md shadow-primary/10 shrink-0">
+                                    <Store className="h-5 w-5" />
+                                </div>
+                                <div className="flex flex-col animate-fade-in whitespace-nowrap">
+                                    <span className="font-bold tracking-tight text-white text-base">
+                                        Kitabi<span className="text-primary">Adda</span>
+                                    </span>
+                                    <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
+                                        Seller Hub
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Collapse Button inside brand header */}
+                            <button
+                                onClick={toggleSidebarCollapse}
+                                className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors focus:outline-none cursor-pointer"
+                                title="Collapse Sidebar"
+                            >
+                                <GoSidebarCollapse className="h-4.5 w-4.5" />
+                            </button>
+                        </>
+                    )}
                 </div>
 
                 {/* Sidebar Navigation */}
-                <nav className="flex-1 space-y-1.5 px-4 py-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent">
-                    <p className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                        Seller Menu
-                    </p>
+                <nav className={`flex-1 space-y-1.5 ${isSidebarCollapsed ? 'px-3' : 'px-4'} py-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent`}>
+                    {!isSidebarCollapsed && (
+                        <p className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                            Seller Menu
+                        </p>
+                    )}
                     {menuItems.map((item) => {
                         const Icon = item.icon;
                         const active = isActive(item);
@@ -117,43 +205,39 @@ export default function SellerLayout({ children, noCard = true }) {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-200 group ${
+                                title={isSidebarCollapsed ? item.name : undefined}
+                                className={`flex items-center ${isSidebarCollapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3 py-2.5'} rounded-lg text-xs font-medium transition-all duration-200 group ${
                                     active 
                                         ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold' 
                                         : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
                                 }`}
                             >
-                                <Icon className={`h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-105 ${
+                                <Icon className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                                     active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
                                 }`} />
-                                <span>{item.name}</span>
-                                {active && (
-                                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                                {!isSidebarCollapsed && (
+                                    <>
+                                        <span className="whitespace-nowrap">{item.name}</span>
+                                        {active && (
+                                            <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                                        )}
+                                    </>
                                 )}
                             </Link>
                         );
                     })}
                 </nav>
 
-                {/* Sidebar Footer */}
-                <div className="p-4 border-t border-slate-800 bg-slate-950/40 space-y-3">
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
-                        <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
-                        <span>Seller Shop status:</span>
-                        <span className={`font-semibold capitalize ${
-                            user?.seller?.status === 'approved' 
-                                ? 'text-emerald-500' 
-                                : user?.seller?.status === 'suspended'
-                                ? 'text-rose-500 font-bold'
-                                : 'text-amber-500 animate-pulse'
-                        }`}>
-                            {user?.seller?.status === 'approved' ? 'Active' : (user?.seller?.status || 'Pending')}
-                        </span>
-                    </div>
-                    <div className="text-[10px] text-slate-600 flex justify-between">
-                        <span>Portal v1.2</span>
-                        <span>© {new Date().getFullYear()} KitabiAdda</span>
-                    </div>
+                {/* Logout Button */}
+                <div className={`px-4 py-2 border-t border-slate-800 bg-slate-900 shrink-0 ${isSidebarCollapsed ? 'px-3' : 'px-4'}`}>
+                    <button
+                        onClick={handleLogout}
+                        title={isSidebarCollapsed ? "Sign Out" : undefined}
+                        className={`w-full flex items-center ${isSidebarCollapsed ? 'justify-center py-2.5' : 'gap-3 px-3 py-2.5'} rounded-lg text-xs font-medium text-rose-400 hover:text-white hover:bg-rose-950/30 border border-transparent hover:border-rose-900/50 transition-all duration-200 cursor-pointer`}
+                    >
+                        <LogOut className="h-4.5 w-4.5 shrink-0" />
+                        {!isSidebarCollapsed && <span className="whitespace-nowrap">Sign Out</span>}
+                    </button>
                 </div>
             </aside>
 
@@ -232,7 +316,9 @@ export default function SellerLayout({ children, noCard = true }) {
             )}
 
             {/* ─── MAIN CONTENT CONTAINER ─── */}
-            <div className="flex-1 flex flex-col lg:pl-68 min-w-0">
+            <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
+                isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-68'
+            }`}>
                 {/* ─── STICKY HEADER ─── */}
                 <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 shadow-sm">
                     {/* Left: Mobile Toggle & Brand Logo for Mobile */}

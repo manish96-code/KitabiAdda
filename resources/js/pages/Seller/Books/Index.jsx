@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import ViewButton from '@/components/ViewButton';
 import EditButton from '@/components/EditButton';
 import DeleteButton from '@/components/DeleteButton';
+import ConfirmModal from '@/components/ConfirmModal';
 import {
     BookOpen,
     Plus,
@@ -22,6 +23,29 @@ import toast from 'react-hot-toast';
 export default function Index({ books = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || 'all');
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [bookToDelete, setBookToDelete] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleDeleteRequest = (book) => {
+        setBookToDelete(book);
+        setDeleteModalOpen(true);
+    };
+
+    const handleDeleteConfirm = () => {
+        if (!bookToDelete) return;
+        setIsDeleting(true);
+        router.delete(route('seller.books.destroy', bookToDelete.id), {
+            onSuccess: () => {
+                setDeleteModalOpen(false);
+                setBookToDelete(null);
+                setIsDeleting(false);
+            },
+            onError: () => {
+                setIsDeleting(false);
+            }
+        });
+    };
 
     useEffect(() => {
         const timeout = setTimeout(() => {
@@ -213,7 +237,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <ViewButton href={route('seller.books.show', book.id)} />
                                                     <EditButton href={route('seller.books.edit', book.id)} />
-                                                    <DeleteButton onClick={() => toast.error(`Delete action for "${book.title}" (not implemented)`)} />
+                                                    <DeleteButton onClick={() => handleDeleteRequest(book)} />
                                                 </div>
                                             </td>
                                         </tr>
@@ -284,6 +308,17 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                     )}
                 </div>
             )}
+
+            <ConfirmModal
+                isOpen={deleteModalOpen}
+                onClose={() => !isDeleting && setDeleteModalOpen(false)}
+                onConfirm={handleDeleteConfirm}
+                title="Delete Book Listing"
+                message={`Are you sure you want to delete "${bookToDelete?.title || 'this book'}"? This action is permanent and cannot be undone.`}
+                confirmText="Yes, Delete"
+                cancelText="Keep Book"
+                isProcessing={isDeleting}
+            />
         </div>
     );
 }

@@ -87,6 +87,7 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     Route::get('/seller/books/{id}', [SellerController::class, 'showBook'])->name('seller.books.show');
     Route::get('/seller/books/{id}/edit', [SellerController::class, 'editBook'])->name('seller.books.edit');
     Route::post('/seller/books', [SellerController::class, 'storeBook'])->name('seller.books.store');
+    Route::delete('/seller/books/{id}', [SellerController::class, 'destroyBook'])->name('seller.books.destroy');
 
     // Shop Profile
     Route::get('/seller/profile', [SellerController::class, 'shopProfile'])->name('seller.profile');
@@ -100,6 +101,8 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
 
 Route::middleware(['auth', 'role:rider'])->group(function () {
     Route::get('/rider/dashboard', [RiderController::class, 'dashboard'])->name('rider.dashboard');
+    Route::get('/rider/history', [RiderController::class, 'history'])->name('rider.history');
+    Route::get('/rider/orders/{id}', [RiderController::class, 'showOrder'])->name('rider.orders.show');
     Route::post('/rider/orders/{id}/accept', [RiderController::class, 'acceptOrder'])->name('rider.orders.accept');
     Route::post('/rider/orders/{id}/reject', [RiderController::class, 'rejectOrder'])->name('rider.orders.reject');
     Route::post('/rider/orders/{id}/pickup-item/{itemId}', [RiderController::class, 'pickupItem'])->name('rider.orders.pickupItem');

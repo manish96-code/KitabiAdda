@@ -37,6 +37,45 @@ class RiderController extends Controller
         ]);
     }
 
+    public function history()
+    {
+        $user = Auth::user();
+        $rider = $user ? $user->rider : null;
+
+        $orders = [];
+        if ($rider) {
+            $orders = Order::with(['user', 'payment', 'items.book.seller.seller'])
+                ->where('rider_id', $rider->id)
+                ->whereIn('rider_status', ['delivered', 'cancelled', 'accepted', 'picking_up', 'on_the_way'])
+                ->latest()
+                ->get();
+        }
+
+        return inertia('Rider/History', [
+            'rider' => $rider,
+            'orders' => $orders
+        ]);
+    }
+
+    public function showOrder($id)
+    {
+        $user = Auth::user();
+        $rider = $user ? $user->rider : null;
+
+        if (!$rider) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $order = Order::with(['user', 'payment', 'items.book.seller.seller'])
+            ->where('rider_id', $rider->id)
+            ->findOrFail($id);
+
+        return inertia('Rider/Show', [
+            'rider' => $rider,
+            'order' => $order
+        ]);
+    }
+
     // Rider accepts delivery request
     public function acceptOrder($id)
     {

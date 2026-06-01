@@ -715,4 +715,21 @@ class SellerController extends Controller
             'orderItems' => $orderItems,
         ]);
     }
+
+    public function destroyBook($id)
+    {
+        $sellerId = Auth::id();
+        $book = Book::where('id', $id)->where('seller_id', $sellerId)->firstOrFail();
+
+        foreach ($book->images as $image) {
+            if ($image->image_path && !str_starts_with($image->image_path, 'http')) {
+                Storage::disk('public')->delete($image->image_path);
+            }
+            $image->delete();
+        }
+
+        $book->delete();
+
+        return redirect()->route('seller.books.index')->with('success', 'Book deleted successfully!');
+    }
 }
