@@ -30,6 +30,7 @@ class OrderAssignedToRider implements ShouldBroadcastNow
             'items_count' => $order->items()->count(),
             'assigned_at' => $order->rider_assigned_at?->toISOString(),
             'payment_method' => $order->payment?->payment_method ?? 'cod',
+            'message' => 'New delivery request assigned: #' . $order->order_number,
         ];
     }
 

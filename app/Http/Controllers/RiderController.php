@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Events\RiderAcceptedOrder;
 use App\Events\OrderStatusUpdated;
+use App\Events\RiderOnlineStatusChanged;
 use App\Notifications\OrderDeliveredNotification;
 use App\Notifications\UserRegisteredNotification;
 use Illuminate\Http\Request;
@@ -112,12 +113,21 @@ class RiderController extends Controller
         if ($order->rider_status !== 'pending') {
             return back()->with('error', 'This delivery request has already been processed.');
         }
-        
+
+        // Log rejection in history
+        $rejections = $order->rider_rejections ?? [];
+        $rejections[] = [
+            'rider_id' => $rider->id,
+            'rider_name' => Auth::user()->name,
+            'rejected_at' => now()->toISOString(),
+        ];
+
         // Clear rider assignment so admin can re-assign
         $order->update([
             'rider_id' => null,
             'rider_status' => null,
             'rider_assigned_at' => null,
+            'rider_rejections' => $rejections,
         ]);
 
         // Broadcast rejection
@@ -400,9 +410,34 @@ class RiderController extends Controller
 
     public function logout(Request $request)
     {
+        $rider = Auth::user()?->rider;
+        if ($rider) {
+            $rider->update(['is_online' => false]);
+            // Broadcast to admin
+            broadcast(new RiderOnlineStatusChanged($rider))->toOthers();
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect()->route('rider.login');
+    }
+
+    // Toggle online/offline status
+    public function toggleOnline()
+    {
+        $rider = Auth::user()->rider;
+
+        if (!$rider || $rider->status !== 'approved') {
+            return back()->with('error', 'Only approved riders can go online.');
+        }
+
+        $rider->update(['is_online' => !$rider->is_online]);
+
+        // Broadcast to admin
+        broadcast(new RiderOnlineStatusChanged($rider))->toOthers();
+
+        $status = $rider->is_online ? 'Online' : 'Offline';
+        return back()->with('success', "You are now {$status}.");
     }
 }

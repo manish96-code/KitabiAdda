@@ -52,9 +52,36 @@ const GoSidebarExpand = ({ className = "h-4 w-4" }) => (
 );
 
 export default function RiderLayout({ children }) {
-    const { auth, appName = 'KitabiAdda' } = usePage().props;
+    const { auth, appName = 'KitabiAdda', flash } = usePage().props;
     const user = auth?.user;
+    const rider = auth?.rider;
+    const isOnline = rider?.is_online ?? false;
     const loading = usePageLoading();
+
+    useEffect(() => {
+        if (flash?.success) {
+            toast.success(flash.success, {
+                duration: 4000,
+                style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px' }
+            });
+        }
+        if (flash?.error) {
+            toast.error(flash.error, {
+                duration: 4000,
+                style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px' }
+            });
+        }
+    }, [flash]);
+
+    const [togglingOnline, setTogglingOnline] = useState(false);
+
+    const handleToggleOnline = () => {
+        router.post(route('rider.toggleOnline'), {}, {
+            preserveScroll: true,
+            onStart: () => setTogglingOnline(true),
+            onFinish: () => setTogglingOnline(false),
+        });
+    };
 
     const { url = '/rider/dashboard' } = usePage();
 
@@ -128,7 +155,19 @@ export default function RiderLayout({ children }) {
     return (
         <div className="theme-rider min-h-screen bg-slate-50/50 flex">
             {/* react-hot-toast notification panel */}
-            <Toaster position="top-right" reverseOrder={false} />
+            <Toaster 
+                position="top-right" 
+                reverseOrder={false} 
+                toastOptions={{
+                    style: {
+                        borderRadius: '12px',
+                        background: '#1e293b',
+                        color: '#f1f5f9',
+                        fontSize: '13px',
+                        padding: '12px 16px',
+                    },
+                }}
+            />
 
             {/* ─── SIDEBAR: DESKTOP (PERSISTENT) ─── */}
             <aside className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300 transition-all duration-300 ease-in-out overflow-hidden ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
@@ -333,6 +372,23 @@ export default function RiderLayout({ children }) {
                     {/* Right: Actions (Profile) */}
                     <div className="flex items-center gap-3.5">
 
+                        {/* Online/Offline Toggle */}
+                        <button
+                            onClick={handleToggleOnline}
+                            disabled={togglingOnline}
+                            className={`relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-all duration-300 cursor-pointer ${
+                                isOnline
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                    : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-150'
+                            } ${togglingOnline ? 'opacity-60 pointer-events-none' : ''}`}
+                            title={isOnline ? 'Go Offline' : 'Go Online'}
+                        >
+                            <span className={`h-2 w-2 rounded-full shrink-0 transition-colors duration-300 ${
+                                isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                            }`} />
+                            {isOnline ? 'Online' : 'Offline'}
+                        </button>
+
                         {/* Split line */}
                         <div className="h-6 w-px bg-slate-200" />
 
@@ -344,7 +400,7 @@ export default function RiderLayout({ children }) {
                             >
                                 <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-primary/80 text-white flex items-center justify-center font-bold text-xs shadow-sm ring-1 ring-slate-100 group-hover:ring-primary/20 transition-all duration-200">
                                     {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RI'}
-                                    <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-white" />
+                                    <span className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-2 ring-white transition-colors duration-300 ${isOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
                                 </div>
                                 <div className="text-left hidden sm:block">
                                     <p className="text-xs font-semibold text-slate-700 leading-tight">

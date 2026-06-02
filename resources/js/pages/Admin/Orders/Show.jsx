@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import { formatCurrency, getImageUrl } from '../../../utils/helpers';
-import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw } from 'lucide-react';
+import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DeliveryTimeline from '../../../components/DeliveryTimeline';
 
@@ -19,7 +19,7 @@ export default function Show({ order, riders = [] }) {
         if (channel) {
             channel.listen('.rider.accepted', (data) => {
                 if (data.order_id === order.id) {
-                    toast.success(`Rider ${data.rider_name} accepted order #${data.order_number}!`, {
+                    toast.success(data.message || `Rider ${data.rider_name} accepted order #${data.order_number}!`, {
                         duration: 5000,
                         icon: '🚴',
                     });
@@ -34,6 +34,15 @@ export default function Show({ order, riders = [] }) {
                     });
                     router.reload();
                 }
+            });
+
+            channel.listen('.rider.online.changed', (data) => {
+                const status = data.is_online ? 'online' : 'offline';
+                toast(`Rider ${data.rider_name} is now ${status}`, {
+                    duration: 3000,
+                    icon: data.is_online ? '🟢' : '⚪',
+                });
+                router.reload({ only: ['riders'] });
             });
         }
 
@@ -374,7 +383,7 @@ export default function Show({ order, riders = [] }) {
 
                                 {riders.length === 0 && (
                                     <p className="text-[10px] text-amber-600 bg-amber-50/55 border border-amber-100 p-2.5 rounded-lg leading-normal">
-                                        No verified & approved riders are currently online. Approve riders in the Riders menu first.
+                                        No approved riders are currently online. Riders must be approved and set themselves as Online to appear here.
                                     </p>
                                 )}
 
@@ -399,6 +408,56 @@ export default function Show({ order, riders = [] }) {
                             </form>
                         ) : null}
                     </div>
+
+                    {/* Rider Rejection History */}
+                    {order.rider_rejections && order.rider_rejections.length > 0 && (
+                        <div className="border border-rose-200/60 rounded-xl bg-white p-5 space-y-3 shadow-sm">
+                            <h3 className="text-xs font-bold uppercase text-rose-400 tracking-wider flex items-center gap-1.5 border-b border-rose-100 pb-2">
+                                <XCircle className="h-4 w-4 text-rose-400" />
+                                Rider Change History ({order.rider_rejections.length})
+                            </h3>
+
+                            <div className="space-y-2">
+                                {order.rider_rejections.map((rejection, idx) => (
+                                    <div key={idx} className={`flex items-center justify-between p-2.5 border rounded-lg ${
+                                        rejection.type === 'admin_cancelled'
+                                            ? 'bg-amber-50/40 border-amber-100/50'
+                                            : 'bg-rose-50/40 border-rose-100/50'
+                                    }`}>
+                                        <div className="flex items-center gap-2.5">
+                                            <div className={`h-7 w-7 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                                                rejection.type === 'admin_cancelled'
+                                                    ? 'bg-amber-100 text-amber-600'
+                                                    : 'bg-rose-100 text-rose-600'
+                                            }`}>
+                                                {rejection.rider_name ? rejection.rider_name.substring(0, 2).toUpperCase() : 'RD'}
+                                            </div>
+                                            <div>
+                                                <p className="text-[11px] font-bold text-slate-700 capitalize">
+                                                    {rejection.rider_name || 'Unknown Rider'}
+                                                </p>
+                                                <p className="text-[9px] text-slate-400 font-medium">
+                                                    Rider ID: #{rejection.rider_id}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold uppercase border ${
+                                                rejection.type === 'admin_cancelled'
+                                                    ? 'bg-amber-50 text-amber-600 border-amber-100'
+                                                    : 'bg-rose-50 text-rose-600 border-rose-100'
+                                            }`}>
+                                                {rejection.type === 'admin_cancelled' ? 'Admin Unassigned' : 'Declined'}
+                                            </span>
+                                            <p className="text-[9px] text-slate-400 mt-0.5 font-medium">
+                                                {new Date(rejection.rejected_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
                     {/* Billing Summary */}
                     <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">

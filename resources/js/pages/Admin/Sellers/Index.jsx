@@ -4,11 +4,8 @@ import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
 import ViewButton from '@/components/ViewButton';
-import { 
-    Check, 
-    X, 
-    Building, 
-} from 'lucide-react';
+import EditButton from '@/components/EditButton';
+import { Building } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const Sellers = ({ sellers = [] }) => {
@@ -21,18 +18,6 @@ const Sellers = ({ sellers = [] }) => {
     const approvedCount = sellers.filter(s => s.status === 'approved').length;
     const rejectedCount = sellers.filter(s => s.status === 'suspended').length;
 
-    // --- Action handler to trigger status updates ---
-    const handleStatusUpdate = (id, newStatus) => {
-        router.post(route('admin.sellers.status', id), { status: newStatus }, {
-            preserveScroll: true,
-            onSuccess: () => {
-                toast.success(`Seller status updated to ${newStatus.toUpperCase()}`);
-            },
-            onError: (errors) => {
-                toast.error(errors?.status || 'Failed to update status.');
-            }
-        });
-    };
 
     // --- Filter logic ---
     const filteredSellers = sellers.filter(seller => {
@@ -165,36 +150,9 @@ const Sellers = ({ sellers = [] }) => {
                                                 {seller.status}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+                                        <td className="px-4 py-2.5 space-x-1 text-right whitespace-nowrap">
                                             <ViewButton href={route('admin.sellers.show', seller.id)} />
-                                            {seller.status === 'pending' && (
-                                                <>
-                                                    <button
-                                                        onClick={() => handleStatusUpdate(seller.id, 'approved')}
-                                                        className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition-colors cursor-pointer"
-                                                        title="Verify & Approve"
-                                                    >
-                                                        <Check className="h-3.5 w-3.5" />
-                                                        <span>Approve</span>
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleStatusUpdate(seller.id, 'suspended')}
-                                                        className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer"
-                                                        title="Reject Request"
-                                                    >
-                                                        <X className="h-3.5 w-3.5" />
-                                                        <span>Reject</span>
-                                                    </button>
-                                                </>
-                                            )}
-                                            {seller.status !== 'pending' && (
-                                                <button
-                                                    onClick={() => handleStatusUpdate(seller.id, 'pending')}
-                                                    className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
-                                                >
-                                                    Reset Audit
-                                                </button>
-                                            )}
+                                            <EditButton href={route('admin.sellers.show', seller.id)} />
                                         </td>
                                     </tr>
                                 ))

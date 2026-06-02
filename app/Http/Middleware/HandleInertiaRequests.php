@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name', 'KitabiAdda'),
             'auth' => [
                 'user' => $request->user(),
+                'rider' => $request->user()?->rider,
                 'default_address' => $request->user() ? ($request->user()->addresses()->where('is_default', true)->first() ?? $request->user()->addresses()->first()) : null,
                 'wishlist_book_ids' => $request->user() ? $request->user()->wishlistedBooks()->pluck('books.id')->toArray() : [],
                 'wishlist_count' => $request->user() ? $request->user()->wishlistedBooks()->count() : 0,

@@ -21,7 +21,21 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectTo(
-            guests: '/customer/login',
+            guests: function ($request) {
+                $path = $request->path();
+
+                if (str_starts_with($path, 'admin')) {
+                    return '/admin/login';
+                }
+                if (str_starts_with($path, 'seller')) {
+                    return '/seller/login';
+                }
+                if (str_starts_with($path, 'rider')) {
+                    return '/rider/login';
+                }
+
+                return '/customer/login';
+            },
             users: '/'
         );
     })

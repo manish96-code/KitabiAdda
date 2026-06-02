@@ -35,7 +35,7 @@ function Dashboard() {
         const channel = window.Echo?.private(`rider.${rider.id}`);
         if (channel) {
             channel.listen('.order.assigned', (data) => {
-                toast.success(`New delivery request: #${data.order_number}`, {
+                toast.success(data.message || `New delivery request: #${data.order_number}`, {
                     duration: 6000,
                     icon: '🚴',
                     style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },

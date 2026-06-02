@@ -97,12 +97,6 @@ export default function SellerProfile({
             preserveScroll: true,
             onStart: () => setStatusUpdating(newStatus),
             onFinish: () => setStatusUpdating(null),
-            onSuccess: () => {
-                toast.success(`Seller status updated to ${newStatus.toUpperCase()}`);
-            },
-            onError: (errors) => {
-                toast.error(errors?.status || 'Failed to update status.');
-            }
         });
     };
 

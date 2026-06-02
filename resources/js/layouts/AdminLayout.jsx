@@ -158,7 +158,19 @@ export default function AdminLayout({ children, noCard = true }) {
     return (
         <div className="min-h-screen bg-slate-50/50 flex">
             {/* react-hot-toast notification panel */}
-            <Toaster position="top-right" reverseOrder={false} />
+            <Toaster 
+                position="top-right" 
+                reverseOrder={false} 
+                toastOptions={{
+                    style: {
+                        borderRadius: '12px',
+                        background: '#1e293b',
+                        color: '#f1f5f9',
+                        fontSize: '13px',
+                        padding: '12px 16px',
+                    },
+                }}
+            />
 
             {/* ─── SIDEBAR: DESKTOP (PERSISTENT) ─── */}
             <aside className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300 transition-all duration-300 ease-in-out overflow-hidden ${
@@ -182,7 +194,7 @@ export default function AdminLayout({ children, noCard = true }) {
                                 </div>
                                 <div className="flex flex-col animate-fade-in whitespace-nowrap">
                                     <span className="font-bold tracking-tight text-white text-base">
-                                        Kitabi<span className="text-indigo-400">Adda</span>
+                                        {appName === 'KitabiAdda' ? (<>Kitabi<span className="text-indigo-400">Adda</span></>) : appName}
                                     </span>
                                     <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
                                         Admin Portal
@@ -319,8 +331,8 @@ export default function AdminLayout({ children, noCard = true }) {
 
                             {/* Mobile Footer */}
                             <div className="p-4 border-t border-slate-800 bg-slate-950/40 text-[10px] text-slate-600 flex justify-between">
-                                <span>v1.2.0</span>
-                                <span>© {new Date().getFullYear()} KitabiAdda</span>
+                                <span>v1.0.0</span>
+                                <span>© {new Date().getFullYear()} {appName}</span>
                             </div>
                         </div>
                     </div>
@@ -385,11 +397,8 @@ export default function AdminLayout({ children, noCard = true }) {
 
                         {/* 👤 Admin Profile User Dropdown */}
                         <div className="relative" ref={profileRef}>
-                            <button
-                                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                                className="flex items-center gap-2 group p-1 rounded-lg hover:bg-slate-50 transition-colors focus:outline-none"
-                            >
-                                <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-sm ring-1 ring-slate-100 group-hover:ring-indigo-100 transition-all duration-200">
+                            <div className="flex items-center gap-2 p-1 rounded-lg">
+                                <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-sm ring-1 ring-slate-100">
                                     {user?.name ? user.name.substring(0, 2).toUpperCase() : 'AD'}
                                     <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                                 </div>
@@ -401,56 +410,7 @@ export default function AdminLayout({ children, noCard = true }) {
                                         {user?.role || 'Administrator'}
                                     </p>
                                 </div>
-                                <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-600 transition-colors" />
-                            </button>
-
-                            {/* Dropdown Card */}
-                            {isProfileDropdownOpen && (
-                                <div className="absolute right-0 mt-2.5 w-56 rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in">
-                                    {/* User Details */}
-                                    <div className="px-4 py-3 bg-slate-50/50 border-b border-slate-100">
-                                        <p className="text-xs font-semibold text-slate-800 leading-tight">
-                                            {user?.name || 'Admin User'}
-                                        </p>
-                                        <p className="text-[10px] text-slate-400 truncate mt-0.5">
-                                            {user?.email || 'admin@kitabiadda.com'}
-                                        </p>
-                                    </div>
-
-                                    {/* Menu List */}
-                                    <div className="p-1">
-                                        <Link
-                                            href="/"
-                                            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors"
-                                        >
-                                            <ExternalLink className="h-4 w-4 text-slate-400" />
-                                            <span>Visit Bookstore</span>
-                                        </Link>
-                                        <Link
-                                            href="/admin/settings"
-                                            onClick={() => setIsProfileDropdownOpen(false)}
-                                            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors"
-                                        >
-                                            <Settings className="h-4 w-4 text-slate-400" />
-                                            <span>My Settings</span>
-                                        </Link>
-                                    </div>
-
-                                    {/* Logout Area */}
-                                    <div className="p-1 border-t border-slate-100">
-                                        <button
-                                            onClick={() => {
-                                                setIsProfileDropdownOpen(false);
-                                                handleLogout();
-                                            }}
-                                            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-600 hover:bg-rose-50 transition-colors font-medium text-left"
-                                        >
-                                            <LogOut className="h-4 w-4" />
-                                            <span>Sign Out</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
+                            </div>
                         </div>
 
                     </div>

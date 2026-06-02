@@ -32,6 +32,7 @@ class RiderAcceptedOrder implements ShouldBroadcastNow
             'rider_phone' => $rider?->user?->mobile ?? '',
             'delivery_otp' => $order->delivery_otp,
             'accepted_at' => $order->rider_accepted_at?->toISOString(),
+            'message' => 'Rider ' . ($rider?->user?->name ?? 'Rider') . ' accepted order #' . $order->order_number . '!',
         ];
     }
 

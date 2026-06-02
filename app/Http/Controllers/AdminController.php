@@ -60,6 +60,7 @@ class AdminController extends Controller
         $pendingSellers = Seller::where('status', 'pending')->count();
         $verifiedSellers = Seller::where('status', 'approved')->count();
         $totalCustomers = User::where('role', 'customer')->count();
+        $totalBooks = Book::count();
 
         return inertia('Admin/Dashboard', [
             'dbStats' => [
@@ -67,7 +68,9 @@ class AdminController extends Controller
                 'pendingSellers' => $pendingSellers,
                 'verifiedSellers' => $verifiedSellers,
                 'totalCustomers' => $totalCustomers,
-            ]
+                'totalBooks' => $totalBooks,
+            ],
+            'recentOrders' => Order::with(['user', 'payment'])->latest()->take(10)->get(),
         ]);
     }
 
@@ -345,7 +348,7 @@ class AdminController extends Controller
     public function ordersShow($id)
     {
         $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'rider.user'])->findOrFail($id);
-        $riders = Rider::with('user')->where('status', 'approved')->get();
+        $riders = Rider::with('user')->where('status', 'approved')->where('is_online', true)->get();
 
         return inertia('Admin/Orders/Show', [
             'order' => $order,
@@ -363,6 +366,11 @@ class AdminController extends Controller
         $order = Order::findOrFail($id);
 
         if ($request->rider_id) {
+            $rider = Rider::findOrFail($request->rider_id);
+            if (!$rider->is_online) {
+                return back()->with('error', 'Cannot assign — this rider is currently offline.');
+            }
+
             // Cancel and reset any previous assignment fields first
             $this->cancelAssignRider($order);
 
@@ -394,6 +402,20 @@ class AdminController extends Controller
      */
     private function cancelAssignRider(Order $order): void
     {
+        if ($order->rider_id) {
+            $prevRider = Rider::with('user')->find($order->rider_id);
+            if ($prevRider) {
+                $rejections = $order->rider_rejections ?? [];
+                $rejections[] = [
+                    'rider_id' => $prevRider->id,
+                    'rider_name' => $prevRider->user?->name ?? 'Unknown',
+                    'rejected_at' => now()->toISOString(),
+                    'type' => 'admin_cancelled',
+                ];
+                $order->rider_rejections = $rejections;
+            }
+        }
+
         $order->update([
             'rider_id' => null,
             'rider_status' => null,

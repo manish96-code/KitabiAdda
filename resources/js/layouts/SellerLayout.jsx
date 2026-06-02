@@ -150,7 +150,19 @@ export default function SellerLayout({ children, noCard = true }) {
     return (
         <div className="theme-seller min-h-screen bg-slate-50/50 flex">
             {/* react-hot-toast notification panel */}
-            <Toaster position="top-right" reverseOrder={false} />
+            <Toaster 
+                position="top-right" 
+                reverseOrder={false} 
+                toastOptions={{
+                    style: {
+                        borderRadius: '12px',
+                        background: '#1e293b',
+                        color: '#f1f5f9',
+                        fontSize: '13px',
+                        padding: '12px 16px',
+                    },
+                }}
+            />
 
             {/* ─── SIDEBAR: DESKTOP (PERSISTENT) ─── */}
             <aside className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300 transition-all duration-300 ease-in-out overflow-hidden ${

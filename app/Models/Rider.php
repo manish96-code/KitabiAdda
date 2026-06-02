@@ -25,6 +25,11 @@ class Rider extends Model
         'state',
         'pincode',
         'status',
+        'is_online',
+    ];
+
+    protected $casts = [
+        'is_online' => 'boolean',
     ];
 
     public function user(): BelongsTo

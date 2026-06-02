@@ -108,12 +108,16 @@ export default function DeliveryTimeline({ order, compact = false }) {
                                 `}>
                                     {step.label}
                                 </p>
-                                {step.timestamp && (
+                                {step.timestamp ? (
                                     <span className="text-[9px] font-bold text-slate-400 shrink-0 flex items-center gap-1">
                                         <Clock className="h-2.5 w-2.5" />
                                         {formatTime(step.timestamp)}
                                     </span>
-                                )}
+                                ) : !isCompleted && idx > 0 && steps[0].done ? (
+                                    <span className="text-[9px] font-bold text-amber-500 shrink-0 uppercase tracking-wider">
+                                        Pending
+                                    </span>
+                                ) : null}
                             </div>
                             {!compact && (
                                 <p className={`text-[10px] mt-0.5 font-medium ${isCompleted ? 'text-slate-500' : 'text-slate-400'}`}>

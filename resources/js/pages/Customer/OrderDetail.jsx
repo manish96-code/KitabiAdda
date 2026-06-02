@@ -49,7 +49,7 @@ export default function OrderDetail({ order }) {
         const channel = window.Echo?.private(`order.${order.id}`);
         if (channel) {
             channel.listen('.rider.accepted', (data) => {
-                toast.success(`Rider ${data.rider_name} accepted your delivery!`, {
+                toast.success(data.message || `Rider ${data.rider_name} accepted your delivery!`, {
                     duration: 5000, icon: '🚴',
                     style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
                 });

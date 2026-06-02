@@ -11,6 +11,7 @@ class Order extends Model
         'user_id',
         'rider_id',
         'rider_status',
+        'rider_rejections',
         'delivery_otp',
         'delivery_otp_expires_at',
         'rider_assigned_at',
@@ -76,6 +77,7 @@ class Order extends Model
     {
         return [
             'shipping_address' => 'array',
+            'rider_rejections' => 'array',
             'delivery_otp_expires_at' => 'datetime',
             'rider_assigned_at' => 'datetime',
             'rider_accepted_at' => 'datetime',
