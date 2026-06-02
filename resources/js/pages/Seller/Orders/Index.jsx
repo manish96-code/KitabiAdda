@@ -93,6 +93,7 @@ export default function Index({ orders = [], filters = {} }) {
                                     <th className="px-4 py-2.5 text-center">Total Qty</th>
                                     <th className="px-4 py-2.5">Total Earning</th>
                                     <th className="px-4 py-2.5 text-center">Status</th>
+                                    <th className="px-4 py-2.5 text-center">Payout</th>
                                     <th className="px-4 py-2.5 text-center">Action</th>
                                 </tr>
                             </thead>
@@ -123,6 +124,20 @@ export default function Index({ orders = [], filters = {} }) {
                                                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold capitalize ${getStatusClass(order.status)}`}>
                                                     {order.status}
                                                 </span>
+                                            </td>
+
+                                            {/* Payout Status Summary */}
+                                            <td className="px-4 py-3 align-top text-center pt-3.5">
+                                                {(() => {
+                                                    const statuses = order.items.map(i => i.payout_status);
+                                                    if (statuses.every(s => s === 'paid')) {
+                                                        return <span className="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">Paid</span>;
+                                                    } else if (statuses.some(s => s === 'requested')) {
+                                                        return <span className="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-100">Requested</span>;
+                                                    } else {
+                                                        return <span className="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-500 border border-slate-200">Pending</span>;
+                                                    }
+                                                })()}
                                             </td>
 
                                             {/* Unified Details Button */}

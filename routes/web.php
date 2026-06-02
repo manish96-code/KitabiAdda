@@ -78,6 +78,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/coupons/{id}/edit', [CouponController::class, 'edit'])->name('admin.coupons.edit');
     Route::put('/admin/coupons/{id}', [CouponController::class, 'update'])->name('admin.coupons.update');
     Route::delete('/admin/coupons/{id}', [CouponController::class, 'destroy'])->name('admin.coupons.destroy');
+
+    // Admin Payouts Management
+    Route::get('/admin/payouts', [AdminController::class, 'payoutsIndex'])->name('admin.payouts.index');
+    Route::post('/admin/payouts/{id}/pay', [AdminController::class, 'markPayoutPaid'])->name('admin.payouts.pay');
 });
 
 Route::middleware(['auth', 'role:seller'])->group(function () {
@@ -97,6 +101,10 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     Route::get('/seller/orders', [SellerController::class, 'orders'])->name('seller.orders.index');
     Route::get('/seller/orders/{id}', [SellerController::class, 'showOrder'])->name('seller.orders.show');
     Route::post('/seller/logout', [SellerController::class, 'logout'])->name('seller.logout');
+
+    // Seller Wallet & Payout
+    Route::get('/seller/wallet', [SellerController::class, 'wallet'])->name('seller.wallet');
+    Route::post('/seller/orders/{id}/request-payout', [SellerController::class, 'requestPayout'])->name('seller.orders.requestPayout');
 });
 
 Route::middleware(['auth', 'role:rider'])->group(function () {

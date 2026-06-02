@@ -693,6 +693,7 @@ class SellerController extends Controller
                         'seller_earning' => (float) $item->seller_earning,
                         'book_details' => $item->book_details,
                         'images' => $item->book->images ?? [],
+                        'payout_status' => $item->payout_status,
                     ];
                 })->values()
             ];
@@ -745,5 +746,92 @@ class SellerController extends Controller
         $book->delete();
 
         return redirect()->route('seller.books.index')->with('success', 'Book deleted successfully!');
+    }
+
+    // Wallet & Earnings dashboard
+    public function wallet()
+    {
+        $user = Auth::user();
+        $seller = $user->seller;
+        $sellerId = $user->id;
+
+        $orderItems = OrderItem::whereHas('book', function ($query) use ($sellerId) {
+            $query->where('seller_id', $sellerId);
+        })
+        ->whereHas('order', function ($query) {
+            $query->where('status', '!=', 'cancelled');
+        })
+        ->with(['order.user', 'order.payment', 'book.images'])
+        ->latest()
+        ->get();
+
+        // Calculate Payout Metrics
+        $totalEarnings = $orderItems->sum('seller_earning');
+        $paidBalance = $orderItems->where('payout_status', 'paid')->sum('seller_earning');
+        $requestedBalance = $orderItems->where('payout_status', 'requested')->sum('seller_earning');
+        
+        // Pending/Available means order is delivered AND payout status is pending
+        $pendingBalance = $orderItems->filter(function ($item) {
+            return $item->payout_status === 'pending' && $item->order->status === 'delivered';
+        })->sum('seller_earning');
+
+        // Transform transactions for frontend listing
+        $transactions = $orderItems->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'order_number' => $item->order->order_number,
+                'title' => $item->title,
+                'quantity' => $item->quantity,
+                'selling_price' => (float) $item->selling_price,
+                'seller_earning' => (float) $item->seller_earning,
+                'order_status' => $item->order->status,
+                'payout_status' => $item->payout_status,
+                'payout_requested_at' => $item->payout_requested_at ? $item->payout_requested_at->toIso8601String() : null,
+                'payout_paid_at' => $item->payout_paid_at ? $item->payout_paid_at->toIso8601String() : null,
+                'created_at' => $item->created_at->toIso8601String(),
+            ];
+        });
+
+        return inertia('Seller/Wallet/Index', [
+            'seller' => $seller,
+            'stats' => [
+                'total_earnings' => (float) $totalEarnings,
+                'paid_balance' => (float) $paidBalance,
+                'requested_balance' => (float) $requestedBalance,
+                'pending_balance' => (float) $pendingBalance,
+            ],
+            'transactions' => $transactions,
+        ]);
+    }
+
+    // Request Payout
+    public function requestPayout($id)
+    {
+        $sellerId = Auth::id();
+
+        $orderItem = OrderItem::where('id', $id)
+            ->whereHas('book', function ($query) use ($sellerId) {
+                $query->where('seller_id', $sellerId);
+            })
+            ->with('order')
+            ->firstOrFail();
+
+        // Check if the order is delivered
+        if ($orderItem->order->status !== 'delivered') {
+            return back()->with('error', 'Cannot request payout — order must be delivered first.');
+        }
+
+        // Check if the payout is already requested or paid
+        if ($orderItem->payout_status !== 'pending') {
+            return back()->with('error', 'Payout has already been requested or paid.');
+        }
+
+        // Update status to requested
+        $orderItem->update([
+            'payout_status' => 'requested',
+            'payout_requested_at' => now(),
+        ]);
+
+        return back()->with('success', 'Payout requested successfully! Admin will verify and transfer soon.');
     }
 }

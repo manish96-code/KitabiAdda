@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Book;
 use App\Models\Order;
 use App\Models\Rider;
+use App\Models\OrderItem;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use App\Events\OrderAssignedToRider;
@@ -428,7 +429,92 @@ class AdminController extends Controller
             'delivered_at' => null,
         ]);
 
-        // Reset item-level pickup timestamps
         $order->items()->update(['picked_up_at' => null]);
+    }
+
+    // Admin list all requested payouts
+    public function payoutsIndex()
+    {
+        $payoutRequests = OrderItem::where('payout_status', 'requested')
+            ->with(['order.user', 'book.seller.seller'])
+            ->latest()
+            ->get()
+            ->map(function ($item) {
+                $sellerUser = $item->book->seller ?? null;
+                $sellerProfile = $sellerUser ? $sellerUser->seller : null;
+
+                return [
+                    'id' => $item->id,
+                    'order_id' => $item->order_id,
+                    'order_number' => $item->order->order_number,
+                    'title' => $item->title,
+                    'selling_price' => (float) $item->selling_price,
+                    'seller_earning' => (float) $item->seller_earning,
+                    'admin_commission_amount' => (float) $item->admin_commission_amount,
+                    'payout_requested_at' => $item->payout_requested_at ? $item->payout_requested_at->toIso8601String() : null,
+                    'seller' => [
+                        'id' => $sellerProfile ? $sellerProfile->id : null,
+                        'user_id' => $sellerUser ? $sellerUser->id : null,
+                        'name' => $sellerUser ? $sellerUser->name : 'Unknown',
+                        'email' => $sellerUser ? $sellerUser->email : 'N/A',
+                        'mobile' => $sellerUser ? $sellerUser->mobile : 'N/A',
+                        'shop_name' => $sellerProfile ? $sellerProfile->shop_name : 'Individual',
+                        'bank_name' => $sellerProfile ? $sellerProfile->bank_name : null,
+                        'account_holder_name' => $sellerProfile ? $sellerProfile->account_holder_name : null,
+                        'bank_account' => $sellerProfile ? $sellerProfile->bank_account : null,
+                        'ifsc_code' => $sellerProfile ? $sellerProfile->ifsc_code : null,
+                    ]
+                ];
+            });
+
+        $payoutHistory = OrderItem::where('payout_status', 'paid')
+            ->with(['order.user', 'book.seller.seller'])
+            ->latest()
+            ->take(100)
+            ->get()
+            ->map(function ($item) {
+                $sellerUser = $item->book->seller ?? null;
+                $sellerProfile = $sellerUser ? $sellerUser->seller : null;
+
+                return [
+                    'id' => $item->id,
+                    'order_id' => $item->order_id,
+                    'order_number' => $item->order->order_number,
+                    'title' => $item->title,
+                    'selling_price' => (float) $item->selling_price,
+                    'seller_earning' => (float) $item->seller_earning,
+                    'admin_commission_amount' => (float) $item->admin_commission_amount,
+                    'payout_requested_at' => $item->payout_requested_at ? $item->payout_requested_at->toIso8601String() : null,
+                    'payout_paid_at' => $item->payout_paid_at ? $item->payout_paid_at->toIso8601String() : null,
+                    'seller' => [
+                        'id' => $sellerProfile ? $sellerProfile->id : null,
+                        'user_id' => $sellerUser ? $sellerUser->id : null,
+                        'name' => $sellerUser ? $sellerUser->name : 'Unknown',
+                        'email' => $sellerUser ? $sellerUser->email : 'N/A',
+                        'mobile' => $sellerUser ? $sellerUser->mobile : 'N/A',
+                        'shop_name' => $sellerProfile ? $sellerProfile->shop_name : 'Individual',
+                    ]
+                ];
+            });
+
+        return inertia('Admin/Payouts/Index', [
+            'payout_requests' => $payoutRequests,
+            'payout_history' => $payoutHistory,
+        ]);
+    }
+
+    // Mark a payout as paid
+    public function markPayoutPaid($id)
+    {
+        $orderItem = OrderItem::where('id', $id)
+            ->where('payout_status', 'requested')
+            ->firstOrFail();
+
+        $orderItem->update([
+            'payout_status' => 'paid',
+            'payout_paid_at' => now(),
+        ]);
+
+        return back()->with('success', 'Payout marked as paid successfully!');
     }
 }

@@ -20,6 +20,9 @@ class OrderItem extends Model
         'seller_earning',
         'book_details',
         'picked_up_at',
+        'payout_status',
+        'payout_requested_at',
+        'payout_paid_at',
     ];
 
     /**
@@ -46,6 +49,8 @@ class OrderItem extends Model
         return [
             'book_details' => 'array',
             'picked_up_at' => 'datetime',
+            'payout_requested_at' => 'datetime',
+            'payout_paid_at' => 'datetime',
         ];
     }
 }

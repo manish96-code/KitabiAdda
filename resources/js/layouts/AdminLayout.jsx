@@ -22,7 +22,8 @@ import {
     ExternalLink,
     Activity,
     Ticket,
-    Bike
+    Bike,
+    Wallet
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -121,6 +122,7 @@ export default function AdminLayout({ children, noCard = true }) {
         { name: 'Coupons', icon: Ticket, href: route('admin.coupons.index'), pattern: /^\/admin\/coupons/ },
         { name: 'Customers', icon: UserCheck, href: route('admin.customers'), pattern: /^\/admin\/customers/ },
         { name: 'Orders & Sales', icon: ShoppingBag, href: route('admin.orders'), pattern: /^\/admin\/orders/ },
+        { name: 'Payout Requests', icon: Wallet, href: route('admin.payouts.index'), pattern: /^\/admin\/payouts/ },
         { name: 'System Settings', icon: Settings, href: route('admin.settings'), pattern: /^\/admin\/settings/ },
     ];
 

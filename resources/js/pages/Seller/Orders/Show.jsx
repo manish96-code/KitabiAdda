@@ -7,6 +7,12 @@ import { ArrowLeft, BookOpen, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function Show({ orderItem, orderItems = [] }) {
+    const handleRequestPayout = (id) => {
+        router.post(route('seller.orders.requestPayout', id), {}, {
+            preserveScroll: true,
+        });
+    };
+
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
             day: 'numeric',
@@ -161,6 +167,39 @@ export default function Show({ orderItem, orderItems = [] }) {
                                                     <span className="font-mono font-bold text-slate-700">{details.isbn_13 || details.isbn_10}</span>
                                                 </div>
                                             ) : null}
+                                        </div>
+
+                                        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 p-2.5 rounded-lg text-xs">
+                                            <div>
+                                                <span className="text-slate-500 font-bold">Net Earning:</span>{' '}
+                                                <span className="font-black text-primary text-sm">{formatCurrency(item.seller_earning)}</span>
+                                                <span className="text-[9px] text-slate-400 block leading-none">(Commission cut: {formatCurrency(item.admin_commission_amount)})</span>
+                                            </div>
+                                            
+                                            <div className="flex items-center gap-2">
+                                                {/* Payout Status Badge / Direct Action */}
+                                                {item.payout_status === 'paid' ? (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                                        Payout Completed (Paid)
+                                                    </span>
+                                                ) : item.payout_status === 'requested' ? (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase bg-amber-50 text-amber-700 border border-amber-100 animate-pulse">
+                                                        Payout Processing (Requested)
+                                                    </span>
+                                                ) : order.status === 'delivered' ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRequestPayout(item.id)}
+                                                        className="inline-flex h-7 px-3 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-white text-[10px] font-extrabold shadow-sm hover:shadow transition-all cursor-pointer"
+                                                    >
+                                                        Request Payout
+                                                    </button>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-slate-100 text-slate-500 border border-slate-200" title="Order must be delivered before requesting payment.">
+                                                        Awaiting Delivery 🔒
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
