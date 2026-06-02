@@ -646,15 +646,28 @@ class SellerController extends Controller
     }
 
     // seller orders list
-    public function orders()
+    public function orders(Request $request)
     {
         $sellerId = Auth::id();
 
         // Get all order items belonging to books of this seller
-        $orderItems = OrderItem::whereHas('book', function ($query) use ($sellerId) {
+        $query = OrderItem::whereHas('book', function ($query) use ($sellerId) {
             $query->where('seller_id', $sellerId);
-        })
-            ->with(['order.user', 'order.payment', 'book.images'])
+        });
+
+        // Search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('order', function ($oq) use ($search) {
+                    $oq->where('order_number', 'like', "%{$search}%");
+                })
+                ->orWhere('title', 'like', "%{$search}%")
+                ->orWhere('author', 'like', "%{$search}%");
+            });
+        }
+
+        $orderItems = $query->with(['order.user', 'order.payment', 'book.images'])
             ->latest()
             ->get();
 
@@ -687,6 +700,7 @@ class SellerController extends Controller
 
         return inertia('Seller/Orders/Index', [
             'orders' => $groupedOrders,
+            'filters' => $request->only(['search']),
         ]);
     }
 

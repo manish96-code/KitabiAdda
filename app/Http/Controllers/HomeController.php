@@ -31,7 +31,7 @@ class HomeController extends Controller
             });
         }
 
-        $books = $query->take(8)->get();
+        $books = $query->get();
 
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 

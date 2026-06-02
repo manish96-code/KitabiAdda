@@ -1,11 +1,27 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import SellerLayout from '@/layouts/SellerLayout';
 import PageHeader from '@/components/PageHeader';
+import Searchbar from '@/components/Searchbar';
 import { ShoppingBag } from 'lucide-react';
 import { formatCurrency } from '@/utils/helpers';
 
-export default function Index({ orders = [] }) {
+export default function Index({ orders = [], filters = {} }) {
+    const [search, setSearch] = useState(filters.search || '');
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('seller.orders.index'), {
+                search: search || undefined,
+            }, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 400);
+        return () => clearTimeout(timeout);
+    }, [search]);
+
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
             day: 'numeric',
@@ -51,6 +67,20 @@ export default function Index({ orders = [] }) {
                     )
                 }
             />
+
+            {/* Search Bar */}
+            {(orders.length > 0 || search) && (
+                <div className="flex flex-col sm:flex-row gap-3">
+                    <Searchbar
+                        placeholder="Search by order number or book title/author..."
+                        value={search}
+                        onChange={setSearch}
+                        onClear={() => setSearch('')}
+                        focusClass="focus:border-primary focus:ring-primary"
+                        className="relative flex-1 max-w-md"
+                    />
+                </div>
+            )}
 
             {/* Simple Orders Table */}
             {orders.length > 0 ? (
@@ -114,8 +144,22 @@ export default function Index({ orders = [] }) {
             ) : (
                 /* Simple Empty State */
                 <div className="border border-dashed border-slate-200 rounded-xl p-12 text-center bg-white space-y-3">
-                    <p className="text-sm font-bold text-slate-700">No orders received yet</p>
-                    <p className="text-xs text-slate-400">When customers buy your books, orders will show up here.</p>
+                    <p className="text-sm font-bold text-slate-700">
+                        {search ? 'No orders match your search query' : 'No orders received yet'}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                        {search 
+                            ? 'Try searching with a different order number or book title/author.' 
+                            : 'When customers buy your books, orders will show up here.'}
+                    </p>
+                    {search && (
+                        <button
+                            onClick={() => setSearch('')}
+                            className="inline-flex h-8 px-4 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-all cursor-pointer shadow-xs active:scale-95 mt-2"
+                        >
+                            Clear Search
+                        </button>
+                    )}
                 </div>
             )}
         </div>

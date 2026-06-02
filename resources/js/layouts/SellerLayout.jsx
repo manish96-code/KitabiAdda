@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import NotificationDropdown from '../components/NotificationDropdown';
+import usePageLoading from '../hooks/usePageLoading';
+import FullPageLoader from '../components/FullPageLoader';
 import { 
     LayoutDashboard, 
     BookOpen, 
@@ -54,6 +56,7 @@ const GoSidebarExpand = ({ className = "h-4 w-4" }) => (
 export default function SellerLayout({ children, noCard = true }) {
     const { auth, appName = 'KitabiAdda', flash } = usePage().props;
     const user = auth?.user;
+    const loading = usePageLoading();
 
     useEffect(() => {
         if (flash?.success) {
@@ -440,8 +443,8 @@ export default function SellerLayout({ children, noCard = true }) {
                 </header>
 
                 {/* ─── MAIN CONTENT VIEWPORT ─── */}
-                <main className={`flex-grow overflow-y-auto ${noCard ? 'p-2 sm:p-4' : 'p-4 sm:p-6 lg:p-8'}`}>
-                    {/* Inner Content container */}
+                <main className={`flex-grow relative ${loading ? 'overflow-hidden h-[calc(100vh-4rem)]' : 'overflow-y-auto'} ${noCard ? 'p-2 sm:p-4' : 'p-4 sm:p-6 lg:p-8'}`}>
+                    {loading && <FullPageLoader />}
                     <div className={noCard ? 'w-full' : 'mx-auto max-w-7xl'}>
                         {noCard ? (
                             <div className="min-h-[500px] w-full">

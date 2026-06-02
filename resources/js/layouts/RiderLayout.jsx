@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
-import { 
-    LayoutDashboard, 
+import usePageLoading from '../hooks/usePageLoading';
+import FullPageLoader from '../components/FullPageLoader';
+import {
+    LayoutDashboard,
     Bike,
     Package,
     Wallet,
-    Settings, 
-    Menu, 
-    X, 
-    ChevronDown, 
-    Bell, 
-    LogOut, 
+    Settings,
+    Menu,
+    X,
+    ChevronDown,
+    Bell,
+    LogOut,
     Search,
     ExternalLink,
     Activity
@@ -18,13 +20,13 @@ import {
 import toast, { Toaster } from 'react-hot-toast';
 
 const GoSidebarCollapse = ({ className = "h-4 w-4" }) => (
-    <svg 
-        viewBox="0 0 16 16" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="1.5" 
-        strokeLinecap="round" 
-        strokeLinejoin="round" 
+    <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         className={className}
     >
         <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
@@ -34,13 +36,13 @@ const GoSidebarCollapse = ({ className = "h-4 w-4" }) => (
 );
 
 const GoSidebarExpand = ({ className = "h-4 w-4" }) => (
-    <svg 
-        viewBox="0 0 16 16" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="1.5" 
-        strokeLinecap="round" 
-        strokeLinejoin="round" 
+    <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         className={className}
     >
         <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
@@ -52,6 +54,7 @@ const GoSidebarExpand = ({ className = "h-4 w-4" }) => (
 export default function RiderLayout({ children }) {
     const { auth, appName = 'KitabiAdda' } = usePage().props;
     const user = auth?.user;
+    const loading = usePageLoading();
 
     const { url = '/rider/dashboard' } = usePage();
 
@@ -128,9 +131,8 @@ export default function RiderLayout({ children }) {
             <Toaster position="top-right" reverseOrder={false} />
 
             {/* ─── SIDEBAR: DESKTOP (PERSISTENT) ─── */}
-            <aside className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300 transition-all duration-300 ease-in-out overflow-hidden ${
-                isSidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
-            }`}>
+            <aside className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 bg-slate-900 border-r border-slate-800 text-slate-300 transition-all duration-300 ease-in-out overflow-hidden ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
+                }`}>
                 {/* Brand Header */}
                 <div className={`h-16 flex items-center ${isSidebarCollapsed ? 'justify-center px-4' : 'justify-between px-6'} border-b border-slate-800/80 bg-slate-950/40 shrink-0 transition-all duration-300`}>
                     {isSidebarCollapsed ? (
@@ -184,15 +186,13 @@ export default function RiderLayout({ children }) {
                                 key={item.name}
                                 href={item.href}
                                 title={isSidebarCollapsed ? item.name : undefined}
-                                className={`flex items-center ${isSidebarCollapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3 py-2.5'} rounded-lg text-xs font-medium transition-all duration-200 group ${
-                                    active 
-                                        ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold' 
+                                className={`flex items-center ${isSidebarCollapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3 py-2.5'} rounded-lg text-xs font-medium transition-all duration-200 group ${active
+                                        ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold'
                                         : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
-                                }`}
+                                    }`}
                             >
-                                <Icon className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-                                    active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
-                                }`} />
+                                <Icon className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
+                                    }`} />
                                 {!isSidebarCollapsed && (
                                     <>
                                         <span className="whitespace-nowrap">{item.name}</span>
@@ -223,7 +223,7 @@ export default function RiderLayout({ children }) {
             {isMobileSidebarOpen && (
                 <div className="relative z-50 lg:hidden" role="dialog" aria-modal="true">
                     {/* Backdrop click to close */}
-                    <div 
+                    <div
                         className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm transition-opacity duration-300"
                         onClick={() => setIsMobileSidebarOpen(false)}
                     />
@@ -268,15 +268,13 @@ export default function RiderLayout({ children }) {
                                             key={item.name}
                                             href={item.href}
                                             onClick={() => setIsMobileSidebarOpen(false)}
-                                            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${
-                                                active 
-                                                    ? 'bg-primary text-white shadow-md shadow-primary/15' 
+                                            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${active
+                                                    ? 'bg-primary text-white shadow-md shadow-primary/15'
                                                     : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
-                                            }`}
+                                                }`}
                                         >
-                                            <Icon className={`h-4.5 w-4.5 ${
-                                                active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
-                                            }`} />
+                                            <Icon className={`h-4.5 w-4.5 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
+                                                }`} />
                                             <span>{item.name}</span>
                                         </Link>
                                     );
@@ -294,9 +292,8 @@ export default function RiderLayout({ children }) {
             )}
 
             {/* ─── MAIN CONTENT CONTAINER ─── */}
-            <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-                isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-68'
-            }`}>
+            <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-68'
+                }`}>
                 {/* ─── STICKY HEADER ─── */}
                 <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 shadow-sm">
                     {/* Left: Mobile Toggle & Brand Logo for Mobile */}
@@ -308,7 +305,7 @@ export default function RiderLayout({ children }) {
                         >
                             <Menu className="h-5.5 w-5.5" />
                         </button>
-                        
+
                         <div className="flex flex-col">
                             <h1 className="text-sm font-semibold text-slate-800 tracking-tight flex items-center gap-1.5">
                                 Welcome, <span className="text-primary font-bold">{user?.name || 'Rider Partner'}</span> 🏍️
@@ -413,8 +410,8 @@ export default function RiderLayout({ children }) {
                 </header>
 
                 {/* ─── MAIN CONTENT VIEWPORT ─── */}
-                <main className="flex-grow p-4 sm:p-6 lg:p-8 overflow-y-auto">
-                    {/* Inner Content card with soft shadow */}
+                <main className={`flex-grow p-4 sm:p-6 lg:p-8 relative ${loading ? 'overflow-hidden h-[calc(100vh-4rem)]' : 'overflow-y-auto'}`}>
+                    {loading && <FullPageLoader />}
                     <div className="mx-auto max-w-7xl">
                         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 lg:p-8 shadow-sm min-h-[500px]">
                             {children}

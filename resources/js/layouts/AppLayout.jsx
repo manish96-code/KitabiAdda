@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import Header from '@/components/Header';
 import toast, { Toaster } from 'react-hot-toast';
+import usePageLoading from '../hooks/usePageLoading';
+import FullPageLoader from '../components/FullPageLoader';
 import { 
     BookOpen, 
     Send, 
@@ -11,6 +13,7 @@ import {
 
 export default function AppLayout({ children }) {
     const { flash, appName } = usePage().props;
+    const loading = usePageLoading();
     
     // --- Floating Toasts via react-hot-toast ---
     useEffect(() => {
@@ -61,7 +64,8 @@ export default function AppLayout({ children }) {
             <Header />
 
             {/* ── Main Layout Body ── */}
-            <main className="flex-grow animate-fade-in">
+            <main className={`flex-grow animate-fade-in relative ${loading ? 'overflow-hidden h-[calc(100vh-5rem)]' : ''}`}>
+                {loading && <FullPageLoader />}
                 {children}
             </main>
 

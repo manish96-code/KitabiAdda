@@ -4,6 +4,7 @@ import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
 import { Link } from '@inertiajs/react';
 import ViewButton from '@/components/ViewButton';
+import EditButton from '@/components/EditButton';
 import { User, Mail, Phone, Calendar, Edit2 } from 'lucide-react';
 
 const Customers = ({ customers = [] }) => {
@@ -128,13 +129,7 @@ const Customers = ({ customers = [] }) => {
                                         </td>
                                         <td className="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
                                             <ViewButton href={route('admin.customers.show', customer.id)} />
-                                            <Link
-                                                href={route('admin.customers.show', customer.id)}
-                                                className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-colors cursor-pointer"
-                                            >
-                                                <Edit2 className="h-3.5 w-3.5" />
-                                                Edit
-                                            </Link>
+                                            <EditButton href={route('admin.customers.show', customer.id)} />
                                         </td>
                                     </tr>
                                 ))

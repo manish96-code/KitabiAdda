@@ -97,13 +97,13 @@ class RiderController extends Controller
             'rider_accepted_at' => now(),
         ]);
 
-        // Broadcast to customer and admin
+        // notify to customer and admin
         broadcast(new RiderAcceptedOrder($order))->toOthers();
 
         return back()->with('success', 'Order delivery request accepted successfully!');
     }
 
-    // Rider rejects delivery request
+    // Rider rejects request
     public function rejectOrder($id)
     {
         $rider = Auth::user()->rider;
@@ -214,6 +214,12 @@ class RiderController extends Controller
             'delivery_otp' => null,
             'delivery_otp_expires_at' => null,
         ]);
+
+        if ($order->payment) {
+            $order->payment->update([
+                'payment_status' => 'success',
+            ]);
+        }
 
         // Notify customer
         if ($order->user) {
