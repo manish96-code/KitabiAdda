@@ -335,7 +335,7 @@ export default function SellerLayout({ children, noCard = true }) {
                 isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-68'
             }`}>
                 {/* ─── STICKY HEADER ─── */}
-                <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 shadow-sm">
+                <header className="sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-8">
                     {/* Left: Mobile Toggle & Brand Logo for Mobile */}
                     <div className="flex items-center gap-4">
                         <button
@@ -387,7 +387,7 @@ export default function SellerLayout({ children, noCard = true }) {
                                 onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                                 className="flex items-center gap-2 group p-1 rounded-lg hover:bg-slate-50 transition-colors focus:outline-none"
                             >
-                                <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-primary/80 text-white flex items-center justify-center font-bold text-xs shadow-sm ring-1 ring-slate-100 group-hover:ring-primary/20 transition-all duration-200">
+                                <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-primary/80 text-white flex items-center justify-center font-bold text-xs ring-1 ring-slate-100 group-hover:ring-primary/20 transition-all duration-200">
                                     {user?.name ? user.name.substring(0, 2).toUpperCase() : 'SE'}
                                     <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-white" />
                                 </div>
@@ -404,7 +404,7 @@ export default function SellerLayout({ children, noCard = true }) {
 
                             {/* Dropdown Card */}
                             {isProfileDropdownOpen && (
-                                <div className="absolute right-0 mt-2.5 w-56 rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in animate-duration-150">
+                                <div className="absolute right-0 mt-2.5 w-56 rounded-lg border border-slate-200 bg-white shadow-md ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in animate-duration-150">
                                     {/* User Details */}
                                     <div className="px-4 py-3 bg-slate-50/50 border-b border-slate-100">
                                         <p className="text-xs font-semibold text-slate-800 leading-tight">
@@ -463,7 +463,7 @@ export default function SellerLayout({ children, noCard = true }) {
                                 {children}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 lg:p-8 shadow-sm min-h-[500px]">
+                            <div className="bg-white rounded-lg border border-slate-200/80 p-5 sm:p-6 lg:p-8 min-h-[500px]">
                                 {children}
                             </div>
                         )}

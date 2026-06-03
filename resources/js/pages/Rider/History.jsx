@@ -49,7 +49,7 @@ function History({ rider, orders = [] }) {
                     <div className="flex items-center gap-2 mb-1.5">
                         <Link 
                             href={route('rider.dashboard')}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-white border border-slate-200/80 px-2.5 py-1 rounded-md shadow-2xs hover:shadow-xs transition-all"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-white border border-slate-200/80 px-2.5 py-1 rounded-md transition-all"
                         >
                             <ArrowLeft className="h-3 w-3" />
                             <span>Dashboard</span>
@@ -71,7 +71,7 @@ function History({ rider, orders = [] }) {
                     return (
                         <div
                             key={card.title}
-                            className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs"
+                            className="relative overflow-hidden rounded-lg border border-slate-200/80 bg-white p-4"
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <div>
@@ -82,7 +82,7 @@ function History({ rider, orders = [] }) {
                                         {card.value}
                                     </p>
                                 </div>
-                                <div className={`rounded-lg bg-gradient-to-tr ${card.color} p-2 text-white shadow-md shrink-0`}>
+                                <div className={`rounded-md bg-gradient-to-tr ${card.color} p-2 text-white shrink-0`}>
                                     <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </div>
                             </div>
@@ -92,7 +92,7 @@ function History({ rider, orders = [] }) {
             </div>
 
             {/* Main History Table/Cards Container */}
-            <div className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+            <div className="rounded-lg border border-slate-200/80 bg-white overflow-hidden">
                 
                 {/* Search & Filter Header */}
                 <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row gap-3 items-center justify-between">
@@ -123,7 +123,7 @@ function History({ rider, orders = [] }) {
                                 onClick={() => setStatusFilter(tab.id)}
                                 className={`shrink-0 rounded-full px-3.5 py-1 text-[11px] font-black transition-all cursor-pointer ${
                                     statusFilter === tab.id
-                                        ? 'bg-slate-900 text-white shadow-sm'
+                                        ? 'bg-slate-900 text-white'
                                         : 'bg-white border border-slate-200 hover:bg-slate-50 text-slate-600'
                                 }`}
                             >
@@ -197,7 +197,7 @@ function History({ rider, orders = [] }) {
                                                 </div>
                                                 <Link 
                                                     href={route('rider.orders.show', order.id)}
-                                                    className="h-7 w-7 rounded-md border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs shrink-0"
+                                                    className="h-7 w-7 rounded-md border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors shrink-0"
                                                     title="View Ride Details"
                                                     onClick={(e) => e.stopPropagation()} // Stop row click propagation
                                                 >

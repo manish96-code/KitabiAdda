@@ -80,7 +80,7 @@ function Show({ rider, order }) {
                     <div className="flex items-center gap-2 mb-1.5">
                         <Link 
                             href={route('rider.history')}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-white border border-slate-200/80 px-2.5 py-1 rounded-md shadow-2xs hover:shadow-xs transition-all animate-fade-in"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-700 bg-white border border-slate-200/80 px-2.5 py-1 rounded-md transition-all animate-fade-in"
                         >
                             <ArrowLeft className="h-3 w-3" />
                             <span>Ride History</span>
@@ -116,7 +116,7 @@ function Show({ rider, order }) {
                 <div className="lg:col-span-2 space-y-6">
                     
                     {/* Delivery Timeline Tracker */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+                    <div className="bg-white rounded-lg border border-slate-200 p-5">
                         <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider mb-4 flex items-center gap-1.5">
                             <Clock className="h-4 w-4 text-slate-400" />
                             Delivery Run Timeline
@@ -125,7 +125,7 @@ function Show({ rider, order }) {
                     </div>
 
                     {/* Customer Drop-off & Address details */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+                    <div className="bg-white rounded-lg border border-slate-200 p-5">
                         <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider mb-4 flex items-center gap-1.5">
                             <MapPin className="h-4 w-4 text-indigo-500" />
                             Customer Information & Drop-off Location
@@ -154,7 +154,7 @@ function Show({ rider, order }) {
                     </div>
 
                     {/* Sellers Checklist */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+                    <div className="bg-white rounded-lg border border-slate-200 p-5">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                             <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider flex items-center gap-1.5">
                                 <Store className="h-4 w-4 text-purple-500" />
@@ -178,7 +178,7 @@ function Show({ rider, order }) {
                             {sellerGroups.map((group, gIdx) => {
                                 const allGroupPicked = group.items.every(i => i.picked_up_at);
                                 return (
-                                    <div key={gIdx} className={`rounded-xl border p-4 transition-colors ${
+                                    <div key={gIdx} className={`rounded-lg border p-4 transition-colors ${
                                         allGroupPicked ? 'border-emerald-200 bg-emerald-50/10' : 'border-slate-200 bg-white'
                                     }`}>
                                         {/* Seller info header */}
@@ -246,7 +246,7 @@ function Show({ rider, order }) {
                 <div className="space-y-6">
                     
                     {/* Collection & Payout details */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                    <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-4">
                         <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider flex items-center gap-1.5">
                             <Wallet className="h-4 w-4 text-emerald-500" />
                             Payout & Collection
@@ -276,7 +276,7 @@ function Show({ rider, order }) {
 
                         {/* Large incentive details */}
                         <div className="border-t border-slate-100 pt-4 space-y-3">
-                            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-center">
+                            <div className="rounded-lg bg-slate-50 border border-slate-100 p-3 text-center">
                                 {order.payment?.payment_method === 'cod' ? (
                                     <>
                                         <p className="text-[10px] font-bold capitalize tracking-wider text-slate-450">
@@ -294,7 +294,7 @@ function Show({ rider, order }) {
                                     </>
                                 )}
                             </div>
-                            <div className="rounded-xl bg-emerald-50/50 border border-emerald-100 p-3 text-center">
+                            <div className="rounded-lg bg-emerald-50/50 border border-emerald-100 p-3 text-center">
                                 <p className="text-[10px] font-black capitalize tracking-wider text-emerald-600">Your Run Payout</p>
                                 <p className="text-xl font-black text-emerald-700 mt-1">₹50.00</p>
                             </div>
@@ -303,7 +303,7 @@ function Show({ rider, order }) {
 
                     {/* Active Run Actions (Only if order is in progress) */}
                     {isActiveRun && (
-                        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-3">
+                        <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-3">
                             <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider flex items-center gap-1.5">
                                 <Bike className="h-4 w-4 text-blue-500" />
                                 Manage Run Status
@@ -320,7 +320,7 @@ function Show({ rider, order }) {
                                     disabled={!allPickedUp}
                                     className={`w-full flex h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                         allPickedUp
-                                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'
+                                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
                                             : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                                     }`}
                                 >
@@ -341,7 +341,7 @@ function Show({ rider, order }) {
                                         setOtpError('');
                                         setOtpModal({ open: true });
                                     }}
-                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
+                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer"
                                 >
                                     <ShieldCheck className="h-4 w-4" />
                                     Verify OTP & Deliver

@@ -57,7 +57,7 @@ const Books = ({ books, filters }) => {
             </div>
 
             {/* ─── TABLE VIEW ─── */}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>
@@ -152,7 +152,7 @@ const Books = ({ books, filters }) => {
             {/* ─── PAGINATION ─── */}
             {books.links && books.links.length > 3 && (
                 <div className="mt-4 flex justify-center">
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden">
                         {books.links.map((link, i) => {
                             const isCurrent = link.active;
                             const isPrevious = link.label.includes('Previous');

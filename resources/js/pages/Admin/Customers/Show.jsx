@@ -52,15 +52,15 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
 
             {/* ── Top Cards ── */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-4">
                     <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Orders</span>
                     <h3 className="text-2xl font-black text-slate-800 mt-1">{orders.length}</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-4">
                     <span className="text-[10px] font-bold text-primary/70 capitalize tracking-wider">Total Spent</span>
                     <h3 className="text-2xl font-black text-primary mt-1">{formatCurrency(totalSpent)}</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-4">
                     <span className="text-[10px] font-bold text-emerald-500 capitalize tracking-wider">Member Since</span>
                     <h3 className="text-base font-black text-emerald-700 mt-1">{formatDate(customer.created_at)}</h3>
                 </div>
@@ -74,7 +74,7 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
             />
 
             {/* ── Order History ── */}
-            <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
                 <div className="p-5 border-b border-slate-100 flex items-center gap-2">
                     <ShoppingBag className="h-4 w-4 text-primary" />
                     <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider">Order History</h3>

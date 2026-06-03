@@ -81,7 +81,7 @@ export default function Login() {
                     </div>
 
                     {/* Elevated Form Card */}
-                    <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl shadow-xl shadow-slate-100/70 p-8 sm:p-10 transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/50">
+                    <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-lg shadow-md shadow-slate-100/70 p-8 sm:p-10 transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/50">
 
                         {/* Form Header */}
                         <div className="mb-8 text-left">

@@ -99,7 +99,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                 actions={
                     <Link
                         href={route('admin.coupons.create')}
-                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Add Coupon</span>
@@ -120,7 +120,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
             {/* ─── TABLE ─── */}
             {coupons.data.length > 0 ? (
                 <>
-                    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-lg border border-slate-200/80 bg-white">
                         <div className="overflow-x-auto">
                             <table className="w-full border-collapse text-left">
                                 <thead>
@@ -293,7 +293,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                                                 preserveScroll
                                                 className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${
                                                     isCurrent
-                                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                                        ? 'bg-indigo-600 text-white'
                                                         : 'border border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                                                 }`}
                                             >
@@ -310,7 +310,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                 </>
             ) : (
                 <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-                    <div className="h-16 w-16 rounded-2xl bg-indigo-50 flex items-center justify-center border border-indigo-100">
+                    <div className="h-16 w-16 rounded-lg bg-indigo-50 flex items-center justify-center border border-indigo-100">
                         <Ticket className="h-8 w-8 text-indigo-500" />
                     </div>
                     <div className="space-y-1.5">
@@ -327,7 +327,7 @@ export default function Index({ coupons = { data: [], links: [], current_page: 1
                     {!search && (
                         <Link
                             href={route('admin.coupons.create')}
-                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200"
+                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200"
                         >
                             <Plus className="h-4 w-4" />
                             <span>Create First Coupon</span>

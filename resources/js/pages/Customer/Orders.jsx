@@ -48,7 +48,7 @@ export default function Orders({ orders = [] }) {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 mb-10 gap-4">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm">
+                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                                 <ShoppingBag className="h-5 w-5" />
                             </div>
                             My Purchase Orders
@@ -77,7 +77,7 @@ export default function Orders({ orders = [] }) {
                             return (
                                 <div
                                     key={order.id}
-                                    className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-md transition-all duration-200"
+                                    className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden hover:shadow-md transition-all duration-200"
                                 >
                                     {/* Order Meta Header */}
                                     <div className="bg-slate-50/70 px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -110,7 +110,7 @@ export default function Orders({ orders = [] }) {
                                             </span>
                                             <Link
                                                 href={route('customer.orders.show', order.id)}
-                                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer"
+                                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer"
                                                 title="View Details"
                                             >
                                                 <Eye className="h-4 w-4" />
@@ -184,7 +184,7 @@ export default function Orders({ orders = [] }) {
                     </div>
                 ) : (
                     /* EMPTY STATE */
-                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-slate-200/70 shadow-sm space-y-6 max-w-xl mx-auto">
+                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-slate-200/70 space-y-6 max-w-xl mx-auto">
                         <div className="h-20 w-20 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 border border-slate-100 shadow-inner">
                             <Package className="h-10 w-10" />
                         </div>
@@ -198,7 +198,7 @@ export default function Orders({ orders = [] }) {
 
                         <Link
                             href="/"
-                            className="inline-flex h-11 px-8 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                            className="inline-flex h-11 px-8 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
                         >
                             <span>Browse Literature Catalog</span>
                         </Link>

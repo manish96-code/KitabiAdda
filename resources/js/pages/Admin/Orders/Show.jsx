@@ -133,7 +133,7 @@ export default function Show({ order, riders = [] }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 
                 {/* 1. Customer Details (Who Bought) */}
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="border border-slate-200 rounded-lg p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <User className="h-4 w-4 text-primary" />
                         Customer Info (Purchaser)
@@ -146,7 +146,7 @@ export default function Show({ order, riders = [] }) {
                 </div>
 
                 {/* 2. Shipping Address */}
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="border border-slate-200 rounded-lg p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <MapPin className="h-4 w-4 text-primary" />
                         Delivery Shipping Address
@@ -164,7 +164,7 @@ export default function Show({ order, riders = [] }) {
                 </div>
 
                 {/* 3. Payment Info */}
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="border border-slate-200 rounded-lg p-5 bg-white space-y-4">
                     <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <CreditCard className="h-4 w-4 text-primary" />
                         Payment & Invoice Logs
@@ -197,7 +197,7 @@ export default function Show({ order, riders = [] }) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
                 {/* Items and Sellers List (Left 8 grids) */}
-                <div className="lg:col-span-8 border border-slate-200 rounded-xl bg-white p-5 space-y-4">
+                <div className="lg:col-span-8 border border-slate-200 rounded-lg bg-white p-5 space-y-4">
                     <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <ShoppingBag className="h-4 w-4 text-primary" />
                         Books Purchased & Fulfillment Sellers
@@ -241,7 +241,7 @@ export default function Show({ order, riders = [] }) {
                                     </div>
 
                                     {/* Seller Info column (Who Sold It & Bank Transfer details) */}
-                                    <div className="w-full sm:w-64 bg-slate-50/50 border border-slate-150 p-3.5 rounded-xl text-[10px] text-slate-600 leading-normal space-y-2">
+                                    <div className="w-full sm:w-64 bg-slate-50/50 border border-slate-150 p-3.5 rounded-lg text-[10px] text-slate-600 leading-normal space-y-2">
                                         <div className="flex items-center gap-1.5 text-[10px] text-slate-800 font-extrabold capitalize tracking-wider mb-1 border-b border-slate-200/50 pb-1">
                                             <Store className="h-3.5 w-3.5 text-primary" />
                                             <span>Seller Details</span>
@@ -285,7 +285,7 @@ export default function Show({ order, riders = [] }) {
                 <div className="lg:col-span-4 space-y-6">
                     
                     {/* Logistics & Rider Assignment Panel */}
-                    <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">
+                    <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">
                         <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                             <Bike className="h-4 w-4 text-primary" />
                             Logistics & Delivery Assignment
@@ -294,7 +294,7 @@ export default function Show({ order, riders = [] }) {
                         {!isEditingRider && order.rider ? (
                             /* Rider is Assigned */
                             <div className="space-y-4">
-                                <div className="flex items-center gap-3 p-3 bg-orange-50/50 rounded-xl border border-orange-100/50">
+                                <div className="flex items-center gap-3 p-3 bg-orange-50/50 rounded-lg border border-orange-100/50">
                                     <div className="h-10 w-10 rounded-lg bg-orange-500 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
                                         {order.rider.user?.name ? order.rider.user.name.substring(0, 2).toUpperCase() : 'RD'}
                                     </div>
@@ -391,7 +391,7 @@ export default function Show({ order, riders = [] }) {
                                     <button
                                         type="submit"
                                         disabled={isSubmitting}
-                                        className="flex-1 flex h-9 items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-white shadow-sm hover:bg-primary/95 transition-all cursor-pointer disabled:opacity-50"
+                                        className="flex-1 flex h-9 items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-white hover:bg-primary/95 transition-all cursor-pointer disabled:opacity-50"
                                     >
                                         {isSubmitting ? 'Saving...' : 'Save Assignment'}
                                     </button>
@@ -411,7 +411,7 @@ export default function Show({ order, riders = [] }) {
 
                     {/* Rider Rejection History */}
                     {order.rider_rejections && order.rider_rejections.length > 0 && (
-                        <div className="border border-rose-200/60 rounded-xl bg-white p-5 space-y-3 shadow-sm">
+                        <div className="border border-rose-200/60 rounded-lg bg-white p-5 space-y-3">
                             <h3 className="text-xs font-bold capitalize text-rose-400 tracking-wider flex items-center gap-1.5 border-b border-rose-100 pb-2">
                                 <XCircle className="h-4 w-4 text-rose-400" />
                                 Rider Change History ({order.rider_rejections.length})
@@ -460,7 +460,7 @@ export default function Show({ order, riders = [] }) {
                     )}
 
                     {/* Billing Summary */}
-                    <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">
+                    <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">
                         <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                             <Info className="h-4 w-4 text-primary" />
                             Billing Breakdown summary

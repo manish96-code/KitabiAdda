@@ -73,7 +73,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                     return (
                         <div 
                             key={idx} 
-                            className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-slate-350"
+                            className="relative overflow-hidden rounded-lg border border-slate-200 bg-white p-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-slate-350"
                         >
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-medium text-slate-400">
@@ -111,7 +111,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
             </div>
 
             {/* ─── RECENT ORDERS ─── */}
-            <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <div className="flex items-center gap-2">
                         <ShoppingBag className="h-4 w-4 text-slate-500" />

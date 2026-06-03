@@ -35,11 +35,11 @@ export default function Edit({ category }) {
             </Link>
 
             {/* ─── FORM CARD ─── */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
                 {/* Header */}
                 <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                     <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
                             <Save className="h-5 w-5 text-amber-600" />
                         </div>
                         <div>
@@ -63,7 +63,7 @@ export default function Edit({ category }) {
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             placeholder="e.g. Fiction, Science, History..."
-                            className={`w-full rounded-xl border ${errors.name ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                            className={`w-full rounded-lg border ${errors.name ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                             autoFocus
                         />
                         {errors.name && (
@@ -78,14 +78,14 @@ export default function Edit({ category }) {
                     <div className="flex items-center justify-end gap-3 pt-2">
                         <Link
                             href={route('admin.categories.index')}
-                            className="inline-flex h-9 px-4 items-center justify-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all duration-200"
+                            className="inline-flex h-9 px-4 items-center justify-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all duration-200"
                         >
                             Cancel
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                            className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
                             {processing ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />

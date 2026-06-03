@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useForm, Head, usePage } from '@inertiajs/react';
-import { Bike, User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight, MapPin, FileText, ArrowLeft, CheckCircle2, Car } from 'lucide-react';
+import { Bike, User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight, MapPin, FileText, ArrowLeft, CheckCircle2, Car, Package, Clock, Star } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 
@@ -175,56 +175,68 @@ export default function Register({ step = 1, user = null, rider = null }) {
 
             <div className="theme-rider min-h-screen bg-slate-50 flex">
 
-                {/* ── Left Panel: Delivery-themed atmosphere ── */}
-                <div className="relative hidden lg:flex lg:w-5/12 xl:w-1/2 flex-col justify-between p-12 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 overflow-hidden">
+                {/* ── Left Panel: Dark image-based rider atmosphere ── */}
+                <div className="relative hidden lg:flex lg:w-5/12 xl:w-1/2 flex-col justify-between p-12 bg-[url('/images/auth_bg.png')] bg-cover bg-center overflow-hidden">
                     
-                    {/* Abstract background pattern */}
-                    <div className="absolute inset-0 opacity-10">
-                        <div className="absolute top-10 left-10 w-72 h-72 rounded-full bg-white/20 blur-3xl" />
-                        <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-300/20 blur-3xl" />
-                        <div className="absolute top-1/2 left-1/3 w-48 h-48 rounded-full bg-orange-300/30 blur-2xl" />
-                    </div>
+                    {/* Warm dark gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-orange-950/60 to-slate-900/50 backdrop-blur-[2px] z-0" />
 
                     {/* Header Logo */}
                     <Link href={route('home')} className="relative flex items-center gap-2.5 w-fit z-10 hover:opacity-90 transition-opacity cursor-pointer">
-                        <div className="rounded-lg bg-white/20 backdrop-blur-sm p-2 text-white shadow-lg shadow-black/10 border border-white/20">
+                        <div className="rounded-lg bg-orange-500 p-2 text-white">
                             <Bike className="h-5 w-5" />
                         </div>
                         <span className="text-xl font-bold tracking-tight text-white">
                             {appName === 'KitabiAdda' ? (
                                 <>
-                                    Kitabi<span className="font-semibold text-white/80">Adda</span> <span className="text-xs px-2 py-0.5 rounded bg-white/20 text-white font-bold border border-white/25">Rider</span>
+                                    Kitabi<span className="font-semibold text-orange-400">Adda</span>
+                                    <span className="text-[10px] ml-2 px-2 py-0.5 rounded bg-white/10 text-orange-300 font-bold border border-white/10 uppercase tracking-wider">Rider</span>
                                 </>
                             ) : `${appName} Rider`}
                         </span>
                     </Link>
 
-                    {/* Middle: Clean Minimalist Heading */}
+                    {/* Middle: Headline */}
                     <div className="relative z-10 space-y-4 my-auto max-w-lg">
-                        <p className="text-xs font-bold uppercase tracking-widest text-white/70">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-orange-400">
                             Join Our Delivery Network
                         </p>
-                        <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight text-white tracking-tight">
+                        <h1 className="text-4xl sm:text-5xl font-extrabold leading-[1.1] text-white tracking-tight">
                             Start earning by delivering books today.
                         </h1>
-                        <p className="text-sm leading-relaxed text-white/80 font-medium max-w-md pt-2">
-                            Create your rider account, get approved, and start delivering books across the city. Flexible hours, great earnings, and a meaningful journey with every delivery.
+                        <p className="text-sm leading-relaxed text-slate-300/80 font-medium max-w-md pt-1">
+                            Create your rider account, get approved, and start delivering books across the city. Flexible hours, great earnings.
                         </p>
                     </div>
 
                     {/* Bottom: Benefits */}
-                    <div className="relative z-10 flex gap-8">
-                        <div>
-                            <p className="text-2xl font-extrabold text-white">₹25K+</p>
-                            <p className="text-xs text-white/60 font-medium">Avg Monthly</p>
+                    <div className="relative z-10 flex gap-10">
+                        <div className="flex items-center gap-2.5">
+                            <div className="h-9 w-9 rounded-lg bg-white/10 flex items-center justify-center">
+                                <Package className="h-4 w-4 text-orange-400" />
+                            </div>
+                            <div>
+                                <p className="text-lg font-extrabold text-white leading-none">₹25K+</p>
+                                <p className="text-[10px] text-slate-400 font-medium mt-0.5">Avg Monthly</p>
+                            </div>
                         </div>
-                        <div>
-                            <p className="text-2xl font-extrabold text-white">Flexible</p>
-                            <p className="text-xs text-white/60 font-medium">Work Hours</p>
+                        <div className="flex items-center gap-2.5">
+                            <div className="h-9 w-9 rounded-lg bg-white/10 flex items-center justify-center">
+                                <Clock className="h-4 w-4 text-orange-400" />
+                            </div>
+                            <div>
+                                <p className="text-lg font-extrabold text-white leading-none">Flexible</p>
+                                <p className="text-[10px] text-slate-400 font-medium mt-0.5">Work Hours</p>
+                            </div>
                         </div>
-                        <div>
-                            <p className="text-2xl font-extrabold text-white">Weekly</p>
-                            <p className="text-xs text-white/60 font-medium">Payouts</p>
+                        <div className="flex items-center gap-2.5">
+                            <div className="h-9 w-9 rounded-lg bg-white/10 flex items-center justify-center">
+                                <Star className="h-4 w-4 text-orange-400" />
+                            </div>
+                            <div>
+                                <p className="text-lg font-extrabold text-white leading-none">Weekly</p>
+                                <p className="text-[10px] text-slate-400 font-medium mt-0.5">Payouts</p>
+                            </div>
                         </div>
                     </div>
 
@@ -236,7 +248,7 @@ export default function Register({ step = 1, user = null, rider = null }) {
                     {/* Mobile logo */}
                     <div className="mb-8 flex w-full max-w-md items-center justify-between lg:hidden">
                         <Link href={route('home')} className="flex items-center gap-2.5 cursor-pointer">
-                            <div className="rounded-lg bg-primary p-2 text-white shadow-md shadow-primary/20">
+                            <div className="rounded-lg bg-orange-500 p-2 text-white">
                                 <Bike className="h-4.5 w-4.5" />
                             </div>
                             <span className="text-lg font-bold tracking-tight text-foreground">
@@ -250,7 +262,7 @@ export default function Register({ step = 1, user = null, rider = null }) {
                     </div>
 
                     {/* Elevated Form Card */}
-                    <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl shadow-xl shadow-slate-100/70 p-8 sm:p-10 transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/50">
+                    <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-lg p-8 sm:p-10">
 
                         {/* Form Header */}
                         <div className="mb-6 text-left">

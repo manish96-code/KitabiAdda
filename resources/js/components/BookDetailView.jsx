@@ -206,14 +206,14 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                     {/* LEFT — Gallery */}
                     <div className="lg:col-span-5 lg:sticky lg:top-8 lg:self-start">
-                        <div className="relative group rounded-xl bg-white p-6 border border-border shadow-xs overflow-hidden">
+                        <div className="relative group rounded-lg bg-white p-6 border border-border overflow-hidden">
                             {discountPercent > 0 && (
                                 <div className="absolute top-5 left-5 z-10">
                                     <DiscountBadge
                                         mrp={mrp}
                                         sellingPrice={selling_price}
                                         showIcon={true}
-                                        className="px-3 py-1.5 rounded-full text-xs shadow-sm"
+                                        className="px-3 py-1.5 rounded-full text-xs"
                                     />
                                 </div>
                             )}
@@ -257,7 +257,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                             key={idx}
                                             onClick={() => setSelectedImage(imgUrl)}
                                             className={`relative h-20 w-20 shrink-0 rounded-lg overflow-hidden border transition-all ${isActive
-                                                ? 'border-primary shadow-xs scale-102'
+                                                ? 'border-primary scale-102'
                                                 : 'border-slate-200 hover:border-slate-400'
                                                 }`}
                                         >
@@ -323,7 +323,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                         </div>
 
                         {/* Price card */}
-                        <div className="rounded-xl bg-white border border-border shadow-xs p-6">
+                        <div className="rounded-lg bg-white border border-border p-6">
                             <div className="flex items-baseline gap-3 flex-wrap">
                                 <span className="text-4xl font-bold text-slate-900">
                                     {formatCurrency(selling_price)}
@@ -421,7 +421,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     {isInCart ? (
                                         <Link
                                             href="/cart"
-                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow hover:bg-emerald-600/95 transition-all duration-200 cursor-pointer"
+                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-lg bg-emerald-600 text-white font-bold text-sm shadow hover:bg-emerald-600/95 transition-all duration-200 cursor-pointer"
                                         >
                                             <ShoppingCart className="h-5 w-5" />
                                             <span>Go to Cart</span>
@@ -430,7 +430,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     ) : (
                                         <button
                                             onClick={handleAddToCart}
-                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-primary text-white font-bold text-sm shadow hover:bg-primary/95 transition-all duration-200 cursor-pointer"
+                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-lg bg-primary text-white font-bold text-sm shadow hover:bg-primary/95 transition-all duration-200 cursor-pointer"
                                         >
                                             <ShoppingCart className="h-5 w-5" />
                                             <span>Add to Cart</span>
@@ -441,7 +441,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 <div className="mt-5 pt-5 border-t border-slate-100">
                                     <button
                                         disabled
-                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed"
+                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-lg bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed"
                                     >
                                         Out of Stock
                                     </button>
@@ -451,7 +451,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Description */}
                         {description && (
-                            <div className="rounded-xl bg-white border border-border p-6 shadow-xs">
+                            <div className="rounded-lg bg-white border border-border p-6">
                                 <h3 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
                                     <FileText className="h-4 w-4 text-primary" />
                                     About this book
@@ -515,7 +515,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                         </div>
 
                         {/* Product details table */}
-                        <div className="rounded-xl bg-white border border-border p-6 shadow-xs">
+                        <div className="rounded-lg bg-white border border-border p-6">
                             <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                                 <Info className="h-4 w-4 text-primary" />
                                 Product Details
@@ -544,13 +544,13 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Seller card */}
                         {seller && (
-                            <div className="rounded-xl bg-slate-50 border border-border p-5">
+                            <div className="rounded-lg bg-slate-50 border border-border p-5">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Store className="h-4 w-4 text-primary" />
                                     <h3 className="font-semibold text-slate-900 text-sm">Sold by</h3>
                                 </div>
                                 <div className="flex items-start gap-4">
-                                    <div className="h-14 w-14 shrink-0 rounded-lg bg-primary text-white font-bold flex items-center justify-center text-lg shadow-xs">
+                                    <div className="h-14 w-14 shrink-0 rounded-lg bg-primary text-white font-bold flex items-center justify-center text-lg">
                                         {(seller?.seller?.shop_name || seller?.name || 'S').substring(0, 2).toUpperCase()}
                                     </div>
                                     <div className="flex-1 min-w-0">

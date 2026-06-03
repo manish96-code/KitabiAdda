@@ -69,7 +69,7 @@ export default function Index({ orders = [] }) {
             />
 
             {/* SEARCH & FILTERS BAR */}
-            <div className="flex flex-col xl:flex-row gap-3 items-center justify-between bg-white border border-slate-200/80 rounded-xl p-3 shadow-xs">
+            <div className="flex flex-col xl:flex-row gap-3 items-center justify-between bg-white border border-slate-200/80 rounded-lg p-3">
                 <Searchbar
                     placeholder="Search by Order ID or Customer..."
                     value={searchTerm}
@@ -94,7 +94,7 @@ export default function Index({ orders = [] }) {
                             onClick={() => setStatusFilter(tab.value)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                                 statusFilter === tab.value
-                                    ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                                    ? 'bg-indigo-600 text-white font-semibold'
                                     : 'bg-slate-50/50 hover:bg-slate-100 text-slate-550 border border-slate-200/30'
                             }`}
                         >
@@ -106,7 +106,7 @@ export default function Index({ orders = [] }) {
 
             {/* MINIMALIST FLAT TABLE */}
             {filteredOrders.length > 0 ? (
-                <div className="bg-white border border-slate-150 rounded-xl overflow-hidden shadow-none">
+                <div className="bg-white border border-slate-150 rounded-lg overflow-hidden shadow-none">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
@@ -209,7 +209,7 @@ export default function Index({ orders = [] }) {
                 </div>
             ) : (
                 /* Simple Empty State */
-                <div className="bg-white border border-slate-150 rounded-xl p-12 text-center max-w-md mx-auto">
+                <div className="bg-white border border-slate-150 rounded-lg p-12 text-center max-w-md mx-auto">
                     <p className="text-sm font-bold text-slate-700">No matching orders found</p>
                     <p className="text-xs text-slate-400 mt-1">Try adjusting your search criteria or resetting filters.</p>
                 </div>

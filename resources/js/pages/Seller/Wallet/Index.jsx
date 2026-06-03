@@ -105,7 +105,7 @@ export default function Index({ seller, stats, transactions = [] }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 
                 {/* 1. Total Earning */}
-                <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-white border border-slate-200 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Total Sales Earning</p>
@@ -119,7 +119,7 @@ export default function Index({ seller, stats, transactions = [] }) {
                 </div>
 
                 {/* 2. Paid Balance */}
-                <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-white border border-slate-200 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Transferred (Paid)</p>
@@ -133,7 +133,7 @@ export default function Index({ seller, stats, transactions = [] }) {
                 </div>
 
                 {/* 3. Processing Balance */}
-                <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-white border border-slate-200 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Requested (Processing)</p>
@@ -147,7 +147,7 @@ export default function Index({ seller, stats, transactions = [] }) {
                 </div>
 
                 {/* 4. Pending / Available */}
-                <div className="bg-gradient-to-br from-primary/5 to-white border border-primary/20 p-5 rounded-xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-gradient-to-br from-primary/5 to-white border border-primary/20 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold uppercase text-primary/80 tracking-wider">Available for Payout</p>
@@ -178,7 +178,7 @@ export default function Index({ seller, stats, transactions = [] }) {
 
             {/* Transactions Table */}
             {filteredTransactions.length > 0 ? (
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
@@ -220,7 +220,7 @@ export default function Index({ seller, stats, transactions = [] }) {
                                                     type="button"
                                                     onClick={() => handleRequestPayout(tx.id)}
                                                     disabled={requestingId === tx.id}
-                                                    className="inline-flex h-7 px-3.5 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-[10px] font-extrabold text-white transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+                                                    className="inline-flex h-7 px-3.5 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-[10px] font-extrabold text-white transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                                                 >
                                                     {requestingId === tx.id ? 'Requesting...' : 'Request Payout'}
                                                 </button>
@@ -242,7 +242,7 @@ export default function Index({ seller, stats, transactions = [] }) {
                 </div>
             ) : (
                 /* Simple Empty State */
-                <div className="border border-dashed border-slate-200 rounded-xl p-12 text-center bg-white space-y-3">
+                <div className="border border-dashed border-slate-200 rounded-lg p-12 text-center bg-white space-y-3">
                     <p className="text-sm font-bold text-slate-700">
                         {searchQuery ? 'No transactions match your search query' : 'No transaction logs found'}
                     </p>
@@ -254,7 +254,7 @@ export default function Index({ seller, stats, transactions = [] }) {
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery('')}
-                            className="inline-flex h-8 px-4 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-all cursor-pointer shadow-xs active:scale-95 mt-2"
+                            className="inline-flex h-8 px-4 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-all cursor-pointer active:scale-95 mt-2"
                         >
                             Clear Search
                         </button>

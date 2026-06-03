@@ -3,7 +3,7 @@ import { BookOpen } from 'lucide-react';
 
 export default function FullPageLoader() {
     return (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm loader-fade-in rounded-xl">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm loader-fade-in rounded-lg">
 
             {/* Branding */}
             <div className="flex flex-col items-center gap-4">

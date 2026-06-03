@@ -58,11 +58,11 @@ export default function Edit({ coupon }) {
             </Link>
 
             {/* ─── FORM CARD ─── */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
                 {/* Header */}
                 <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                     <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
                             <Ticket className="h-5 w-5 text-amber-600" />
                         </div>
                         <div>
@@ -89,7 +89,7 @@ export default function Edit({ coupon }) {
                                 value={data.coupon_code}
                                 onChange={(e) => setData('coupon_code', e.target.value.toUpperCase())}
                                 placeholder="e.g. FESTIVE50, KITABI200"
-                                className={`w-full rounded-xl border ${errors.coupon_code ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-sm font-mono tracking-wider text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                className={`w-full rounded-lg border ${errors.coupon_code ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-sm font-mono tracking-wider text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                             />
                             {errors.coupon_code && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.coupon_code}</p>
@@ -112,7 +112,7 @@ export default function Edit({ coupon }) {
                                         max_discount_amount: e.target.value === 'fixed' ? '' : data.max_discount_amount
                                     }));
                                 }}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none cursor-pointer"
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none cursor-pointer"
                             >
                                 <option value="fixed">Fixed Flat Amount (₹)</option>
                                 <option value="percent">Percentage Discount (%)</option>
@@ -134,7 +134,7 @@ export default function Edit({ coupon }) {
                                 value={data.value}
                                 onChange={(e) => setData('value', e.target.value)}
                                 placeholder={data.type === 'percent' ? 'e.g. 10, 25' : 'e.g. 50, 150'}
-                                className={`w-full rounded-xl border ${errors.value ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                className={`w-full rounded-lg border ${errors.value ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                             />
                             {errors.value && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.value}</p>
@@ -153,7 +153,7 @@ export default function Edit({ coupon }) {
                                 value={data.min_order_amount}
                                 onChange={(e) => setData('min_order_amount', e.target.value)}
                                 placeholder="e.g. 499"
-                                className={`w-full rounded-xl border ${errors.min_order_amount ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                className={`w-full rounded-lg border ${errors.min_order_amount ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                             />
                             {errors.min_order_amount && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.min_order_amount}</p>
@@ -173,7 +173,7 @@ export default function Edit({ coupon }) {
                                 onChange={(e) => setData('max_discount_amount', e.target.value)}
                                 placeholder={data.type === 'fixed' ? 'Not applicable for Flat discount' : 'e.g. 200'}
                                 disabled={data.type === 'fixed'}
-                                className={`w-full rounded-xl border ${errors.max_discount_amount ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed`}
+                                className={`w-full rounded-lg border ${errors.max_discount_amount ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed`}
                             />
                             {errors.max_discount_amount && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.max_discount_amount}</p>
@@ -191,7 +191,7 @@ export default function Edit({ coupon }) {
                                 value={data.usage_limit}
                                 onChange={(e) => setData('usage_limit', e.target.value)}
                                 placeholder="e.g. 100 (Leave blank for unlimited)"
-                                className={`w-full rounded-xl border ${errors.usage_limit ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                className={`w-full rounded-lg border ${errors.usage_limit ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                             />
                             {errors.usage_limit && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.usage_limit}</p>
@@ -207,7 +207,7 @@ export default function Edit({ coupon }) {
                                 id="is_active"
                                 value={data.is_active}
                                 onChange={(e) => setData('is_active', parseInt(e.target.value))}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none cursor-pointer"
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none cursor-pointer"
                             >
                                 <option value={1}>Active / Enable</option>
                                 <option value={0}>Inactive / Disable</option>
@@ -227,7 +227,7 @@ export default function Edit({ coupon }) {
                                 type="datetime-local"
                                 value={data.start_date}
                                 onChange={(e) => setData('start_date', e.target.value)}
-                                className={`w-full rounded-xl border ${errors.start_date ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
+                                className={`w-full rounded-lg border ${errors.start_date ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
                             />
                             {errors.start_date && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.start_date}</p>
@@ -244,7 +244,7 @@ export default function Edit({ coupon }) {
                                 type="datetime-local"
                                 value={data.end_date}
                                 onChange={(e) => setData('end_date', e.target.value)}
-                                className={`w-full rounded-xl border ${errors.end_date ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
+                                className={`w-full rounded-lg border ${errors.end_date ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
                             />
                             {errors.end_date && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.end_date}</p>
@@ -257,14 +257,14 @@ export default function Edit({ coupon }) {
                     <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                         <Link
                             href={route('admin.coupons.index')}
-                            className="inline-flex h-9 px-4 items-center justify-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all duration-200"
+                            className="inline-flex h-9 px-4 items-center justify-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all duration-200"
                         >
                             Cancel
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                            className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
                             {processing ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />

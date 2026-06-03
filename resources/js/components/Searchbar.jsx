@@ -24,9 +24,9 @@ export default function Searchbar({
                 placeholder={placeholder}
                 value={value}
                 onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-                className={`w-full bg-white border border-slate-200 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:outline-none focus:ring-1 shadow-xs ${focusClass} ${
+                className={`w-full bg-white border border-slate-200 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:outline-none focus:ring-1 ${focusClass} ${
                     isMd 
-                        ? 'rounded-xl py-2.5 pl-10 pr-8 font-medium' 
+                        ? 'rounded-lg py-2.5 pl-10 pr-8 font-medium' 
                         : 'rounded-lg py-1.5 pl-9 pr-8'
                 }`}
             />
@@ -48,7 +48,7 @@ export default function Searchbar({
                 {inputEl}
                 <button 
                     type="submit" 
-                    className={`px-4 py-1.5 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm shrink-0 ${buttonClass}`}
+                    className={`px-4 py-1.5 text-white rounded-lg text-xs font-semibold transition-colors shrink-0 ${buttonClass}`}
                 >
                     Search
                 </button>

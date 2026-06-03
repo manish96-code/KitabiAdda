@@ -129,7 +129,7 @@ export default function CustomerProfile({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
                 {/* Left: Profile Summary Card */}
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col items-center text-center space-y-4 lg:col-span-1 h-fit">
+                <div className="bg-white rounded-lg border border-slate-200/80 p-6 flex flex-col items-center text-center space-y-4 lg:col-span-1 h-fit">
                     {/* Avatar */}
                     <div className="relative group">
                         {showProfileImage && (imagePreview || customer.profile_image) ? (
@@ -147,7 +147,7 @@ export default function CustomerProfile({
                             <>
                                 <button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="absolute bottom-0 right-0 h-7 w-7 bg-white rounded-full border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
+                                    className="absolute bottom-0 right-0 h-7 w-7 bg-white rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
                                     title="Change Profile Picture"
                                 >
                                     <Camera className="h-3.5 w-3.5" />
@@ -203,7 +203,7 @@ export default function CustomerProfile({
                 </div>
 
                 {/* ── Right: Edit Form Card ── */}
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm lg:col-span-2 space-y-6">
+                <div className="bg-white rounded-lg border border-slate-200/80 p-6 sm:p-8 lg:col-span-2 space-y-6">
                     <div>
                         <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                             <User className="h-5 w-5 text-indigo-500" />
@@ -224,7 +224,7 @@ export default function CustomerProfile({
                                     type="text"
                                     value={profileForm.data.name}
                                     onChange={(e) => profileForm.setData('name', e.target.value)}
-                                    className={`w-full rounded-xl border ${profileForm.errors.name ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 capitalize placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.name ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 capitalize placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                 />
                                 {profileForm.errors.name && (
                                     <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.name}</p>
@@ -241,7 +241,7 @@ export default function CustomerProfile({
                                     type="email"
                                     value={profileForm.data.email}
                                     onChange={(e) => profileForm.setData('email', e.target.value)}
-                                    className={`w-full rounded-xl border ${profileForm.errors.email ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.email ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                 />
                                 {profileForm.errors.email && (
                                     <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.email}</p>
@@ -259,7 +259,7 @@ export default function CustomerProfile({
                                     value={profileForm.data.mobile}
                                     onChange={(e) => profileForm.setData('mobile', e.target.value)}
                                     placeholder="e.g. 9876543210"
-                                    className={`w-full rounded-xl border ${profileForm.errors.mobile ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.mobile ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                 />
                                 {profileForm.errors.mobile && (
                                     <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.mobile}</p>
@@ -276,7 +276,7 @@ export default function CustomerProfile({
                                     type="date"
                                     value={profileForm.data.dob}
                                     onChange={(e) => profileForm.setData('dob', e.target.value)}
-                                    className={`w-full rounded-xl border ${profileForm.errors.dob ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.dob ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                 />
                                 {profileForm.errors.dob && (
                                     <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.dob}</p>
@@ -292,7 +292,7 @@ export default function CustomerProfile({
                                     id="cp-gender"
                                     value={profileForm.data.gender}
                                     onChange={(e) => profileForm.setData('gender', e.target.value)}
-                                    className={`w-full rounded-xl border ${profileForm.errors.gender ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.gender ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
                                 >
                                     <option value="">Select Gender</option>
                                     <option value="male">Male</option>
@@ -320,7 +320,7 @@ export default function CustomerProfile({
                             <button
                                 type="submit"
                                 disabled={profileForm.processing}
-                                className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 {profileForm.processing ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -358,7 +358,7 @@ export default function CustomerProfile({
                                 </div>
                                 <button
                                     onClick={openAddForm}
-                                    className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
+                                    className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
                                 >
                                     <Plus className="h-4 w-4" />
                                     <span>Add Address</span>
@@ -379,8 +379,8 @@ export default function CustomerProfile({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
-                                    <div className="h-16 w-16 rounded-2xl bg-indigo-50 flex items-center justify-center border border-indigo-100">
+                                <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 bg-white rounded-lg border border-slate-200/80">
+                                    <div className="h-16 w-16 rounded-lg bg-indigo-50 flex items-center justify-center border border-indigo-100">
                                         <MapPin className="h-8 w-8 text-indigo-500" />
                                     </div>
                                     <div className="space-y-1.5">
@@ -391,7 +391,7 @@ export default function CustomerProfile({
                                     </div>
                                     <button
                                         onClick={openAddForm}
-                                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
+                                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
                                     >
                                         <Plus className="h-4 w-4" />
                                         <span>Add Your First Address</span>
@@ -404,7 +404,7 @@ export default function CustomerProfile({
             ) : addresses && addresses.length > 0 && (
                 /* Read‑only address display (Admin) */
                 <div className="border-t border-slate-200/80 pt-8">
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3">
                         <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                             <MapPin className="h-3.5 w-3.5 text-indigo-500" />
                             Saved Addresses

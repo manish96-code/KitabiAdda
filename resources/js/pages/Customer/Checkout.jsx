@@ -177,7 +177,7 @@ export default function Checkout({
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6 mb-8 gap-4">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white shadow-lg shadow-primary/25">
+                            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white shadow-lg shadow-primary/25">
                                 <ShieldCheck className="h-5 w-5" />
                             </div>
                             Secure Checkout
@@ -209,7 +209,7 @@ export default function Checkout({
                                         onClick={() => {
                                             if (isCompleted) setCurrentStep(step.id);
                                         }}
-                                        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition-all duration-300 cursor-pointer ${
+                                        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-lg transition-all duration-300 cursor-pointer ${
                                             isActive
                                                 ? 'bg-primary text-white shadow-lg shadow-primary/25 scale-105'
                                                 : isCompleted
@@ -258,7 +258,7 @@ export default function Checkout({
                                     </div>
                                     <button
                                         onClick={() => setShowAddressForm(!showAddressForm)}
-                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary/10 text-primary text-xs font-bold hover:bg-primary/15 transition-all cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary/10 text-primary text-xs font-bold hover:bg-primary/15 transition-all cursor-pointer"
                                     >
                                         <Plus className="h-3.5 w-3.5" />
                                         Add New
@@ -284,10 +284,10 @@ export default function Checkout({
                                                 <button
                                                     key={address.id}
                                                     onClick={() => setSelectedAddressId(address.id)}
-                                                    className={`text-left rounded-2xl border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
+                                                    className={`text-left rounded-lg border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
                                                         isSelected
                                                             ? 'border-primary bg-primary/[0.03] ring-4 ring-primary/10 shadow-md'
-                                                            : 'border-slate-200/80 bg-white hover:border-slate-300 hover:shadow-sm'
+                                                            : 'border-slate-200/80 bg-white hover:border-slate-300'
                                                     }`}
                                                 >
                                                     {/* Selection indicator */}
@@ -337,8 +337,8 @@ export default function Checkout({
                                     </div>
                                 ) : (
                                     !showAddressForm && (
-                                        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-4">
-                                            <div className="h-14 w-14 mx-auto rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300">
+                                        <div className="bg-white rounded-lg border border-dashed border-slate-300 p-10 text-center space-y-4">
+                                            <div className="h-14 w-14 mx-auto rounded-lg bg-slate-50 flex items-center justify-center text-slate-300">
                                                 <MapPin className="h-7 w-7" />
                                             </div>
                                             <div>
@@ -347,7 +347,7 @@ export default function Checkout({
                                             </div>
                                             <button
                                                 onClick={() => setShowAddressForm(true)}
-                                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer shadow-md shadow-primary/20"
+                                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer shadow-md shadow-primary/20"
                                             >
                                                 <PlusCircle className="h-4 w-4" />
                                                 Add Address
@@ -371,8 +371,8 @@ export default function Checkout({
 
                                 {/* Delivery Address Preview */}
                                 {selectedAddress && (
-                                    <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-4 flex items-start gap-3">
-                                        <div className="h-9 w-9 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
+                                    <div className="bg-emerald-50/50 border border-emerald-100 rounded-lg p-4 flex items-start gap-3">
+                                        <div className="h-9 w-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
                                             <Truck className="h-4.5 w-4.5" />
                                         </div>
                                         <div className="min-w-0 flex-1">
@@ -402,9 +402,9 @@ export default function Checkout({
                                         const activeImage = getImageUrl(coverImage);
 
                                         return (
-                                            <div key={item.book.id} className="bg-white rounded-2xl border border-slate-200/80 p-4 flex gap-4 items-center">
+                                            <div key={item.book.id} className="bg-white rounded-lg border border-slate-200/80 p-4 flex gap-4 items-center">
                                                 {/* Cover */}
-                                                <div className="h-20 w-16 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
+                                                <div className="h-20 w-16 shrink-0 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
                                                     {activeImage ? (
                                                         <img src={activeImage} alt={item.book.title} className="max-h-full max-w-full object-contain" />
                                                     ) : (
@@ -451,7 +451,7 @@ export default function Checkout({
                                     {/* COD */}
                                     <button
                                         onClick={() => setPaymentMethod('cod')}
-                                        className={`w-full text-left rounded-2xl border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
+                                        className={`w-full text-left rounded-lg border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
                                             paymentMethod === 'cod'
                                                 ? 'border-primary bg-primary/[0.03] ring-4 ring-primary/10 shadow-md'
                                                 : 'border-slate-200/80 bg-white hover:border-slate-300'
@@ -463,7 +463,7 @@ export default function Checkout({
                                             {paymentMethod === 'cod' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${
+                                            <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${
                                                 paymentMethod === 'cod' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
                                             }`}>
                                                 <Banknote className="h-6 w-6" />
@@ -479,7 +479,7 @@ export default function Checkout({
                                     <button
                                         onClick={() => setPaymentMethod('online')}
                                         type="button"
-                                        className={`w-full text-left rounded-2xl border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
+                                        className={`w-full text-left rounded-lg border-2 p-5 transition-all duration-200 cursor-pointer relative group ${
                                             paymentMethod === 'online'
                                                 ? 'border-primary bg-primary/[0.03] ring-4 ring-primary/10 shadow-md'
                                                 : 'border-slate-200/80 bg-white hover:border-slate-300'
@@ -491,7 +491,7 @@ export default function Checkout({
                                             {paymentMethod === 'online' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${
+                                            <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${
                                                 paymentMethod === 'online' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
                                             }`}>
                                                 <CreditCard className="h-6 w-6" />
@@ -506,7 +506,7 @@ export default function Checkout({
 
                                 {/* Delivery Summary on Step 3 */}
                                 {selectedAddress && (
-                                    <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 flex items-start gap-3">
+                                    <div className="bg-slate-50 border border-slate-200/60 rounded-lg p-4 flex items-start gap-3">
                                         <Truck className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
                                         <div>
                                             <p className="text-xs font-bold text-slate-700">Delivery to <span className="capitalize">{selectedAddress.receiver_name}</span></p>
@@ -518,7 +518,7 @@ export default function Checkout({
                                 )}
 
                                 {/* Security assurance */}
-                                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
+                                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-lg p-4 flex items-center gap-3">
                                     <ShieldCheck className="h-8 w-8 text-emerald-600 shrink-0" />
                                     <div className="space-y-0.5">
                                         <p className="text-xs font-bold text-emerald-800">100% Safe & Secure</p>
@@ -533,7 +533,7 @@ export default function Checkout({
                             {currentStep > 1 ? (
                                 <button
                                     onClick={goBack}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                                 >
                                     <ArrowLeft className="h-3.5 w-3.5" />
                                     Previous Step
@@ -546,7 +546,7 @@ export default function Checkout({
                                 <button
                                     onClick={goNext}
                                     disabled={currentStep === 1 && !canProceedFromStep1}
-                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-xs font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 hover:bg-primary/95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-white text-xs font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 hover:bg-primary/95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     Continue
                                     <ArrowRight className="h-3.5 w-3.5" />
@@ -555,7 +555,7 @@ export default function Checkout({
                                 <button
                                     onClick={handlePlaceOrder}
                                     disabled={isPlacingOrder || !canProceedFromStep3}
-                                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-white text-sm font-extrabold shadow-lg shadow-primary/30 hover:shadow-primary/40 hover:scale-[1.02] active:scale-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-gradient-to-r from-primary to-primary/90 text-white text-sm font-extrabold shadow-lg shadow-primary/30 hover:shadow-primary/40 hover:scale-[1.02] active:scale-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     {isPlacingOrder ? (
                                         <>
@@ -575,7 +575,7 @@ export default function Checkout({
 
                     {/* ===== RIGHT COLUMN: ORDER SUMMARY (STICKY) ===== */}
                     <div className="lg:col-span-1 space-y-5">
-                        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5 lg:sticky lg:top-6">
+                        <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-5 lg:sticky lg:top-6">
                             <h3 className="font-extrabold text-slate-900 text-base tracking-tight flex items-center gap-2">
                                 <ShoppingBag className="h-4.5 w-4.5 text-primary" />
                                 Order Summary
@@ -635,7 +635,7 @@ export default function Checkout({
 
                             {/* Coupon Tag */}
                             {coupon && (
-                                <div className="bg-emerald-50/60 border border-emerald-100 rounded-xl px-3 py-2 flex items-center gap-2">
+                                <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg px-3 py-2 flex items-center gap-2">
                                     <Tag className="h-3.5 w-3.5 text-emerald-600" />
                                     <span className="text-[10px] font-bold text-emerald-700">
                                         Coupon <span className="font-mono">{coupon.code}</span> applied — saving {formatCurrency(couponDiscount)}
@@ -645,7 +645,7 @@ export default function Checkout({
                         </div>
 
                         {/* Trust Badges */}
-                        <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 space-y-3">
+                        <div className="bg-slate-50 border border-slate-200/60 rounded-lg p-4 space-y-3">
                             <div className="flex items-center gap-3">
                                 <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
                                 <p className="text-[10px] text-slate-600 font-semibold">100% Secure Payment</p>

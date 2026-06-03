@@ -12,7 +12,7 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
 
     return (
         <div 
-            className={`rounded-2xl bg-white border p-5 shadow-sm transition-all duration-200 flex flex-col justify-between gap-5 relative ${
+            className={`rounded-lg bg-white border p-5 transition-all duration-200 flex flex-col justify-between gap-5 relative ${
                 address.is_default 
                     ? 'border-primary ring-2 ring-primary/10' 
                     : 'border-slate-200/80 hover:border-slate-300'

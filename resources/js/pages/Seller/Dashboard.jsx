@@ -66,7 +66,7 @@ export default function Dashboard({
             <Head title="Seller Dashboard - KitabiAdda" />
 
             {/* ─── WELCOME & SHOP SUMMARY CARD ─── */}
-            <div className="relative rounded-2xl bg-gradient-to-r from-primary to-primary/80 p-5 sm:p-6 text-white overflow-hidden shadow-md shadow-primary/10">
+            <div className="relative rounded-lg bg-gradient-to-r from-primary to-primary/80 p-5 sm:p-6 text-white overflow-hidden shadow-md shadow-primary/10">
                 {/* Visual abstract overlay patterns */}
                 <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-white/5 blur-3xl pointer-events-none" />
                 <div className="absolute -left-10 -bottom-10 h-48 w-48 rounded-full bg-black/5 blur-2xl pointer-events-none" />
@@ -91,14 +91,14 @@ export default function Dashboard({
                                 e.preventDefault();
                                 handleQuickAction('Add Book');
                             }}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-primary shadow-sm transition-all hover:bg-slate-50 hover:scale-[1.02] active:scale-100"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-primary transition-all hover:bg-slate-50 hover:scale-[1.02] active:scale-100"
                         >
                             <Plus className="h-4 w-4" />
                             <span>List a New Book</span>
                         </Link>
                         <button
                             onClick={() => handleQuickAction('Request Payout')}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/20 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-white/20 hover:scale-[1.02] backdrop-blur-xs"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-white/10 border border-white/20 px-4 py-2.5 text-xs font-bold text-white transition-all hover:bg-white/20 hover:scale-[1.02] backdrop-blur-xs"
                         >
                             <Coins className="h-4 w-4" />
                             <span>Request Payout</span>
@@ -110,7 +110,7 @@ export default function Dashboard({
             {/* ─── COMMERCE METRICS GRID ─── */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {/* Revenue Card */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Sales Revenue</span>
                         <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -132,7 +132,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Orders Card */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Orders Received</span>
                         <span className="p-1.5 rounded-lg bg-sky-50 text-sky-600">
@@ -154,7 +154,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Catalog Card */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Book Listings</span>
                         <span className="p-1.5 rounded-lg bg-violet-50 text-violet-600">
@@ -176,7 +176,7 @@ export default function Dashboard({
                 </div>
 
                 {/* Rating Card */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                     <div className="flex justify-between items-start">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Shop Reputation</span>
                         <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
@@ -197,7 +197,7 @@ export default function Dashboard({
             {/* ─── SALES CHART & INVENTORY HIGHLIGHTS ─── */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* SVG Earnings Trend Chart */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-2 space-y-4">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 lg:col-span-2 space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h4 className="text-xs font-bold text-slate-800 tracking-tight">Weekly Earnings Trend</h4>
@@ -267,7 +267,7 @@ export default function Dashboard({
                 </div>
 
                 {/* High Priority Inventory Highlights */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-4">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h4 className="text-xs font-bold text-slate-800 tracking-tight">Active Catalog Highlights</h4>
@@ -318,7 +318,7 @@ export default function Dashboard({
             </div>
 
             {/* ─── RECENT ORDERS ─── */}
-            <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
                 <div className="px-4 py-3 flex items-center justify-between border-b border-slate-200/80 bg-slate-50/50">
                     <div>
                         <h4 className="text-xs font-bold text-slate-800 tracking-tight">Recent Orders Received</h4>
@@ -389,7 +389,7 @@ export default function Dashboard({
                                                 {(order.status === "Pending" || order.status === "Confirmed" || order.status === "Processing") && (
                                                     <Link 
                                                         href={route('seller.orders.show', { id: order.id })}
-                                                        className="inline-flex h-8 px-2.5 items-center justify-center rounded-md bg-primary text-xs font-bold text-white hover:opacity-90 transition-colors shadow-sm cursor-pointer"
+                                                        className="inline-flex h-8 px-2.5 items-center justify-center rounded-md bg-primary text-xs font-bold text-white hover:opacity-90 transition-colors cursor-pointer"
                                                     >
                                                         Ship
                                                     </Link>

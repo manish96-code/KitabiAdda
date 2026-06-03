@@ -102,17 +102,17 @@ export default function SellerProfile({
 
     /* Input class helper */
     const inputClass = (field, extra = '') =>
-        `w-full rounded-xl border ${errors[field] ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/10'} bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none ${extra}`;
+        `w-full rounded-lg border ${errors[field] ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/10'} bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none ${extra}`;
 
     return (
         <div className="space-y-6">
 
             {/* TOP OVERVIEW CARD */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-6 sm:p-8 shadow-sm">
+            <div className="bg-white rounded-lg border border-slate-100 p-6 sm:p-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
                         {/* Avatar */}
-                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
+                        <div className="relative h-16 w-16 rounded-lg bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
                             {seller?.shop_name ? seller.shop_name.substring(0, 2).toUpperCase() : 'SP'}
                             <span
                                 className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white"
@@ -137,7 +137,7 @@ export default function SellerProfile({
 
                     {/* Quick stats */}
                     <div className="flex gap-4">
-                        <div className="bg-slate-50 border border-slate-100/80 rounded-2xl p-4 min-w-[120px] text-center">
+                        <div className="bg-slate-50 border border-slate-100/80 rounded-lg p-4 min-w-[120px] text-center">
                             <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                                 Total Books
                             </span>
@@ -145,7 +145,7 @@ export default function SellerProfile({
                                 {bookCount}
                             </span>
                         </div>
-                        <div className="bg-slate-50 border border-slate-100/80 rounded-2xl p-4 min-w-[120px] text-center">
+                        <div className="bg-slate-50 border border-slate-100/80 rounded-lg p-4 min-w-[120px] text-center">
                             <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                                 Member Since
                             </span>
@@ -161,10 +161,10 @@ export default function SellerProfile({
             <form onSubmit={handleSubmit} className="space-y-6">
 
                 {/* PERSONAL DETAILS SECTION */}
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                                 <User className="h-5 w-5 text-primary" />
                             </div>
                             <div>
@@ -235,10 +235,10 @@ export default function SellerProfile({
                 </div>
 
                 {/* SHOP & ADDRESS SECTION */}
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                                 <Store className="h-5 w-5 text-primary" />
                             </div>
                             <div>
@@ -346,10 +346,10 @@ export default function SellerProfile({
                 </div>
 
                 {/* BANK DETAILS SECTION */}
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                                 <Landmark className="h-5 w-5 text-primary" />
                             </div>
                             <div>
@@ -439,10 +439,10 @@ export default function SellerProfile({
                 </div>
 
                 {/* GST INFO (READ-ONLY) */}
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/30">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                                 <FileText className="h-5 w-5 text-primary" />
                             </div>
                             <div>
@@ -453,8 +453,8 @@ export default function SellerProfile({
                     </div>
 
                     <div className="p-6 space-y-3">
-                        <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-xl border border-slate-100/40">
-                            <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shadow-sm shrink-0 mt-0.5">
+                        <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-lg border border-slate-100/40">
+                            <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shrink-0 mt-0.5">
                                 <Hash className="h-4 w-4 text-primary" />
                             </div>
                             <div className="min-w-0">
@@ -465,8 +465,8 @@ export default function SellerProfile({
                             </div>
                         </div>
 
-                        <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-xl border border-slate-100/40">
-                            <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shadow-sm shrink-0 mt-0.5">
+                        <div className="flex items-start gap-3 p-3.5 bg-slate-50/50 rounded-lg border border-slate-100/40">
+                            <div className="p-2 bg-white rounded-lg border border-slate-100 text-slate-500 shrink-0 mt-0.5">
                                 <FileText className="h-4 w-4 text-primary" />
                             </div>
                             <div className="min-w-0">
@@ -509,7 +509,7 @@ export default function SellerProfile({
 
             {/* ─── ADMIN AUDIT & ACTION BAR ─── */}
             {isAdmin && (
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-6">
+                <div className="bg-white rounded-lg border border-slate-200 overflow-hidden mt-6">
                     <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="h-9 w-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">

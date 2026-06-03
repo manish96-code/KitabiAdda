@@ -174,7 +174,7 @@ function Dashboard() {
                     return (
                         <div
                             key={card.title}
-                            className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:shadow-sm hover:-translate-y-0.5"
+                            className="relative overflow-hidden rounded-lg border border-slate-200/80 bg-white p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5"
                         >
                             <div className="flex items-start justify-between">
                                 <div>
@@ -188,7 +188,7 @@ function Dashboard() {
                                         {card.description}
                                     </p>
                                 </div>
-                                <div className={`rounded-lg bg-gradient-to-tr ${card.color} p-2 sm:p-2.5 text-white shadow-md ${card.shadowColor}`}>
+                                <div className={`rounded-md bg-gradient-to-tr ${card.color} p-2 sm:p-2.5 text-white`}>
                                     <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </div>
                             </div>
@@ -199,7 +199,7 @@ function Dashboard() {
 
             <div className="space-y-8">
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                     <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
                         <AlertCircle className="h-4.5 w-4.5 text-amber-500" />
                         New Delivery Requests ({pendingRequests.length})
@@ -210,7 +210,7 @@ function Dashboard() {
                             {pendingRequests.map((order) => {
                                 const address = order.shipping_address || {};
                                 return (
-                                    <div key={order.id} className="border border-slate-200 hover:border-orange-200 rounded-xl p-4 bg-slate-50/30 hover:bg-orange-50/10 transition-all duration-200 space-y-4">
+                                    <div key={order.id} className="border border-slate-200 hover:border-orange-200 rounded-lg p-4 bg-slate-50/30 hover:bg-orange-50/10 transition-all duration-200 space-y-4">
                                         {/* Header with countdown */}
                                         <div className="flex justify-between items-start gap-3">
                                             <div className="min-w-0 flex-1">
@@ -252,7 +252,7 @@ function Dashboard() {
                                                     <span className="font-bold">{address.city}, {address.state} - {address.pincode}</span>
                                                 </p>
                                             </div>
-                                            <div className="flex justify-between items-center bg-white border border-slate-100 p-2 rounded-lg mt-2">
+                                            <div className="flex justify-between items-center bg-white border border-slate-100 p-2 rounded-sm mt-2">
                                                 <span className="font-bold text-slate-450 capitalize text-[9px] tracking-wider">Items: {order.items?.length || 0}</span>
                                                 <span className="font-extrabold text-xs text-orange-600">₹{order.total}</span>
                                             </div>
@@ -263,7 +263,7 @@ function Dashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleAcceptRequest(order.id)}
-                                                className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition-all cursor-pointer shadow-xs"
+                                                className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition-all cursor-pointer"
                                             >
                                                 <Check className="h-3.5 w-3.5" />
                                                 <span>Accept Run</span>
@@ -281,7 +281,7 @@ function Dashboard() {
                             })}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-8 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-xl">
+                        <div className="flex flex-col items-center justify-center py-8 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-lg">
                             <Bike className="h-8 w-8 text-slate-350 mb-2" />
                             <p className="text-xs font-bold text-slate-500">No new delivery requests</p>
                             <p className="text-[10px] text-slate-400 mt-0.5">When the administrator assigns you deliveries, they'll show up here.</p>
@@ -290,7 +290,7 @@ function Dashboard() {
                 </div>
 
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                     <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
                         <Bike className="h-4.5 w-4.5 text-blue-500 animate-pulse" />
                         My Active Deliveries ({activeDeliveries.length})
@@ -306,7 +306,7 @@ function Dashboard() {
                                 const pickedItems = (order.items || []).filter(i => i.picked_up_at).length;
 
                                 return (
-                                    <div key={order.id} className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                                    <div key={order.id} className="border border-slate-200 rounded-lg overflow-hidden bg-white">
                                         {/* Order Header */}
                                         <div className="p-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
                                             <div className="flex justify-between items-start">
@@ -331,7 +331,7 @@ function Dashboard() {
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <span className="text-xs font-extrabold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">
+                                                <span className="text-xs font-extrabold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-md border border-orange-100">
                                                     ₹{order.total}
                                                 </span>
                                             </div>
@@ -455,7 +455,7 @@ function Dashboard() {
                                                     disabled={!allPickedUp}
                                                     className={`w-full flex h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                                         allPickedUp
-                                                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'
+                                                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
                                                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                                     }`}
                                                 >
@@ -476,7 +476,7 @@ function Dashboard() {
                                                         setOtpError('');
                                                         setOtpModal({ open: true, orderId: order.id });
                                                     }}
-                                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
+                                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer"
                                                 >
                                                     <ShieldCheck className="h-4 w-4" />
                                                     Deliver Order (Verify OTP)
@@ -489,7 +489,7 @@ function Dashboard() {
                             })}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-8 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-xl">
+                        <div className="flex flex-col items-center justify-center py-8 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-lg">
                             <Package className="h-8 w-8 text-slate-350 mb-2" />
                             <p className="text-xs font-bold text-slate-500">No active runs in progress</p>
                             <p className="text-[10px] text-slate-400 mt-0.5">Accepted delivery assignments will show up here to guide your route.</p>
@@ -500,7 +500,7 @@ function Dashboard() {
                 {/* ═════════════════════════════════════════════ */}
                 {/* SECTION 3: COMPLETED DELIVERIES HISTORY      */}
                 {/* ═════════════════════════════════════════════ */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                     <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
                         <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />
                         Completed Runs History ({completedDeliveries.length})

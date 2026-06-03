@@ -72,8 +72,8 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
 
             {/* Modal */}
             <div className={`
-                relative w-full sm:w-[400px] bg-white rounded-2xl 
-                p-6 sm:p-7 shadow-xl border border-slate-100
+                relative w-full sm:w-[400px] bg-white rounded-lg 
+                p-6 sm:p-7 shadow-md border border-slate-100
                 transform transition-all duration-300
                 ${shakeError ? 'animate-[shake_0.5s_ease-in-out]' : ''}
             `}>
@@ -141,7 +141,7 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
                             w-full h-11 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer
                             flex items-center justify-center gap-2
                             ${isComplete && !isLoading
-                                ? 'bg-orange-600 hover:bg-orange-700 text-white shadow-xs'
+                                ? 'bg-orange-600 hover:bg-orange-700 text-white'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             }
                         `}

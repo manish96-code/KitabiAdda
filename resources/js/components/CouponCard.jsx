@@ -27,13 +27,13 @@ export default function CouponCard({ coupon = null, couponDiscount = 0, errors =
     };
 
     return (
-        <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
             <div className="flex items-center gap-2 font-bold text-slate-800 text-sm">
                 <Tag className="h-4 w-4 text-primary" />
                 <span>Apply Promo Coupon</span>
             </div>
             {coupon ? (
-                <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3.5 flex items-center justify-between">
+                <div className="bg-emerald-50/50 border border-emerald-100 rounded-lg p-3.5 flex items-center justify-between">
                     <div className="space-y-1">
                         <div className="flex items-center gap-1.5">
                             <span className="font-mono font-bold text-emerald-800 border border-dashed border-emerald-300 px-2 py-0.5 rounded bg-emerald-50 text-xs">
@@ -65,11 +65,11 @@ export default function CouponCard({ coupon = null, couponDiscount = 0, errors =
                                     errors.coupon_code = null;
                                 }
                             }}
-                            className={`flex-1 min-w-0 bg-slate-50 border ${errors.coupon_code ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary'} rounded-xl px-3 py-2 text-xs text-slate-800 font-semibold focus:outline-none focus:bg-white transition-all uppercase`}
+                            className={`flex-1 min-w-0 bg-slate-50 border ${errors.coupon_code ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary'} rounded-lg px-3 py-2 text-xs text-slate-800 font-semibold focus:outline-none focus:bg-white transition-all uppercase`}
                         />
                         <button
                             type="submit"
-                            className="bg-primary hover:bg-primary/95 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm shadow-primary/10 transition-all cursor-pointer"
+                            className="bg-primary hover:bg-primary/95 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-primary/10 transition-all cursor-pointer"
                         >
                             Apply
                         </button>

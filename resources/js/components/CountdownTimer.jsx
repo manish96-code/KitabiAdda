@@ -65,7 +65,7 @@ export default function CountdownTimer({ assignedAt, durationMinutes = 5, onExpi
 
     return (
         <div className={`flex flex-col items-center gap-1 ${isUrgent ? 'animate-pulse' : ''}`}>
-            <div className={`relative rounded-full ${color.bg} p-1 shadow-sm ${color.glow}`}>
+            <div className={`relative rounded-full ${color.bg} p-1 ${color.glow}`}>
                 <svg width={size} height={size} className="-rotate-90">
                     {/* Background track */}
                     <circle

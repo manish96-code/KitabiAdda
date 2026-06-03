@@ -108,14 +108,14 @@ export default function Show({ orderItem, orderItems = [] }) {
                         const imageUrl = getImageUrl(details.cover_image);
 
                         return (
-                            <div key={item.id} className="border border-slate-150 rounded-xl bg-white p-5 space-y-4">
+                            <div key={item.id} className="border border-slate-150 rounded-lg bg-white p-5 space-y-4">
                                 <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                                     <BookOpen className="h-4 w-4 text-primary" />
                                     Book Details {itemsList.length > 1 ? `#${idx + 1}` : ''}
                                 </h3>
 
                                 <div className="flex flex-col sm:flex-row gap-5 items-start">
-                                    <div className="h-28 w-20 shrink-0 rounded bg-slate-50 border border-slate-150 flex items-center justify-center overflow-hidden p-1 shadow-sm">
+                                    <div className="h-28 w-20 shrink-0 rounded bg-slate-50 border border-slate-150 flex items-center justify-center overflow-hidden p-1">
                                         {imageUrl ? (
                                             <img src={imageUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
                                         ) : (
@@ -190,7 +190,7 @@ export default function Show({ orderItem, orderItems = [] }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRequestPayout(item.id)}
-                                                        className="inline-flex h-7 px-3 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-white text-[10px] font-extrabold shadow-sm hover:shadow transition-all cursor-pointer"
+                                                        className="inline-flex h-7 px-3 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-white text-[10px] font-extrabold hover:shadow transition-all cursor-pointer"
                                                     >
                                                         Request Payout
                                                     </button>
@@ -209,7 +209,7 @@ export default function Show({ orderItem, orderItems = [] }) {
                 </div>
 
                 {/* Earnings & Invoice Summary (Right 4 grids) */}
-                <div className="lg:col-span-4 border border-slate-150 rounded-xl bg-white p-5 space-y-4">
+                <div className="lg:col-span-4 border border-slate-150 rounded-lg bg-white p-5 space-y-4">
                     <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <Info className="h-4 w-4 text-primary" />
                         Earning Invoice Breakdown

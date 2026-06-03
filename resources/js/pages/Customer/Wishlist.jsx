@@ -42,7 +42,7 @@ export default function Wishlist({ wishlist = [] }) {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 mb-10 gap-4">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-sm animate-pulse">
+                            <div className="h-10 w-10 rounded-lg bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 animate-pulse">
                                 <Heart className="h-5 w-5 fill-current" />
                             </div>
                             My Personal Wishlist
@@ -52,7 +52,7 @@ export default function Wishlist({ wishlist = [] }) {
                         </p>
                     </div>
                     {wishlist.length > 0 && (
-                        <div className="inline-flex h-9 px-4 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold text-xs">
+                        <div className="inline-flex h-9 px-4 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-xs">
                             {wishlist.length} {wishlist.length === 1 ? 'Book' : 'Books'} Saved
                         </div>
                     )}
@@ -67,14 +67,14 @@ export default function Wishlist({ wishlist = [] }) {
                                     <BookCard book={book} />
                                     <button
                                         onClick={() => handleRemove(book.id)}
-                                        className="absolute top-4 right-4 h-8 w-8 rounded-full bg-white/95 text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-100 shadow-sm flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300 cursor-pointer z-10"
+                                        className="absolute top-4 right-4 h-8 w-8 rounded-full bg-white/95 text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-100 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300 cursor-pointer z-10"
                                         title="Remove from Wishlist"
                                     >
                                         <Trash2 className="h-4 w-4" />
                                     </button>
                                     <button
                                         onClick={() => handleAddToCart(book.id)}
-                                        className="absolute top-4 left-4 h-8 w-8 rounded-full bg-white/95 text-slate-500 hover:text-primary hover:bg-primary/10 border border-slate-100 shadow-sm flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300 cursor-pointer z-10"
+                                        className="absolute top-4 left-4 h-8 w-8 rounded-full bg-white/95 text-slate-500 hover:text-primary hover:bg-primary/10 border border-slate-100 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300 cursor-pointer z-10"
                                         title="Add to Cart"
                                     >
                                         <ShoppingCart className="h-4 w-4" />
@@ -85,10 +85,10 @@ export default function Wishlist({ wishlist = [] }) {
                     </div>
                 ) : (
                     /* HIGH-END EMPTY STATE */
-                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-slate-200/70 shadow-sm space-y-6 animate-scale-up max-w-2xl mx-auto">
+                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-slate-200/70 space-y-6 animate-scale-up max-w-2xl mx-auto">
                         <div className="h-20 w-20 rounded-3xl bg-rose-50 flex items-center justify-center text-rose-400 border border-rose-100/50 shadow-inner relative group">
                             <Heart className="h-10 w-10 fill-rose-500/10 stroke-[1.5] group-hover:scale-110 transition-transform duration-300 animate-pulse" />
-                            <div className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                            <div className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold">
                                 0
                             </div>
                         </div>
@@ -102,7 +102,7 @@ export default function Wishlist({ wishlist = [] }) {
 
                         <Link
                             href="/"
-                            className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                            className="inline-flex h-10 px-6 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
                         >
                             <ShoppingCart className="h-4 w-4" />
                             <span>Explore bookstore catalog</span>

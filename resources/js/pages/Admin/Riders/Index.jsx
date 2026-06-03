@@ -48,19 +48,19 @@ const Riders = ({ riders = [] }) => {
 
             {/* ─── QUICK METRICS GRID ─── */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Riders</span>
                     <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Partners</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-amber-500 capitalize tracking-wider">Pending Audit</span>
                     <h3 className="text-lg font-bold text-amber-600 mt-1">{pendingCount} Partners</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-emerald-500 capitalize tracking-wider">Approved Active</span>
                     <h3 className="text-lg font-bold text-emerald-600 mt-1">{approvedCount} Partners</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-rose-500 capitalize tracking-wider">Suspended</span>
                     <h3 className="text-lg font-bold text-rose-600 mt-1">{suspendedCount} Partners</h3>
                 </div>
@@ -75,7 +75,7 @@ const Riders = ({ riders = [] }) => {
                             onClick={() => setActiveTab(tab)}
                             className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                 activeTab === tab 
-                                    ? 'bg-white text-indigo-600 shadow-xs' 
+                                    ? 'bg-white text-indigo-600' 
                                     : 'text-slate-500 hover:text-slate-800'
                             }`}
                         >
@@ -98,7 +98,7 @@ const Riders = ({ riders = [] }) => {
             </div>
 
             {/* ─── TABLE VIEW ─── */}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>

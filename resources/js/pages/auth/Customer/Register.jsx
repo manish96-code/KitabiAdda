@@ -82,7 +82,7 @@ export default function Register() {
                     </div>
 
                     {/* Elevated Form Card */}
-                    <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl shadow-xl shadow-slate-100/70 p-8 sm:p-10 transition-all duration-300 hover:shadow-2xl hover:shadow-slate-200/50">
+                    <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-lg p-8 sm:p-10 transition-all duration-300">
 
                         {/* Form Header */}
                         <div className="mb-6 text-left">
@@ -245,7 +245,7 @@ export default function Register() {
                         <div className="flex justify-center">
                             <button
                                 type="button"
-                                className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white py-2.5 text-xs font-semibold text-secondary shadow-sm hover:bg-slate-50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                                className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white py-2.5 text-xs font-semibold text-secondary hover:bg-slate-50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                             >
                                 <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>

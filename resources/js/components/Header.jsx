@@ -203,7 +203,7 @@ const Header = () => {
                                     </Link>
                                     <Link
                                         href={route('customer.register')}
-                                        className="rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-150 hover:opacity-90 cursor-pointer"
+                                        className="rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:opacity-90 cursor-pointer"
                                     >
                                         Register
                                     </Link>

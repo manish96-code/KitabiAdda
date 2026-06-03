@@ -58,7 +58,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
             {/* Statistics Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* 1. Total Requests Pending */}
-                <div className="bg-white border border-slate-150 p-5 rounded-2xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-white border border-slate-150 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold capitalize text-slate-400 tracking-wider">Active Payout Requests</p>
@@ -72,7 +72,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                 </div>
 
                 {/* 2. Total Pending Amount */}
-                <div className="bg-white border border-slate-150 p-5 rounded-2xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-white border border-slate-150 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold capitalize text-slate-400 tracking-wider">Total Requested Volume</p>
@@ -86,7 +86,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                 </div>
 
                 {/* 3. Total Paid History Volume */}
-                <div className="bg-white border border-slate-150 p-5 rounded-2xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+                <div className="bg-white border border-slate-150 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
                             <p className="text-[10px] font-extrabold capitalize text-slate-400 tracking-wider">Total Settled Volume (History)</p>
@@ -101,7 +101,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
             </div>
 
             {/* Requests & History Card */}
-            <div className="bg-white border border-slate-150 rounded-2xl p-5 space-y-4">
+            <div className="bg-white border border-slate-150 rounded-lg p-5 space-y-4">
                 
                 {/* Tab controls */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -245,13 +245,13 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                     </div>
                 ) : (
                     activeTab === 'pending' ? (
-                        <div className="flex flex-col items-center justify-center py-12 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-xl">
+                        <div className="flex flex-col items-center justify-center py-12 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-lg">
                             <CheckCircle2 className="h-8 w-8 text-emerald-500 mb-2" />
                             <p className="text-xs font-bold text-slate-500">Payout Requests Queue is clean!</p>
                             <p className="text-[10px] text-slate-400 mt-0.5">There are no outstanding payout requests from sellers currently.</p>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-12 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-xl">
+                        <div className="flex flex-col items-center justify-center py-12 text-center bg-slate-50/50 border border-dashed border-slate-200 rounded-lg">
                             <Wallet className="h-8 w-8 text-slate-350 mb-2" />
                             <p className="text-xs font-bold text-slate-500">No payout history logged yet</p>
                             <p className="text-[10px] text-slate-400 mt-0.5">Completed payout transactions will be cataloged here.</p>

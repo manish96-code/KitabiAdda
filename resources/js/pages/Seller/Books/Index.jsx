@@ -109,7 +109,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                 actions={
                     <Link
                         href={route('seller.books.create')}
-                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 transition-all duration-200 hover:bg-opacity-95"
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 transition-all duration-200 hover:bg-opacity-95"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Add New Book</span>
@@ -146,7 +146,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
 
             {/* ─── BOOKS TABLE ─── */}
             {books.data.length > 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-left text-xs">
                             <thead>
@@ -168,7 +168,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             {/* Book Info with Thumbnail */}
                                             <td className="px-4 py-2.5">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="h-14 w-10 rounded-md overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 shadow-xs">
+                                                    <div className="h-14 w-10 rounded-md overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0">
                                                         {coverUrl ? (
                                                             <img
                                                                 src={coverUrl}
@@ -268,7 +268,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             preserveState
                                             preserveScroll
                                             className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${link.active
-                                                    ? 'bg-primary text-white shadow-sm'
+                                                    ? 'bg-primary text-white'
                                                     : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                                 }`}
                                         >
@@ -282,8 +282,8 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                 </div>
             ) : (
                 /* ─── EMPTY STATE ─── */
-                <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/30 p-12 flex flex-col items-center justify-center text-center space-y-4">
-                    <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <div className="rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/30 p-12 flex flex-col items-center justify-center text-center space-y-4">
+                    <div className="h-16 w-16 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                         <BookOpen className="h-8 w-8" />
                     </div>
                     <div className="space-y-1.5">
@@ -300,7 +300,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                     {!(search || statusFilter !== 'all') && (
                         <Link
                             href={route('seller.books.create')}
-                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 transition-all duration-200"
+                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 transition-all duration-200"
                         >
                             <Plus className="h-4 w-4" />
                             <span>Add Your First Book</span>

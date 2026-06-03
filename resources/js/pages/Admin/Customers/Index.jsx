@@ -46,15 +46,15 @@ const Customers = ({ customers = [] }) => {
 
             {/* ─── QUICK METRICS GRID ─── */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Customer Accounts</span>
                     <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Users</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-emerald-500 capitalize tracking-wider">Active Buyers</span>
                     <h3 className="text-lg font-bold text-emerald-600 mt-1">{activeCount} Users</h3>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-indigo-500/70 capitalize tracking-wider">Avg Transaction Value</span>
                     <h3 className="text-lg font-bold text-indigo-600 mt-1">₹480 / order</h3>
                 </div>
@@ -79,7 +79,7 @@ const Customers = ({ customers = [] }) => {
             </div>
 
             {/* ─── TABLE VIEW ─── */}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>

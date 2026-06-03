@@ -34,7 +34,7 @@ export default function ConfirmModal({
             />
 
             {/* Modal Body */}
-            <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all border border-slate-100 scale-in-center">
+            <div className="relative w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-left align-middle shadow-md transition-all border border-slate-100 scale-in-center">
                 
                 {/* Close Button */}
                 <button
@@ -48,7 +48,7 @@ export default function ConfirmModal({
 
                 <div className="flex gap-4 items-start mt-2">
                     {/* Icon container */}
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-100/50">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-100/50">
                         <AlertTriangle className="h-5 w-5" />
                     </div>
 
@@ -69,7 +69,7 @@ export default function ConfirmModal({
                         type="button"
                         onClick={onClose}
                         disabled={isProcessing}
-                        className="inline-flex h-9 px-4 items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+                        className="inline-flex h-9 px-4 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
                     >
                         {cancelText}
                     </button>
@@ -77,7 +77,7 @@ export default function ConfirmModal({
                         type="button"
                         onClick={onConfirm}
                         disabled={isProcessing}
-                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-xl bg-rose-600 text-xs font-bold text-white shadow-md shadow-rose-600/10 hover:bg-rose-700 transition-all disabled:opacity-55 cursor-pointer active:scale-95"
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-rose-600 text-xs font-bold text-white shadow-md shadow-rose-600/10 hover:bg-rose-700 transition-all disabled:opacity-55 cursor-pointer active:scale-95"
                     >
                         {isProcessing ? (
                             <span className="h-3.5 w-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

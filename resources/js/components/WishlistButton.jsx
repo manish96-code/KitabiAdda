@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 export default function WishlistButton({
     bookId,
-    className = 'p-1.5 rounded-full bg-white/90 backdrop-blur-xs shadow-xs hover:bg-white transition-all duration-200 cursor-pointer',
+    className = 'p-1.5 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white transition-all duration-200 cursor-pointer',
     iconClassName = 'h-4.5 w-4.5',
     stopPropagation = true,
 }) {

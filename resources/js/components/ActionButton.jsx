@@ -11,7 +11,7 @@ export default function ActionButton({
     variant = 'emerald',
     className = ''
 }) {
-    const baseStyle = "inline-flex h-10 px-5 items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed";
+    const baseStyle = "inline-flex h-10 px-5 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed";
     
     const variants = {
         emerald: "bg-emerald-600 text-white shadow-md shadow-emerald-600/10 hover:bg-emerald-700",

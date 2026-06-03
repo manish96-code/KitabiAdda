@@ -57,7 +57,7 @@ export default function NotificationDropdown({
 
             {/* Dropdown Panel */}
             {isOpen && (
-                <div className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} mt-2.5 ${mobile ? 'w-72' : 'w-80'} rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in`}>
+                <div className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} mt-2.5 ${mobile ? 'w-72' : 'w-80'} rounded-lg border border-slate-200 bg-white shadow-md ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in`}>
                     <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-100">
                         <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                             Notifications

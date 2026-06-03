@@ -10,7 +10,7 @@ import toast from 'react-hot-toast';
 
 /* ─── Small Helpers ─── */
 const inputCls = (err) =>
-    `w-full rounded-xl border-1.5 py-2.5 px-3.5 text-sm text-slate-700 placeholder-slate-400 transition-all focus:ring-4 focus:ring-primary/10 focus:border-primary focus:outline-none bg-slate-50/50 hover:bg-white focus:bg-white ${err ? 'border-red-400' : 'border-slate-200'}`;
+    `w-full rounded-lg border-1.5 py-2.5 px-3.5 text-sm text-slate-700 placeholder-slate-400 transition-all focus:ring-4 focus:ring-primary/10 focus:border-primary focus:outline-none bg-slate-50/50 hover:bg-white focus:bg-white ${err ? 'border-red-400' : 'border-slate-200'}`;
 
 const Label = ({ icon: Icon, label, required }) => (
     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -223,20 +223,20 @@ export default function BookForm({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
-                        <span className="bg-primary/10 text-primary p-2 rounded-xl">
+                        <span className="bg-primary/10 text-primary p-2 rounded-lg">
                             {PageIcon && <PageIcon className="h-6 w-6" />}
                         </span>
                         {pageTitle}
                     </h2>
                     <p className="text-sm text-slate-500 mt-1 pl-12">{pageSubtitle}</p>
                 </div>
-                <Link href={route('seller.books.index')} className="inline-flex h-10 px-4 items-center gap-2 rounded-xl border-1.5 border-slate-200 bg-white text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors shadow-sm">
+                <Link href={route('seller.books.index')} className="inline-flex h-10 px-4 items-center gap-2 rounded-lg border-1.5 border-slate-200 bg-white text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">
                     <ArrowLeft className="h-4 w-4" /> {cancelLabel}
                 </Link>
             </div>
 
             {/* ── Stepper ── */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/60">
+            <div className="bg-white rounded-lg p-4 sm:p-6 border border-slate-200/60">
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
                     {STEPS.map((s, i) => (
                         <div key={s.num} className="flex-1 relative">
@@ -256,7 +256,7 @@ export default function BookForm({
             </div>
 
             {/* ── Form ── */}
-            <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200/60">
+            <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/60">
 
                 {/* Step 1 — Basic Info */}
                 {step === 1 && (
@@ -277,7 +277,7 @@ export default function BookForm({
                                 <div className="flex flex-wrap gap-3">
                                     {CONDITIONS.map(o => (
                                         <button key={o.value} type="button" onClick={() => setData('condition', o.value)}
-                                            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border-1.5 transition-all ${data.condition === o.value ? 'bg-primary text-white border-primary shadow-md shadow-primary/20' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`}>
+                                            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold border-1.5 transition-all ${data.condition === o.value ? 'bg-primary text-white border-primary shadow-md shadow-primary/20' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`}>
                                             <span>{o.emoji}</span> {o.label}
                                         </button>
                                     ))}
@@ -330,16 +330,16 @@ export default function BookForm({
                                 <Err msg={errors.selling_price} />
                             </div>
                             {discount > 0 && (
-                                <div className="md:col-span-2 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-4 py-3 rounded-xl">
+                                <div className="md:col-span-2 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-4 py-3 rounded-lg">
                                     <CheckCircle2 className="h-4 w-4" /> Offering {discount}% Off
                                 </div>
                             )}
                             <div className="space-y-2">
                                 <Label icon={Package} label="Stock" required />
                                 <div className="flex items-center gap-3">
-                                    <button type="button" onClick={() => setData('stock', Math.max(0, +data.stock - 1))} className="h-10 w-10 rounded-xl border-1.5 border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all">−</button>
-                                    <input id="stock" type="number" value={data.stock} onChange={e => setData('stock', Math.max(0, +e.target.value || 0))} className="h-10 w-20 rounded-xl border-1.5 border-slate-200 text-center text-lg font-bold focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none" />
-                                    <button type="button" onClick={() => setData('stock', +data.stock + 1)} className="h-10 w-10 rounded-xl border-1.5 border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all">+</button>
+                                    <button type="button" onClick={() => setData('stock', Math.max(0, +data.stock - 1))} className="h-10 w-10 rounded-lg border-1.5 border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all">−</button>
+                                    <input id="stock" type="number" value={data.stock} onChange={e => setData('stock', Math.max(0, +e.target.value || 0))} className="h-10 w-20 rounded-lg border-1.5 border-slate-200 text-center text-lg font-bold focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none" />
+                                    <button type="button" onClick={() => setData('stock', +data.stock + 1)} className="h-10 w-10 rounded-lg border-1.5 border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all">+</button>
                                 </div>
                                 <Err msg={errors.stock} />
                             </div>
@@ -362,7 +362,7 @@ export default function BookForm({
                         <div><h3 className="text-lg font-extrabold text-slate-800">Book Cover Images</h3><p className="text-sm text-slate-500">Max 5 images, 2MB each.</p></div>
                         <div className="max-w-2xl mx-auto">
                             <div className="relative group mb-6">
-                                <div className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all bg-slate-50/50 hover:bg-primary/5 ${imgErr ? 'border-red-300' : 'border-slate-300 hover:border-primary'}`}>
+                                <div className={`border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-all bg-slate-50/50 hover:bg-primary/5 ${imgErr ? 'border-red-300' : 'border-slate-300 hover:border-primary'}`}>
                                     <input type="file" multiple accept="image/*" onChange={onImages} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
                                     <div className="flex flex-col items-center gap-2">
                                         <Upload className="h-8 w-8 text-slate-400 group-hover:text-primary transition-colors" />
@@ -370,20 +370,20 @@ export default function BookForm({
                                     </div>
                                 </div>
                             </div>
-                            {(imgErr || errors.images) && <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm font-semibold mb-4 flex items-center gap-2"><X className="h-4 w-4" />{imgErr || errors.images}</div>}
+                            {(imgErr || errors.images) && <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-lg text-sm font-semibold mb-4 flex items-center gap-2"><X className="h-4 w-4" />{imgErr || errors.images}</div>}
 
                              {(existingImages.length > 0 || previews.length > 0) && (
                                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
                                     {existingImages.map((img) => {
                                         const isCover = img.is_cover;
                                         return (
-                                            <div key={img.id} className="group relative aspect-[3/4] rounded-2xl overflow-hidden border-2 bg-slate-50 transition-all duration-300 hover:shadow-lg"
+                                            <div key={img.id} className="group relative aspect-[3/4] rounded-lg overflow-hidden border-2 bg-slate-50 transition-all duration-300 hover:shadow-lg"
                                                  style={{ borderColor: isCover ? '#10b981' : '#f1f5f9' }}>
                                                 <img src={img.image_path.startsWith('http') ? img.image_path : `/storage/${img.image_path}`} className="w-full h-full object-cover" />
                                                 
                                                 {/* Cover Badge */}
                                                 {isCover && (
-                                                    <span className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-lg shadow-sm z-20">Cover</span>
+                                                    <span className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-lg z-20">Cover</span>
                                                 )}
                                                 
                                                 {/* Hover Overlay */}
@@ -392,7 +392,7 @@ export default function BookForm({
                                                         <button type="button" onClick={() => delExisting(img.id)} className="h-6 w-6 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors shadow-md cursor-pointer"><X className="h-3.5 w-3.5" /></button>
                                                     </div>
                                                     {!isCover && (
-                                                        <button type="button" onClick={() => selectCover('existing', img.id)} className="w-full py-1.5 rounded-xl bg-white text-slate-800 text-[10px] font-extrabold uppercase tracking-wider hover:bg-slate-100 hover:scale-[1.02] active:scale-100 transition-all shadow-md cursor-pointer">Set as Cover</button>
+                                                        <button type="button" onClick={() => selectCover('existing', img.id)} className="w-full py-1.5 rounded-lg bg-white text-slate-800 text-[10px] font-extrabold uppercase tracking-wider hover:bg-slate-100 hover:scale-[1.02] active:scale-100 transition-all shadow-md cursor-pointer">Set as Cover</button>
                                                     )}
                                                 </div>
                                             </div>
@@ -401,12 +401,12 @@ export default function BookForm({
                                     {previews.map((url, i) => {
                                         const isCover = data.cover_image_index === i;
                                         return (
-                                            <div key={i} className="group relative aspect-[3/4] rounded-2xl overflow-hidden border-2 bg-slate-50 transition-all duration-300 hover:shadow-lg"
+                                            <div key={i} className="group relative aspect-[3/4] rounded-lg overflow-hidden border-2 bg-slate-50 transition-all duration-300 hover:shadow-lg"
                                                  style={{ borderColor: isCover ? '#10b981' : '#f1f5f9' }}>
                                                 <img src={url} className="w-full h-full object-cover" />
                                                 
                                                 {/* New/Cover Badge */}
-                                                <span className={`absolute top-2 left-2 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-lg shadow-sm z-20 ${isCover ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                                                <span className={`absolute top-2 left-2 text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-lg z-20 ${isCover ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
                                                     {isCover ? 'Cover' : 'New'}
                                                 </span>
                                                 
@@ -416,7 +416,7 @@ export default function BookForm({
                                                         <button type="button" onClick={() => delNew(i)} className="h-6 w-6 rounded-full bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors shadow-md cursor-pointer"><X className="h-3.5 w-3.5" /></button>
                                                     </div>
                                                     {!isCover && (
-                                                        <button type="button" onClick={() => selectCover('new', i)} className="w-full py-1.5 rounded-xl bg-white text-slate-800 text-[10px] font-extrabold uppercase tracking-wider hover:bg-slate-100 hover:scale-[1.02] active:scale-100 transition-all shadow-md cursor-pointer">Set as Cover</button>
+                                                        <button type="button" onClick={() => selectCover('new', i)} className="w-full py-1.5 rounded-lg bg-white text-slate-800 text-[10px] font-extrabold uppercase tracking-wider hover:bg-slate-100 hover:scale-[1.02] active:scale-100 transition-all shadow-md cursor-pointer">Set as Cover</button>
                                                     )}
                                                 </div>
                                             </div>
@@ -430,20 +430,20 @@ export default function BookForm({
 
                 {/* ── Footer Nav ── */}
                 <div className="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between">
-                    <button type="button" onClick={prev} className={`inline-flex h-11 px-6 items-center gap-2 rounded-xl font-bold transition-all ${step === 1 ? 'opacity-0 pointer-events-none' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                    <button type="button" onClick={prev} className={`inline-flex h-11 px-6 items-center gap-2 rounded-lg font-bold transition-all ${step === 1 ? 'opacity-0 pointer-events-none' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
                         <ChevronLeft className="h-4 w-4" /> Back
                     </button>
 
                     {step < 4 ? (
-                        <button type="button" onClick={next} className="inline-flex h-11 px-8 items-center gap-2 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition-all shadow-md">
+                        <button type="button" onClick={next} className="inline-flex h-11 px-8 items-center gap-2 rounded-lg bg-slate-800 text-white font-bold hover:bg-slate-900 transition-all shadow-md">
                             Next <ChevronRight className="h-4 w-4" />
                         </button>
                     ) : (
                         <div className="flex gap-3">
-                            <button type="button" disabled={processing} onClick={() => submit('draft')} className="inline-flex h-11 px-6 items-center gap-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold hover:bg-slate-50 transition-all disabled:opacity-60">
+                            <button type="button" disabled={processing} onClick={() => submit('draft')} className="inline-flex h-11 px-6 items-center gap-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-bold hover:bg-slate-50 transition-all disabled:opacity-60">
                                 Save as Draft
                             </button>
-                            <button type="button" disabled={processing} onClick={() => submit('publish')} className="inline-flex h-11 px-8 items-center gap-2 rounded-xl bg-primary text-white font-bold hover:bg-primary/95 transition-all shadow-lg shadow-primary/30 disabled:opacity-60">
+                            <button type="button" disabled={processing} onClick={() => submit('publish')} className="inline-flex h-11 px-8 items-center gap-2 rounded-lg bg-primary text-white font-bold hover:bg-primary/95 transition-all shadow-lg shadow-primary/30 disabled:opacity-60">
                                 {processing ? 'Saving...' : <><Check className="h-5 w-5" /> {publishLabel}</>}
                             </button>
                         </div>

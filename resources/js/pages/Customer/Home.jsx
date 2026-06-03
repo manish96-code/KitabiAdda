@@ -144,7 +144,7 @@ const Home = ({ books = [], categories = [], search = '' }) => {
                         })}
                     </div>
                 ) : (
-                    <div className="bg-white border border-border rounded-xl p-12 text-center">
+                    <div className="bg-white border border-border rounded-lg p-12 text-center">
                         <BookOpenCheck className="h-16 w-16 text-secondary/20 mx-auto mb-4 stroke-[1.5]" />
                         <h3
                             className="text-lg font-bold text-foreground"

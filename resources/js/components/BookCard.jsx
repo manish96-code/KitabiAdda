@@ -41,14 +41,14 @@ export default function BookCard({ book, ...individualProps }) {
     return (
         <Link
             href={`/books/${id}`}
-            className="group relative flex flex-col bg-white rounded-xl border border-border hover:border-primary/50 overflow-hidden shadow-xs hover:shadow-sm transition-all duration-300 hover:-translate-y-1"
+            className="group relative flex flex-col bg-white rounded-lg border border-border hover:border-primary/50 overflow-hidden transition-all duration-300 hover:-translate-y-1"
         >
             {/* ── Cover Image Area ── */}
             <div className="relative aspect-[4/5] bg-slate-50 flex items-center justify-center p-6 overflow-hidden">
                 {/* Wishlist Button */}
                 <WishlistButton
                     bookId={id}
-                    className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-white/90 backdrop-blur-xs shadow-xs hover:bg-white transition-all duration-200 cursor-pointer"
+                    className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white transition-all duration-200 cursor-pointer"
                 />
 
                 {/* Discount Badge */}

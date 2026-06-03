@@ -125,7 +125,7 @@ export default function OrderDetail({ order }) {
                     </div>
                     {/* Expected delivery message */}
                     {order.status !== 'delivered' && order.status !== 'cancelled' && (
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold">
                             <Clock className="h-4 w-4 shrink-0" />
                             Expected: <span className="font-extrabold">{estimatedDelivery()}</span>
                         </div>
@@ -134,7 +134,7 @@ export default function OrderDetail({ order }) {
 
                 {/* ===== ORDER STATUS PROGRESS ===== */}
                 {order.status !== 'cancelled' && order.status !== 'returned' ? (
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 mb-8">
+                    <div className="bg-white rounded-3xl border border-slate-200 p-6 mb-8">
                         <h3 className="text-xs font-extrabold uppercase text-slate-400 tracking-wider mb-5">Order Tracking</h3>
                         <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
                             {steps.map((step, idx) => {
@@ -142,7 +142,7 @@ export default function OrderDetail({ order }) {
                                 return (
                                     <React.Fragment key={idx}>
                                         <div className="flex items-center gap-2.5">
-                                            <div className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all ${
+                                            <div className={`h-8 w-8 rounded-lg flex items-center justify-center transition-all ${
                                                 step.done
                                                     ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200'
                                                     : 'bg-slate-100 text-slate-400'
@@ -186,7 +186,7 @@ export default function OrderDetail({ order }) {
 
                 {/* ===== DELIVERY TRACKING SECTION (NEW) ===== */}
                 {hasRider && order.status !== 'cancelled' && order.status !== 'returned' && (
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 mb-8 space-y-5">
+                    <div className="bg-white rounded-3xl border border-slate-200 p-6 mb-8 space-y-5">
                         <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
                             <Bike className="h-4.5 w-4.5 text-primary" />
                             Live Delivery Tracking
@@ -201,10 +201,10 @@ export default function OrderDetail({ order }) {
                             {/* Right: Rider Info + OTP */}
                             <div className="space-y-4">
                                 {/* Rider Info Card */}
-                                <div className="rounded-2xl border border-slate-200 p-4 bg-gradient-to-br from-slate-50 to-white space-y-3">
+                                <div className="rounded-lg border border-slate-200 p-4 bg-gradient-to-br from-slate-50 to-white space-y-3">
                                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Your Delivery Rider</p>
                                     <div className="flex items-center gap-3">
-                                        <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center font-black text-sm shadow-lg shadow-orange-200 shrink-0">
+                                        <div className="h-11 w-11 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center font-black text-sm shadow-lg shadow-orange-200 shrink-0">
                                             {riderUser?.name ? riderUser.name.substring(0, 2).toUpperCase() : 'RD'}
                                         </div>
                                         <div className="min-w-0 flex-1">
@@ -246,7 +246,7 @@ export default function OrderDetail({ order }) {
 
                                     {/* Contact info */}
                                     {riderUser?.mobile && (
-                                        <div className="flex items-center gap-2 bg-slate-100/60 rounded-xl px-3 py-2 border border-slate-200/50">
+                                        <div className="flex items-center gap-2 bg-slate-100/60 rounded-lg px-3 py-2 border border-slate-200/50">
                                             <Phone className="h-3.5 w-3.5 text-slate-400" />
                                             <span className="text-[11px] font-bold text-slate-600">{riderUser.mobile}</span>
                                         </div>
@@ -255,7 +255,7 @@ export default function OrderDetail({ order }) {
 
                                 {/* OTP Display Card */}
                                 {order.delivery_otp && riderStatus !== 'delivered' && (
-                                    <div className="rounded-2xl border-2 border-dashed border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50/50 p-5 text-center space-y-3">
+                                    <div className="rounded-lg border-2 border-dashed border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50/50 p-5 text-center space-y-3">
                                         <div className="flex items-center justify-center gap-2">
                                             <ShieldCheck className="h-5 w-5 text-orange-500" />
                                             <p className="text-xs font-extrabold text-orange-800 uppercase tracking-wider">Delivery OTP</p>
@@ -267,7 +267,7 @@ export default function OrderDetail({ order }) {
                                         {/* Large OTP display */}
                                         <div className="flex justify-center gap-2">
                                             {String(order.delivery_otp).split('').map((digit, i) => (
-                                                <div key={i} className="h-12 w-10 rounded-xl bg-white border-2 border-orange-200 flex items-center justify-center text-lg font-black text-slate-900 shadow-sm">
+                                                <div key={i} className="h-12 w-10 rounded-lg bg-white border-2 border-orange-200 flex items-center justify-center text-lg font-black text-slate-900">
                                                     {digit}
                                                 </div>
                                             ))}
@@ -277,7 +277,7 @@ export default function OrderDetail({ order }) {
                                         <button
                                             type="button"
                                             onClick={copyOtp}
-                                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-orange-200 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-colors cursor-pointer shadow-sm"
+                                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-orange-200 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-colors cursor-pointer"
                                         >
                                             {otpCopied ? (
                                                 <><CheckCheck className="h-3.5 w-3.5 text-emerald-500" /> Copied!</>
@@ -290,7 +290,7 @@ export default function OrderDetail({ order }) {
 
                                 {/* Delivered success message */}
                                 {riderStatus === 'delivered' && (
-                                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-1">
+                                    <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-center space-y-1">
                                         <CheckCircle2 className="h-8 w-8 text-emerald-500 mx-auto" />
                                         <p className="text-xs font-extrabold text-emerald-800">Order Delivered Successfully!</p>
                                         {order.delivered_at && (
@@ -308,7 +308,7 @@ export default function OrderDetail({ order }) {
                 {/* ===== SHIPPING & PAYMENT INFO ===== */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                     {/* Delivery Address */}
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
                         <div className="flex items-center gap-2 text-slate-800 font-extrabold text-sm border-b border-slate-100 pb-3">
                             <MapPin className="h-4.5 w-4.5 text-primary" />
                             <span>Delivery Address</span>
@@ -331,7 +331,7 @@ export default function OrderDetail({ order }) {
                     </div>
 
                     {/* Payment Info */}
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
                         <div className="flex items-center gap-2 text-slate-800 font-extrabold text-sm border-b border-slate-100 pb-3">
                             <CreditCard className="h-4.5 w-4.5 text-primary" />
                             <span>Payment & Invoicing</span>
@@ -358,7 +358,7 @@ export default function OrderDetail({ order }) {
                             </div>
 
                             {payment.transaction_id && (
-                                <div className="space-y-0.5 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <div className="space-y-0.5 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                                     <p className="text-slate-400 font-medium">Transaction ID</p>
                                     <p className="text-slate-700 font-mono font-bold tracking-wide truncate">{payment.transaction_id}</p>
                                 </div>
@@ -373,7 +373,7 @@ export default function OrderDetail({ order }) {
                 </div>
 
                 {/* ===== ITEMS ORDERED & RICH BOOK DETAILS ===== */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 mb-8 space-y-5">
+                <div className="bg-white rounded-3xl border border-slate-200 p-6 mb-8 space-y-5">
                     <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
                         <ShoppingBag className="h-4.5 w-4.5 text-primary" />
                         Items Ordered ({order.items?.length || 0})
@@ -389,7 +389,7 @@ export default function OrderDetail({ order }) {
                                 <div key={item.id} className={`flex flex-col gap-4 ${idx > 0 ? 'pt-6' : ''}`}>
                                     {/* Main Item Row */}
                                     <div className="flex gap-4 items-start">
-                                        <div className="h-20 w-16 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5 shadow-sm">
+                                        <div className="h-20 w-16 shrink-0 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
                                             {imageUrl ? (
                                                 <img src={imageUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
                                             ) : (
@@ -420,7 +420,7 @@ export default function OrderDetail({ order }) {
 
                                     {/* Rich Details Expander/Grid (if details are present) */}
                                     {Object.keys(details).length > 0 && (
-                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-100 text-[10px] font-semibold text-slate-500">
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/70 p-3.5 rounded-lg border border-slate-100 text-[10px] font-semibold text-slate-500">
                                             {details.publisher && (
                                                 <div>
                                                     <p className="text-slate-400 uppercase text-[8px] font-extrabold">Publisher</p>
@@ -474,7 +474,7 @@ export default function OrderDetail({ order }) {
                 </div>
 
                 {/* ===== BILLING SUMMARY CARD ===== */}
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
                     <h3 className="text-sm font-extrabold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
                         <Banknote className="h-4.5 w-4.5 text-primary" />
                         Billing Details

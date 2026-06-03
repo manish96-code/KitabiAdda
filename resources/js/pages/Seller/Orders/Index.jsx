@@ -84,7 +84,7 @@ export default function Index({ orders = [], filters = {} }) {
 
             {/* Simple Orders Table */}
             {orders.length > 0 ? (
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
@@ -144,7 +144,7 @@ export default function Index({ orders = [], filters = {} }) {
                                             <td className="px-4 py-3 align-top text-center pt-3">
                                                 <Link 
                                                     href={route('seller.orders.show', { id: order.items[0]?.id })}
-                                                    className="inline-flex h-7 px-3.5 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-[10px] font-extrabold text-slate-650 hover:text-slate-900 transition-all cursor-pointer shadow-xs active:scale-95"
+                                                    className="inline-flex h-7 px-3.5 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-[10px] font-extrabold text-slate-650 hover:text-slate-900 transition-all cursor-pointer active:scale-95"
                                                 >
                                                     Details
                                                 </Link>
@@ -158,7 +158,7 @@ export default function Index({ orders = [], filters = {} }) {
                 </div>
             ) : (
                 /* Simple Empty State */
-                <div className="border border-dashed border-slate-200 rounded-xl p-12 text-center bg-white space-y-3">
+                <div className="border border-dashed border-slate-200 rounded-lg p-12 text-center bg-white space-y-3">
                     <p className="text-sm font-bold text-slate-700">
                         {search ? 'No orders match your search query' : 'No orders received yet'}
                     </p>
@@ -170,7 +170,7 @@ export default function Index({ orders = [], filters = {} }) {
                     {search && (
                         <button
                             onClick={() => setSearch('')}
-                            className="inline-flex h-8 px-4 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-all cursor-pointer shadow-xs active:scale-95 mt-2"
+                            className="inline-flex h-8 px-4 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-all cursor-pointer active:scale-95 mt-2"
                         >
                             Clear Search
                         </button>

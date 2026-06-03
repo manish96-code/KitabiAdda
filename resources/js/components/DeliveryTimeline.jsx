@@ -74,19 +74,19 @@ export default function DeliveryTimeline({ order, compact = false }) {
                         {/* Connector line + icon */}
                         <div className="flex flex-col items-center">
                             <div className={`
-                                relative flex items-center justify-center shrink-0 rounded-xl transition-all duration-300
+                                relative flex items-center justify-center shrink-0 rounded-lg transition-all duration-300
                                 ${compact ? 'h-8 w-8' : 'h-9 w-9'}
                                 ${isCompleted
                                     ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-200'
                                     : isCurrent
-                                        ? 'bg-orange-100 text-orange-600 border-2 border-orange-300 shadow-sm'
+                                        ? 'bg-orange-100 text-orange-600 border-2 border-orange-300'
                                         : 'bg-slate-100 text-slate-400 border border-slate-200'
                                 }
                             `}>
                                 <Icon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                                 {/* Pulse on current step */}
                                 {isCurrent && (
-                                    <span className="absolute inset-0 rounded-xl border-2 border-orange-400 animate-ping opacity-30" />
+                                    <span className="absolute inset-0 rounded-lg border-2 border-orange-400 animate-ping opacity-30" />
                                 )}
                             </div>
                             {/* Vertical connector line */}
