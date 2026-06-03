@@ -44,7 +44,14 @@ function Dashboard() {
                 router.reload({ only: ['orders'] });
             });
 
-            channel.listen('.order.status.updated', () => {
+            channel.listen('.order.status.updated', (data) => {
+                if (data?.message) {
+                    toast.success(data.message, {
+                        duration: 6000,
+                        icon: 'ℹ️',
+                        style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
+                    });
+                }
                 router.reload({ only: ['orders'] });
             });
         }
@@ -171,7 +178,7 @@ function Dashboard() {
                         >
                             <div className="flex items-start justify-between">
                                 <div>
-                                    <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                    <p className="text-[9px] sm:text-[10px] font-bold capitalize tracking-wider text-slate-500 mb-1">
                                         {card.title}
                                     </p>
                                     <p className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -192,9 +199,6 @@ function Dashboard() {
 
             <div className="space-y-8">
 
-                {/* ═══════════════════════════════════════════════════════ */}
-                {/* SECTION 1: NEW DELIVERY REQUESTS WITH COUNTDOWN TIMER */}
-                {/* ═══════════════════════════════════════════════════════ */}
                 <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
                     <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
                         <AlertCircle className="h-4.5 w-4.5 text-amber-500" />
@@ -216,7 +220,7 @@ function Dashboard() {
                                                 <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
                                                     Assigned to you
                                                 </p>
-                                                <span className={`inline-flex items-center rounded px-2 py-0.5 text-[9px] font-black uppercase tracking-wider mt-1 ${
+                                                <span className={`inline-flex items-center rounded px-2 py-0.5 text-[9px] font-black capitalize tracking-wider mt-1 ${
                                                     order.payment?.payment_method === 'online' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
                                                 }`}>
                                                     {order.payment?.payment_method === 'online' ? 'Prepaid' : 'COD'}
@@ -249,7 +253,7 @@ function Dashboard() {
                                                 </p>
                                             </div>
                                             <div className="flex justify-between items-center bg-white border border-slate-100 p-2 rounded-lg mt-2">
-                                                <span className="font-bold text-slate-450 uppercase text-[9px] tracking-wider">Items: {order.items?.length || 0}</span>
+                                                <span className="font-bold text-slate-450 capitalize text-[9px] tracking-wider">Items: {order.items?.length || 0}</span>
                                                 <span className="font-extrabold text-xs text-orange-600">₹{order.total}</span>
                                             </div>
                                         </div>
@@ -259,7 +263,7 @@ function Dashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleAcceptRequest(order.id)}
-                                                className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 text-xs font-bold text-white shadow-sm shadow-orange-200 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+                                                className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition-all cursor-pointer shadow-xs"
                                             >
                                                 <Check className="h-3.5 w-3.5" />
                                                 <span>Accept Run</span>
@@ -285,9 +289,7 @@ function Dashboard() {
                     )}
                 </div>
 
-                {/* ═══════════════════════════════════════════════════════════ */}
-                {/* SECTION 2: ACTIVE DELIVERIES WITH PICKUP CHECKLIST & FLOW */}
-                {/* ═══════════════════════════════════════════════════════════ */}
+
                 <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
                     <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
                         <Bike className="h-4.5 w-4.5 text-blue-500 animate-pulse" />
@@ -313,7 +315,7 @@ function Dashboard() {
                                                         #{order.order_number}
                                                     </span>
                                                     <div className="flex items-center gap-2 mt-1">
-                                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black capitalize tracking-wider ${
                                                             order.rider_status === 'on_the_way' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
                                                             order.rider_status === 'picking_up' ? 'bg-purple-50 text-purple-700 border border-purple-100' :
                                                             'bg-emerald-50 text-emerald-700 border border-emerald-100'
@@ -356,7 +358,7 @@ function Dashboard() {
                                         {['accepted', 'picking_up'].includes(order.rider_status) && (
                                             <div className="p-4 border-b border-slate-100">
                                                 <div className="flex items-center justify-between mb-3">
-                                                    <h4 className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                                    <h4 className="text-[11px] font-extrabold text-slate-700 capitalize tracking-wider flex items-center gap-1.5">
                                                         <Package className="h-3.5 w-3.5 text-purple-500" />
                                                         Pickup Checklist
                                                     </h4>
@@ -400,7 +402,7 @@ function Dashboard() {
                                                                         </p>
                                                                     </div>
                                                                     {allGroupPicked && (
-                                                                        <span className="text-[8px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full uppercase">
+                                                                        <span className="text-[8px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full capitalize">
                                                                             Collected
                                                                         </span>
                                                                     )}
@@ -451,9 +453,9 @@ function Dashboard() {
                                                     type="button"
                                                     onClick={() => handleMarkOnTheWay(order.id)}
                                                     disabled={!allPickedUp}
-                                                    className={`w-full flex h-10 items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                                                    className={`w-full flex h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                                         allPickedUp
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-200 hover:shadow-lg hover:-translate-y-0.5'
+                                                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'
                                                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                                     }`}
                                                 >
@@ -474,7 +476,7 @@ function Dashboard() {
                                                         setOtpError('');
                                                         setOtpModal({ open: true, orderId: order.id });
                                                     }}
-                                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-extrabold shadow-md shadow-emerald-200 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
+                                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
                                                 >
                                                     <ShieldCheck className="h-4 w-4" />
                                                     Deliver Order (Verify OTP)
@@ -508,7 +510,7 @@ function Dashboard() {
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[9px]">
+                                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold capitalize tracking-wider text-[9px]">
                                         <th className="p-3">Order ID</th>
                                         <th className="p-3">Customer</th>
                                         <th className="p-3 hidden sm:table-cell">Location</th>

@@ -75,7 +75,7 @@ function History({ rider, orders = [] }) {
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <div>
-                                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                                    <p className="text-[9px] sm:text-[10px] font-black capitalize tracking-wider text-slate-400 mb-1">
                                         {card.title}
                                     </p>
                                     <p className="text-base sm:text-xl font-extrabold text-slate-900">
@@ -172,7 +172,7 @@ function History({ rider, orders = [] }) {
 
                                         <div className="flex items-center justify-between sm:justify-end gap-5">
                                             <div className="sm:text-right">
-                                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black capitalize tracking-wider ${
                                                     isDelivered ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
                                                     isCancelled ? 'bg-red-50 text-red-700 border border-red-100' :
                                                     'bg-blue-50 text-blue-700 border border-blue-100'

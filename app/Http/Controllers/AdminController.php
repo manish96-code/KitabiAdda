@@ -12,6 +12,8 @@ use App\Models\OrderItem;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use App\Events\OrderAssignedToRider;
+use App\Events\OrderRemovedFromRider;
+use App\Notifications\RiderOrderReassignedNotification;
 use App\Jobs\AutoRejectRiderJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -366,6 +368,16 @@ class AdminController extends Controller
 
         $order = Order::findOrFail($id);
 
+        // Check if items have already been picked up
+        $hasPickedUp = in_array($order->rider_status, ['picking_up', 'on_the_way', 'delivered']) ||
+                       $order->items()->whereNotNull('picked_up_at')->exists();
+
+        if ($hasPickedUp) {
+            return back()->with('error', 'Cannot change or unassign rider once items have been picked up.');
+        }
+
+        $oldRiderId = $order->rider_id;
+
         if ($request->rider_id) {
             $rider = Rider::findOrFail($request->rider_id);
             if (!$rider->is_online) {
@@ -389,10 +401,38 @@ class AdminController extends Controller
             // Broadcast to rider dashboard
             broadcast(new OrderAssignedToRider($order))->toOthers();
 
+            // Broadcast/Notify the old rider if different
+            if ($oldRiderId && $oldRiderId != $request->rider_id) {
+                $oldRider = Rider::with('user')->find($oldRiderId);
+                if ($oldRider) {
+                    $msgText = "Order #{$order->order_number} has been reassigned to another rider.";
+                    // Send DB/Broadcast Notification
+                    if ($oldRider->user) {
+                        $oldRider->user->notify(new RiderOrderReassignedNotification($order, $msgText));
+                    }
+                    // Real-time broadcast update
+                    broadcast(new OrderRemovedFromRider($order, $oldRiderId, $msgText))->toOthers();
+                }
+            }
+
             return back()->with('success', 'Rider assigned to order successfully.');
         } else {
             // Unassign rider
             $this->cancelAssignRider($order);
+
+            // Broadcast/Notify the old rider
+            if ($oldRiderId) {
+                $oldRider = Rider::with('user')->find($oldRiderId);
+                if ($oldRider) {
+                    $msgText = "Order #{$order->order_number} has been unassigned from you.";
+                    // Send DB/Broadcast Notification
+                    if ($oldRider->user) {
+                        $oldRider->user->notify(new RiderOrderReassignedNotification($order, $msgText));
+                    }
+                    // Real-time broadcast update
+                    broadcast(new OrderRemovedFromRider($order, $oldRiderId, $msgText))->toOthers();
+                }
+            }
 
             return back()->with('success', 'Rider unassigned from order successfully.');
         }
