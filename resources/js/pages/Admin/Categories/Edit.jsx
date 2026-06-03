@@ -102,3 +102,4 @@ export default function Edit({ category }) {
 }
 
 Edit.layout = AdminLayout;
+

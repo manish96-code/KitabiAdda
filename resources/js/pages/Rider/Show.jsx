@@ -288,9 +288,8 @@ function Show({ rider, order }) {
                                     </>
                                 ) : (
                                     <>
-                                        <p className="text-[10px] font-bold capitalize tracking-wider text-emerald-650">Payment Method</p>
-                                        <p className="text-sm font-extrabold mt-1 text-emerald-600">
-                                            Prepaid (Paid Online)
+                                        <p className="text font-extrabold mt-1 text-emerald-600">
+                                            Prepaid
                                         </p>
                                     </>
                                 )}

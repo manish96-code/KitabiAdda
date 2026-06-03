@@ -46,19 +46,19 @@ const Sellers = ({ sellers = [] }) => {
             {/* ─── QUICK METRICS GRID ─── */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Registers</span>
+                    <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Registers</span>
                     <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Stores</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Pending Audit</span>
+                    <span className="text-[10px] font-bold text-amber-500 capitalize tracking-wider">Pending Audit</span>
                     <h3 className="text-lg font-bold text-amber-600 mt-1">{pendingCount} Stores</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Approved Active</span>
+                    <span className="text-[10px] font-bold text-emerald-500 capitalize tracking-wider">Approved Active</span>
                     <h3 className="text-lg font-bold text-emerald-600 mt-1">{approvedCount} Stores</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-rose-500 uppercase tracking-wider">Rejected</span>
+                    <span className="text-[10px] font-bold text-rose-500 capitalize tracking-wider">Rejected</span>
                     <h3 className="text-lg font-bold text-rose-600 mt-1">{rejectedCount} Stores</h3>
                 </div>
             </div>
@@ -99,7 +99,7 @@ const Sellers = ({ sellers = [] }) => {
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase">
+                            <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-400 capitalize">
                                 <th className="px-4 py-2.5">Shop details</th>
                                 <th className="px-4 py-2.5">Representative</th>
                                 <th className="px-4 py-2.5">GST Number</th>
@@ -140,7 +140,7 @@ const Sellers = ({ sellers = [] }) => {
                                             {seller.gst_number}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider ${
                                                 seller.status === 'approved' 
                                                     ? 'bg-emerald-50 text-emerald-700' 
                                                     : seller.status === 'suspended'
@@ -174,3 +174,4 @@ const Sellers = ({ sellers = [] }) => {
 Sellers.layout = (page) => <AdminLayout children={page} noCard={true} />;
 
 export default Sellers;
+

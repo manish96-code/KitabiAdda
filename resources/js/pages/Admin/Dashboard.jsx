@@ -132,7 +132,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>
-                            <tr className="border-b border-slate-100 bg-slate-50/20 text-[9px] font-bold text-slate-400 uppercase">
+                            <tr className="border-b border-slate-100 bg-slate-50/20 text-[9px] font-bold text-slate-400 capitalize">
                                 <th className="px-4 py-2">Order ID</th>
                                 <th className="px-4 py-2">Customer</th>
                                 <th className="px-4 py-2">Total</th>
@@ -158,7 +158,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                                             ₹{Number(order.total || 0).toLocaleString('en-IN')}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold uppercase border ${
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold capitalize border ${
                                                 order.payment?.payment_status === 'success'
                                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                                                     : 'bg-amber-50 text-amber-700 border-amber-100'
@@ -167,7 +167,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                                             </span>
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold uppercase border ${
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold capitalize border ${
                                                 statusColors[order.status] || 'bg-slate-50 text-slate-600 border-slate-200'
                                             }`}>
                                                 {order.status}
@@ -199,3 +199,4 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
 Dashboard.layout = (page) => <AdminLayout children={page} noCard={true} />;
 
 export default Dashboard;
+

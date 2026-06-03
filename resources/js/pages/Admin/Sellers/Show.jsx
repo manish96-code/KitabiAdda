@@ -33,3 +33,4 @@ const SellerShow = ({ seller, user, bookCount = 0 }) => {
 SellerShow.layout = AdminLayout;
 
 export default SellerShow;
+

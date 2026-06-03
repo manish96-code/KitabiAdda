@@ -134,7 +134,7 @@ export default function Show({ order, riders = [] }) {
                 
                 {/* 1. Customer Details (Who Bought) */}
                 <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                    <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                    <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <User className="h-4 w-4 text-primary" />
                         Customer Info (Purchaser)
                     </h3>
@@ -147,7 +147,7 @@ export default function Show({ order, riders = [] }) {
 
                 {/* 2. Shipping Address */}
                 <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                    <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                    <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <MapPin className="h-4 w-4 text-primary" />
                         Delivery Shipping Address
                     </h3>
@@ -165,14 +165,14 @@ export default function Show({ order, riders = [] }) {
 
                 {/* 3. Payment Info */}
                 <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                    <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                    <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <CreditCard className="h-4 w-4 text-primary" />
                         Payment & Invoice Logs
                     </h3>
                     <div className="text-xs space-y-2.5 leading-relaxed">
                         <div className="flex justify-between items-center">
                             <span className="text-slate-400 font-bold">Method:</span>
-                            <span className="font-extrabold text-slate-800 uppercase">{payment.payment_method || 'cod'}</span>
+                            <span className="font-extrabold text-slate-800 capitalize">{payment.payment_method || 'cod'}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <span className="text-slate-400 font-bold">Status:</span>
@@ -198,7 +198,7 @@ export default function Show({ order, riders = [] }) {
                 
                 {/* Items and Sellers List (Left 8 grids) */}
                 <div className="lg:col-span-8 border border-slate-200 rounded-xl bg-white p-5 space-y-4">
-                    <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                    <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                         <ShoppingBag className="h-4 w-4 text-primary" />
                         Books Purchased & Fulfillment Sellers
                     </h3>
@@ -226,7 +226,7 @@ export default function Show({ order, riders = [] }) {
                                             )}
                                         </div>
                                         <div className="min-w-0 flex-1 space-y-1">
-                                            <span className="inline-flex bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider">
+                                            <span className="inline-flex bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[8px] font-bold capitalize tracking-wider">
                                                 {details.category_name || 'Book'}
                                             </span>
                                             <p className="text-xs font-bold text-slate-800 truncate">{item.title}</p>
@@ -242,7 +242,7 @@ export default function Show({ order, riders = [] }) {
 
                                     {/* Seller Info column (Who Sold It & Bank Transfer details) */}
                                     <div className="w-full sm:w-64 bg-slate-50/50 border border-slate-150 p-3.5 rounded-xl text-[10px] text-slate-600 leading-normal space-y-2">
-                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-800 font-extrabold uppercase tracking-wider mb-1 border-b border-slate-200/50 pb-1">
+                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-800 font-extrabold capitalize tracking-wider mb-1 border-b border-slate-200/50 pb-1">
                                             <Store className="h-3.5 w-3.5 text-primary" />
                                             <span>Seller Details</span>
                                         </div>
@@ -262,7 +262,7 @@ export default function Show({ order, riders = [] }) {
                                         {/* Seller's registered Bank Details */}
                                         {sellerProfile.bank_account ? (
                                             <div className="bg-white border border-slate-200 p-2.5 rounded-lg text-[9px] text-slate-650 leading-tight space-y-1">
-                                                <p className="font-extrabold text-slate-700 uppercase tracking-wider text-[8px] border-b border-slate-100 pb-0.5">Bank Payout Info</p>
+                                                <p className="font-extrabold text-slate-700 capitalize tracking-wider text-[8px] border-b border-slate-100 pb-0.5">Bank Payout Info</p>
                                                 <p><span className="text-slate-400 font-semibold">Bank Name:</span> <span className="font-bold text-slate-800">{sellerProfile.bank_name}</span></p>
                                                 <p><span className="text-slate-400 font-semibold">A/C Holder:</span> <span className="font-bold text-slate-800 capitalize">{sellerProfile.account_holder_name || sellerUser.name}</span></p>
                                                 <p><span className="text-slate-400 font-semibold">A/C No:</span> <span className="font-mono font-bold text-slate-800">{sellerProfile.bank_account}</span></p>
@@ -286,7 +286,7 @@ export default function Show({ order, riders = [] }) {
                     
                     {/* Logistics & Rider Assignment Panel */}
                     <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">
-                        <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                        <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                             <Bike className="h-4 w-4 text-primary" />
                             Logistics & Delivery Assignment
                         </h3>
@@ -303,7 +303,7 @@ export default function Show({ order, riders = [] }) {
                                             <p className="text-xs font-extrabold text-slate-800 capitalize truncate">
                                                 {order.rider.user?.name || 'Assigned Rider'}
                                             </p>
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-wider shrink-0 ${
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-black capitalize tracking-wider shrink-0 ${
                                                 order.rider_status === 'delivered'
                                                     ? 'bg-emerald-50 text-emerald-750 border border-emerald-200'
                                                     : order.rider_status === 'accepted' 
@@ -316,14 +316,14 @@ export default function Show({ order, riders = [] }) {
                                             </span>
                                         </div>
                                         <p className="text-[10px] text-slate-500 mt-0.5 capitalize truncate">
-                                            {order.rider.vehicle_type} • <span className="font-mono font-bold uppercase text-slate-600">{order.rider.vehicle_number}</span>
+                                            {order.rider.vehicle_type} • <span className="font-mono font-bold capitalize text-slate-600">{order.rider.vehicle_number}</span>
                                         </p>
                                     </div>
                                 </div>
 
                                 {/* Compact Delivery Timeline */}
                                 <div className="border-t border-slate-100 pt-4 pb-1">
-                                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1">
+                                    <p className="text-[10px] font-extrabold capitalize tracking-wider text-slate-400 mb-3 flex items-center gap-1">
                                         <Clock className="h-3 w-3 text-primary animate-pulse" />
                                         Live Delivery Progress
                                     </p>
@@ -337,7 +337,7 @@ export default function Show({ order, riders = [] }) {
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-slate-400 font-bold">License Number:</span>
-                                        <span className="font-mono font-bold text-slate-700 uppercase">{order.rider.driving_license_no || 'N/A'}</span>
+                                        <span className="font-mono font-bold text-slate-700 capitalize">{order.rider.driving_license_no || 'N/A'}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-slate-400 font-bold">Pincode Reach:</span>
@@ -363,7 +363,7 @@ export default function Show({ order, riders = [] }) {
                             /* Selector / Dropdown Mode */
                             <form onSubmit={handleAssignRider} className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label htmlFor="rider-select" className="block text-[10px] font-bold text-slate-450 uppercase tracking-wider">
+                                    <label htmlFor="rider-select" className="block text-[10px] font-bold text-slate-450 capitalize tracking-wider">
                                         Select Approved Rider
                                     </label>
                                     <select
@@ -412,7 +412,7 @@ export default function Show({ order, riders = [] }) {
                     {/* Rider Rejection History */}
                     {order.rider_rejections && order.rider_rejections.length > 0 && (
                         <div className="border border-rose-200/60 rounded-xl bg-white p-5 space-y-3 shadow-sm">
-                            <h3 className="text-xs font-bold uppercase text-rose-400 tracking-wider flex items-center gap-1.5 border-b border-rose-100 pb-2">
+                            <h3 className="text-xs font-bold capitalize text-rose-400 tracking-wider flex items-center gap-1.5 border-b border-rose-100 pb-2">
                                 <XCircle className="h-4 w-4 text-rose-400" />
                                 Rider Change History ({order.rider_rejections.length})
                             </h3>
@@ -442,7 +442,7 @@ export default function Show({ order, riders = [] }) {
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold uppercase border ${
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold capitalize border ${
                                                 rejection.type === 'admin_cancelled'
                                                     ? 'bg-amber-50 text-amber-600 border-amber-100'
                                                     : 'bg-rose-50 text-rose-600 border-rose-100'
@@ -461,7 +461,7 @@ export default function Show({ order, riders = [] }) {
 
                     {/* Billing Summary */}
                     <div className="border border-slate-200 rounded-xl bg-white p-5 space-y-4 shadow-sm">
-                        <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                        <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                             <Info className="h-4 w-4 text-primary" />
                             Billing Breakdown summary
                         </h3>
@@ -498,7 +498,7 @@ export default function Show({ order, riders = [] }) {
                             </div>
 
                             <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-[10px]">
-                                <p className="font-extrabold text-slate-455 uppercase tracking-wider text-[9px] mb-1">Commission Split (30% / 70%)</p>
+                                <p className="font-extrabold text-slate-455 capitalize tracking-wider text-[9px] mb-1">Commission Split (30% / 70%)</p>
                                 <div className="flex justify-between text-slate-600">
                                     <span className="font-medium">Admin Earnings (30% Commission):</span>
                                     <span className="font-bold text-slate-800">{formatCurrency(adminCommissionTotal)}</span>
@@ -519,3 +519,4 @@ export default function Show({ order, riders = [] }) {
 }
 
 Show.layout = (page) => <AdminLayout children={page} />;
+

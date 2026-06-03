@@ -79,7 +79,7 @@ export default function Create() {
                             {errors.coupon_code && (
                                 <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.coupon_code}</p>
                             )}
-                            <p className="mt-1 text-[10px] text-slate-400">Standard uppercase alphanumeric code. Spaces are not allowed.</p>
+                            <p className="mt-1 text-[10px] text-slate-400">Standard capitalize alphanumeric code. Spaces are not allowed.</p>
                         </div>
 
                         {/* Type */}
@@ -267,3 +267,4 @@ export default function Create() {
 }
 
 Create.layout = AdminLayout;
+

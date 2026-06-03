@@ -198,7 +198,7 @@ export default function AdminLayout({ children, noCard = true }) {
                                     <span className="font-bold tracking-tight text-white text-base">
                                         {appName === 'KitabiAdda' ? (<>Kitabi<span className="text-indigo-400">Adda</span></>) : appName}
                                     </span>
-                                    <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
+                                    <span className="text-[10px] text-slate-500 font-semibold tracking-wider capitalize">
                                         Admin Portal
                                     </span>
                                 </div>
@@ -219,7 +219,7 @@ export default function AdminLayout({ children, noCard = true }) {
                 {/* Sidebar Navigation */}
                 <nav className={`flex-1 space-y-1.5 ${isSidebarCollapsed ? 'px-3' : 'px-4'} py-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent`}>
                     {!isSidebarCollapsed && (
-                        <p className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <p className="px-3 text-[10px] font-bold text-slate-500 capitalize tracking-wider mb-2">
                             Navigation
                         </p>
                     )}
@@ -297,7 +297,7 @@ export default function AdminLayout({ children, noCard = true }) {
                                     <span className="font-bold tracking-tight text-white text-base">
                                         Kitabi<span className="text-indigo-400">Adda</span>
                                     </span>
-                                    <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
+                                    <span className="text-[10px] text-slate-500 font-semibold tracking-wider capitalize">
                                         Admin Portal
                                     </span>
                                 </div>
@@ -305,7 +305,7 @@ export default function AdminLayout({ children, noCard = true }) {
 
                             {/* Navigation */}
                             <nav className="flex-1 space-y-1.5 px-4 py-6 overflow-y-auto">
-                                <p className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                                <p className="px-3 text-[10px] font-bold text-slate-500 capitalize tracking-wider mb-2">
                                     Navigation
                                 </p>
                                 {menuItems.map((item) => {

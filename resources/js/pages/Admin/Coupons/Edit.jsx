@@ -281,3 +281,4 @@ export default function Edit({ coupon }) {
 }
 
 Edit.layout = AdminLayout;
+

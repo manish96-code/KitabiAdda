@@ -15,3 +15,4 @@ export default function BookShow({ book }) {
 }
 
 BookShow.layout = AdminLayout;
+

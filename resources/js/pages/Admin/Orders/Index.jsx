@@ -110,7 +110,7 @@ export default function Index({ orders = [] }) {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                                <tr className="bg-slate-50 border-b border-slate-150 text-slate-500 font-bold uppercase tracking-wider text-[9px]">
+                                <tr className="bg-slate-50 border-b border-slate-150 text-slate-500 font-bold capitalize tracking-wider text-[9px]">
                                     <th className="px-4 py-2.5">Order ID / Date</th>
                                     <th className="px-4 py-2.5">Customer</th>
                                     <th className="px-4 py-2.5">Delivery Partner</th>
@@ -131,7 +131,7 @@ export default function Index({ orders = [] }) {
                                         <tr key={order.id} className="hover:bg-slate-50/30 transition-colors">
                                             {/* Order Number & Date */}
                                             <td className="px-4 py-2.5">
-                                                <span className="font-mono font-bold text-slate-800 tracking-tight uppercase text-xs">
+                                                <span className="font-mono font-bold text-slate-800 tracking-tight capitalize text-xs">
                                                     #{order.order_number}
                                                 </span>
                                                 <p className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1">
@@ -219,3 +219,4 @@ export default function Index({ orders = [] }) {
 }
 
 Index.layout = (page) => <AdminLayout children={page} noCard={true} />;
+

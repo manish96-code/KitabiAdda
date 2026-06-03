@@ -53,15 +53,15 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
             {/* ── Top Cards ── */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Orders</span>
+                    <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Orders</span>
                     <h3 className="text-2xl font-black text-slate-800 mt-1">{orders.length}</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <span className="text-[10px] font-bold text-primary/70 uppercase tracking-wider">Total Spent</span>
+                    <span className="text-[10px] font-bold text-primary/70 capitalize tracking-wider">Total Spent</span>
                     <h3 className="text-2xl font-black text-primary mt-1">{formatCurrency(totalSpent)}</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Member Since</span>
+                    <span className="text-[10px] font-bold text-emerald-500 capitalize tracking-wider">Member Since</span>
                     <h3 className="text-base font-black text-emerald-700 mt-1">{formatDate(customer.created_at)}</h3>
                 </div>
             </div>
@@ -77,13 +77,13 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
             <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                 <div className="p-5 border-b border-slate-100 flex items-center gap-2">
                     <ShoppingBag className="h-4 w-4 text-primary" />
-                    <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Order History</h3>
+                    <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider">Order History</h3>
                 </div>
                 {orders.length > 0 ? (
                     <div className="overflow-x-auto">
                         <table className="w-full text-xs text-left border-collapse">
                             <thead>
-                                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-400 tracking-wider">
+                                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold capitalize text-slate-400 tracking-wider">
                                     <th className="px-5 py-3">Order #</th>
                                     <th className="px-5 py-3">Date</th>
                                     <th className="px-5 py-3">Items</th>
@@ -95,7 +95,7 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
                             <tbody className="divide-y divide-slate-100 text-slate-600">
                                 {orders.map(order => (
                                     <tr key={order.id} className="hover:bg-slate-50/40 transition-colors">
-                                        <td className="px-5 py-3 font-mono font-bold text-slate-800 uppercase">
+                                        <td className="px-5 py-3 font-mono font-bold text-slate-800 capitalize">
                                             {order.order_number}
                                         </td>
                                         <td className="px-5 py-3 text-slate-500">
@@ -139,3 +139,4 @@ export default function Show({ customer, orders = [], totalSpent = 0 }) {
 }
 
 Show.layout = (page) => <AdminLayout children={page} />;
+

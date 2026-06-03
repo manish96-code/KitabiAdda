@@ -61,7 +61,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                 <div className="bg-white border border-slate-150 p-5 rounded-2xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
-                            <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Active Payout Requests</p>
+                            <p className="text-[10px] font-extrabold capitalize text-slate-400 tracking-wider">Active Payout Requests</p>
                             <h3 className="text-2xl font-black text-slate-900 leading-tight">{payout_requests.length}</h3>
                         </div>
                         <div className="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
@@ -75,7 +75,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                 <div className="bg-white border border-slate-150 p-5 rounded-2xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
-                            <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Total Requested Volume</p>
+                            <p className="text-[10px] font-extrabold capitalize text-slate-400 tracking-wider">Total Requested Volume</p>
                             <h3 className="text-2xl font-black text-primary leading-tight">{formatCurrency(totalRequestedAmount)}</h3>
                         </div>
                         <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
@@ -89,7 +89,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                 <div className="bg-white border border-slate-150 p-5 rounded-2xl shadow-xs relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
-                            <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Total Settled Volume (History)</p>
+                            <p className="text-[10px] font-extrabold capitalize text-slate-400 tracking-wider">Total Settled Volume (History)</p>
                             <h3 className="text-2xl font-black text-emerald-600 leading-tight">{formatCurrency(totalHistoryAmount)}</h3>
                         </div>
                         <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
@@ -108,7 +108,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                     <div className="flex gap-4">
                         <button
                             onClick={() => setActiveTab('pending')}
-                            className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+                            className={`pb-2 text-xs font-bold capitalize tracking-wider border-b-2 transition-all cursor-pointer ${
                                 activeTab === 'pending'
                                     ? 'border-primary text-primary'
                                     : 'border-transparent text-slate-400 hover:text-slate-600'
@@ -118,7 +118,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                         </button>
                         <button
                             onClick={() => setActiveTab('history')}
-                            className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+                            className={`pb-2 text-xs font-bold capitalize tracking-wider border-b-2 transition-all cursor-pointer ${
                                 activeTab === 'history'
                                     ? 'border-primary text-primary'
                                     : 'border-transparent text-slate-400 hover:text-slate-600'
@@ -133,7 +133,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                                <tr className="bg-slate-50 border-b border-slate-150 text-[9px] uppercase tracking-wider text-slate-400 font-black">
+                                <tr className="bg-slate-50 border-b border-slate-150 text-[9px] capitalize tracking-wider text-slate-400 font-black">
                                     <th className="p-3">Order ID</th>
                                     <th className="p-3">Seller / Shop</th>
                                     <th className="p-3">Earning Amount</th>
@@ -145,7 +145,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                                 {currentList.map((tx) => (
                                     <tr key={tx.id} className="hover:bg-slate-50/50 transition-colors">
                                         {/* Order details linked to order details */}
-                                        <td className="p-3 font-mono font-bold uppercase">
+                                        <td className="p-3 font-mono font-bold capitalize">
                                             {tx.order_id ? (
                                                 <Link 
                                                     href={route('admin.orders.show', tx.order_id)} 
@@ -217,7 +217,7 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                                                         type="button"
                                                         onClick={() => handleMarkPaid(tx.id)}
                                                         disabled={processingId === tx.id}
-                                                        className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-white hover:bg-emerald-600 shadow-md shadow-emerald-100 hover:shadow-lg transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1 ml-auto"
+                                                        className="px-3 py-1.5 rounded-lg text-[10px] font-black capitalize tracking-wider bg-emerald-500 text-white hover:bg-emerald-600 shadow-md shadow-emerald-100 hover:shadow-lg transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1 ml-auto"
                                                     >
                                                         <Check className="h-3.5 w-3.5" />
                                                         {processingId === tx.id ? 'Processing...' : 'Confirm Paid'}
@@ -225,14 +225,14 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
                                                 ) : (
                                                     <button
                                                         disabled
-                                                        className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-400 border cursor-not-allowed ml-auto"
+                                                        className="px-3 py-1.5 rounded-lg text-[10px] font-black capitalize tracking-wider bg-slate-100 text-slate-400 border cursor-not-allowed ml-auto"
                                                         title="Bank details missing for this seller"
                                                     >
                                                         Blocked
                                                     </button>
                                                 )
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-100 ml-auto">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold capitalize bg-emerald-50 text-emerald-700 border border-emerald-100 ml-auto">
                                                     <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                                                     Paid
                                                 </span>
@@ -264,3 +264,4 @@ export default function Index({ payout_requests = [], payout_history = [] }) {
 }
 
 Index.layout = (page) => <AdminLayout children={page} noCard={true} />;
+

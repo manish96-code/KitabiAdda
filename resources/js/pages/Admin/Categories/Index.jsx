@@ -85,25 +85,25 @@ export default function Index({ categories = { data: [], links: [], current_page
                             <table className="w-full border-collapse text-left">
                                 <thead>
                                     <tr className="border-b border-slate-100 bg-slate-50/40">
-                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
                                             <div className="flex items-center gap-1.5">
                                                 <Hash className="h-3 w-3" />
                                                 ID
                                             </div>
                                         </th>
-                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
                                             Category Name
                                         </th>
-                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
                                             Slug
                                         </th>
-                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
                                             <div className="flex items-center gap-1.5">
                                                 <BookOpen className="h-3 w-3" />
                                                 Books
                                             </div>
                                         </th>
-                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider text-right">
                                             Actions
                                         </th>
                                     </tr>
@@ -219,3 +219,4 @@ export default function Index({ categories = { data: [], links: [], current_page
 }
 
 Index.layout = (page) => <AdminLayout children={page} noCard={true} />;
+

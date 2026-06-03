@@ -49,19 +49,19 @@ const Riders = ({ riders = [] }) => {
             {/* ─── QUICK METRICS GRID ─── */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Riders</span>
+                    <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Riders</span>
                     <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Partners</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Pending Audit</span>
+                    <span className="text-[10px] font-bold text-amber-500 capitalize tracking-wider">Pending Audit</span>
                     <h3 className="text-lg font-bold text-amber-600 mt-1">{pendingCount} Partners</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Approved Active</span>
+                    <span className="text-[10px] font-bold text-emerald-500 capitalize tracking-wider">Approved Active</span>
                     <h3 className="text-lg font-bold text-emerald-600 mt-1">{approvedCount} Partners</h3>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                    <span className="text-[10px] font-bold text-rose-500 uppercase tracking-wider">Suspended</span>
+                    <span className="text-[10px] font-bold text-rose-500 capitalize tracking-wider">Suspended</span>
                     <h3 className="text-lg font-bold text-rose-600 mt-1">{suspendedCount} Partners</h3>
                 </div>
             </div>
@@ -102,7 +102,7 @@ const Riders = ({ riders = [] }) => {
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase">
+                            <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-400 capitalize">
                                 <th className="px-4 py-2.5">Rider Details</th>
                                 <th className="px-4 py-2.5">Contact Info</th>
                                 <th className="px-4 py-2.5">Vehicle Details</th>
@@ -145,16 +145,16 @@ const Riders = ({ riders = [] }) => {
                                                 <p className="font-semibold text-slate-700 capitalize">
                                                     {rider.vehicle_type || 'N/A'}
                                                 </p>
-                                                <span className="text-[10px] text-slate-400 font-mono mt-0.5 block uppercase">
+                                                <span className="text-[10px] text-slate-400 font-mono mt-0.5 block capitalize">
                                                     {rider.vehicle_number || 'N/A'}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono text-[11px] font-bold text-slate-600 uppercase">
+                                        <td className="px-4 py-2.5 font-mono text-[11px] font-bold text-slate-600 capitalize">
                                             {rider.driving_license_no || '—'}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider ${
                                                 rider.status === 'approved' 
                                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
                                                     : rider.status === 'suspended'
@@ -188,3 +188,4 @@ const Riders = ({ riders = [] }) => {
 Riders.layout = (page) => <AdminLayout children={page} noCard={true} />;
 
 export default Riders;
+
