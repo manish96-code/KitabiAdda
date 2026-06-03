@@ -60,32 +60,24 @@ function Dashboard() {
     const handleAcceptRequest = (orderId) => {
         router.post(route('rider.orders.accept', orderId), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success('Delivery request accepted! OTP generated.'),
-            onError: (errors) => toast.error(errors?.error || 'Failed to accept request.')
         });
     };
 
     const handleRejectRequest = (orderId) => {
         router.post(route('rider.orders.reject', orderId), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success('Delivery request declined.'),
-            onError: () => toast.error('Failed to decline request.')
         });
     };
 
     const handlePickupItem = (orderId, itemId) => {
         router.post(route('rider.orders.pickupItem', { id: orderId, itemId }), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success('Item marked as picked up!'),
-            onError: () => toast.error('Failed to update pickup status.')
         });
     };
 
     const handleMarkOnTheWay = (orderId) => {
         router.post(route('rider.orders.onTheWay', orderId), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success('Status updated — On The Way! 🚴'),
-            onError: (errors) => toast.error(errors?.error || 'Cannot proceed. Pick up all items first.')
         });
     };
 
@@ -97,11 +89,10 @@ function Dashboard() {
             onSuccess: () => {
                 setOtpModal({ open: false, orderId: null });
                 setIsSubmitting(false);
-                toast.success('Order delivered successfully! Great work! 🎉');
             },
             onError: (errors) => {
                 setIsSubmitting(false);
-                setOtpError(errors?.error || 'Invalid OTP. Please try again.');
+                setOtpError(errors?.otp || errors?.error || 'Invalid OTP. Please try again.');
             }
         });
     };

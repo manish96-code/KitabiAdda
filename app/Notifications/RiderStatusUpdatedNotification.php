@@ -3,11 +3,14 @@
 namespace App\Notifications;
 
 use App\Models\Rider;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
-class RiderStatusUpdatedNotification extends Notification
+class RiderStatusUpdatedNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
     /**
      * Create a new notification instance.
      */

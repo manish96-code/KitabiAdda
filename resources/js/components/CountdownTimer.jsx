@@ -1,28 +1,42 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export default function CountdownTimer({ assignedAt, durationMinutes = 5, onExpire }) {
     const [remaining, setRemaining] = useState(null);
+    const onExpireRef = useRef(onExpire);
+
+    useEffect(() => {
+        onExpireRef.current = onExpire;
+    }, [onExpire]);
 
     useEffect(() => {
         if (!assignedAt) return;
 
         const durationMs = durationMinutes * 60 * 1000;
         const assignedTime = new Date(assignedAt).getTime();
+        const initialLeft = durationMs - (Date.now() - assignedTime);
+
+        if (initialLeft <= 0) {
+            setRemaining(0);
+            return;
+        }
 
         const tick = () => {
             const elapsed = Date.now() - assignedTime;
             const left = Math.max(0, durationMs - elapsed);
             setRemaining(left);
 
-            if (left <= 0 && onExpire) {
-                onExpire();
+            if (left <= 0) {
+                clearInterval(interval);
+                if (onExpireRef.current) {
+                    onExpireRef.current();
+                }
             }
         };
 
-        tick();
+        setRemaining(initialLeft);
         const interval = setInterval(tick, 1000);
         return () => clearInterval(interval);
-    }, [assignedAt, durationMinutes, onExpire]);
+    }, [assignedAt, durationMinutes]);
 
     if (remaining === null) return null;
 

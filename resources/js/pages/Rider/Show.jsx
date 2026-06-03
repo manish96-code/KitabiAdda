@@ -8,7 +8,6 @@ import {
     ArrowLeft, Bike, AlertCircle, ShoppingBag, Eye, X, User,
     ShieldCheck, Truck, ArrowRight, Calendar
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 
 function Show({ rider, order }) {
     const [otpModal, setOtpModal] = useState({ open: false });
@@ -27,16 +26,12 @@ function Show({ rider, order }) {
     const handlePickupItem = (itemId) => {
         router.post(route('rider.orders.pickupItem', { id: order.id, itemId }), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success('Item marked as picked up!'),
-            onError: () => toast.error('Failed to update pickup status.')
         });
     };
 
     const handleMarkOnTheWay = () => {
         router.post(route('rider.orders.onTheWay', order.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success('Status updated — On The Way! 🚴'),
-            onError: (errors) => toast.error(errors?.error || 'Cannot proceed. Pick up all items first.')
         });
     };
 
@@ -48,11 +43,10 @@ function Show({ rider, order }) {
             onSuccess: () => {
                 setOtpModal({ open: false });
                 setIsSubmitting(false);
-                toast.success('Order delivered successfully! Great work! 🎉');
             },
             onError: (errors) => {
                 setIsSubmitting(false);
-                setOtpError(errors?.error || 'Invalid OTP. Please try again.');
+                setOtpError(errors?.otp || errors?.error || 'Invalid OTP. Please try again.');
             }
         });
     };
