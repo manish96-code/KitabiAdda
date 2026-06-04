@@ -131,6 +131,18 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::delete('/customer/addresses/{id}', [CustomerController::class, 'deleteAddress'])->name('customer.addresses.destroy');
     Route::post('/customer/addresses/{id}/default', [CustomerController::class, 'setDefaultAddress'])->name('customer.addresses.default');
 
+    // Checkout routes
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('customer.checkout');
+    Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('customer.checkout.placeOrder');
+    Route::get('/order/{id}/success', [CheckoutController::class, 'orderSuccess'])->name('customer.order.success');
+
+    // Customer Orders
+    Route::get('/orders', [CustomerController::class, 'orders'])->name('customer.orders');
+    Route::get('/orders/{id}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');
+});
+
+// Guest-friendly Cart & Wishlist routes
+Route::group([], function () {
     // Customer Wishlist
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('customer.wishlist.index');
     Route::post('/wishlist/{book}/toggle', [WishlistController::class, 'toggle'])->name('customer.wishlist.toggle');
@@ -141,13 +153,4 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/cart/{book}/add', [CartController::class, 'add'])->name('customer.cart.add');
     Route::post('/cart/{book}/remove', [CartController::class, 'remove'])->name('customer.cart.remove');
     Route::post('/cart/{book}/update', [CartController::class, 'update'])->name('customer.cart.update');
-
-    // Checkout routes
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('customer.checkout');
-    Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('customer.checkout.placeOrder');
-    Route::get('/order/{id}/success', [CheckoutController::class, 'orderSuccess'])->name('customer.order.success');
-
-    // Customer Orders
-    Route::get('/orders', [CustomerController::class, 'orders'])->name('customer.orders');
-    Route::get('/orders/{id}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');
 });

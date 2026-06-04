@@ -40,7 +40,9 @@ class CustomerController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('home');
+        $this->mergeSessionDataToUser($user);
+
+        return redirect()->intended(route('home'));
     }
 
     public function login(){
@@ -56,7 +58,8 @@ class CustomerController extends Controller
         if (Auth::attempt($data)) {
             $user = Auth::user();
             if ($user->role === 'customer') {
-                return redirect()->route('home');
+                $this->mergeSessionDataToUser($user);
+                return redirect()->intended(route('home'));
             }
             Auth::logout();
             $request->session()->invalidate();
@@ -223,5 +226,38 @@ class CustomerController extends Controller
         return inertia('Customer/OrderDetail', [
             'order' => $order,
         ]);
+    }
+
+    private function mergeSessionDataToUser(User $user)
+    {
+        // 1. Wishlist merge
+        $guestWishlist = session()->get('guest_wishlist', []);
+        if (!empty($guestWishlist)) {
+            $user->wishlistedBooks()->syncWithoutDetaching($guestWishlist);
+            session()->forget('guest_wishlist');
+        }
+
+        // 2. Cart merge
+        $guestCart = session()->get('guest_cart', []);
+        if (!empty($guestCart)) {
+            $cart = $user->cart ?: $user->cart()->create();
+            foreach ($guestCart as $bookId => $qty) {
+                $book = Book::find($bookId);
+                if ($book && $book->stock > 0) {
+                    $cartItem = $cart->items()->where('book_id', $bookId)->first();
+                    if ($cartItem) {
+                        $newQty = min($book->stock, $cartItem->quantity + $qty);
+                        $cartItem->update(['quantity' => $newQty]);
+                    } else {
+                        $newQty = min($book->stock, $qty);
+                        $cart->items()->create([
+                            'book_id' => $bookId,
+                            'quantity' => $newQty
+                        ]);
+                    }
+                }
+            }
+            session()->forget('guest_cart');
+        }
     }
 }

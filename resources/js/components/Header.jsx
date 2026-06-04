@@ -302,7 +302,7 @@ const Header = () => {
                                     <Heart className="h-4.5 w-4.5" />
                                     {(auth?.wishlist_count ?? 0) > 0 && (
                                         <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-sm bg-rose-600 text-[8px] font-bold text-white">
-                                            {auth.wishlist_count}
+                                            {auth?.wishlist_count ?? 0}
                                         </span>
                                     )}
                                 </div>
@@ -310,7 +310,7 @@ const Header = () => {
                                     Wishlist
                                 </span>
                             </Link>
-
+ 
                             <Link
                                 href={route('customer.cart.index')}
                                 className="flex items-center gap-1.5 px-3 py-1 text-secondary transition-colors hover:text-primary cursor-pointer"
@@ -318,9 +318,11 @@ const Header = () => {
                             >
                                 <div className="relative">
                                     <ShoppingCart className="h-4.5 w-4.5" />
-                                    <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-sm bg-primary text-[8px] font-bold text-white">
-                                        2
-                                    </span>
+                                    {(auth?.cart_count ?? 0) > 0 && (
+                                        <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-sm bg-primary text-[8px] font-bold text-white">
+                                            {auth?.cart_count ?? 0}
+                                        </span>
+                                    )}
                                 </div>
                                 <span className="text-xs font-medium">
                                     Cart

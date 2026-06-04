@@ -37,6 +37,9 @@ class HandleInertiaRequests extends Middleware
     {
         $cartBookIds = [];
         $cartCount = 0;
+        $wishlistBookIds = [];
+        $wishlistCount = 0;
+
         if ($request->user()) {
             $cart = $request->user()->cart;
             if ($cart) {
@@ -44,6 +47,15 @@ class HandleInertiaRequests extends Middleware
                 $cartBookIds = $cartItems;
                 $cartCount = count($cartItems);
             }
+            $wishlistBookIds = $request->user()->wishlistedBooks()->pluck('books.id')->toArray();
+            $wishlistCount = count($wishlistBookIds);
+        } else {
+            $guestCart = $request->session()->get('guest_cart', []);
+            $cartBookIds = array_keys($guestCart);
+            $cartCount = count($guestCart);
+
+            $wishlistBookIds = $request->session()->get('guest_wishlist', []);
+            $wishlistCount = count($wishlistBookIds);
         }
 
         return [
@@ -53,8 +65,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'rider' => $request->user()?->rider,
                 'default_address' => $request->user() ? ($request->user()->addresses()->where('is_default', true)->first() ?? $request->user()->addresses()->first()) : null,
-                'wishlist_book_ids' => $request->user() ? $request->user()->wishlistedBooks()->pluck('books.id')->toArray() : [],
-                'wishlist_count' => $request->user() ? $request->user()->wishlistedBooks()->count() : 0,
+                'wishlist_book_ids' => $wishlistBookIds,
+                'wishlist_count' => $wishlistCount,
                 'cart_book_ids' => $cartBookIds,
                 'cart_count' => $cartCount,
             ],

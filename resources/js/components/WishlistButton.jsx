@@ -23,11 +23,6 @@ export default function WishlistButton({
             e.stopPropagation();
         }
 
-        if (!auth?.user) {
-            toast.error('Please login to manage your wishlist');
-            router.get(route('customer.login'));
-            return;
-        }
         setLocalIsWishlisted(prev => !prev);
         router.post(route('customer.wishlist.toggle', { book: bookId }), {}, {
             preserveScroll: true,

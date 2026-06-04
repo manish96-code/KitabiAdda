@@ -129,11 +129,6 @@ export default function BookDetailView({ book, ...individualProps }) {
 
 
     const handleAddToCart = () => {
-        if (!auth?.user) {
-            toast.error('Please login to add items to cart');
-            router.get(route('customer.login'));
-            return;
-        }
         router.post(route('customer.cart.add', { book: id }), {}, {
             preserveScroll: true,
             preserveState: false,
