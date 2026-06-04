@@ -4,13 +4,22 @@ import { CheckCircle2, Package, Truck, MapPin, Bike, ShieldCheck, Clock } from '
 export default function DeliveryTimeline({ order, compact = false }) {
     const riderStatus = order.rider_status;
 
+    // Read event timestamps from the rider_assignments event log
+    const getAssignmentTime = (action) => {
+        if (!order.assignments) return null;
+        const match = [...order.assignments]
+            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+            .find(a => a.action === action);
+        return match?.created_at ?? null;
+    };
+
     const steps = [
         {
             key: 'assigned',
             label: 'Rider Assigned',
             icon: Bike,
             done: !!order.rider_id,
-            timestamp: order.rider_assigned_at,
+            timestamp: getAssignmentTime('assigned'),
             description: 'Admin assigned a delivery rider',
         },
         {
@@ -18,7 +27,7 @@ export default function DeliveryTimeline({ order, compact = false }) {
             label: 'Rider Accepted',
             icon: CheckCircle2,
             done: ['accepted', 'picking_up', 'on_the_way', 'delivered'].includes(riderStatus),
-            timestamp: order.rider_accepted_at,
+            timestamp: getAssignmentTime('accepted'),
             description: 'Rider accepted the delivery request',
         },
         {
@@ -26,7 +35,7 @@ export default function DeliveryTimeline({ order, compact = false }) {
             label: 'Picking Up Items',
             icon: Package,
             done: ['picking_up', 'on_the_way', 'delivered'].includes(riderStatus),
-            timestamp: order.picked_up_at,
+            timestamp: getAssignmentTime('picking_up'),
             description: 'Rider is collecting items from sellers',
         },
         {
@@ -34,7 +43,7 @@ export default function DeliveryTimeline({ order, compact = false }) {
             label: 'On The Way',
             icon: Truck,
             done: ['on_the_way', 'delivered'].includes(riderStatus),
-            timestamp: order.on_the_way_at,
+            timestamp: getAssignmentTime('on_the_way'),
             description: 'Rider is on the way to your location',
         },
         {
@@ -42,7 +51,7 @@ export default function DeliveryTimeline({ order, compact = false }) {
             label: 'Delivered',
             icon: ShieldCheck,
             done: riderStatus === 'delivered',
-            timestamp: order.delivered_at,
+            timestamp: order.delivered_at, // stays on orders table
             description: 'Order delivered with OTP verification',
         },
     ];

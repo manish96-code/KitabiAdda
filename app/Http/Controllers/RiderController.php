@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Rider;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\RiderAssignment;
 use App\Events\RiderAcceptedOrder;
 use App\Events\OrderStatusUpdated;
 use App\Events\RiderOnlineStatusChanged;
@@ -26,14 +27,14 @@ class RiderController extends Controller
 
         $orders = [];
         if ($rider) {
-            $orders = Order::with(['user', 'payment', 'items.book.seller.seller'])
+            $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
                 ->where('rider_id', $rider->id)
                 ->latest()
                 ->get();
         }
 
         return inertia('Rider/Dashboard', [
-            'rider' => $rider,
+            'rider'  => $rider,
             'orders' => $orders
         ]);
     }
@@ -43,18 +44,34 @@ class RiderController extends Controller
         $user = Auth::user();
         $rider = $user ? $user->rider : null;
 
-        $orders = [];
+        $orders = collect();
         if ($rider) {
-            $orders = Order::with(['user', 'payment', 'items.book.seller.seller'])
-                ->where('rider_id', $rider->id)
-                ->whereIn('rider_status', ['delivered', 'cancelled', 'accepted', 'picking_up', 'on_the_way'])
+            // Get all unique order IDs this rider has ANY assignment record for
+            $orderIds = RiderAssignment::where('rider_id', $rider->id)
+                ->distinct()
+                ->pluck('order_id');
+
+            $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
+                ->whereIn('id', $orderIds)
                 ->latest()
-                ->get();
+                ->get()
+                ->map(function ($order) use ($rider) {
+                    // If this rider is NOT the current assigned rider,
+                    // find their last action from rider_assignments
+                    if ($order->rider_id !== $rider->id) {
+                        $lastAction = $order->assignments
+                            ->where('rider_id', $rider->id)
+                            ->sortByDesc('created_at')
+                            ->first();
+                        $order->rider_status = $lastAction?->action ?? 'rejected';
+                    }
+                    return $order;
+                });
         }
 
         return inertia('Rider/History', [
-            'rider' => $rider,
-            'orders' => $orders
+            'rider'  => $rider,
+            'orders' => $orders,
         ]);
     }
 
@@ -67,13 +84,30 @@ class RiderController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
-        $order = Order::with(['user', 'payment', 'items.book.seller.seller'])
-            ->where('rider_id', $rider->id)
+        // Allow access if rider has ANY assignment record for this order
+        $hasAccess = RiderAssignment::where('rider_id', $rider->id)
+            ->where('order_id', $id)
+            ->exists();
+
+        if (!$hasAccess) {
+            abort(403, 'You do not have access to this order.');
+        }
+
+        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments.performer'])
             ->findOrFail($id);
+
+        // If this rider is not currently assigned, derive their last action
+        if ($order->rider_id !== $rider->id) {
+            $lastAction = $order->assignments
+                ->where('rider_id', $rider->id)
+                ->sortByDesc('created_at')
+                ->first();
+            $order->rider_status = $lastAction?->action ?? 'rejected';
+        }
 
         return inertia('Rider/Show', [
             'rider' => $rider,
-            'order' => $order
+            'order' => $order,
         ]);
     }
 
@@ -82,7 +116,7 @@ class RiderController extends Controller
     {
         $rider = Auth::user()->rider;
         $order = Order::where('rider_id', $rider->id)->findOrFail($id);
-        
+
         // Only allow accepting if still pending
         if ($order->rider_status !== 'pending') {
             return back()->with('error', 'This delivery request has already been processed.');
@@ -92,10 +126,17 @@ class RiderController extends Controller
         $otp = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $order->update([
-            'rider_status' => 'accepted',
-            'delivery_otp' => $otp,
+            'rider_status'           => 'accepted',
+            'delivery_otp'           => $otp,
             'delivery_otp_expires_at' => now()->addHours(24),
-            'rider_accepted_at' => now(),
+        ]);
+
+        // Log event
+        RiderAssignment::create([
+            'rider_id'     => $rider->id,
+            'order_id'     => $order->id,
+            'action'       => 'accepted',
+            'performed_by' => Auth::id(),
         ]);
 
         // notify to customer and admin
@@ -114,20 +155,18 @@ class RiderController extends Controller
             return back()->with('error', 'This delivery request has already been processed.');
         }
 
-        // Log rejection in history
-        $rejections = $order->rider_rejections ?? [];
-        $rejections[] = [
-            'rider_id' => $rider->id,
-            'rider_name' => Auth::user()->name,
-            'rejected_at' => now()->toISOString(),
-        ];
+        // Log rejection in rider_assignments (replaces JSON rider_rejections)
+        RiderAssignment::create([
+            'rider_id'     => $rider->id,
+            'order_id'     => $order->id,
+            'action'       => 'rejected',
+            'performed_by' => Auth::id(),
+        ]);
 
         // Clear rider assignment so admin can re-assign
         $order->update([
-            'rider_id' => null,
+            'rider_id'     => null,
             'rider_status' => null,
-            'rider_assigned_at' => null,
-            'rider_rejections' => $rejections,
         ]);
 
         // Broadcast rejection
@@ -149,9 +188,16 @@ class RiderController extends Controller
         $item = $order->items()->findOrFail($itemId);
         $item->update(['picked_up_at' => now()]);
 
-        // Update rider_status to picking_up if not already
+        // Update rider_status to picking_up if not already, and log the event
         if ($order->rider_status === 'accepted') {
             $order->update(['rider_status' => 'picking_up']);
+
+            RiderAssignment::create([
+                'rider_id'     => $rider->id,
+                'order_id'     => $order->id,
+                'action'       => 'picking_up',
+                'performed_by' => Auth::id(),
+            ]);
         }
 
         // Broadcast status update
@@ -177,9 +223,15 @@ class RiderController extends Controller
 
         $order->update([
             'rider_status' => 'on_the_way',
-            'picked_up_at' => $order->picked_up_at ?? now(),
-            'on_the_way_at' => now(),
-            'status' => 'shipped',
+            'status'       => 'shipped',
+        ]);
+
+        // Log event
+        RiderAssignment::create([
+            'rider_id'     => $rider->id,
+            'order_id'     => $order->id,
+            'action'       => 'on_the_way',
+            'performed_by' => Auth::id(),
         ]);
 
         broadcast(new OrderStatusUpdated($order, 'Rider is on the way to deliver your order.'))->toOthers();
@@ -220,9 +272,17 @@ class RiderController extends Controller
         $order->update([
             'rider_status' => 'delivered',
             'delivered_at' => now(),
-            'status' => 'delivered',
+            'status'       => 'delivered',
             'delivery_otp' => null,
             'delivery_otp_expires_at' => null,
+        ]);
+
+        // Log event
+        RiderAssignment::create([
+            'rider_id'     => $rider->id,
+            'order_id'     => $order->id,
+            'action'       => 'delivered',
+            'performed_by' => Auth::id(),
         ]);
 
         if ($order->payment) {

@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\Order;
 use App\Models\Rider;
 use App\Models\OrderItem;
+use App\Models\RiderAssignment;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use App\Events\OrderAssignedToRider;
@@ -350,11 +351,11 @@ class AdminController extends Controller
     // Admin order details
     public function ordersShow($id)
     {
-        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'rider.user'])->findOrFail($id);
+        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'rider.user', 'assignments.performer', 'assignments.rider.user'])->findOrFail($id);
         $riders = Rider::with('user')->where('status', 'approved')->where('is_online', true)->get();
 
         return inertia('Admin/Orders/Show', [
-            'order' => $order,
+            'order'  => $order,
             'riders' => $riders,
         ]);
     }
@@ -384,14 +385,21 @@ class AdminController extends Controller
                 return back()->with('error', 'Cannot assign — this rider is currently offline.');
             }
 
-            // Cancel and reset any previous assignment fields first
+            // Cancel and reset any previous assignment first
             $this->cancelAssignRider($order);
 
             // Assign rider
             $order->update([
-                'rider_id' => $request->rider_id,
+                'rider_id'     => $request->rider_id,
                 'rider_status' => 'pending',
-                'rider_assigned_at' => now(),
+            ]);
+
+            // Log the assignment event
+            RiderAssignment::create([
+                'rider_id'     => $request->rider_id,
+                'order_id'     => $order->id,
+                'action'       => 'assigned',
+                'performed_by' => Auth::id(),
             ]);
 
             // Dispatch auto-reject job
@@ -439,36 +447,28 @@ class AdminController extends Controller
     }
 
     /**
-     * Reset and cancel rider assignment fields on the order.
+     * Log a cancelled/unassigned event and reset rider fields on the order.
      */
     private function cancelAssignRider(Order $order): void
     {
         if ($order->rider_id) {
-            $prevRider = Rider::with('user')->find($order->rider_id);
-            if ($prevRider) {
-                $rejections = $order->rider_rejections ?? [];
-                $rejections[] = [
-                    'rider_id' => $prevRider->id,
-                    'rider_name' => $prevRider->user?->name ?? 'Unknown',
-                    'rejected_at' => now()->toISOString(),
-                    'type' => 'admin_cancelled',
-                ];
-                $order->rider_rejections = $rejections;
-            }
+            // Log the cancellation event
+            RiderAssignment::create([
+                'rider_id'     => $order->rider_id,
+                'order_id'     => $order->id,
+                'action'       => 'cancelled',
+                'performed_by' => Auth::id(),
+            ]);
         }
 
         $order->update([
-            'rider_id' => null,
-            'rider_status' => null,
-            'rider_assigned_at' => null,
-            'delivery_otp' => null,
+            'rider_id'               => null,
+            'rider_status'           => null,
+            'delivery_otp'           => null,
             'delivery_otp_expires_at' => null,
-            'rider_accepted_at' => null,
-            'picked_up_at' => null,
-            'on_the_way_at' => null,
-            'delivered_at' => null,
         ]);
 
+        // Reset item-level pickup timestamps
         $order->items()->update(['picked_up_at' => null]);
     }
 

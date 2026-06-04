@@ -409,55 +409,69 @@ export default function Show({ order, riders = [] }) {
                         ) : null}
                     </div>
 
-                    {/* Rider Rejection History */}
-                    {order.rider_rejections && order.rider_rejections.length > 0 && (
-                        <div className="border border-rose-200/60 rounded-lg bg-white p-5 space-y-3">
-                            <h3 className="text-xs font-bold capitalize text-rose-400 tracking-wider flex items-center gap-1.5 border-b border-rose-100 pb-2">
-                                <XCircle className="h-4 w-4 text-rose-400" />
-                                Rider Change History ({order.rider_rejections.length})
-                            </h3>
+                    {/* Rider Assignment History */}
+                    {(() => {
+                        const historyEvents = (order.assignments || []).filter(
+                            a => a.action === 'rejected' || a.action === 'cancelled'
+                        );
+                        if (!historyEvents.length) return null;
+                        return (
+                            <div className="border border-rose-200/60 rounded-lg bg-white p-5 space-y-3">
+                                <h3 className="text-xs font-bold capitalize text-rose-400 tracking-wider flex items-center gap-1.5 border-b border-rose-100 pb-2">
+                                    <XCircle className="h-4 w-4 text-rose-400" />
+                                    Rider Change History ({historyEvents.length})
+                                </h3>
 
-                            <div className="space-y-2">
-                                {order.rider_rejections.map((rejection, idx) => (
-                                    <div key={idx} className={`flex items-center justify-between p-2.5 border rounded-lg ${
-                                        rejection.type === 'admin_cancelled'
-                                            ? 'bg-amber-50/40 border-amber-100/50'
-                                            : 'bg-rose-50/40 border-rose-100/50'
-                                    }`}>
-                                        <div className="flex items-center gap-2.5">
-                                            <div className={`h-7 w-7 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0 ${
-                                                rejection.type === 'admin_cancelled'
-                                                    ? 'bg-amber-100 text-amber-600'
-                                                    : 'bg-rose-100 text-rose-600'
+                                <div className="space-y-2">
+                                    {historyEvents.map((event) => {
+                                        const riderName = event.rider?.user?.name || 'Unknown Rider';
+                                        const initials = riderName.substring(0, 2).toUpperCase();
+                                        const isCancelled = event.action === 'cancelled';
+                                        return (
+                                            <div key={event.id} className={`flex items-center justify-between p-2.5 border rounded-lg ${
+                                                isCancelled
+                                                    ? 'bg-amber-50/40 border-amber-100/50'
+                                                    : 'bg-rose-50/40 border-rose-100/50'
                                             }`}>
-                                                {rejection.rider_name ? rejection.rider_name.substring(0, 2).toUpperCase() : 'RD'}
+                                                <div className="flex items-center gap-2.5">
+                                                    <div className={`h-7 w-7 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0 ${
+                                                        isCancelled
+                                                            ? 'bg-amber-100 text-amber-600'
+                                                            : 'bg-rose-100 text-rose-600'
+                                                    }`}>
+                                                        {initials}
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-[11px] font-bold text-slate-700 capitalize">
+                                                            {riderName}
+                                                        </p>
+                                                        <p className="text-[9px] text-slate-400 font-medium">
+                                                            Rider ID: #{event.rider_id}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold capitalize border ${
+                                                        isCancelled
+                                                            ? 'bg-amber-50 text-amber-600 border-amber-100'
+                                                            : 'bg-rose-50 text-rose-600 border-rose-100'
+                                                    }`}>
+                                                        {isCancelled ? 'Admin Unassigned' : 'Declined'}
+                                                    </span>
+                                                    <p className="text-[9px] text-slate-400 mt-0.5 font-medium">
+                                                        {new Date(event.created_at).toLocaleString('en-IN', {
+                                                            day: '2-digit', month: 'short',
+                                                            hour: '2-digit', minute: '2-digit'
+                                                        })}
+                                                    </p>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <p className="text-[11px] font-bold text-slate-700 capitalize">
-                                                    {rejection.rider_name || 'Unknown Rider'}
-                                                </p>
-                                                <p className="text-[9px] text-slate-400 font-medium">
-                                                    Rider ID: #{rejection.rider_id}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold capitalize border ${
-                                                rejection.type === 'admin_cancelled'
-                                                    ? 'bg-amber-50 text-amber-600 border-amber-100'
-                                                    : 'bg-rose-50 text-rose-600 border-rose-100'
-                                            }`}>
-                                                {rejection.type === 'admin_cancelled' ? 'Admin Unassigned' : 'Declined'}
-                                            </span>
-                                            <p className="text-[9px] text-slate-400 mt-0.5 font-medium">
-                                                {new Date(rejection.rejected_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
+                                        );
+                                    })}
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        );
+                    })()}
 
                     {/* Billing Summary */}
                     <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">

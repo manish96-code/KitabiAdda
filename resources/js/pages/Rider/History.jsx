@@ -8,35 +8,39 @@ import {
 
 function History({ rider, orders = [] }) {
     const [searchTerm, setSearchTerm] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all'); // all, delivered, active, cancelled
+    const [statusFilter, setStatusFilter] = useState('all');
 
     // Filter logic
     const filteredOrders = orders.filter(order => {
-        const matchesSearch = 
+        const matchesSearch =
             order.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
             (order.shipping_address?.receiver_name || '').toLowerCase().includes(searchTerm.toLowerCase());
 
-        const isDelivered = order.rider_status === 'delivered';
-        const isCancelled = order.rider_status === 'cancelled';
-        const isActive = ['accepted', 'picking_up', 'on_the_way'].includes(order.rider_status);
+        const isDelivered  = order.rider_status === 'delivered';
+        const isCancelled  = order.rider_status === 'cancelled';
+        const isRejected   = order.rider_status === 'rejected';
+        const isActive     = ['accepted', 'picking_up', 'on_the_way'].includes(order.rider_status);
 
         let matchesStatus = true;
         if (statusFilter === 'delivered') matchesStatus = isDelivered;
-        else if (statusFilter === 'active') matchesStatus = isActive;
+        else if (statusFilter === 'active')    matchesStatus = isActive;
         else if (statusFilter === 'cancelled') matchesStatus = isCancelled;
+        else if (statusFilter === 'rejected')  matchesStatus = isRejected;
 
         return matchesSearch && matchesStatus;
     });
 
     // Calculate Summary Stats
     const totalDeliveries = orders.filter(o => o.rider_status === 'delivered').length;
-    const activeRuns = orders.filter(o => ['accepted', 'picking_up', 'on_the_way'].includes(o.rider_status)).length;
-    const totalEarnings = totalDeliveries * 50;
+    const activeRuns      = orders.filter(o => ['accepted', 'picking_up', 'on_the_way'].includes(o.rider_status)).length;
+    const rejectedRuns    = orders.filter(o => o.rider_status === 'rejected').length;
+    const totalEarnings   = totalDeliveries * 50;
 
     const stats = [
         { title: 'Completed Runs', value: totalDeliveries.toString(), icon: CheckCircle2, color: 'from-emerald-500 to-emerald-600' },
         { title: 'Total Earnings', value: `₹${totalEarnings}`, icon: Wallet, color: 'from-indigo-500 to-indigo-600' },
         { title: 'Active Tasks', value: activeRuns.toString(), icon: Bike, color: 'from-blue-500 to-blue-600' },
+        { title: 'Rejected', value: rejectedRuns.toString(), icon: AlertCircle, color: 'from-rose-500 to-rose-600' },
     ];
 
     return (
@@ -65,7 +69,7 @@ function History({ rider, orders = [] }) {
             </div>
 
             {/* Summary Statistics */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 {stats.map((card) => {
                     const Icon = card.icon;
                     return (
@@ -113,10 +117,11 @@ function History({ rider, orders = [] }) {
                     {/* Filter Pills */}
                     <div className="flex items-center gap-1.5 self-start md:self-auto overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
                         {[
-                            { id: 'all', name: 'All Runs' },
+                            { id: 'all',       name: 'All Runs' },
                             { id: 'delivered', name: 'Delivered' },
-                            { id: 'active', name: 'Active Tasks' },
-                            { id: 'cancelled', name: 'Declined' }
+                            { id: 'active',    name: 'Active Tasks' },
+                            { id: 'cancelled', name: 'Cancelled' },
+                            { id: 'rejected',  name: 'Rejected' },
                         ].map((tab) => (
                             <button
                                 key={tab.id}
@@ -140,6 +145,7 @@ function History({ rider, orders = [] }) {
                             const address = order.shipping_address || {};
                             const isDelivered = order.rider_status === 'delivered';
                             const isCancelled = order.rider_status === 'cancelled';
+                            const isRejected  = order.rider_status === 'rejected';
                             const isActiveRun = ['accepted', 'picking_up', 'on_the_way'].includes(order.rider_status);
                             
                             return (
@@ -154,10 +160,12 @@ function History({ rider, orders = [] }) {
                                             <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${
                                                 isDelivered ? 'bg-emerald-50 text-emerald-600' :
                                                 isCancelled ? 'bg-red-50 text-red-600' :
+                                                isRejected  ? 'bg-rose-50 text-rose-600' :
                                                 'bg-blue-50 text-blue-600'
                                             }`}>
-                                                {isDelivered ? <CheckCircle2 className="h-4.5 w-4.5" /> : 
-                                                 isCancelled ? <X className="h-4.5 w-4.5" /> : 
+                                                {isDelivered ? <CheckCircle2 className="h-4.5 w-4.5" /> :
+                                                 isCancelled ? <X className="h-4.5 w-4.5" /> :
+                                                 isRejected  ? <AlertCircle className="h-4.5 w-4.5" /> :
                                                  <Bike className="h-4.5 w-4.5" />}
                                             </div>
                                             <div className="min-w-0">
@@ -175,6 +183,7 @@ function History({ rider, orders = [] }) {
                                                 <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black capitalize tracking-wider ${
                                                     isDelivered ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
                                                     isCancelled ? 'bg-red-50 text-red-700 border border-red-100' :
+                                                    isRejected  ? 'bg-rose-50 text-rose-700 border border-rose-100' :
                                                     'bg-blue-50 text-blue-700 border border-blue-100'
                                                 }`}>
                                                     {order.rider_status || 'Pending'}
@@ -192,14 +201,18 @@ function History({ rider, orders = [] }) {
                                             {/* incentive and Eye button details */}
                                             <div className="flex items-center gap-3">
                                                 <div className="text-right">
-                                                    <p className="text-xs font-black text-slate-900">₹{order.total}</p>
-                                                    <p className="text-[9px] font-extrabold text-emerald-600 mt-0.5">+₹50 Payout</p>
+                                                    {/* Payout info */}
+                                                    {isRejected ? (
+                                                        <p className="text-[9px] font-extrabold text-rose-500 mt-0.5">No Payout</p>
+                                                    ) : (
+                                                        <p className="text-[9px] font-extrabold text-emerald-600 mt-0.5">+₹50 Payout</p>
+                                                    )}
                                                 </div>
                                                 <Link 
                                                     href={route('rider.orders.show', order.id)}
                                                     className="h-7 w-7 rounded-md border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors shrink-0"
                                                     title="View Ride Details"
-                                                    onClick={(e) => e.stopPropagation()} // Stop row click propagation
+                                                    onClick={(e) => e.stopPropagation()}
                                                 >
                                                     <Eye className="h-4 w-4" />
                                                 </Link>

@@ -21,6 +21,7 @@ function Show({ rider, order }) {
 
     const isDelivered = order.rider_status === 'delivered';
     const isCancelled = order.rider_status === 'cancelled';
+    const isRejected  = order.rider_status === 'rejected';
     const isActiveRun = ['accepted', 'picking_up', 'on_the_way'].includes(order.rider_status);
 
     const handlePickupItem = (itemId) => {
@@ -99,20 +100,37 @@ function Show({ rider, order }) {
                     <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
                         isDelivered ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
                         isCancelled ? 'bg-red-50 text-red-700 border border-red-200' :
+                        isRejected  ? 'bg-rose-50 text-rose-700 border border-rose-200' :
                         'bg-blue-50 text-blue-700 border border-blue-200 animate-pulse'
                     }`}>
                         <span className={`h-2 w-2 rounded-full ${
-                            isDelivered ? 'bg-emerald-500' : isCancelled ? 'bg-red-500' : 'bg-blue-500'
+                            isDelivered ? 'bg-emerald-500' :
+                            isCancelled ? 'bg-red-500' :
+                            isRejected  ? 'bg-rose-500' :
+                            'bg-blue-500'
                         }`} />
                         Status: {(order.rider_status || 'Pending').toUpperCase()}
                     </span>
                 </div>
             </div>
 
+            {/* Rejected Order Banner */}
+            {isRejected && (
+                <div className="mb-6 flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4">
+                    <AlertCircle className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+                    <div>
+                        <p className="text-sm font-extrabold text-rose-700">You Declined This Order</p>
+                        <p className="text-xs text-rose-500 mt-0.5">
+                            You had rejected this delivery request. It was re-assigned to another rider or is pending re-assignment by admin. No payout applies.
+                        </p>
+                    </div>
+                </div>
+            )}
+
             {/* Main Content Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
-                {/* Left Column (2 Cols wide): Delivery details & Checklist */}
+                {/* Left Column: Delivery details & Checklist */}
                 <div className="lg:col-span-2 space-y-6">
                     
                     {/* Delivery Timeline Tracker */}
@@ -242,10 +260,11 @@ function Show({ rider, order }) {
 
                 </div>
 
-                {/* Right Column (1 Col wide): Payout card & Active Actions */}
+                {/* Right Column: Payout card & Active Actions */}
                 <div className="space-y-6">
                     
-                    {/* Collection & Payout details */}
+                    {/* Collection & Payout details — hidden for rejected orders */}
+                    {!isRejected && (
                     <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-4">
                         <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider flex items-center gap-1.5">
                             <Wallet className="h-4 w-4 text-emerald-500" />
@@ -257,10 +276,13 @@ function Show({ rider, order }) {
                                 <span className="text-slate-450 font-semibold">Payment Mode:</span>
                                 <span className="font-extrabold text-slate-800 capitalize">{order.payment?.payment_method || 'Online'}</span>
                             </div>
+                            {/* Show amount only for COD */}
+                            {order.payment?.payment_method === 'cod' && (
                             <div className="flex justify-between">
                                 <span className="text-slate-450 font-semibold">Order Total Value:</span>
                                 <span className="font-extrabold text-slate-800">₹{order.total}</span>
                             </div>
+                            )}
                             {order.delivered_at && (
                                 <div className="flex justify-between">
                                     <span className="text-slate-450 font-semibold">Delivered On:</span>
@@ -300,9 +322,10 @@ function Show({ rider, order }) {
                             </div>
                         </div>
                     </div>
+                    )}
 
-                    {/* Active Run Actions (Only if order is in progress) */}
-                    {isActiveRun && (
+                    {/* Active Run Actions — only if order is in progress and not rejected */}
+                    {isActiveRun && !isRejected && (
                         <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-3">
                             <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider flex items-center gap-1.5">
                                 <Bike className="h-4 w-4 text-blue-500" />
@@ -327,7 +350,7 @@ function Show({ rider, order }) {
                                     <Truck className="h-4 w-4" />
                                     {allPickedUp 
                                         ? 'Mark On The Way' 
-                                        : `Pick up all items (${pickedItems}/${totalItems})`
+                                        : `Pick up items (${pickedItems}/${totalItems})`
                                     }
                                     {allPickedUp && <ArrowRight className="h-3.5 w-3.5" />}
                                 </button>

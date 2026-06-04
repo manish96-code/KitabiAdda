@@ -11,13 +11,8 @@ class Order extends Model
         'user_id',
         'rider_id',
         'rider_status',
-        'rider_rejections',
         'delivery_otp',
         'delivery_otp_expires_at',
-        'rider_assigned_at',
-        'rider_accepted_at',
-        'picked_up_at',
-        'on_the_way_at',
         'delivered_at',
         'shipping_address',
         'subtotal',
@@ -63,6 +58,14 @@ class Order extends Model
     }
 
     /**
+     * Get all rider assignment events for this order.
+     */
+    public function assignments()
+    {
+        return $this->hasMany(RiderAssignment::class)->orderBy('created_at');
+    }
+
+    /**
      * Check if all order items have been picked up from their sellers.
      */
     public function isPickupComplete(): bool
@@ -76,14 +79,9 @@ class Order extends Model
     protected function casts(): array
     {
         return [
-            'shipping_address' => 'array',
-            'rider_rejections' => 'array',
+            'shipping_address'       => 'array',
             'delivery_otp_expires_at' => 'datetime',
-            'rider_assigned_at' => 'datetime',
-            'rider_accepted_at' => 'datetime',
-            'picked_up_at' => 'datetime',
-            'on_the_way_at' => 'datetime',
-            'delivered_at' => 'datetime',
+            'delivered_at'           => 'datetime',
         ];
     }
 

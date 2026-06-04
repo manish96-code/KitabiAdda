@@ -228,7 +228,7 @@ function Dashboard() {
                                             </div>
                                             {/* Countdown Timer */}
                                             <CountdownTimer
-                                                assignedAt={order.rider_assigned_at}
+                                                assignedAt={order.assignments?.find(a => a.action === 'assigned')?.created_at}
                                                 durationMinutes={5}
                                                 onExpire={() => router.reload({ only: ['orders'] })}
                                             />

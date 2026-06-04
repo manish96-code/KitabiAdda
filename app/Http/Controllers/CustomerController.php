@@ -218,7 +218,7 @@ class CustomerController extends Controller
     public function orderDetails($id)
     {
         $user = Auth::user();
-        $order = $user->orders()->with(['items.book.images', 'payment', 'rider.user'])->findOrFail($id);
+        $order = $user->orders()->with(['items.book.images', 'payment', 'rider.user', 'assignments'])->findOrFail($id);
 
         return inertia('Customer/OrderDetail', [
             'order' => $order,
