@@ -3,12 +3,9 @@
 namespace App\Services;
 
 // =====================================================================
-// ImageKit Service - DISABLED
-// ImageKit is not working currently. Using local storage instead.
-// Uncomment and configure when ImageKit is ready to use again.
+// ImageKit Service - ENABLED
 // =====================================================================
 
-/*
 use ImageKit\ImageKit;
 use Illuminate\Http\UploadedFile;
 use Exception;
@@ -29,10 +26,23 @@ class ImageKitService
         }
 
         try {
+            $handlerStack = null;
+            if (app()->environment('local')) {
+                $handlerStack = \GuzzleHttp\HandlerStack::create();
+                $handlerStack->push(function (callable $handler) {
+                    return function (\Psr\Http\Message\RequestInterface $request, array $options) use ($handler) {
+                        $options['verify'] = false;
+                        return $handler($request, $options);
+                    };
+                });
+            }
+
             $this->imageKit = new ImageKit(
                 $publicKey,
                 $privateKey,
-                $urlEndpoint
+                $urlEndpoint,
+                \ImageKit\Utils\Transformation::DEFAULT_TRANSFORMATION_POSITION,
+                $handlerStack
             );
         } catch (Exception $e) {
             Log::error('Failed to initialize ImageKit client: ' . $e->getMessage());
@@ -135,4 +145,3 @@ class ImageKitService
         }
     }
 }
-*/

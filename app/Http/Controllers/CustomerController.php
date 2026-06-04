@@ -78,7 +78,7 @@ class CustomerController extends Controller
 
     public function showBook($id)
     {
-        $book = Book::where('status', 'active')
+        $book = Book::forCustomer()
             ->with(['images', 'category', 'seller.seller'])
             ->findOrFail($id);
 

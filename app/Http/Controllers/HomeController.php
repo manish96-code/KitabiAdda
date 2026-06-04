@@ -10,7 +10,7 @@ class HomeController extends Controller
 {
     public function home(Request $request)
     {
-        $query = Book::where('status', 'active')
+        $query = Book::forCustomer()
             ->with(['images', 'category'])
             ->latest();
 

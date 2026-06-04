@@ -1,37 +1,10 @@
 import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import { Heart, Trash2, BookOpen, ArrowRight, Tag, CheckCircle2, ShoppingCart } from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { Heart, ShoppingCart } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
-import toast from 'react-hot-toast';
 
 export default function Wishlist({ wishlist = [] }) {
-    const getImageUrl = (img) => {
-        if (!img) return null;
-        const path = typeof img === 'string' ? img : img.image_path;
-        if (!path) return null;
-        if (path.startsWith('http')) return path;
-        if (path.startsWith('/storage/')) return path;
-        if (path.startsWith('storage/')) return `/${path}`;
-        return `/storage/${path}`;
-    };
-
-    const handleRemove = (bookId) => {
-        router.post(route('customer.wishlist.toggle', {book: bookId}), {}, {
-            preserveScroll: true,
-        });
-    };
-
-    const handleAddToCart = (bookId) => {
-        router.post(route('customer.cart.add', {book: bookId}), {}, {
-            preserveScroll: true,
-        });
-    };
-
-    const formatCurrency = (value) =>
-        new Intl.NumberFormat('en-IN', {
-            style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-        }).format(value);
 
     return (
         <div className="min-h-screen bg-slate-50/50 py-10 sm:py-16">
@@ -61,27 +34,9 @@ export default function Wishlist({ wishlist = [] }) {
                 {/* WISHLIST GRID */}
                 {wishlist.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {wishlist.map((book) => {
-                            return (
-                                <div key={book.id} className="relative group">
-                                    <BookCard book={book} />
-                                    <button
-                                        onClick={() => handleRemove(book.id)}
-                                        className="absolute top-4 right-4 h-8 w-8 rounded-full bg-white/95 text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-100 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300 cursor-pointer z-10"
-                                        title="Remove from Wishlist"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
-                                    <button
-                                        onClick={() => handleAddToCart(book.id)}
-                                        className="absolute top-4 left-4 h-8 w-8 rounded-full bg-white/95 text-slate-500 hover:text-primary hover:bg-primary/10 border border-slate-100 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300 cursor-pointer z-10"
-                                        title="Add to Cart"
-                                    >
-                                        <ShoppingCart className="h-4 w-4" />
-                                    </button>
-                                </div>
-                            );
-                        })}
+                        {wishlist.map((book) => (
+                            <BookCard key={book.id} book={book} />
+                        ))}
                     </div>
                 ) : (
                     /* HIGH-END EMPTY STATE */

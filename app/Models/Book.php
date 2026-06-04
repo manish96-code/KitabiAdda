@@ -63,10 +63,24 @@ class Book extends Model
     {
         $cover = $this->images()->where('is_cover', true)->first();
         if ($cover) {
+            if (str_starts_with($cover->image_path, 'http://') || str_starts_with($cover->image_path, 'https://')) {
+                return $cover->image_path;
+            }
             return asset('storage/' . $cover->image_path);
         }
         
         // Fallback to a placeholder
         return asset('images/book_placeholder.png');
+    }
+
+    /**
+     * Scope a query to only include books from approved sellers.
+     */
+    public function scopeForCustomer($query)
+    {
+        return $query->where('status', 'active')
+            ->whereHas('seller.seller', function ($q) {
+                $q->where('status', 'approved');
+            });
     }
 }

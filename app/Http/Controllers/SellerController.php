@@ -10,6 +10,7 @@ use App\Models\BookImage;
 use App\Models\OrderItem;
 use App\Notifications\UserRegisteredNotification;
 use App\Services\SellerProfileService;
+use App\Services\ImageKitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -541,7 +542,7 @@ class SellerController extends Controller
                 ]);
                 return back();
             } elseif ($step == 4) {
-                // Handle deleted images (local storage)
+                // Handle deleted images (local storage/ImageKit)
                 if ($request->has('deleted_images') && is_array($request->input('deleted_images'))) {
                     $deletedIds = $request->input('deleted_images');
                     $imagesToDelete = BookImage::where('book_id', $book->id)
@@ -549,9 +550,9 @@ class SellerController extends Controller
                         ->get();
 
                     foreach ($imagesToDelete as $img) {
-                        // Delete from local storage
-                        if ($img->image_path && !str_starts_with($img->image_path, 'http')) {
-                            Storage::disk('public')->delete($img->image_path);
+                        // Delete from ImageKit
+                        if ($img->imagekit_id) {
+                            app(ImageKitService::class)->delete($img->imagekit_id);
                         }
                         $img->delete();
                     }
@@ -566,7 +567,7 @@ class SellerController extends Controller
                     BookImage::where('book_id', $book->id)->where('id', $coverImageId)->update(['is_cover' => true]);
                 }
 
-                // Handle new images - save to local storage
+                // Handle new images - upload to ImageKit
                 if ($request->hasFile('images')) {
                     // If a new image is selected as cover, reset all existing images' cover status
                     if ($coverImageIndex !== null && $coverImageIndex >= 0) {
@@ -590,14 +591,18 @@ class SellerController extends Controller
                             }
                         }
 
-                        // Save to local public disk storage
-                        $localPath = $imageFile->storeAs('books/covers', $fileName, 'public');
-                        BookImage::create([
-                            'book_id' => $book->id,
-                            'image_path' => $localPath,
-                            'imagekit_id' => null,
-                            'is_cover' => $isCover,
-                        ]);
+                        // Upload to ImageKit
+                        $uploadResult = app(ImageKitService::class)->upload($imageFile, $fileName, '/books/covers');
+                        if ($uploadResult && isset($uploadResult->url)) {
+                            BookImage::create([
+                                'book_id' => $book->id,
+                                'image_path' => $uploadResult->url,
+                                'imagekit_id' => $uploadResult->fileId,
+                                'is_cover' => $isCover,
+                            ]);
+                        } else {
+                            \Illuminate\Support\Facades\Log::error("Failed to upload image to ImageKit: " . $fileName);
+                        }
                     }
                 }
 
@@ -737,8 +742,8 @@ class SellerController extends Controller
         $book = Book::where('id', $id)->where('seller_id', $sellerId)->firstOrFail();
 
         foreach ($book->images as $image) {
-            if ($image->image_path && !str_starts_with($image->image_path, 'http')) {
-                Storage::disk('public')->delete($image->image_path);
+            if ($image->imagekit_id) {
+                app(ImageKitService::class)->delete($image->imagekit_id);
             }
             $image->delete();
         }

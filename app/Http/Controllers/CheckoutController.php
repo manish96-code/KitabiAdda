@@ -122,9 +122,11 @@ class CheckoutController extends Controller
 
         // Check stock for all items
         foreach ($cart->items as $item) {
-            if (!$item->book || $item->book->stock < $item->quantity) {
-                $bookTitle = $item->book ? $item->book->title : 'Unknown book';
-                return redirect()->back()->with('error', "Insufficient stock for \"{$bookTitle}\". Please update your cart.");
+            if (!$item->book) {
+                return redirect()->back()->with('error', 'One or more books in your cart are no longer available.');
+            }
+            if ($item->book->stock < $item->quantity) {
+                return redirect()->back()->with('error', "Insufficient stock for \"{$item->book->title}\". Please update your cart.");
             }
         }
 

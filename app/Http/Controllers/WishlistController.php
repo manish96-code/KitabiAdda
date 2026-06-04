@@ -23,11 +23,13 @@ class WishlistController extends Controller
 
         if ($user) {
             $wishlist = $user->wishlistedBooks()
+                ->forCustomer()
                 ->with(['category', 'images'])
                 ->get();
         } else {
             $guestWishlist = session()->get('guest_wishlist', []);
-            $wishlist = Book::whereIn('id', $guestWishlist)
+            $wishlist = Book::forCustomer()
+                ->whereIn('id', $guestWishlist)
                 ->with(['category', 'images'])
                 ->get();
         }

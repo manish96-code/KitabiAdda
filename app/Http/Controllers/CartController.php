@@ -50,7 +50,8 @@ class CartController extends Controller
         } else {
             // Guest session-based cart
             $guestCart = session()->get('guest_cart', []);
-            $books = Book::whereIn('id', array_keys($guestCart))
+            $books = Book::forCustomer()
+                ->whereIn('id', array_keys($guestCart))
                 ->with(['category', 'images'])
                 ->get();
 
@@ -106,7 +107,7 @@ class CartController extends Controller
     public function add(Request $request, $bookId)
     {
         $this->checkRole();
-        $book = Book::findOrFail($bookId);
+        $book = Book::forCustomer()->findOrFail($bookId);
         $user = auth()->user();
 
         // Determine current quantity in cart
@@ -180,7 +181,7 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $book = Book::findOrFail($bookId);
+        $book = Book::forCustomer()->findOrFail($bookId);
         $quantity = (int) $request->input('quantity');
 
         // Check stock
@@ -232,7 +233,7 @@ class CartController extends Controller
             $subtotal = $cart->getSubtotal();
         } else {
             $guestCart = session()->get('guest_cart', []);
-            $books = Book::whereIn('id', array_keys($guestCart))->get();
+            $books = Book::forCustomer()->whereIn('id', array_keys($guestCart))->get();
             foreach ($books as $book) {
                 $qty = $guestCart[$book->id];
                 $subtotal += $book->selling_price * $qty;

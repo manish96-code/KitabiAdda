@@ -17,6 +17,6 @@ class CartItem extends Model
     // get book associated with item
     public function book()
     {
-        return $this->belongsTo(Book::class);
+        return $this->belongsTo(Book::class)->forCustomer();
     }
 }
