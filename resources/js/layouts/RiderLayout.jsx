@@ -469,9 +469,7 @@ export default function RiderLayout({ children }) {
                 <main className={`flex-grow p-4 sm:p-6 lg:p-8 relative ${loading ? 'overflow-hidden h-[calc(100vh-4rem)]' : 'overflow-y-auto'}`}>
                     {loading && <FullPageLoader />}
                     <div className="mx-auto max-w-7xl">
-                        <div className="bg-white rounded-lg border border-slate-200/80 p-5 sm:p-6 lg:p-8 min-h-[500px]">
-                            {children}
-                        </div>
+                        {children}
                     </div>
                 </main>
             </div>

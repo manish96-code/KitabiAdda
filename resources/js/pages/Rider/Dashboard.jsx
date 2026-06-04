@@ -496,60 +496,6 @@ function Dashboard() {
                         </div>
                     )}
                 </div>
-
-                {/* ═════════════════════════════════════════════ */}
-                {/* SECTION 3: COMPLETED DELIVERIES HISTORY      */}
-                {/* ═════════════════════════════════════════════ */}
-                <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-                    <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
-                        <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />
-                        Completed Runs History ({completedDeliveries.length})
-                    </h3>
-
-                    {completedDeliveries.length > 0 ? (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs border-collapse">
-                                <thead>
-                                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold capitalize tracking-wider text-[9px]">
-                                        <th className="p-3">Order ID</th>
-                                        <th className="p-3">Customer</th>
-                                        <th className="p-3 hidden sm:table-cell">Location</th>
-                                        <th className="p-3">Amount</th>
-                                        <th className="p-3 text-right">Payout</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 text-slate-650">
-                                    {completedDeliveries.map((order) => {
-                                        const address = order.shipping_address || {};
-                                        return (
-                                            <tr key={order.id} className="hover:bg-slate-50/40 transition-colors">
-                                                <td className="p-3 font-mono font-bold text-slate-800 uppercase">
-                                                    #{order.order_number}
-                                                </td>
-                                                <td className="p-3 font-semibold text-slate-700 capitalize">
-                                                    {address.receiver_name || address.name}
-                                                </td>
-                                                <td className="p-3 capitalize hidden sm:table-cell">
-                                                    {address.city}, {address.state}
-                                                </td>
-                                                <td className="p-3 font-semibold text-slate-800">
-                                                    ₹{order.total}
-                                                </td>
-                                                <td className="p-3 text-right font-extrabold text-emerald-600">
-                                                    +₹50.00
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div className="text-center py-6 text-slate-400 text-xs">
-                            No completed delivery records found in this portal.
-                        </div>
-                    )}
-                </div>
             </div>
 
             {/* OTP Verification Modal */}

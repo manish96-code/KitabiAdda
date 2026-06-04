@@ -28,7 +28,7 @@ class OrderAssignedToRider implements ShouldBroadcast
             'customer_name' => $order->user?->name ?? 'Customer',
             'shipping_address' => $order->shipping_address,
             'items_count' => $order->items()->count(),
-            'assigned_at' => $order->rider_assigned_at?->toISOString(),
+            'assigned_at' => now()->toISOString(),
             'payment_method' => $order->payment?->payment_method ?? 'cod',
             'message' => 'New delivery request assigned: #' . $order->order_number,
         ];

@@ -31,7 +31,7 @@ class RiderAcceptedOrder implements ShouldBroadcast
             'rider_vehicle_number' => $rider?->vehicle_number ?? '',
             'rider_phone' => $rider?->user?->mobile ?? '',
             'delivery_otp' => $order->delivery_otp,
-            'accepted_at' => $order->rider_accepted_at?->toISOString(),
+            'accepted_at' => now()->toISOString(),
             'message' => 'Rider ' . ($rider?->user?->name ?? 'Rider') . ' accepted order #' . $order->order_number . '!',
         ];
     }

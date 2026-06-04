@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Order;
 use App\Events\OrderStatusUpdated;
+use App\Models\RiderAssignment;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -42,12 +43,20 @@ class AutoRejectRiderJob implements ShouldQueue
             return;
         }
 
+        // Log the auto-rejection event
+        RiderAssignment::create([
+            'rider_id'     => $this->riderId,
+            'order_id'     => $order->id,
+            'action'       => 'rejected',
+            'performed_by' => null,
+            'notes'        => 'Auto-rejected: Rider did not respond within 5 minutes.',
+        ]);
+
         // Auto-reject: unassign rider
         $order->update([
-            'rider_id' => null,
+            'rider_id'     => null,
             'rider_status' => null,
             'delivery_otp' => null,
-            'rider_assigned_at' => null,
         ]);
 
         // Broadcast the auto-rejection

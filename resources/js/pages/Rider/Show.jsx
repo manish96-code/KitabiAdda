@@ -217,7 +217,7 @@ function Show({ rider, order }) {
                                             </div>
                                             {allGroupPicked && (
                                                 <span className="text-[9px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full capitalize tracking-wider">
-                                                    All Collected
+                                                    Collected
                                                 </span>
                                             )}
                                         </div>

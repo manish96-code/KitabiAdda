@@ -47,17 +47,19 @@ class RiderController extends Controller
         $orders = collect();
         if ($rider) {
             // Get all unique order IDs this rider has ANY assignment record for
-            $orderIds = RiderAssignment::where('rider_id', $rider->id)
+            $assignedOrderIds = RiderAssignment::where('rider_id', $rider->id)
                 ->distinct()
-                ->pluck('order_id');
+                ->pluck('order_id')
+                ->toArray();
 
             $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
-                ->whereIn('id', $orderIds)
+                ->where(function ($query) use ($rider, $assignedOrderIds) {
+                    $query->where('rider_id', $rider->id)
+                          ->orWhereIn('id', $assignedOrderIds);
+                })
                 ->latest()
                 ->get()
                 ->map(function ($order) use ($rider) {
-                    // If this rider is NOT the current assigned rider,
-                    // find their last action from rider_assignments
                     if ($order->rider_id !== $rider->id) {
                         $lastAction = $order->assignments
                             ->where('rider_id', $rider->id)
@@ -84,9 +86,14 @@ class RiderController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
-        // Allow access if rider has ANY assignment record for this order
-        $hasAccess = RiderAssignment::where('rider_id', $rider->id)
-            ->where('order_id', $id)
+        // Allow access if rider is currently assigned OR has ANY assignment record for this order
+        $hasAccess = Order::where('id', $id)
+            ->where(function ($query) use ($rider) {
+                $query->where('rider_id', $rider->id)
+                      ->orWhereHas('assignments', function ($q) use ($rider) {
+                          $q->where('rider_id', $rider->id);
+                      });
+            })
             ->exists();
 
         if (!$hasAccess) {
