@@ -147,9 +147,9 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
             {/* ─── BOOKS TABLE ─── */}
             {books.data.length > 0 ? (
                 <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-left text-xs">
-                            <thead>
+                    <div className="overflow-x-auto md:overflow-visible">
+                        <table className="w-full border-collapse text-left text-xs block md:table">
+                            <thead className="hidden md:table-header-group">
                                 <tr className="border-b border-slate-200 bg-slate-50/50 text-[10px] font-bold text-slate-450 uppercase tracking-wider">
                                     <th className="px-4 py-2.5">Book</th>
                                     <th className="px-4 py-2.5">Category</th>
@@ -160,13 +160,13 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                     <th className="px-4 py-2.5 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 text-slate-600">
+                            <tbody className="divide-y divide-slate-100 text-slate-600 block md:table-row-group">
                                 {books.data.map((book) => {
                                     const coverUrl = getCoverImage(book);
                                     return (
-                                        <tr key={book.id} className="hover:bg-slate-50/50 transition-colors">
+                                        <tr key={book.id} className="hover:bg-slate-50/50 transition-colors flex flex-col md:table-row p-4 md:p-0 border-b border-slate-100 md:border-b-0 space-y-3 md:space-y-0">
                                             {/* Book Info with Thumbnail */}
-                                            <td className="px-4 py-2.5">
+                                            <td className="block md:table-cell px-0 py-0 md:px-4 md:py-2.5">
                                                 <div className="flex items-center gap-3">
                                                     <div className="h-14 w-10 rounded-md overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0">
                                                         {coverUrl ? (
@@ -179,10 +179,16 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                             <ImageIcon className="h-4 w-4 text-slate-300" />
                                                         )}
                                                     </div>
-                                                    <div className="min-w-0">
-                                                        <p className="font-bold text-slate-800 truncate max-w-[200px] leading-snug">
-                                                            {book.title}
-                                                        </p>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-start justify-between gap-2">
+                                                            <p className="font-bold text-slate-800 truncate max-w-[200px] leading-snug">
+                                                                {book.title}
+                                                            </p>
+                                                            {/* Status Badge on Mobile */}
+                                                            <div className="md:hidden shrink-0">
+                                                                {getStatusBadge(book.status)}
+                                                            </div>
+                                                        </div>
                                                         <p className="text-[10px] text-slate-400 truncate max-w-[200px] mt-0.5">
                                                             by {book.author}
                                                             {book.publisher && <> • {book.publisher}</>}
@@ -196,48 +202,72 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                 </div>
                                             </td>
 
-                                            {/* Category */}
-                                            <td className="px-4 py-2.5">
-                                                <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600">
-                                                    {book.category?.name || '—'}
-                                                </span>
+                                            {/* Category & Condition & Stock on Mobile */}
+                                            <td className="block md:table-cell px-0 py-0 md:px-4 md:py-2.5">
+                                                <div className="flex flex-wrap items-center gap-2 md:block">
+                                                    <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600">
+                                                        {book.category?.name || '—'}
+                                                    </span>
+                                                    
+                                                    {/* Condition badge on mobile only */}
+                                                    <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/50 text-[10px] font-semibold text-slate-500 capitalize md:hidden">
+                                                        {book.condition}
+                                                    </span>
+
+                                                    {/* Stock badge on mobile only */}
+                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/50 text-[10px] font-bold text-slate-600 md:hidden">
+                                                        <span className="text-[9px] font-medium text-slate-400 uppercase">Stock:</span> {book.stock}
+                                                    </span>
+                                                </div>
                                             </td>
 
-                                            {/* Condition */}
-                                            <td className="px-4 py-2.5">
+                                            {/* Condition - Desktop Only */}
+                                            <td className="hidden md:table-cell px-4 py-2.5">
                                                 <span className="text-[10px] font-semibold text-slate-600 capitalize">
                                                     {book.condition}
                                                 </span>
                                             </td>
 
                                             {/* Price */}
-                                            <td className="px-4 py-2.5">
-                                                <p className="font-extrabold text-slate-800">
-                                                    {formatCurrency(book.selling_price)}
-                                                </p>
-                                                {book.mrp > book.selling_price && (
-                                                    <p className="text-[10px] text-slate-400 line-through mt-0.5">
-                                                        {formatCurrency(book.mrp)}
-                                                    </p>
-                                                )}
+                                            <td className="block md:table-cell px-0 py-0 md:px-4 md:py-2.5">
+                                                <div className="flex items-baseline gap-1.5 md:block">
+                                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider md:hidden">Price:</span>
+                                                    <span className="font-extrabold text-slate-800 text-xs md:text-xs">
+                                                        {formatCurrency(book.selling_price)}
+                                                    </span>
+                                                    {book.mrp > book.selling_price && (
+                                                        <span className="text-[10px] text-slate-400 line-through md:block md:mt-0.5">
+                                                            {formatCurrency(book.mrp)}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </td>
 
-                                            {/* Stock */}
-                                            <td className="px-4 py-2.5">
+                                            {/* Stock - Desktop Only */}
+                                            <td className="hidden md:table-cell px-4 py-2.5">
                                                 <span className="text-xs font-bold text-slate-700">{book.stock}</span>
                                             </td>
 
-                                            {/* Status */}
-                                            <td className="px-4 py-2.5">
+                                            {/* Status - Desktop Only */}
+                                            <td className="hidden md:table-cell px-4 py-2.5">
                                                 {getStatusBadge(book.status)}
                                             </td>
 
                                             {/* Actions */}
-                                            <td className="px-4 py-2.5 text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    <ViewButton href={route('seller.books.show', book.id)} />
-                                                    <EditButton href={route('seller.books.edit', book.id)} />
-                                                    <DeleteButton onClick={() => handleDeleteRequest(book)} />
+                                            <td className="block md:table-cell px-0 py-0 md:px-4 md:py-2.5 text-right border-t border-slate-100 pt-2.5 md:border-t-0 md:pt-0">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <ViewButton 
+                                                        href={route('seller.books.show', book.id)}
+                                                        className="inline-flex h-8 w-8 md:h-7 md:w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors cursor-pointer"
+                                                    />
+                                                    <EditButton 
+                                                        href={route('seller.books.edit', book.id)}
+                                                        className="inline-flex h-8 w-8 md:h-7 md:w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-primary transition-colors cursor-pointer"
+                                                    />
+                                                    <DeleteButton 
+                                                        onClick={() => handleDeleteRequest(book)}
+                                                        className="inline-flex h-8 w-8 md:h-7 md:w-7 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-450 hover:bg-rose-50 hover:text-rose-605 transition-colors cursor-pointer"
+                                                    />
                                                 </div>
                                             </td>
                                         </tr>
@@ -249,7 +279,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
 
                     {/* ─── PAGINATION ─── */}
                     {books.last_page > 1 && (
-                        <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 bg-slate-50/30">
+                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/30">
                             <p className="text-[10px] font-semibold text-slate-400">
                                 Page {books.current_page} of {books.last_page} • {books.total} total books
                             </p>
@@ -268,8 +298,8 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                             preserveState
                                             preserveScroll
                                             className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${link.active
-                                                    ? 'bg-primary text-white'
-                                                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                                ? 'bg-primary text-white'
+                                                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                                 }`}
                                         >
                                             {isPrev ? <ChevronLeft className="h-3.5 w-3.5" /> : isNext ? <ChevronRight className="h-3.5 w-3.5" /> : <span dangerouslySetInnerHTML={{ __html: label }} />}

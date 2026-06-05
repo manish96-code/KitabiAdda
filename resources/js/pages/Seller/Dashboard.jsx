@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Head, usePage, Link } from '@inertiajs/react';
 import SellerLayout from '../../layouts/SellerLayout';
-import { 
-    TrendingUp, 
-    BookOpen, 
-    ShoppingBag, 
-    Star, 
-    Plus, 
-    ArrowUpRight, 
-    ArrowDownRight, 
-    Calendar, 
+import {
+    TrendingUp,
+    BookOpen,
+    ShoppingBag,
+    Star,
+    Plus,
+    ArrowUpRight,
+    ArrowDownRight,
+    Calendar,
     ChevronRight,
     AlertTriangle,
     Coins,
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-export default function Dashboard({ 
+export default function Dashboard({
     stats = {
         total_revenue: { value: 0, change: 0, positive: true },
         books_listed: { value: 0, change: 0, positive: true },
@@ -32,7 +32,7 @@ export default function Dashboard({
 }) {
     const { auth } = usePage().props;
     const user = auth?.user;
-    
+
     const handleQuickAction = (action) => {
         toast.success(`Action "${action}" simulated successfully.`);
     };
@@ -54,8 +54,8 @@ export default function Dashboard({
     });
 
     // Generate paths for SVG
-    const linePath = chartPoints.length > 0 
-        ? chartPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') 
+    const linePath = chartPoints.length > 0
+        ? chartPoints.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
         : 'M 0 180 L 600 180';
     const areaPath = chartPoints.length > 0
         ? `${linePath} L 600 180 L 0 180 Z`
@@ -218,7 +218,7 @@ export default function Dashboard({
                                     <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.0" />
                                 </linearGradient>
                             </defs>
-                            
+
                             {/* Grid Lines */}
                             <line x1="0" y1="40" x2="600" y2="40" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
                             <line x1="0" y1="90" x2="600" y2="90" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
@@ -324,7 +324,7 @@ export default function Dashboard({
                         <h4 className="text-xs font-bold text-slate-800 tracking-tight">Recent Orders Received</h4>
                         <p className="text-[10px] text-slate-450 mt-0.5">Status updates of transactions processed on your listed books</p>
                     </div>
-                    <Link 
+                    <Link
                         href={route('seller.orders.index')}
                         className="inline-flex items-center gap-1 text-[10px] text-primary hover:opacity-80 font-bold uppercase tracking-wider cursor-pointer"
                     >
@@ -332,7 +332,7 @@ export default function Dashboard({
                         <ChevronRight className="h-3.5 w-3.5" />
                     </Link>
                 </div>
- 
+
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-xs">
                         <thead>
@@ -380,14 +380,14 @@ export default function Dashboard({
                                                 </span>
                                             </td>
                                             <td className="px-4 py-2.5 text-right space-x-1.5 whitespace-nowrap">
-                                                <Link 
+                                                <Link
                                                     href={route('seller.orders.show', { id: order.id })}
                                                     className="inline-flex h-8 px-2.5 items-center justify-center rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
                                                 >
                                                     Details
                                                 </Link>
                                                 {(order.status === "Pending" || order.status === "Confirmed" || order.status === "Processing") && (
-                                                    <Link 
+                                                    <Link
                                                         href={route('seller.orders.show', { id: order.id })}
                                                         className="inline-flex h-8 px-2.5 items-center justify-center rounded-md bg-primary text-xs font-bold text-white hover:opacity-90 transition-colors cursor-pointer"
                                                     >

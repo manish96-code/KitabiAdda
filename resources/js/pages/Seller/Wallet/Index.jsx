@@ -4,12 +4,12 @@ import SellerLayout from '@/layouts/SellerLayout';
 import PageHeader from '@/components/PageHeader';
 import Searchbar from '@/components/Searchbar';
 import { formatCurrency } from '@/utils/helpers';
-import { 
-    Wallet, 
-    CheckCircle2, 
-    Clock, 
-    AlertCircle, 
-    ArrowUpRight, 
+import {
+    Wallet,
+    CheckCircle2,
+    Clock,
+    AlertCircle,
+    ArrowUpRight,
     Check
 } from 'lucide-react';
 
@@ -84,7 +84,7 @@ export default function Index({ seller, stats, transactions = [] }) {
     };
 
     // Filter transactions by search query
-    const filteredTransactions = transactions.filter(t => 
+    const filteredTransactions = transactions.filter(t =>
         t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         t.order_number.toLowerCase().includes(searchQuery.toLowerCase())
     );
@@ -103,7 +103,7 @@ export default function Index({ seller, stats, transactions = [] }) {
 
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                
+
                 {/* 1. Total Earning */}
                 <div className="bg-white border border-slate-200 p-5 rounded-lg relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
                     <div className="flex justify-between items-start">
@@ -179,9 +179,9 @@ export default function Index({ seller, stats, transactions = [] }) {
             {/* Transactions Table */}
             {filteredTransactions.length > 0 ? (
                 <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs border-collapse">
-                            <thead>
+                    <div className="overflow-x-auto md:overflow-visible">
+                        <table className="w-full text-left text-xs border-collapse block md:table">
+                            <thead className="hidden md:table-header-group">
                                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
                                     <th className="px-4 py-2.5">Order Number</th>
                                     <th className="px-4 py-2.5">Book Details</th>
@@ -191,45 +191,78 @@ export default function Index({ seller, stats, transactions = [] }) {
                                     <th className="px-4 py-2.5 text-center">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200 text-slate-700">
+                            <tbody className="divide-y divide-slate-200 text-slate-700 block md:table-row-group">
                                 {filteredTransactions.map((tx) => (
-                                    <tr key={tx.id} className="hover:bg-slate-50/50 transition-colors">
-                                        <td className="px-4 py-3 align-top font-medium pt-4">
-                                            <span className="font-mono font-bold text-slate-800 uppercase tracking-tight">#{tx.order_number}</span>
+                                    <tr key={tx.id} className="hover:bg-slate-50/50 transition-colors flex flex-col md:table-row p-4 md:p-0 border-b border-slate-100 md:border-b-0 space-y-3 md:space-y-0">
+                                        {/* Order Number & Order Status on mobile */}
+                                        <td className="block md:table-cell px-0 py-0 md:px-4 md:py-3 align-top font-medium md:pt-4">
+                                            <div className="flex items-center justify-between gap-2 md:block">
+                                                <span className="font-mono font-bold text-slate-800 uppercase tracking-tight">#{tx.order_number}</span>
+                                                {/* Order Status badge on mobile only */}
+                                                <div className="md:hidden">
+                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold capitalize ${getOrderStatusBadge(tx.order_status)}`}>
+                                                        {tx.order_status}
+                                                    </span>
+                                                </div>
+                                            </div>
                                         </td>
-                                        <td className="px-4 py-3 align-top">
-                                            <p className="font-bold text-slate-800 text-[11px] truncate max-w-[250px]" title={tx.title}>
+
+                                        {/* Book Details */}
+                                        <td className="block md:table-cell px-0 py-0 md:px-4 md:py-3 align-top">
+                                            <p className="font-bold text-slate-800 text-[11px] truncate max-w-full md:max-w-[250px]" title={tx.title}>
                                                 {tx.title}
                                             </p>
-                                            <p className="text-[10px] text-slate-400 mt-1 font-semibold">Sold on {formatDate(tx.created_at)}</p>
+                                            <div className="flex flex-wrap items-center gap-2 mt-1 md:block">
+                                                <span className="text-[10px] text-slate-450 font-semibold">Sold on {formatDate(tx.created_at)}</span>
+                                                {/* Payout badge on mobile only */}
+                                                <div className="md:hidden">
+                                                    {getPayoutStatusBadge(tx.payout_status, tx.order_status)}
+                                                </div>
+                                            </div>
                                         </td>
-                                        <td className="px-4 py-3 align-top font-bold text-slate-900 text-[11px] pt-4">
-                                            {formatCurrency(tx.seller_earning)}
+
+                                        {/* Net Earning */}
+                                        <td className="block md:table-cell px-0 py-0 md:px-4 md:py-3 align-top font-bold text-slate-900 text-[11px] md:pt-4">
+                                            <div className="flex items-baseline gap-1.5 md:block">
+                                                <span className="text-[9px] font-bold text-slate-450 uppercase tracking-wider md:hidden">Net Earning:</span>
+                                                <span className="font-extrabold text-slate-900 text-xs md:text-[11px]">
+                                                    {formatCurrency(tx.seller_earning)}
+                                                </span>
+                                            </div>
                                         </td>
-                                        <td className="px-4 py-3 align-top text-center pt-3.5">
+
+                                        {/* Order Status - Desktop Only */}
+                                        <td className="hidden md:table-cell px-4 py-3 align-top text-center pt-3.5">
                                             <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold capitalize ${getOrderStatusBadge(tx.order_status)}`}>
                                                 {tx.order_status}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 align-top text-center pt-3.5">
+
+                                        {/* Payout Status - Desktop Only */}
+                                        <td className="hidden md:table-cell px-4 py-3 align-top text-center pt-3.5">
                                             {getPayoutStatusBadge(tx.payout_status, tx.order_status)}
                                         </td>
-                                        <td className="px-4 py-3 align-top text-center pt-3">
+
+                                        {/* Action Button / Link */}
+                                        <td className="block md:table-cell px-0 py-0 md:px-4 md:py-3 align-top text-left md:text-center border-t border-slate-100 pt-2.5 md:border-t-0 md:pt-3">
                                             {tx.payout_status === 'pending' && tx.order_status === 'delivered' ? (
                                                 <button
                                                     type="button"
                                                     onClick={() => handleRequestPayout(tx.id)}
                                                     disabled={requestingId === tx.id}
-                                                    className="inline-flex h-7 px-3.5 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-[10px] font-extrabold text-white transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                                                    className="inline-flex h-8 px-4 w-full md:w-auto md:h-7 md:px-3.5 items-center justify-center rounded-lg bg-primary hover:bg-primary/95 text-[10px] font-extrabold text-white transition-all cursor-pointer active:scale-95 disabled:opacity-50 text-center"
                                                 >
                                                     {requestingId === tx.id ? 'Requesting...' : 'Request Payout'}
                                                 </button>
                                             ) : tx.payout_status === 'pending' ? (
-                                                <span className="text-[10px] text-slate-400 font-bold inline-block pt-1.5" title="Order must be delivered before requesting payment.">
-                                                    Locked 🔒
-                                                </span>
+                                                <div className="flex items-center gap-1 md:block md:pt-1.5">
+                                                    <span className="text-[10px] text-slate-400 font-bold inline-block" title="Order must be delivered before requesting payment.">
+                                                        Locked 🔒
+                                                    </span>
+                                                    <span className="text-[9px] text-slate-400 font-semibold md:hidden">(Requires order delivery)</span>
+                                                </div>
                                             ) : (
-                                                <span className="text-[10px] text-slate-400 font-bold inline-block pt-1.5">
+                                                <span className="text-[10px] text-slate-400 font-bold inline-block md:pt-1.5">
                                                     —
                                                 </span>
                                             )}
@@ -247,8 +280,8 @@ export default function Index({ seller, stats, transactions = [] }) {
                         {searchQuery ? 'No transactions match your search query' : 'No transaction logs found'}
                     </p>
                     <p className="text-xs text-slate-400">
-                        {searchQuery 
-                            ? 'Try searching with a different book title or order number.' 
+                        {searchQuery
+                            ? 'Try searching with a different book title or order number.'
                             : 'Your book sales and payouts history will be cataloged here.'}
                     </p>
                     {searchQuery && (

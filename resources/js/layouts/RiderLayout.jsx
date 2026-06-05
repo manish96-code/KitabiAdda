@@ -386,7 +386,7 @@ export default function RiderLayout({ children }) {
                 </main>
 
                 {/* ─── MOBILE BOTTOM NAVIGATION ─── */}
-                <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200/80 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] md:hidden flex items-center justify-around px-4 py-2">
+                <nav className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-slate-200/80 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] md:hidden flex items-center justify-around px-4 py-2">
                     {/* Dashboard Tab */}
                     <Link
                         href={route('rider.dashboard')}
