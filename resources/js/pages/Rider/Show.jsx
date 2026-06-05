@@ -155,7 +155,9 @@ function Show({ rider, order }) {
                                 </p>
                                 <p className="font-semibold flex items-center gap-1">
                                     <Phone className="h-3.5 w-3.5 text-slate-400" />
-                                    <span>{address.receiver_phone || address.phone || 'N/A'}</span>
+                                    <a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-650 hover:underline font-bold">
+                                        {address.receiver_phone || address.phone || 'N/A'}
+                                    </a>
                                 </p>
                             </div>
                             <div className="space-y-1 text-slate-650 text-xs sm:border-l sm:border-slate-100 sm:pl-4">
@@ -168,6 +170,24 @@ function Show({ rider, order }) {
                                     {address.city}, {address.state} - {address.pincode}
                                 </p>
                             </div>
+                        </div>
+                        <div className="mt-4 pt-4 border-t border-slate-100/60 flex flex-col sm:flex-row gap-2.5">
+                            <a 
+                                href={`tel:${address.receiver_phone || address.phone}`}
+                                className="flex-1 flex h-11 items-center justify-center gap-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/40 text-xs font-bold text-indigo-700 py-2.5 px-4 transition-all cursor-pointer active:scale-98"
+                            >
+                                <Phone className="h-4 w-4" />
+                                <span>Call Customer</span>
+                            </a>
+                            <a 
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address.address_line_1 || ''} ${address.city || ''} ${address.pincode || ''}`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex-1 flex h-11 items-center justify-center gap-2 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-xs font-bold text-orange-700 py-2.5 px-4 transition-all cursor-pointer active:scale-98"
+                            >
+                                <MapPin className="h-4 w-4" />
+                                <span>Navigate Drop-off</span>
+                            </a>
                         </div>
                     </div>
 
@@ -212,14 +232,28 @@ function Show({ rider, order }) {
                                                 </p>
                                                 <p className="text-[10px] text-slate-450 font-semibold flex items-center gap-1 mt-0.5">
                                                     <Phone className="h-3 w-3" />
-                                                    <span>{group.seller?.mobile || 'N/A'}</span>
+                                                    <a href={`tel:${group.seller?.mobile}`} className="hover:underline text-indigo-650 font-bold">
+                                                        {group.seller?.mobile || 'N/A'}
+                                                    </a>
                                                 </p>
                                             </div>
-                                            {allGroupPicked && (
-                                                <span className="text-[9px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full capitalize tracking-wider">
-                                                    Collected
-                                                </span>
-                                            )}
+                                            <div className="flex items-center gap-1.5">
+                                                {group.sellerProfile.address && (
+                                                    <a 
+                                                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.sellerProfile.address || ''} ${group.sellerProfile.city || ''} ${group.sellerProfile.pincode || ''}`)}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="shrink-0 text-[10px] font-bold text-purple-650 bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded transition-all cursor-pointer"
+                                                    >
+                                                        Navigate
+                                                    </a>
+                                                )}
+                                                {allGroupPicked && (
+                                                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full capitalize tracking-wider animate-fade-in">
+                                                        Collected
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
 
                                         {/* Books list */}
@@ -244,7 +278,7 @@ function Show({ rider, order }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => handlePickupItem(item.id)}
-                                                            className="shrink-0 text-[10px] font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-md border border-orange-200 transition-colors cursor-pointer"
+                                                            className="shrink-0 text-[10px] font-extrabold text-orange-600 bg-orange-50 hover:bg-orange-105 px-3 py-1.5 rounded-md border border-orange-200 transition-colors cursor-pointer active:scale-95"
                                                         >
                                                             Mark Picked
                                                         </button>
@@ -341,13 +375,13 @@ function Show({ rider, order }) {
                                     type="button"
                                     onClick={handleMarkOnTheWay}
                                     disabled={!allPickedUp}
-                                    className={`w-full flex h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                    className={`w-full flex h-12 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-98 ${
                                         allPickedUp
-                                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/10'
                                             : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                                     }`}
                                 >
-                                    <Truck className="h-4 w-4" />
+                                    <Truck className="h-4.5 w-4.5" />
                                     {allPickedUp 
                                         ? 'Mark On The Way' 
                                         : `Pick up items (${pickedItems}/${totalItems})`
@@ -364,9 +398,9 @@ function Show({ rider, order }) {
                                         setOtpError('');
                                         setOtpModal({ open: true });
                                     }}
-                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer"
+                                    className="w-full flex h-12 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-sm shadow-emerald-600/10 active:scale-98"
                                 >
-                                    <ShieldCheck className="h-4 w-4" />
+                                    <ShieldCheck className="h-4.5 w-4.5" />
                                     Verify OTP & Deliver
                                     <ArrowRight className="h-3.5 w-3.5" />
                                 </button>

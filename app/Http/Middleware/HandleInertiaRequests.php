@@ -39,16 +39,28 @@ class HandleInertiaRequests extends Middleware
         $cartCount = 0;
         $wishlistBookIds = [];
         $wishlistCount = 0;
+        $rider = null;
+        $defaultAddress = null;
 
-        if ($request->user()) {
-            $cart = $request->user()->cart;
-            if ($cart) {
-                $cartItems = $cart->items()->pluck('book_id')->toArray();
-                $cartBookIds = $cartItems;
-                $cartCount = count($cartItems);
+        $user = $request->user();
+
+        if ($user) {
+            // Only customer role has cart, wishlist, and addresses
+            if ($user->role === 'customer') {
+                $cart = $user->cart;
+                if ($cart) {
+                    $cartItems = $cart->items()->pluck('book_id')->toArray();
+                    $cartBookIds = $cartItems;
+                    $cartCount = count($cartItems);
+                }
+                $wishlistBookIds = $user->wishlistedBooks()->pluck('books.id')->toArray();
+                $wishlistCount = count($wishlistBookIds);
+                
+                $defaultAddress = $user->addresses()->where('is_default', true)->first() 
+                    ?? $user->addresses()->first();
+            } elseif ($user->role === 'rider') {
+                $rider = $user->rider;
             }
-            $wishlistBookIds = $request->user()->wishlistedBooks()->pluck('books.id')->toArray();
-            $wishlistCount = count($wishlistBookIds);
         } else {
             $guestCart = $request->session()->get('guest_cart', []);
             $cartBookIds = array_keys($guestCart);
@@ -62,9 +74,9 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'appName' => config('app.name', 'KitabiAdda'),
             'auth' => [
-                'user' => $request->user(),
-                'rider' => $request->user()?->rider,
-                'default_address' => $request->user() ? ($request->user()->addresses()->where('is_default', true)->first() ?? $request->user()->addresses()->first()) : null,
+                'user' => $user,
+                'rider' => $rider,
+                'default_address' => $defaultAddress,
                 'wishlist_book_ids' => $wishlistBookIds,
                 'wishlist_count' => $wishlistCount,
                 'cart_book_ids' => $cartBookIds,

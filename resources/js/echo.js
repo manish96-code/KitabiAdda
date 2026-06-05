@@ -1,5 +1,6 @@
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
+import axios from 'axios';
 
 window.Pusher = Pusher;
 
@@ -14,5 +15,12 @@ if (appKey) {
         wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
         forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
         enabledTransports: ['ws', 'wss'],
+    });
+
+    window.Echo.connector.pusher.connection.bind('connected', () => {
+        const socketId = window.Echo.socketId();
+        if (socketId) {
+            axios.defaults.headers.common['X-Socket-ID'] = socketId;
+        }
     });
 }

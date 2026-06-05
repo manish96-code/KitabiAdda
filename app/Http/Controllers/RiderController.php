@@ -195,7 +195,7 @@ class RiderController extends Controller
         $item = $order->items()->findOrFail($itemId);
         $item->update(['picked_up_at' => now()]);
 
-        // Update rider_status to picking_up if not already, and log the event
+        // Update rider_status to picking_up
         if ($order->rider_status === 'accepted') {
             $order->update(['rider_status' => 'picking_up']);
 
@@ -479,6 +479,14 @@ class RiderController extends Controller
     {
         $rider = Auth::user()?->rider;
         if ($rider) {
+            $hasActiveOrders = Order::where('rider_id', $rider->id)
+                ->whereIn('rider_status', ['accepted', 'picking_up', 'on_the_way'])
+                ->exists();
+
+            if ($hasActiveOrders) {
+                return back()->with('error', 'Cannot logout while you have active delivery tasks in progress.');
+            }
+
             $rider->update(['is_online' => false]);
             // Broadcast to admin
             broadcast(new RiderOnlineStatusChanged($rider))->toOthers();
@@ -497,6 +505,17 @@ class RiderController extends Controller
 
         if (!$rider || $rider->status !== 'approved') {
             return back()->with('error', 'Only approved riders can go online.');
+        }
+
+        // Check if trying to go offline and has active orders
+        if ($rider->is_online) {
+            $hasActiveOrders = Order::where('rider_id', $rider->id)
+                ->whereIn('rider_status', ['accepted', 'picking_up', 'on_the_way'])
+                ->exists();
+
+            if ($hasActiveOrders) {
+                return back()->with('error', 'Cannot go offline while you have active delivery tasks in progress.');
+            }
         }
 
         $rider->update(['is_online' => !$rider->is_online]);

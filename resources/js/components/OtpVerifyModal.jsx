@@ -63,7 +63,7 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/50 backdrop-blur-sm"
@@ -159,11 +159,6 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
                         )}
                     </button>
                 </form>
-
-                {/* Drag indicator for mobile */}
-                <div className="sm:hidden flex justify-center mt-4">
-                    <div className="h-1 w-8 rounded-full bg-slate-200" />
-                </div>
             </div>
 
             {/* Shake animation keyframe */}

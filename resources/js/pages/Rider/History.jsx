@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import RiderLayout from '@/layouts/RiderLayout';
+import Searchbar from '@/components/Searchbar';
 import { 
-    Package, Wallet, Clock, MapPin, Search, Calendar, 
-    CheckCircle2, ArrowLeft, Bike, AlertCircle, Eye, X
+    Package, Wallet, Clock, MapPin, Calendar, 
+    CheckCircle2, ArrowLeft, Bike, AlertCircle, ChevronRight, X
 } from 'lucide-react';
 
 function History({ rider, orders = [] }) {
@@ -101,18 +102,13 @@ function History({ rider, orders = [] }) {
                 {/* Search & Filter Header */}
                 <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row gap-3 items-center justify-between">
                     {/* Search Field */}
-                    <div className="relative w-full md:max-w-xs">
-                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <Search className="h-3.5 w-3.5" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Search by Order ID or customer..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-8 pl-9 text-xs text-slate-700 transition-all duration-200 focus:border-indigo-500 focus:outline-none"
-                        />
-                    </div>
+                    <Searchbar
+                        placeholder="Search by Order ID or customer..."
+                        value={searchTerm}
+                        onChange={setSearchTerm}
+                        onClear={() => setSearchTerm('')}
+                        className="w-full md:max-w-xs"
+                    />
 
                     {/* Filter Pills */}
                     <div className="flex items-center gap-1.5 self-start md:self-auto overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
@@ -149,47 +145,44 @@ function History({ rider, orders = [] }) {
                             const isActiveRun = ['accepted', 'picking_up', 'on_the_way'].includes(order.rider_status);
                             
                             return (
-                                <div key={order.id} className="hover:bg-slate-50/20 transition-all duration-150">
+                                <div key={order.id} className="hover:bg-slate-50/30 transition-all duration-150 border-b border-slate-100">
                                     {/* Primary Row Content */}
                                     <div 
                                         onClick={() => router.get(route('rider.orders.show', order.id))}
-                                        className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
+                                        className="p-4 sm:p-5 flex flex-row items-center justify-between gap-3 cursor-pointer select-none active:bg-slate-100/40"
                                     >
-                                        <div className="flex items-start sm:items-center gap-3">
+                                        <div className="flex items-center gap-3 min-w-0">
                                             {/* Status Icon Indicator */}
-                                            <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${
+                                            <div className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${
                                                 isDelivered ? 'bg-emerald-50 text-emerald-600' :
                                                 isCancelled ? 'bg-red-50 text-red-600' :
                                                 isRejected  ? 'bg-rose-50 text-rose-600' :
                                                 'bg-blue-50 text-blue-600'
                                             }`}>
-                                                {isDelivered ? <CheckCircle2 className="h-4.5 w-4.5" /> :
-                                                 isCancelled ? <X className="h-4.5 w-4.5" /> :
-                                                 isRejected  ? <AlertCircle className="h-4.5 w-4.5" /> :
-                                                 <Bike className="h-4.5 w-4.5" />}
+                                                {isDelivered ? <CheckCircle2 className="h-5 w-5" /> :
+                                                 isCancelled ? <X className="h-5 w-5" /> :
+                                                 isRejected  ? <AlertCircle className="h-5 w-5" /> :
+                                                 <Bike className="h-5 w-5" />}
                                             </div>
                                             <div className="min-w-0">
-                                                <span className="font-mono text-xs font-black text-slate-800 uppercase tracking-tight">
-                                                    #{order.order_number}
-                                                </span>
-                                                <p className="text-[11px] font-bold text-slate-500 mt-0.5 capitalize">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-mono text-xs font-bold text-slate-800 uppercase tracking-tight">
+                                                        #{order.order_number}
+                                                    </span>
+                                                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-black capitalize tracking-wider ${
+                                                        isDelivered ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                                                        isCancelled ? 'bg-red-50 text-red-700 border border-red-100' :
+                                                        isRejected  ? 'bg-rose-50 text-rose-700 border border-rose-100' :
+                                                        'bg-blue-50 text-blue-700 border border-blue-100'
+                                                    }`}>
+                                                        {order.rider_status || 'Pending'}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] font-semibold text-slate-500 mt-0.5 capitalize truncate">
                                                     To: {address.receiver_name || address.name}
                                                 </p>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center justify-between sm:justify-end gap-5">
-                                            <div className="sm:text-right">
-                                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black capitalize tracking-wider ${
-                                                    isDelivered ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
-                                                    isCancelled ? 'bg-red-50 text-red-700 border border-red-100' :
-                                                    isRejected  ? 'bg-rose-50 text-rose-700 border border-rose-100' :
-                                                    'bg-blue-50 text-blue-700 border border-blue-100'
-                                                }`}>
-                                                    {order.rider_status || 'Pending'}
-                                                </span>
                                                 {order.delivered_at && (
-                                                    <p className="text-[9px] text-slate-400 font-semibold mt-1 flex items-center gap-1 sm:justify-end">
+                                                    <p className="text-[9px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
                                                         <Calendar className="h-2.5 w-2.5" />
                                                         {new Date(order.delivered_at).toLocaleDateString('en-IN', {
                                                             day: 'numeric', month: 'short', year: 'numeric'
@@ -197,26 +190,21 @@ function History({ rider, orders = [] }) {
                                                     </p>
                                                 )}
                                             </div>
+                                        </div>
 
-                                            {/* incentive and Eye button details */}
-                                            <div className="flex items-center gap-3">
-                                                <div className="text-right">
-                                                    {/* Payout info */}
-                                                    {isRejected ? (
-                                                        <p className="text-[9px] font-extrabold text-rose-500 mt-0.5">No Payout</p>
-                                                    ) : (
-                                                        <p className="text-[9px] font-extrabold text-emerald-600 mt-0.5">+₹50 Payout</p>
-                                                    )}
-                                                </div>
-                                                <Link 
-                                                    href={route('rider.orders.show', order.id)}
-                                                    className="h-7 w-7 rounded-md border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors shrink-0"
-                                                    title="View Ride Details"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                >
-                                                    <Eye className="h-4 w-4" />
-                                                </Link>
+                                        <div className="flex items-center gap-4 shrink-0">
+                                            <div className="text-right">
+                                                {isRejected ? (
+                                                    <p className="text-[10px] font-bold text-rose-500">No Payout</p>
+                                                ) : (
+                                                    <p className="text-[10px] font-black text-emerald-600">+₹50 Payout</p>
+                                                )}
+                                                <p className="text-[9px] text-slate-450 font-medium mt-0.5">
+                                                    {order.payment?.payment_method === 'cod' ? 'COD' : 'Prepaid'}
+                                                </p>
                                             </div>
+
+                                            <ChevronRight className="h-4 w-4 text-slate-450" />
                                         </div>
                                     </div>
                                 </div>

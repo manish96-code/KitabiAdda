@@ -35,11 +35,13 @@ function Dashboard() {
         const channel = window.Echo?.private(`rider.${rider.id}`);
         if (channel) {
             channel.listen('.order.assigned', (data) => {
-                toast.success(data.message || `New delivery request: #${data.order_number}`, {
-                    duration: 6000,
-                    icon: '🚴',
-                    style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
-                });
+                if (data?.message) {
+                    toast.success(data.message, {
+                        duration: 6000,
+                        icon: '🚴',
+                        style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
+                    });
+                }
                 // Reload dashboard data
                 router.reload({ only: ['orders'] });
             });
@@ -116,7 +118,6 @@ function Dashboard() {
         { title: 'Avg Delivery Time', value: totalDeliveriesCount > 0 ? '28 min' : '0 min', icon: Clock, color: 'from-violet-500 to-violet-600', shadowColor: 'shadow-violet-500/15', description: 'Average completion time' },
     ];
 
-    // ──── HELPERS ────
     const getSellerGroups = (items) => {
         const groups = {};
         items.forEach(item => {
@@ -240,17 +241,31 @@ function Dashboard() {
                                                 <User className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
                                                 <div>
                                                     <span className="font-bold text-slate-700 capitalize">{address.receiver_name || address.name || 'Customer'}</span>
-                                                    <span className="text-slate-400 ml-1.5">({address.receiver_phone || address.phone || 'N/A'})</span>
+                                                    <span className="text-slate-400 ml-1.5">
+                                                        (<a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-600 hover:underline font-bold">
+                                                            {address.receiver_phone || address.phone || 'N/A'}
+                                                        </a>)
+                                                    </span>
                                                 </div>
                                             </div>
-                                            <div className="flex items-start gap-1.5">
-                                                <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
-                                                <p className="capitalize">
-                                                    {address.address_line_1 || address.address || '—'}
-                                                    {address.address_line_2 && `, ${address.address_line_2}`}
-                                                    <br />
-                                                    <span className="font-bold">{address.city}, {address.state} - {address.pincode}</span>
-                                                </p>
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-start gap-1.5">
+                                                    <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                                    <p className="capitalize">
+                                                        {address.address_line_1 || address.address || '—'}
+                                                        {address.address_line_2 && `, ${address.address_line_2}`}
+                                                        <br />
+                                                        <span className="font-bold">{address.city}, {address.state} - {address.pincode}</span>
+                                                    </p>
+                                                </div>
+                                                <a 
+                                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address.address_line_1 || ''} ${address.city || ''} ${address.pincode || ''}`)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200/50 px-2.5 py-1 rounded-md transition-all mt-0.5 cursor-pointer active:scale-95"
+                                                >
+                                                    Navigate
+                                                </a>
                                             </div>
                                             <div className="flex justify-between items-center bg-white border border-slate-100 p-2 rounded-sm mt-2">
                                                 <span className="font-bold text-slate-450 capitalize text-[9px] tracking-wider">Items: {order.items?.length || 0}</span>
@@ -263,17 +278,17 @@ function Dashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleAcceptRequest(order.id)}
-                                                className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition-all cursor-pointer"
+                                                className="flex-1 flex h-11 items-center justify-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-xs font-bold text-white transition-all cursor-pointer shadow-sm shadow-orange-600/10 active:scale-98"
                                             >
-                                                <Check className="h-3.5 w-3.5" />
+                                                <Check className="h-4 w-4" />
                                                 <span>Accept Run</span>
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleRejectRequest(order.id)}
-                                                className="flex h-9 px-4 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors cursor-pointer"
+                                                className="flex h-11 px-4 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors cursor-pointer active:scale-98"
                                             >
-                                                <X className="h-3.5 w-3.5" />
+                                                <X className="h-4 w-4" />
                                             </button>
                                         </div>
                                     </div>
@@ -337,15 +352,29 @@ function Dashboard() {
                                             </div>
 
                                             {/* Customer Info */}
-                                            <div className="mt-3 flex items-start gap-1.5 text-[11px] text-slate-600">
-                                                <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="font-bold text-slate-700 capitalize">{address.receiver_name || 'Customer'}</span>
-                                                    <span className="text-slate-400 ml-1">({address.receiver_phone || 'N/A'})</span>
-                                                    <p className="capitalize mt-0.5">
-                                                        {address.address_line_1 || '—'}, <span className="font-bold">{address.city} - {address.pincode}</span>
-                                                    </p>
+                                            <div className="mt-3 flex items-start justify-between gap-3 text-[11px] text-slate-600">
+                                                <div className="flex items-start gap-1.5 min-w-0">
+                                                    <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                                    <div className="min-w-0">
+                                                        <span className="font-bold text-slate-700 capitalize">{address.receiver_name || 'Customer'}</span>
+                                                        <span className="text-slate-400 ml-1.5">
+                                                            (<a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-650 hover:underline font-bold">
+                                                                {address.receiver_phone || 'N/A'}
+                                                            </a>)
+                                                        </span>
+                                                        <p className="capitalize mt-0.5 text-slate-500 leading-tight">
+                                                            {address.address_line_1 || '—'}, <span className="font-bold text-slate-700">{address.city} - {address.pincode}</span>
+                                                        </p>
+                                                    </div>
                                                 </div>
+                                                <a 
+                                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address.address_line_1 || ''} ${address.city || ''} ${address.pincode || ''}`)}`} 
+                                                    target="_blank" 
+                                                    rel="noopener noreferrer"
+                                                    className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200/50 px-2.5 py-1 rounded-md transition-all mt-0.5 cursor-pointer active:scale-95"
+                                                >
+                                                    Navigate
+                                                </a>
                                             </div>
                                         </div>
 
@@ -379,11 +408,14 @@ function Dashboard() {
                                                 <div className="space-y-3">
                                                     {sellerGroups.map((group, gIdx) => {
                                                         const allGroupPicked = group.items.every(i => i.picked_up_at);
+                                                        const sellerAddressStr = `${group.sellerProfile.address || ''} ${group.sellerProfile.city || ''} ${group.sellerProfile.pincode || ''}`;
+                                                        const sellerMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sellerAddressStr)}`;
+                                                        
                                                         return (
-                                                            <div key={gIdx} className={`rounded-lg border p-3 transition-colors ${
+                                                            <div key={gIdx} className={`rounded-lg border p-3.5 transition-colors ${
                                                                 allGroupPicked 
                                                                     ? 'border-emerald-200 bg-emerald-50/30'
-                                                                    : 'border-slate-200 bg-white'
+                                                                    : 'border-slate-200 bg-white shadow-xs'
                                                             }`}>
                                                                 {/* Seller header */}
                                                                 <div className="flex items-center gap-2 mb-2.5">
@@ -398,29 +430,43 @@ function Dashboard() {
                                                                         </p>
                                                                         <p className="text-[9px] text-slate-450 font-semibold flex items-center gap-1">
                                                                             <Phone className="h-2.5 w-2.5" />
-                                                                            {group.seller?.mobile || 'N/A'}
+                                                                            <a href={`tel:${group.seller?.mobile}`} className="hover:underline text-indigo-650 font-bold">
+                                                                                {group.seller?.mobile || 'N/A'}
+                                                                            </a>
                                                                         </p>
                                                                     </div>
-                                                                    {allGroupPicked && (
-                                                                        <span className="text-[8px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full capitalize">
-                                                                            Collected
-                                                                        </span>
-                                                                    )}
+                                                                    <div className="flex items-center gap-1">
+                                                                        {group.sellerProfile.address && (
+                                                                            <a 
+                                                                                href={sellerMapUrl}
+                                                                                target="_blank"
+                                                                                rel="noopener noreferrer"
+                                                                                className="shrink-0 text-[8px] font-bold text-purple-650 bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2 py-0.5 rounded transition-all cursor-pointer"
+                                                                            >
+                                                                                Navigate
+                                                                            </a>
+                                                                        )}
+                                                                        {allGroupPicked && (
+                                                                            <span className="text-[8px] font-black text-emerald-650 bg-emerald-100 px-2 py-0.5 rounded-full capitalize">
+                                                                                Collected
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
                                                                 </div>
 
                                                                 {/* Items */}
-                                                                <div className="space-y-1.5">
+                                                                <div className="space-y-2.5 mt-2">
                                                                     {group.items.map(item => (
-                                                                        <div key={item.id} className="flex items-center justify-between gap-2">
+                                                                        <div key={item.id} className="flex items-center justify-between gap-2 border-t border-slate-50 pt-1.5">
                                                                             <div className="min-w-0 flex-1 flex items-center gap-2">
-                                                                                <span className={`h-4 w-4 rounded flex items-center justify-center shrink-0 ${
+                                                                                <span className={`h-4.5 w-4.5 rounded flex items-center justify-center shrink-0 ${
                                                                                     item.picked_up_at 
                                                                                         ? 'bg-emerald-500 text-white'
                                                                                         : 'border border-slate-300 bg-white'
                                                                                 }`}>
-                                                                                    {item.picked_up_at && <Check className="h-2.5 w-2.5" />}
+                                                                                    {item.picked_up_at && <Check className="h-3 w-3" />}
                                                                                 </span>
-                                                                                <span className={`text-[10px] truncate font-semibold ${
+                                                                                <span className={`text-[10px] font-semibold ${
                                                                                     item.picked_up_at ? 'text-slate-400 line-through' : 'text-slate-700'
                                                                                 }`}>
                                                                                     {item.title} × {item.quantity}
@@ -430,7 +476,7 @@ function Dashboard() {
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => handlePickupItem(order.id, item.id)}
-                                                                                    className="shrink-0 text-[9px] font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 px-2 py-1 rounded-md border border-orange-200 transition-colors cursor-pointer"
+                                                                                    className="shrink-0 text-[10px] font-extrabold text-orange-600 bg-orange-50 hover:bg-orange-105 px-3 py-1.5 rounded-md border border-orange-200 transition-colors cursor-pointer active:scale-95"
                                                                                 >
                                                                                     Mark Picked
                                                                                 </button>
@@ -453,13 +499,13 @@ function Dashboard() {
                                                     type="button"
                                                     onClick={() => handleMarkOnTheWay(order.id)}
                                                     disabled={!allPickedUp}
-                                                    className={`w-full flex h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                                    className={`w-full flex h-12 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-98 ${
                                                         allPickedUp
-                                                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                                                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/10'
+                                                            : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                                                     }`}
                                                 >
-                                                    <Truck className="h-4 w-4" />
+                                                    <Truck className="h-4.5 w-4.5" />
                                                     {allPickedUp 
                                                         ? 'All Items Collected — Mark On The Way' 
                                                         : `Pick up all items first (${pickedItems}/${totalItems})`
@@ -476,9 +522,9 @@ function Dashboard() {
                                                         setOtpError('');
                                                         setOtpModal({ open: true, orderId: order.id });
                                                     }}
-                                                    className="w-full flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer"
+                                                    className="w-full flex h-12 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-sm shadow-emerald-600/10 active:scale-98"
                                                 >
-                                                    <ShieldCheck className="h-4 w-4" />
+                                                    <ShieldCheck className="h-4.5 w-4.5" />
                                                     Deliver Order (Verify OTP)
                                                     <ArrowRight className="h-3.5 w-3.5" />
                                                 </button>
