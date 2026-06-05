@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
@@ -9,9 +9,9 @@ import {
     ShoppingBag, Calendar, Bike
 } from 'lucide-react';
 
-export default function Index({ orders = [] }) {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all');
+export default function Index({ orders = {}, filters }) {
+    const [searchTerm, setSearchTerm] = useState(filters?.search || '');
+    const [statusFilter, setStatusFilter] = useState(filters?.status || 'all');
 
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
@@ -39,17 +39,31 @@ export default function Index({ orders = [] }) {
     };
 
 
-    // Filters logic
-    const filteredOrders = orders.filter(order => {
-        const matchesSearch = 
-            order.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (order.user?.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (order.user?.email || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const orderList = orders?.data || [];
 
-        const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+    const handleSearch = (e) => {
+        e.preventDefault();
+        router.get(route('admin.orders'), { search: searchTerm, status: statusFilter }, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
 
-        return matchesSearch && matchesStatus;
-    });
+    const handleClearSearch = () => {
+        setSearchTerm('');
+        router.get(route('admin.orders'), { search: '', status: statusFilter }, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
+
+    const handleStatusFilterChange = (status) => {
+        setStatusFilter(status);
+        router.get(route('admin.orders'), { search: searchTerm, status: status }, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
 
     const getAvatarInitials = (name) => {
         if (!name) return 'U';
@@ -74,7 +88,8 @@ export default function Index({ orders = [] }) {
                     placeholder="Search by Order ID or Customer..."
                     value={searchTerm}
                     onChange={setSearchTerm}
-                    onClear={() => setSearchTerm('')}
+                    onSubmit={handleSearch}
+                    onClear={handleClearSearch}
                     className="relative w-full xl:max-w-xs"
                 />
 
@@ -91,7 +106,7 @@ export default function Index({ orders = [] }) {
                     ].map((tab) => (
                         <button
                             key={tab.value}
-                            onClick={() => setStatusFilter(tab.value)}
+                            onClick={() => handleStatusFilterChange(tab.value)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                                 statusFilter === tab.value
                                     ? 'bg-indigo-600 text-white font-semibold'
@@ -105,7 +120,7 @@ export default function Index({ orders = [] }) {
             </div>
 
             {/* MINIMALIST FLAT TABLE */}
-            {filteredOrders.length > 0 ? (
+            {orderList.length > 0 ? (
                 <div className="bg-white border border-slate-150 rounded-lg overflow-hidden shadow-none">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
@@ -122,7 +137,7 @@ export default function Index({ orders = [] }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 text-slate-700">
-                                {filteredOrders.map((order) => {
+                                {orderList.map((order) => {
                                     const user = order.user || {};
                                     const payment = order.payment || {};
                                     const itemsCount = order.items?.length || 0;
@@ -212,6 +227,42 @@ export default function Index({ orders = [] }) {
                 <div className="bg-white border border-slate-150 rounded-lg p-12 text-center max-w-md mx-auto">
                     <p className="text-sm font-bold text-slate-700">No matching orders found</p>
                     <p className="text-xs text-slate-400 mt-1">Try adjusting your search criteria or resetting filters.</p>
+                </div>
+            )}
+
+            {/* ─── PAGINATION ─── */}
+            {orders.links && orders.links.length > 3 && (
+                <div className="mt-4 flex justify-center">
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden">
+                        {orders.links.map((link, i) => {
+                            const isCurrent = link.active;
+                            const isPrevious = link.label.includes('Previous');
+                            const isNext = link.label.includes('Next');
+                            
+                            let label = link.label;
+                            if (isPrevious) label = '«';
+                            if (isNext) label = '»';
+
+                            return link.url ? (
+                                <button
+                                    key={i}
+                                    onClick={() => router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
+                                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                                        isCurrent 
+                                            ? 'bg-indigo-50 text-indigo-600 border-b-2 border-indigo-600' 
+                                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
+                                    } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
+                                    dangerouslySetInnerHTML={{ __html: label }}
+                                />
+                            ) : (
+                                <span
+                                    key={i}
+                                    className={`px-3 py-1.5 text-xs font-medium text-slate-400 ${i !== 0 ? 'border-l border-slate-200' : ''}`}
+                                    dangerouslySetInnerHTML={{ __html: label }}
+                                />
+                            );
+                        })}
+                    </div>
                 </div>
             )}
         </div>

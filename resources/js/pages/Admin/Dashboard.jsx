@@ -3,10 +3,10 @@ import AdminLayout from '@/layouts/AdminLayout';
 import PageHeader from '@/components/PageHeader';
 import ViewButton from '@/components/ViewButton';
 import { Link } from '@inertiajs/react';
-import { 
-    BookOpen, 
-    Users, 
-    Clock, 
+import {
+    BookOpen,
+    Users,
+    Coins,
     ArrowUpRight,
     ArrowRight,
     ShoppingBag,
@@ -40,11 +40,11 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
             colorClass: 'bg-rose-50 text-rose-600 ring-rose-500/10',
         },
         {
-            name: 'Pending Seller Audits',
-            value: dbStats?.pendingSellers !== undefined ? `${dbStats.pendingSellers} Accounts` : '0 Accounts',
-            change: 'Requires manual review',
-            isPositive: null,
-            icon: Clock,
+            name: 'Total Revenue',
+            value: dbStats?.totalRevenue !== undefined ? `₹${Number(dbStats.totalRevenue).toLocaleString('en-IN')}` : '₹0',
+            change: 'Platform sales volume',
+            isPositive: true,
+            icon: Coins,
             colorClass: 'bg-amber-50 text-amber-600 ring-amber-500/10',
         },
     ];
@@ -71,8 +71,8 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                 {stats.map((item, idx) => {
                     const Icon = item.icon;
                     return (
-                        <div 
-                            key={idx} 
+                        <div
+                            key={idx}
                             className="relative overflow-hidden rounded-lg border border-slate-200 bg-white p-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-slate-350"
                         >
                             <div className="flex items-center justify-between">
@@ -83,7 +83,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                                     <Icon className="h-4.5 w-4.5" />
                                 </div>
                             </div>
-                            
+
                             <div className="mt-3">
                                 <h3 className="text-lg font-bold tracking-tight text-slate-800">
                                     {item.value}
@@ -150,7 +150,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                                             #{order.order_number}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <p className="font-semibold text-slate-700">
+                                            <p className="font-semibold text-slate-700 capitalize">
                                                 {order.user?.name || 'Unknown'}
                                             </p>
                                         </td>
@@ -158,18 +158,16 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                                             ₹{Number(order.total || 0).toLocaleString('en-IN')}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold capitalize border ${
-                                                order.payment?.payment_status === 'success'
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold capitalize border ${order.payment?.payment_status === 'success'
                                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                                                     : 'bg-amber-50 text-amber-700 border-amber-100'
-                                            }`}>
+                                                }`}>
                                                 {order.payment?.payment_status || 'N/A'}
                                             </span>
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold capitalize border ${
-                                                statusColors[order.status] || 'bg-slate-50 text-slate-600 border-slate-200'
-                                            }`}>
+                                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold capitalize border ${statusColors[order.status] || 'bg-slate-50 text-slate-600 border-slate-200'
+                                                }`}>
                                                 {order.status}
                                             </span>
                                         </td>

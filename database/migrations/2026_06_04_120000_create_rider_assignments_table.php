@@ -8,29 +8,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. Create the rider_assignments event-log table
         Schema::create('rider_assignments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('rider_id')->constrained('riders')->onDelete('cascade');
             $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
             $table->enum('action', [
                 'assigned',
-                'accepted',     // rider accepted the delivery
-                'rejected',     // rider rejected the delivery
-                'picking_up',   // rider started picking up items
-                'on_the_way',   // rider is on the way to customer
-                'delivered',    // order delivered successfully
-                'cancelled',    // admin cancelled rider assignment
+                'accepted',
+                'rejected',
+                'picking_up',
+                'on_the_way',
+                'delivered',
+                'cancelled',
             ]);
             $table->foreignId('performed_by')->nullable()->constrained('users')->onDelete('set null');
-            $table->text('notes')->nullable(); // rejection reason, admin notes, etc.
+            $table->text('notes')->nullable();
             $table->timestamps();
 
             $table->index(['rider_id', 'order_id']);
             $table->index('action');
         });
 
-        // 2. Drop the event columns from orders (now tracked in rider_assignments)
         Schema::table('orders', function (Blueprint $table) {
             $table->dropColumn([
                 'rider_assigned_at',

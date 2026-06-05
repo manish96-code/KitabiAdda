@@ -19,7 +19,7 @@ const Home = ({ books = [], categories = [], search = '' }) => {
             <Head title="Welcome to Bookstore Hub - KitabiAdda" />
 
             {/* ─── HERO SECTION ─── */}
-            <section className="mx-auto max-w-5xl flex flex-col items-center justify-center px-4 pt-14 pb-10 text-center">
+            {/* <section className="mx-auto max-w-5xl flex flex-col items-center justify-center px-4 pt-14 pb-10 text-center">
                 <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/5 border border-primary/10 px-4 py-1.5 text-xs font-bold text-primary">
                     <BookOpenCheck className="h-4 w-4" />
                     Welcome to the Bookstore Hub
@@ -53,7 +53,7 @@ const Home = ({ books = [], categories = [], search = '' }) => {
                         Our Story
                     </button>
                 </div>
-            </section>
+            </section> */}
 
             {/* FEATURED BOOKS SECTION */}
             <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 mt-4">

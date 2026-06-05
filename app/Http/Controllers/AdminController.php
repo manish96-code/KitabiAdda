@@ -65,6 +65,7 @@ class AdminController extends Controller
         $verifiedSellers = Seller::where('status', 'approved')->count();
         $totalCustomers = User::where('role', 'customer')->count();
         $totalBooks = Book::count();
+        $totalRevenue = Order::where('status', '!=', 'cancelled')->sum('total');
 
         return inertia('Admin/Dashboard', [
             'dbStats' => [
@@ -73,6 +74,7 @@ class AdminController extends Controller
                 'verifiedSellers' => $verifiedSellers,
                 'totalCustomers' => $totalCustomers,
                 'totalBooks' => $totalBooks,
+                'totalRevenue' => (float) $totalRevenue,
             ],
             'recentOrders' => Order::with(['user', 'payment'])->latest()->take(10)->get(),
         ]);
@@ -132,8 +134,8 @@ class AdminController extends Controller
         $totalSpent = $customer->orders->sum('total');
 
         return inertia('Admin/Customers/Show', [
-            'customer'   => $customer,
-            'orders'     => $customer->orders->sortByDesc('created_at')->values(),
+            'customer' => $customer,
+            'orders' => $customer->orders->sortByDesc('created_at')->values(),
             'totalSpent' => $totalSpent,
         ]);
     }
@@ -158,13 +160,13 @@ class AdminController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where('title', 'like', "%{$search}%")
-                  ->orWhere('author', 'like', "%{$search}%")
-                  ->orWhere('isbn_10', 'like', "%{$search}%")
-                  ->orWhere('isbn_13', 'like', "%{$search}%")
-                  ->orWhereHas('seller', function($q) use ($search) {
-                      $q->where('name', 'like', "%{$search}%")
+                ->orWhere('author', 'like', "%{$search}%")
+                ->orWhere('isbn_10', 'like', "%{$search}%")
+                ->orWhere('isbn_13', 'like', "%{$search}%")
+                ->orWhereHas('seller', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
-                  });
+                });
         }
 
         $books = $query->latest()->paginate(15)->withQueryString();
@@ -293,7 +295,7 @@ class AdminController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category created successfully!');
     }
 
-   
+
     // edit category form.
     public function editCategory($id)
     {
@@ -328,7 +330,7 @@ class AdminController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully!');
     }
 
-    
+
     // delete category
     public function deleteCategory($id)
     {
@@ -339,12 +341,30 @@ class AdminController extends Controller
     }
 
     // Admin orders history list
-    public function ordersIndex()
+    public function ordersIndex(Request $request)
     {
-        $orders = Order::with(['user', 'payment', 'items', 'rider.user'])->latest()->get();
+        $query = Order::with(['user', 'payment', 'items', 'rider.user']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        $orders = $query->latest()->paginate(15)->withQueryString();
 
         return inertia('Admin/Orders/Index', [
             'orders' => $orders,
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 
@@ -355,7 +375,7 @@ class AdminController extends Controller
         $riders = Rider::with('user')->where('status', 'approved')->where('is_online', true)->get();
 
         return inertia('Admin/Orders/Show', [
-            'order'  => $order,
+            'order' => $order,
             'riders' => $riders,
         ]);
     }
@@ -371,7 +391,7 @@ class AdminController extends Controller
 
         // Check if items have already been picked up
         $hasPickedUp = in_array($order->rider_status, ['picking_up', 'on_the_way', 'delivered']) ||
-                       $order->items()->whereNotNull('picked_up_at')->exists();
+            $order->items()->whereNotNull('picked_up_at')->exists();
 
         if ($hasPickedUp) {
             return back()->with('error', 'Cannot change or unassign rider once items have been picked up.');
@@ -390,15 +410,15 @@ class AdminController extends Controller
 
             // Assign rider
             $order->update([
-                'rider_id'     => $request->rider_id,
+                'rider_id' => $request->rider_id,
                 'rider_status' => 'pending',
             ]);
 
             // Log the assignment event
             RiderAssignment::create([
-                'rider_id'     => $request->rider_id,
-                'order_id'     => $order->id,
-                'action'       => 'assigned',
+                'rider_id' => $request->rider_id,
+                'order_id' => $order->id,
+                'action' => 'assigned',
                 'performed_by' => Auth::id(),
             ]);
 
@@ -454,17 +474,17 @@ class AdminController extends Controller
         if ($order->rider_id) {
             // Log the cancellation event
             RiderAssignment::create([
-                'rider_id'     => $order->rider_id,
-                'order_id'     => $order->id,
-                'action'       => 'cancelled',
+                'rider_id' => $order->rider_id,
+                'order_id' => $order->id,
+                'action' => 'cancelled',
                 'performed_by' => Auth::id(),
             ]);
         }
 
         $order->update([
-            'rider_id'               => null,
-            'rider_status'           => null,
-            'delivery_otp'           => null,
+            'rider_id' => null,
+            'rider_status' => null,
+            'delivery_otp' => null,
             'delivery_otp_expires_at' => null,
         ]);
 
