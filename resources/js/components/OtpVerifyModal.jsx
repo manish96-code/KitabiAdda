@@ -73,7 +73,7 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
             {/* Modal */}
             <div className={`
                 relative w-full sm:w-[400px] bg-white rounded-lg 
-                p-6 sm:p-7 shadow-md border border-slate-100
+                p-6 sm:p-7 border border-slate-200
                 transform transition-all duration-300
                 ${shakeError ? 'animate-[shake_0.5s_ease-in-out]' : ''}
             `}>
@@ -127,7 +127,7 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
                     {/* Error message */}
                     {error && (
                         <div className="text-center mb-4">
-                            <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-100/50 px-3 py-2 rounded-lg">
+                            <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-100/50 px-3 py-2 rounded">
                                 {error}
                             </p>
                         </div>
@@ -138,7 +138,7 @@ export default function OtpVerifyModal({ isOpen, onClose, onVerify, isLoading = 
                         type="submit"
                         disabled={!isComplete || isLoading}
                         className={`
-                            w-full h-11 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer
+                            w-full h-11 rounded-md text-xs font-bold transition-all duration-150 cursor-pointer
                             flex items-center justify-center gap-2
                             ${isComplete && !isLoading
                                 ? 'bg-orange-600 hover:bg-orange-700 text-white'

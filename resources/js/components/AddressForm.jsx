@@ -195,14 +195,14 @@ export default function AddressForm({ form, onSubmit, onCancel, editingAddress }
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="inline-flex h-9 px-4 items-center justify-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all duration-200 cursor-pointer"
+                        className="inline-flex h-9 px-4 items-center justify-center rounded-md border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all duration-200 cursor-pointer"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-md bg-primary text-xs font-bold text-white hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                         {processing ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

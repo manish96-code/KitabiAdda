@@ -753,6 +753,23 @@ class SellerController extends Controller
         return redirect()->route('seller.books.index')->with('success', 'Book deleted successfully!');
     }
 
+    public function updateStock(Request $request, $id)
+    {
+        $request->validate([
+            'stock' => 'required|integer|min:0',
+        ]);
+
+        $book = Book::where('id', $id)
+            ->where('seller_id', Auth::id())
+            ->firstOrFail();
+
+        $book->update([
+            'stock' => $request->stock,
+        ]);
+
+        return redirect()->back()->with('success', 'Stock updated successfully!');
+    }
+
     // Wallet & Earnings dashboard
     public function wallet()
     {

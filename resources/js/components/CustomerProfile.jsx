@@ -132,17 +132,17 @@ export default function CustomerProfile({
                 <div className="bg-white rounded-lg border border-slate-200/80 p-6 flex flex-col items-center text-center space-y-4 lg:col-span-1 h-fit">
                     {/* Avatar */}
                     <div className="relative group">
-                        {showProfileImage && (imagePreview || customer.profile_image) ? (
-                            <img
-                                src={imagePreview || `/storage/${customer.profile_image}`}
-                                alt="Profile"
-                                className="h-20 w-20 rounded-full object-cover shadow-md border-2 border-white bg-white"
-                            />
-                        ) : (
-                            <div className="h-20 w-20 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white flex items-center justify-center font-extrabold text-2xl shadow-md border-2 border-white">
-                                {initials}
-                            </div>
-                        )}
+                         {showProfileImage && (imagePreview || customer.profile_image) ? (
+                             <img
+                                 src={imagePreview || `/storage/${customer.profile_image}`}
+                                 alt="Profile"
+                                 className="h-20 w-20 rounded-full object-cover border border-slate-200 bg-white"
+                             />
+                         ) : (
+                             <div className="h-20 w-20 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white flex items-center justify-center font-extrabold text-2xl border border-white">
+                                 {initials}
+                             </div>
+                         )}
                         {showProfileImage && (
                             <>
                                 <button
@@ -316,12 +316,12 @@ export default function CustomerProfile({
                         </div>
 
                         {/* Save Button */}
-                        <div className="flex items-center justify-end pt-4 border-t border-slate-100">
-                            <button
-                                type="submit"
-                                disabled={profileForm.processing}
-                                className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                            >
+                         <div className="flex items-center justify-end pt-4 border-t border-slate-100">
+                             <button
+                                 type="submit"
+                                 disabled={profileForm.processing}
+                                 className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                             >
                                 {profileForm.processing ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
@@ -356,10 +356,10 @@ export default function CustomerProfile({
                                     </h2>
                                     <p className="text-xs text-slate-400 mt-1">Configure your default shipping locations.</p>
                                 </div>
-                                <button
-                                    onClick={openAddForm}
-                                    className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
-                                >
+                                 <button
+                                     onClick={openAddForm}
+                                     className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
+                                 >
                                     <Plus className="h-4 w-4" />
                                     <span>Add Address</span>
                                 </button>
@@ -389,10 +389,10 @@ export default function CustomerProfile({
                                             Save your home or office delivery addresses to make checkouts fast and seamless.
                                         </p>
                                     </div>
-                                    <button
-                                        onClick={openAddForm}
-                                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
-                                    >
+                                     <button
+                                         onClick={openAddForm}
+                                         className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
+                                     >
                                         <Plus className="h-4 w-4" />
                                         <span>Add Your First Address</span>
                                     </button>

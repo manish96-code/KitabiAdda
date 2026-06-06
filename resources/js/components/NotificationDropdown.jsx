@@ -57,12 +57,12 @@ export default function NotificationDropdown({
 
             {/* Dropdown Panel */}
             {isOpen && (
-                <div className={`fixed inset-x-4 top-16 md:absolute md:inset-x-auto md:top-auto ${align === 'right' ? 'md:right-0' : 'md:left-0'} md:mt-2.5 w-auto md:w-80 rounded-lg border border-slate-200 bg-white shadow-lg ring-1 ring-black/5 z-50 overflow-hidden animate-fade-in`}>
+                <div className={`fixed inset-x-4 top-16 md:absolute md:inset-x-auto md:top-full ${align === 'right' ? 'md:right-0' : 'md:left-0'} md:mt-2 w-auto md:w-80 rounded-md border border-slate-200 bg-white z-50 overflow-hidden animate-fade-in`}>
                     <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-100">
                         <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                             Notifications
                             {unreadCount > 0 && (
-                                <span className="bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded-full text-[9px] font-bold">
+                                <span className="bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded text-[9px] font-bold">
                                     {unreadCount} New
                                 </span>
                             )}

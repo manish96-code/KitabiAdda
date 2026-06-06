@@ -48,9 +48,9 @@ export default function CountdownTimer({ assignedAt, durationMinutes = 5, onExpi
 
     // Dynamic color based on remaining time
     const getColor = () => {
-        if (progress > 0.5) return { stroke: '#10b981', text: 'text-emerald-600', bg: 'bg-emerald-50', glow: 'shadow-emerald-200' };
-        if (progress > 0.2) return { stroke: '#f59e0b', text: 'text-amber-600', bg: 'bg-amber-50', glow: 'shadow-amber-200' };
-        return { stroke: '#ef4444', text: 'text-red-600', bg: 'bg-red-50', glow: 'shadow-red-200' };
+        if (progress > 0.5) return { stroke: '#10b981', text: 'text-emerald-600', bg: 'bg-emerald-50', glow: '' };
+        if (progress > 0.2) return { stroke: '#f59e0b', text: 'text-amber-600', bg: 'bg-amber-50', glow: '' };
+        return { stroke: '#ef4444', text: 'text-red-600', bg: 'bg-red-50', glow: '' };
     };
 
     const color = getColor();

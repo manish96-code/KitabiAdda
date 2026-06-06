@@ -167,7 +167,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
-            <Head title={title} />
+            <Head title={title ? title.charAt(0).toUpperCase() + title.slice(1) : ''} />
             <style dangerouslySetInnerHTML={{
                 __html: `
                 .hide-scrollbar::-webkit-scrollbar {
@@ -192,7 +192,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                         </>
                     )}
                     <span>&gt;</span>
-                    <span className="text-slate-800 font-semibold truncate max-w-[200px] sm:max-w-xs">{title}</span>
+                    <span className="text-slate-800 font-semibold truncate max-w-[200px] sm:max-w-xs first-letter:uppercase">{title}</span>
                 </nav>
             </div>
 
@@ -208,7 +208,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                         mrp={mrp}
                                         sellingPrice={selling_price}
                                         showIcon={true}
-                                        className="px-3 py-1.5 rounded-full text-xs"
+                                        className="px-3 py-1.5 rounded-md text-xs"
                                     />
                                 </div>
                             )}
@@ -216,11 +216,11 @@ export default function BookDetailView({ book, ...individualProps }) {
                             <div className="absolute top-5 right-5 z-10 flex flex-col gap-2">
                                 <WishlistButton
                                     bookId={id}
-                                    className="h-10 w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform cursor-pointer"
+                                    className="h-10 w-10 rounded-md border border-slate-200 bg-white/90 backdrop-blur flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
                                     iconClassName="h-5 w-5"
                                     stopPropagation={false}
                                 />
-                                <button className="h-10 w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-md hover:scale-110 transition-transform">
+                                <button className="h-10 w-10 rounded-md border border-slate-200 bg-white/90 backdrop-blur flex items-center justify-center hover:scale-110 transition-transform">
                                     <Share2 className="h-4 w-4 text-slate-600 cursor-pointer" />
                                 </button>
                             </div>
@@ -230,7 +230,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     <img
                                         src={activeImage}
                                         alt={title}
-                                        className="max-h-full max-w-full object-contain drop-shadow-2xl transition-transform duration-500 group-hover:scale-105"
+                                        className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
                                     />
                                 ) : (
                                     <div className="text-center text-slate-400">
@@ -276,12 +276,12 @@ export default function BookDetailView({ book, ...individualProps }) {
                         <div>
                             <div className="flex items-center gap-2 flex-wrap mb-3">
                                 {categoryName && (
-                                    <span className="inline-flex items-center gap-1 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase">
+                                    <span className="inline-flex items-center gap-1 bg-primary/10 text-primary px-3 py-1 rounded-md text-xs font-semibold tracking-wide uppercase">
                                         <Tag className="h-3 w-3" />
                                         {categoryName}
                                     </span>
                                 )}
-                                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${condition === 'new'
+                                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold ${condition === 'new'
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : 'bg-amber-50 text-amber-700'
                                     }`}>
@@ -290,7 +290,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 </span>
                             </div>
 
-                            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight tracking-tight">
+                            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight tracking-tight first-letter:uppercase">
                                 {title}
                                 <span className="text-slate-400 font-normal text-2xl ml-2">
                                     ({formatEdition(edition)})
@@ -298,8 +298,8 @@ export default function BookDetailView({ book, ...individualProps }) {
                             </h1>
 
                             <p className="mt-3 text-slate-600">
-                                by <span className="text-primary font-semibold">{author}</span>
-                                {publisher && <span className="text-slate-400"> · {publisher}</span>}
+                                by <span className="text-primary font-semibold capitalize">{author}</span>
+                                {publisher && <span className="text-slate-400 capitalize"> · {publisher}</span>}
                                 {publication_year && <span className="text-slate-400"> · {publication_year}</span>}
                             </p>
 
@@ -416,7 +416,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     {isInCart ? (
                                         <Link
                                             href="/cart"
-                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-lg bg-emerald-600 text-white font-bold text-sm shadow hover:bg-emerald-600/95 transition-all duration-200 cursor-pointer"
+                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-md bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-600/95 transition-all duration-200 cursor-pointer"
                                         >
                                             <ShoppingCart className="h-5 w-5" />
                                             <span>Go to Cart</span>
@@ -425,7 +425,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     ) : (
                                         <button
                                             onClick={handleAddToCart}
-                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-lg bg-primary text-white font-bold text-sm shadow hover:bg-primary/95 transition-all duration-200 cursor-pointer"
+                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-md bg-primary text-white font-bold text-sm hover:bg-primary/95 transition-all duration-200 cursor-pointer"
                                         >
                                             <ShoppingCart className="h-5 w-5" />
                                             <span>Add to Cart</span>
@@ -436,7 +436,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 <div className="mt-5 pt-5 border-t border-slate-100">
                                     <button
                                         disabled
-                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-lg bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed"
+                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed"
                                     >
                                         Out of Stock
                                     </button>
@@ -446,7 +446,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Description */}
                         {description && (
-                            <div className="rounded-lg bg-white border border-border p-6">
+                            <div className="rounded-md bg-white border border-border p-6">
                                 <h3 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
                                     <FileText className="h-4 w-4 text-primary" />
                                     About this book
@@ -467,7 +467,7 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Spec carousel */}
                         <div className="relative flex items-center gap-2">
-                            <button onClick={() => scroll('left')} className="h-9 w-9 shrink-0 rounded-full bg-white ring-1 ring-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:ring-primary/40 transition">
+                            <button onClick={() => scroll('left')} className="h-9 w-9 shrink-0 rounded-md bg-white ring-1 ring-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:ring-primary/40 transition">
                                 <ArrowLeft className="h-4 w-4" />
                             </button>
 
@@ -479,7 +479,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                     { icon: Ruler, label: 'Dimensions', value: (height || breadth || length) ? `${height ? Math.round(height * 10) : 0}×${breadth ? Math.round(breadth * 10) : 0}×${length ? Math.round(length * 10) : 0} mm` : 'N/A' },
                                     { icon: FileText, label: 'Pages', value: pages || 'N/A' },
                                 ].map((spec, i) => (
-                                    <div key={i} className="shrink-0 w-32 rounded-lg bg-white border border-border p-3 text-center">
+                                    <div key={i} className="shrink-0 w-32 rounded-md bg-white border border-border p-3 text-center">
                                         <spec.icon className="h-4 w-4 text-primary mx-auto mb-1.5" />
                                         <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{spec.label}</p>
                                         <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">{spec.value}</p>
@@ -487,7 +487,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 ))}
                             </div>
 
-                            <button onClick={() => scroll('right')} className="h-9 w-9 shrink-0 rounded-full bg-white border border-border flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/40 transition">
+                            <button onClick={() => scroll('right')} className="h-9 w-9 shrink-0 rounded-md bg-white border border-border flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/40 transition">
                                 <ArrowRight className="h-4 w-4" />
                             </button>
                         </div>
@@ -502,7 +502,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 { icon: ThumbsUp, label: 'Money Back' },
                                 { icon: Clock, label: 'On Time' },
                             ].map((b, i) => (
-                                <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-white border border-border hover:border-primary/30 transition">
+                                <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-md bg-white border border-border hover:border-primary/30 transition">
                                     <b.icon className="h-5 w-5 text-primary" />
                                     <span className="text-[10px] font-semibold text-slate-600 text-center">{b.label}</span>
                                 </div>
@@ -510,7 +510,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                         </div>
 
                         {/* Product details table */}
-                        <div className="rounded-lg bg-white border border-border p-6">
+                        <div className="rounded-md bg-white border border-border p-6">
                             <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                                 <Info className="h-4 w-4 text-primary" />
                                 Product Details
@@ -519,7 +519,7 @@ export default function BookDetailView({ book, ...individualProps }) {
                                 {[
                                     ['ISBN-13', isbn_13],
                                     ['ISBN-10', isbn_10],
-                                    ['Publisher', publisher],
+                                    ['Publisher', publisher ? <span className="capitalize">{publisher}</span> : null],
                                     ['Published', publication_year],
                                     ['Edition', formatEdition(edition)],
                                     ['Language', language],
@@ -539,13 +539,13 @@ export default function BookDetailView({ book, ...individualProps }) {
 
                         {/* Seller card */}
                         {seller && (
-                            <div className="rounded-lg bg-slate-50 border border-border p-5">
+                            <div className="rounded-md bg-slate-50 border border-border p-5">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Store className="h-4 w-4 text-primary" />
                                     <h3 className="font-semibold text-slate-900 text-sm">Sold by</h3>
                                 </div>
                                 <div className="flex items-start gap-4">
-                                    <div className="h-14 w-14 shrink-0 rounded-lg bg-primary text-white font-bold flex items-center justify-center text-lg">
+                                    <div className="h-14 w-14 shrink-0 rounded-md bg-primary text-white font-bold flex items-center justify-center text-lg">
                                         {(seller?.seller?.shop_name || seller?.name || 'S').substring(0, 2).toUpperCase()}
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -560,12 +560,12 @@ export default function BookDetailView({ book, ...individualProps }) {
                                         )}
                                         <div className="flex flex-wrap gap-2 mt-3">
                                             {seller?.email && (
-                                                <a href={`mailto:${seller.email}`} className="inline-flex items-center gap-1.5 bg-white ring-1 ring-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:ring-primary/40 transition">
+                                                <a href={`mailto:${seller.email}`} className="inline-flex items-center gap-1.5 bg-white ring-1 ring-slate-200 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:ring-primary/40 transition">
                                                     <Mail className="h-3 w-3" /> Email
                                                 </a>
                                             )}
                                             {seller?.mobile && (
-                                                <a href={`tel:${seller.mobile}`} className="inline-flex items-center gap-1.5 bg-white ring-1 ring-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:ring-primary/40 transition">
+                                                <a href={`tel:${seller.mobile}`} className="inline-flex items-center gap-1.5 bg-white ring-1 ring-slate-200 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:ring-primary/40 transition">
                                                     <Phone className="h-3 w-3" /> +91 {seller.mobile}
                                                 </a>
                                             )}

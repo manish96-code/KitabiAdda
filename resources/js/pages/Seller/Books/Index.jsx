@@ -18,7 +18,6 @@ import {
     FileText,
     Image as ImageIcon,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 
 export default function Index({ books = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -181,7 +180,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                     </div>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-start justify-between gap-2">
-                                                            <p className="font-bold text-slate-800 truncate max-w-[200px] leading-snug">
+                                                            <p className="font-bold text-slate-800 truncate max-w-[200px] leading-snug first-letter:uppercase">
                                                                 {book.title}
                                                             </p>
                                                             {/* Status Badge on Mobile */}
@@ -189,7 +188,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                                 {getStatusBadge(book.status)}
                                                             </div>
                                                         </div>
-                                                        <p className="text-[10px] text-slate-400 truncate max-w-[200px] mt-0.5">
+                                                        <p className="text-[10px] text-slate-400 truncate max-w-[200px] mt-0.5 capitalize">
                                                             by {book.author}
                                                             {book.publisher && <> • {book.publisher}</>}
                                                         </p>
@@ -214,10 +213,10 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                         {book.condition}
                                                     </span>
 
-                                                    {/* Stock badge on mobile only */}
-                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/50 text-[10px] font-bold text-slate-600 md:hidden">
-                                                        <span className="text-[9px] font-medium text-slate-400 uppercase">Stock:</span> {book.stock}
-                                                    </span>
+                                                     {/* Stock badge on mobile only */}
+                                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/50 text-[10px] font-bold text-slate-600 md:hidden">
+                                                         <span className="text-[9px] font-medium text-slate-400 uppercase">Stock:</span> {book.stock}
+                                                     </span>
                                                 </div>
                                             </td>
 
@@ -243,10 +242,10 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                 </div>
                                             </td>
 
-                                            {/* Stock - Desktop Only */}
-                                            <td className="hidden md:table-cell px-4 py-2.5">
-                                                <span className="text-xs font-bold text-slate-700">{book.stock}</span>
-                                            </td>
+                                             {/* Stock - Desktop Only */}
+                                             <td className="hidden md:table-cell px-4 py-2.5">
+                                                 <span className="text-xs font-bold text-slate-700">{book.stock}</span>
+                                             </td>
 
                                             {/* Status - Desktop Only */}
                                             <td className="hidden md:table-cell px-4 py-2.5">

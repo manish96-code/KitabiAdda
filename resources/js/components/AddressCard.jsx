@@ -21,7 +21,7 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
             {/* Status badges */}
             <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded bg-primary/10 flex items-center justify-center">
                         {getAddressTypeIcon(address.type)}
                     </div>
                     <div className="capitalize text-xs font-extrabold text-slate-800">
@@ -29,7 +29,7 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
                     </div>
                 </div>
                 {address.is_default && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold bg-primary/10 text-primary border border-primary/25">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[9px] font-extrabold bg-primary/10 text-primary border border-primary/25">
                         <Check className="h-3 w-3" />
                         Default
                     </span>
@@ -63,7 +63,7 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
                 )}
                 <button
                     onClick={() => onEdit(address)}
-                    className="inline-flex h-7 px-2.5 items-center justify-center gap-1 text-[10px] font-bold text-slate-500 border border-slate-200 bg-white hover:bg-slate-50 hover:text-slate-800 rounded-lg cursor-pointer transition-colors"
+                    className="inline-flex h-7 px-2.5 items-center justify-center gap-1 text-[10px] font-bold text-slate-500 border border-slate-200 bg-white hover:bg-slate-50 hover:text-slate-800 rounded-md cursor-pointer transition-colors"
                     title="Edit Address"
                 >
                     <Edit3 className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
                 </button>
                 <button
                     onClick={() => onDelete(address.id)}
-                    className="inline-flex h-7 px-2.5 items-center justify-center gap-1 text-[10px] font-bold text-rose-500 border border-rose-100 bg-white hover:bg-rose-50 hover:text-rose-600 rounded-lg cursor-pointer transition-colors"
+                    className="inline-flex h-7 px-2.5 items-center justify-center gap-1 text-[10px] font-bold text-rose-500 border border-rose-100 bg-white hover:bg-rose-50 hover:text-rose-600 rounded-md cursor-pointer transition-colors"
                     title="Delete Address"
                 >
                     <Trash2 className="h-3.5 w-3.5" />

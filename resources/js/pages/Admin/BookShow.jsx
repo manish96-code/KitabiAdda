@@ -1,10 +1,10 @@
 import React from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import BookDetailView from '@/Components/BookDetailView';
+import BookDetailASCard from '@/Components/BookDetailASCard';
 
 export default function BookShow({ book }) {
     return (
-        <BookDetailView 
+        <BookDetailASCard 
             book={book} 
             backUrl={route('admin.books')} 
             backLabel="Back to Book List"

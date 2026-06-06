@@ -81,10 +81,10 @@ const Books = ({ books, filters }) => {
                                                             <Book className="h-5 w-5" />
                                                         </div>
                                                         <div>
-                                                            <p className="font-bold text-slate-800 text-sm leading-tight line-clamp-2">
+                                                            <p className="font-bold text-slate-800 text-sm leading-tight line-clamp-2 first-letter:uppercase">
                                                                 {book.title}
                                                             </p>
-                                                            <p className="text-[11px] text-slate-500 mt-1 font-medium">
+                                                            <p className="text-[11px] text-slate-500 mt-1 font-medium capitalize">
                                                                 By {book.author || 'Unknown'}
                                                             </p>
                                                             {book.isbn_13 && (

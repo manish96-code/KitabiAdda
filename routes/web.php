@@ -92,6 +92,7 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     Route::get('/seller/books/{id}/edit', [SellerController::class, 'editBook'])->name('seller.books.edit');
     Route::post('/seller/books', [SellerController::class, 'storeBook'])->name('seller.books.store');
     Route::delete('/seller/books/{id}', [SellerController::class, 'destroyBook'])->name('seller.books.destroy');
+    Route::post('/seller/books/{id}/stock', [SellerController::class, 'updateStock'])->name('seller.books.updateStock');
 
     // Shop Profile
     Route::get('/seller/profile', [SellerController::class, 'shopProfile'])->name('seller.profile');

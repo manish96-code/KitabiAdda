@@ -84,13 +84,13 @@ export default function BookCard({ book, ...individualProps }) {
                 )}
 
                 <h3
-                    className="text-sm font-semibold text-foreground mb-0.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors"
+                    className="text-sm font-semibold text-foreground mb-0.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors first-letter:uppercase"
                     style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
                 >
                     {title}
                 </h3>
 
-                <p className="text-[11px] text-secondary mt-0.5 mb-3 italic">
+                <p className="text-[11px] text-secondary mt-0.5 mb-3 italic capitalize">
                     by {author}
                 </p>
 

@@ -1,10 +1,10 @@
 import React from 'react';
 import SellerLayout from '@/layouts/SellerLayout';
-import BookDetailView from '@/Components/BookDetailView';
+import BookDetailASCard from '@/Components/BookDetailASCard';
 
 export default function Show({ book }) {
     return (
-        <BookDetailView 
+        <BookDetailASCard 
             book={book} 
             backUrl={route('seller.books.index')} 
             backLabel="Back to Book List"

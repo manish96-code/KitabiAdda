@@ -147,7 +147,7 @@ const Header = () => {
                                                 className="fixed inset-0 z-40 cursor-default"
                                                 onClick={() => setIsProfileMenuOpen(false)}
                                             />
-                                            <div className="absolute right-0 mt-2 w-48 rounded-md border border-border bg-white py-1 shadow-lg z-50">
+                                            <div className="absolute right-0 mt-2 w-48 rounded-md border border-border bg-white py-1 z-50">
                                                 <div className="px-4 py-2 border-b border-border">
                                                     <p className="text-xs font-bold text-foreground truncate capitalize">{user.name}</p>
                                                     <p className="text-[10px] text-secondary truncate">{user.email}</p>

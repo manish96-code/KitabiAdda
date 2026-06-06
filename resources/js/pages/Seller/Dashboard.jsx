@@ -293,10 +293,10 @@ export default function Dashboard({
                                 return (
                                     <div key={book.id} className="py-3 flex items-center justify-between gap-3 text-xs">
                                         <div className="min-w-0">
-                                            <p className="font-bold text-slate-700 truncate leading-snug">
+                                            <p className="font-bold text-slate-700 truncate leading-snug first-letter:uppercase">
                                                 {book.title}
                                             </p>
-                                            <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
+                                            <span className="text-[10px] text-slate-400 mt-0.5 block truncate capitalize">
                                                 by {book.author} • {formatCurrency(book.price)}
                                             </span>
                                         </div>
