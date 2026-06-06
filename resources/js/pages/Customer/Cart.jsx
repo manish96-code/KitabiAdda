@@ -47,7 +47,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 mb-10 gap-4">
                     <div className="space-y-1.5">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                            <div className="h-10 w-10 rounded bg-primary/10 flex items-center justify-center text-primary">
                                 <ShoppingBag className="h-5 w-5" />
                             </div>
                             My Shopping Cart
@@ -57,7 +57,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                         </p>
                     </div>
                     {cart.length > 0 && (
-                        <div className="inline-flex h-9 px-4 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-xs">
+                        <div className="inline-flex h-9 px-4 items-center justify-center rounded bg-primary/10 text-primary font-bold text-xs">
                             {cart.length} {cart.length === 1 ? 'Item' : 'Items'} Selected
                         </div>
                     )}
@@ -77,15 +77,15 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                 return (
                                     <div 
                                         key={item.book.id} 
-                                        className="bg-white rounded-lg border border-slate-200/80 p-4 sm:p-5 flex gap-4 sm:gap-6 items-start hover:shadow-md transition-shadow"
+                                        className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 flex gap-4 sm:gap-6 items-start transition-shadow"
                                     >
                                         {/* Cover Image */}
-                                        <div className="h-24 w-20 sm:h-32 sm:w-24 shrink-0 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-2">
+                                        <div className="h-24 w-20 sm:h-32 sm:w-24 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-2">
                                             {activeImage ? (
                                                 <img 
                                                     src={activeImage} 
                                                     alt={item.book.title} 
-                                                    className="max-h-full max-w-full object-contain drop-shadow"
+                                                    className="max-h-full max-w-full object-contain"
                                                 />
                                             ) : (
                                                 <ShoppingBag className="h-8 w-8 text-slate-300" />
@@ -120,10 +120,10 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
                                             {/* Quantity and Remove Actions */}
                                             <div className="flex sm:flex-col justify-between sm:items-end gap-3 shrink-0 pt-2 sm:pt-0">
-                                                <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
+                                                <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded p-1">
                                                     <button 
                                                         onClick={() => handleUpdateQuantity(item.book.id, item.quantity, -1, item.book.stock)}
-                                                        className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer"
+                                                        className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer"
                                                         disabled={item.quantity <= 1}
                                                     >
                                                         <Minus className="h-4 w-4" />
@@ -133,7 +133,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     </span>
                                                     <button 
                                                         onClick={() => handleUpdateQuantity(item.book.id, item.quantity, 1, item.book.stock)}
-                                                        className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer"
+                                                        className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer"
                                                     >
                                                         <Plus className="h-4 w-4" />
                                                     </button>
@@ -162,7 +162,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                 errors={errors}
                             />
 
-                            <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-6">
+                            <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
                                 <h3 className="font-extrabold text-slate-900 text-lg tracking-tight">Order Summary</h3>
 
                                 <div className="space-y-4">
@@ -193,7 +193,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                     </div>
 
                                     {shipping > 0 && (
-                                        <div className="bg-primary/5 rounded-lg p-3 border border-primary/10 flex items-start gap-2.5">
+                                        <div className="bg-primary/5 rounded p-3 border border-primary/10 flex items-start gap-2.5">
                                             <Truck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                                             <p className="text-[11px] text-primary/95 font-medium leading-relaxed">
                                                 Add items worth <span className="font-extrabold">{formatCurrency(500 - subtotal)}</span> more to qualify for <span className="font-extrabold">FREE Shipping</span>!
@@ -211,7 +211,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
                                 <button
                                     onClick={() => router.visit(route('customer.checkout'))}
-                                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-lg bg-primary text-white font-extrabold text-sm shadow-md hover:bg-primary/95 transition-all duration-150 cursor-pointer"
+                                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded bg-primary text-white font-extrabold text-sm hover:bg-primary/95 transition-all duration-150 cursor-pointer"
                                 >
                                     <span>Proceed to Secure Checkout</span>
                                     <ArrowRight className="h-4 w-4" />
@@ -219,7 +219,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                             </div>
 
                             {/* SECURE BADGES */}
-                            <div className="bg-slate-50 border border-slate-200/60 rounded-lg p-4 flex gap-3 items-center">
+                            <div className="bg-slate-50 border border-slate-200/60 rounded p-4 flex gap-3 items-center">
                                 <ShieldCheck className="h-8 w-8 text-primary shrink-0" />
                                 <div className="space-y-0.5">
                                     <p className="text-xs font-bold text-slate-800">100% Safe & Secure Payments</p>
@@ -230,8 +230,8 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                     </div>
                 ) : (
                     /* EMPTY STATE */
-                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-slate-200/70 space-y-6 max-w-2xl mx-auto">
-                        <div className="h-20 w-20 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-300 border border-slate-100 shadow-inner">
+                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-xl border border-slate-200/70 space-y-6 max-w-2xl mx-auto">
+                        <div className="h-20 w-20 rounded bg-slate-50 flex items-center justify-center text-slate-300 border border-slate-100">
                             <ShoppingBag className="h-10 w-10" />
                         </div>
 
@@ -244,7 +244,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
                         <Link
                             href="/"
-                            className="inline-flex h-11 px-8 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/20 hover:shadow-primary/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                            className="inline-flex h-11 px-8 items-center justify-center gap-2 rounded bg-primary text-xs font-bold text-white transition-colors duration-200 cursor-pointer"
                         >
                             <span>Start Exploring Catalog</span>
                         </Link>

@@ -91,7 +91,7 @@ const Home = ({ books = [], categories = [], search = '' }) => {
                                     className="fixed inset-0 z-40 cursor-default"
                                     onClick={() => setIsDropdownOpen(false)}
                                 />
-                                <div className="absolute right-0 mt-2 w-48 bg-white border border-border rounded-lg shadow-md py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-100">
+                                <div className="absolute right-0 mt-2 w-48 bg-white border border-border rounded py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-100">
                                     <button
                                         onClick={() => {
                                             setSelectedCategoryId(null);
@@ -144,7 +144,7 @@ const Home = ({ books = [], categories = [], search = '' }) => {
                         })}
                     </div>
                 ) : (
-                    <div className="bg-white border border-border rounded-lg p-12 text-center">
+                    <div className="bg-white border border-border rounded p-12 text-center">
                         <BookOpenCheck className="h-16 w-16 text-secondary/20 mx-auto mb-4 stroke-[1.5]" />
                         <h3
                             className="text-lg font-bold text-foreground"

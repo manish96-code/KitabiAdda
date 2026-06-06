@@ -43,7 +43,7 @@ export default function OrderSuccess({ order }) {
                     {/* Animated checkmark */}
                     <div className="relative mx-auto mb-6 h-20 w-20">
                         <div className="absolute inset-0 rounded-full bg-emerald-400/20 animate-ping" />
-                        <div className="relative h-20 w-20 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-200/50">
+                        <div className="relative h-20 w-20 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
                             <CheckCircle2 className="h-10 w-10 text-white" />
                         </div>
                     </div>
@@ -56,7 +56,7 @@ export default function OrderSuccess({ order }) {
                     </p>
 
                     {/* Order number badge */}
-                    <div className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-slate-100 border border-slate-200">
+                    <div className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded bg-slate-100 border border-slate-200">
                         <Receipt className="h-4 w-4 text-primary" />
                         <span className="text-xs font-bold text-slate-600">Order No:</span>
                         <span className="text-xs font-mono font-extrabold text-primary tracking-wider">{order.order_number}</span>
@@ -64,7 +64,7 @@ export default function OrderSuccess({ order }) {
                 </div>
 
                 {/* ===== ORDER DETAILS CARD ===== */}
-                <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden animate-[fadeIn_0.5s_ease-out]">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-[fadeIn_0.5s_ease-out]">
 
                     {/* Status Timeline */}
                     <div className="bg-gradient-to-r from-primary/5 to-primary/5 px-6 py-4 border-b border-slate-100">
@@ -77,7 +77,7 @@ export default function OrderSuccess({ order }) {
                                     </div>
                                     <span className="text-[10px] font-bold text-emerald-700">Confirmed</span>
                                 </div>
-                                <div className="h-0.5 w-6 bg-slate-200 rounded-full" />
+                                <div className="h-0.5 w-6 bg-slate-200 rounded" />
                                 {/* Step 2: Processing */}
                                 <div className="flex items-center gap-1.5">
                                     <div className="h-6 w-6 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center">
@@ -85,7 +85,7 @@ export default function OrderSuccess({ order }) {
                                     </div>
                                     <span className="text-[10px] font-bold text-slate-400">Processing</span>
                                 </div>
-                                <div className="h-0.5 w-6 bg-slate-200 rounded-full" />
+                                <div className="h-0.5 w-6 bg-slate-200 rounded" />
                                 {/* Step 3: Shipped */}
                                 <div className="flex items-center gap-1.5">
                                     <div className="h-6 w-6 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center">
@@ -93,7 +93,7 @@ export default function OrderSuccess({ order }) {
                                     </div>
                                     <span className="text-[10px] font-bold text-slate-400">Shipped</span>
                                 </div>
-                                <div className="h-0.5 w-6 bg-slate-200 rounded-full hidden sm:block" />
+                                <div className="h-0.5 w-6 bg-slate-200 rounded hidden sm:block" />
                                 {/* Step 4: Delivered */}
                                 <div className="hidden sm:flex items-center gap-1.5">
                                     <div className="h-6 w-6 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center">
@@ -110,7 +110,7 @@ export default function OrderSuccess({ order }) {
                         {/* Delivery & Payment Info */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Delivery Address */}
-                            <div className="bg-slate-50 rounded-lg p-4 space-y-2">
+                            <div className="bg-slate-50 rounded p-4 space-y-2">
                                 <div className="flex items-center gap-2">
                                     <MapPin className="h-4 w-4 text-primary" />
                                     <span className="text-xs font-extrabold text-slate-800">Delivery Address</span>
@@ -128,7 +128,7 @@ export default function OrderSuccess({ order }) {
                             </div>
 
                             {/* Payment & Delivery */}
-                            <div className="bg-slate-50 rounded-lg p-4 space-y-3">
+                            <div className="bg-slate-50 rounded p-4 space-y-3">
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                         <Banknote className="h-4 w-4 text-primary" />
@@ -161,8 +161,8 @@ export default function OrderSuccess({ order }) {
                                     const imageUrl = getImageUrl(coverImage);
 
                                     return (
-                                        <div key={item.id} className="flex items-center gap-3 bg-white rounded-lg border border-slate-100 p-3">
-                                            <div className="h-14 w-11 shrink-0 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1">
+                                        <div key={item.id} className="flex items-center gap-3 bg-white rounded border border-slate-100 p-3">
+                                            <div className="h-14 w-11 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1">
                                                 {imageUrl ? (
                                                     <img src={imageUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
                                                 ) : (
@@ -183,7 +183,7 @@ export default function OrderSuccess({ order }) {
                         </div>
 
                         {/* Price Summary */}
-                        <div className="bg-gradient-to-r from-primary/5 to-primary/5 rounded-lg p-5 space-y-3">
+                        <div className="bg-gradient-to-r from-primary/5 to-primary/5 rounded p-5 space-y-3">
                             <div className="flex justify-between text-xs">
                                 <span className="text-slate-500 font-medium">Subtotal</span>
                                 <span className="text-slate-700 font-bold">{formatCurrency(order.subtotal)}</span>
@@ -224,14 +224,14 @@ export default function OrderSuccess({ order }) {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 animate-[fadeIn_0.6s_ease-out]">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-white text-xs font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 hover:bg-primary/95 transition-all cursor-pointer"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-white text-xs font-bold hover:bg-primary/95 transition-all cursor-pointer"
                     >
                         <ShoppingBag className="h-4 w-4" />
                         Continue Shopping
                     </Link>
                     <Link
                         href={route('customer.orders')}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-50 hover:text-slate-800 transition-all cursor-pointer"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-50 hover:text-slate-800 transition-all cursor-pointer"
                     >
                         <Package className="h-4 w-4 text-slate-400" />
                         View My Orders

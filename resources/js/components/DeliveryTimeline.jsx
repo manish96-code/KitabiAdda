@@ -83,7 +83,7 @@ export default function DeliveryTimeline({ order, compact = false }) {
                         {/* Connector line + icon */}
                         <div className="flex flex-col items-center">
                             <div className={`
-                                relative flex items-center justify-center shrink-0 rounded-lg transition-all duration-300
+                                relative flex items-center justify-center shrink-0 rounded transition-all duration-300
                                 ${compact ? 'h-8 w-8' : 'h-9 w-9'}
                                 ${isCompleted
                                     ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white'
@@ -95,13 +95,13 @@ export default function DeliveryTimeline({ order, compact = false }) {
                                 <Icon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
                                 {/* Pulse on current step */}
                                 {isCurrent && (
-                                    <span className="absolute inset-0 rounded-lg border-2 border-orange-400 animate-ping opacity-30" />
+                                    <span className="absolute inset-0 rounded border-2 border-orange-400 animate-ping opacity-30" />
                                 )}
                             </div>
                             {/* Vertical connector line */}
                             {!isLast && (
                                 <div className={`
-                                    w-0.5 flex-1 mt-1 rounded-full transition-colors duration-500
+                                    w-0.5 flex-1 mt-1 rounded transition-colors duration-500
                                     ${isCompleted ? 'bg-orange-300' : 'bg-slate-200'}
                                 `} />
                             )}

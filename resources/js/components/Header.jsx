@@ -13,6 +13,7 @@ import {
     Store,
 } from 'lucide-react';
 import NotificationDropdown from './NotificationDropdown';
+import Searchbar from './Searchbar';
 
 const Header = () => {
     const { auth, appName, search } = usePage().props;
@@ -71,38 +72,24 @@ const Header = () => {
                     </nav>
 
                     {/* Desktop Search Bar - Flat & Clean */}
-                    <div className="relative mx-4 hidden max-w-sm flex-1 lg:flex items-center">
-                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <Search className="h-4 w-4" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Search books, authors..."
-                            value={searchQuery}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                setSearchQuery(value);
-                                clearTimeout(window.__searchDebounce);
-                                window.__searchDebounce = setTimeout(() => {
-                                    router.get(route('home'), value ? { search: value } : {}, { preserveState: true });
-                                }, 300);
-                            }}
-                            className="w-full rounded-md border border-border bg-slate-50 py-1.5 pr-8 pl-9 text-xs text-slate-800 transition-all duration-150 focus:border-primary focus:bg-white focus:outline-none"
-                        />
-                        {searchQuery && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setSearchQuery('');
-                                    clearTimeout(window.__searchDebounce);
-                                    router.get(route('home'), {}, { preserveState: true });
-                                }}
-                                className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-foreground cursor-pointer focus:outline-none"
-                            >
-                                <X className="h-4 w-4" />
-                            </button>
-                        )}
-                    </div>
+                    <Searchbar
+                        value={searchQuery}
+                        onChange={(value) => {
+                            setSearchQuery(value);
+                            clearTimeout(window.__searchDebounce);
+                            window.__searchDebounce = setTimeout(() => {
+                                router.get(route('home'), value ? { search: value } : {}, { preserveState: true });
+                            }, 300);
+                        }}
+                        placeholder="Search books, authors..."
+                        onClear={() => {
+                            setSearchQuery('');
+                            clearTimeout(window.__searchDebounce);
+                            router.get(route('home'), {}, { preserveState: true });
+                        }}
+                        className="mx-4 hidden max-w-sm flex-1 lg:flex"
+                        focusClass="focus:border-primary focus:ring-primary/20"
+                    />
 
                     {/* Right Side Options */}
                     <div className="hidden items-center gap-4 md:flex">
@@ -236,35 +223,43 @@ const Header = () => {
                         </button>
                     </div>
                 </div>
+
+                {/* Mobile Search Bar - Visible directly under header on mobile */}
+                <div className="block md:hidden pb-3">
+                    <Searchbar
+                        value={searchQuery}
+                        onChange={(value) => {
+                            setSearchQuery(value);
+                            clearTimeout(window.__searchDebounce);
+                            window.__searchDebounce = setTimeout(() => {
+                                router.get(route('home'), value ? { search: value } : {}, { preserveState: true });
+                            }, 300);
+                        }}
+                        placeholder="Search books, authors..."
+                        onClear={() => {
+                            setSearchQuery('');
+                            clearTimeout(window.__searchDebounce);
+                            router.get(route('home'), {}, { preserveState: true });
+                        }}
+                        className="w-full"
+                        focusClass="focus:border-primary focus:ring-primary/20"
+                    />
+                </div>
             </div>
 
-            {/* Mobile Dropdown Menu */}
-            {isMobileMenuOpen && (
-                <div className="space-y-3 border-t border-border bg-white px-4 py-3 md:hidden">
-                    {/* Search Input for Mobile */}
-                    <div className="relative">
-                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <Search className="h-4 w-4" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Search books..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full rounded-md border border-border bg-slate-50 py-1.5 pr-3 pl-9 text-xs text-slate-800 transition-all duration-150 focus:border-primary focus:bg-white focus:outline-none"
-                        />
-                    </div>
-
-                    {/* Links */}
-                    <nav className="flex flex-col gap-1">
-                        <Link
-                            href={route('home')}
-                            className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                        >
-                            Home
-                        </Link>
-                        <Link
+        {/* Mobile Dropdown Menu */}
+        {isMobileMenuOpen && (
+            <div className="space-y-3 border-t border-border bg-white px-4 py-3 md:hidden">
+                {/* Links */}
+                <nav className="flex flex-col gap-1">
+                    <Link
+                        href={route('home')}
+                        className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                        Home
+                    </Link>
+                    <Link
                             href="/about"
                             className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
                             onClick={() => setIsMobileMenuOpen(false)}
