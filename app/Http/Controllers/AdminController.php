@@ -524,6 +524,86 @@ class AdminController extends Controller
         return back()->with('success', 'Refund has been processed and marked as refunded successfully.');
     }
 
+    // Admin income and financial analytics dashboard
+    public function incomeIndex(Request $request)
+    {
+        // 1. Stats and Totals
+        $totalOrdersCount = Order::count();
+        $deliveredOrdersCount = Order::where('status', 'delivered')->count();
+        $inProcessOrdersCount = Order::whereIn('status', ['pending', 'confirmed', 'processing', 'shipped'])->count();
+        $cancelledOrdersCount = Order::where('status', 'cancelled')->count();
+
+        // Financial Totals (Order sums)
+        $grossSalesAmount = (float) Order::sum('total');
+        $successfulSalesAmount = (float) Order::where('status', 'delivered')->sum('total');
+        $inProcessAmount = (float) Order::whereIn('status', ['pending', 'confirmed', 'processing', 'shipped'])->sum('total');
+        $cancelledAmount = (float) Order::where('status', 'cancelled')->sum('total');
+
+        // Payment status breakdowns
+        $totalOnlinePayments = (float) \App\Models\Payment::where('payment_method', 'online')->sum('amount');
+        $totalCodPayments = (float) \App\Models\Payment::where('payment_method', 'cod')->sum('amount');
+
+        $totalRefundedAmount = (float) \App\Models\Payment::where('payment_status', 'refunded')->sum('amount');
+        $totalPendingRefundAmount = (float) \App\Models\Payment::whereHas('order', function($q) {
+            $q->where('status', 'cancelled');
+        })->where('payment_method', 'online')
+          ->where('payment_status', '!=', 'refunded')
+          ->sum('amount');
+
+        // Admin Commission and Seller Earning Breakdown (Only active orders)
+        $activeOrdersQuery = function($q) {
+            $q->where('status', '!=', 'cancelled');
+        };
+        $adminCommissionActive = (float) OrderItem::whereHas('order', $activeOrdersQuery)->sum('admin_commission_amount');
+        $sellerEarningActive = (float) OrderItem::whereHas('order', $activeOrdersQuery)->sum('seller_earning');
+
+        // Total Shipping Charges (active orders)
+        $shippingChargesActive = (float) Order::where('status', '!=', 'cancelled')->sum('shipping');
+
+        // Detailed Transactions list for table representation
+        $query = Order::with(['user', 'payment', 'items']);
+        
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+        
+        if ($request->filled('payment_method') && $request->payment_method !== 'all') {
+            $query->whereHas('payment', function($q) use ($request) {
+                $q->where('payment_method', $request->payment_method);
+            });
+        }
+
+        $transactions = $query->latest()->paginate(15)->withQueryString();
+
+        return inertia('Admin/Income/Index', [
+            'stats' => [
+                'counts' => [
+                    'total' => $totalOrdersCount,
+                    'delivered' => $deliveredOrdersCount,
+                    'inProcess' => $inProcessOrdersCount,
+                    'cancelled' => $cancelledOrdersCount,
+                ],
+                'amounts' => [
+                    'gross' => $grossSalesAmount,
+                    'successful' => $successfulSalesAmount,
+                    'inProcess' => $inProcessAmount,
+                    'cancelled' => $cancelledAmount,
+                    'online' => $totalOnlinePayments,
+                    'cod' => $totalCodPayments,
+                    'refunded' => $totalRefundedAmount,
+                    'pendingRefund' => $totalPendingRefundAmount,
+                ],
+                'earnings' => [
+                    'adminCommission' => $adminCommissionActive,
+                    'sellerPayouts' => $sellerEarningActive,
+                    'shippingCollected' => $shippingChargesActive,
+                ]
+            ],
+            'transactions' => $transactions,
+            'filters' => $request->only(['status', 'payment_method']),
+        ]);
+    }
+
     // Admin list all requested payouts
     public function payoutsIndex()
     {
