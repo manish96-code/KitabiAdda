@@ -228,6 +228,23 @@ class CustomerController extends Controller
         ]);
     }
 
+    // cancel an order (only if pending or confirmed)
+    public function cancelOrder($id)
+    {
+        $user = Auth::user();
+        $order = $user->orders()->findOrFail($id);
+
+        $cancellableStatuses = ['pending', 'confirmed'];
+
+        if (!in_array($order->status, $cancellableStatuses)) {
+            return back()->with('error', 'This order cannot be cancelled anymore. It is already being processed or shipped.');
+        }
+
+        $order->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'Your order has been cancelled successfully.');
+    }
+
     private function mergeSessionDataToUser(User $user)
     {
         // 1. Wishlist merge

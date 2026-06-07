@@ -1,14 +1,29 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ShoppingBag, ChevronRight, Package, Calendar, Clock,
-    CreditCard, ArrowLeft, Key
+    ArrowLeft, Key, XCircle, AlertTriangle, Loader2
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
 export default function Orders({ orders = [] }) {
+    const [cancelTarget, setCancelTarget] = useState(null);
+    const [cancelling, setCancelling] = useState(false);
+
+    const cancellableStatuses = ['pending', 'confirmed'];
+
+    const handleCancelOrder = () => {
+        if (!cancelTarget) return;
+        setCancelling(true);
+        router.post(route('customer.orders.cancel', cancelTarget.id), {}, {
+            onSuccess: () => {
+                setCancelTarget(null);
+            },
+            onFinish: () => setCancelling(false),
+        });
+    };
 
 
     const formatDate = (dateString) => {
@@ -41,6 +56,7 @@ export default function Orders({ orders = [] }) {
     };
 
     return (
+        <>
         <div className="min-h-screen bg-slate-50/50 py-10 sm:py-16">
             <Head title="My Orders - KitabiAdda" />
 
@@ -103,8 +119,8 @@ export default function Orders({ orders = [] }) {
                                             </div>
                                         </div>
 
-                                        {/* Status Badge & Action */}
-                                        <div className="flex items-center gap-3 self-end sm:self-auto">
+                                        {/* Status Badge & Cancel */}
+                                        <div className="flex items-center gap-3 self-end sm:self-auto flex-wrap justify-end">
                                             {order.delivery_otp && order.status !== 'delivered' && (
                                                 <button
                                                     onClick={() => {
@@ -122,6 +138,15 @@ export default function Orders({ orders = [] }) {
                                                 <Clock className="h-3 w-3" />
                                                 {order.status}
                                             </span>
+                                            {cancellableStatuses.includes(order.status) && (
+                                                <button
+                                                    onClick={() => setCancelTarget(order)}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 transition-colors cursor-pointer"
+                                                >
+                                                    <XCircle className="h-3 w-3" />
+                                                    Cancel
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
 
@@ -193,6 +218,69 @@ export default function Orders({ orders = [] }) {
                 )}
             </div>
         </div>
+
+        {/* ===== CANCEL CONFIRMATION MODAL ===== */}
+        {cancelTarget && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                {/* Backdrop */}
+                <div
+                    className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                    onClick={() => !cancelling && setCancelTarget(null)}
+                />
+                {/* Modal */}
+                <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-5">
+                    <div className="flex justify-center">
+                        <div className="h-14 w-14 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center">
+                            <AlertTriangle className="h-7 w-7 text-rose-500" />
+                        </div>
+                    </div>
+
+                    <div className="text-center space-y-2">
+                        <h2 className="text-base font-extrabold text-slate-900">Cancel This Order?</h2>
+                        <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                            Are you sure you want to cancel order{' '}
+                            <span className="font-mono font-bold text-slate-700">#{cancelTarget.order_number}</span>?
+                            This action cannot be undone.
+                        </p>
+                    </div>
+
+                    <div className="bg-slate-50 rounded-xl border border-slate-100 p-4 flex items-center justify-between text-xs">
+                        <div>
+                            <p className="text-slate-400 font-medium">Total Amount</p>
+                            <p className="text-slate-900 font-extrabold text-sm">{formatCurrency(cancelTarget.total)}</p>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-slate-400 font-medium">Items</p>
+                            <p className="text-slate-900 font-bold">
+                                {cancelTarget.items?.reduce((s, i) => s + i.quantity, 0) || 0} book(s)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                        <button
+                            onClick={() => setCancelTarget(null)}
+                            disabled={cancelling}
+                            className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                            Keep Order
+                        </button>
+                        <button
+                            onClick={handleCancelOrder}
+                            disabled={cancelling}
+                            className="flex-1 h-10 rounded-lg bg-rose-600 text-xs font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                            {cancelling ? (
+                                <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Cancelling...</>
+                            ) : (
+                                <><XCircle className="h-3.5 w-3.5" /> Yes, Cancel Order</>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+        </>
     );
 }
 

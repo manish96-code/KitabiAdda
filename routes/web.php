@@ -140,6 +140,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     // Customer Orders
     Route::get('/orders', [CustomerController::class, 'orders'])->name('customer.orders');
     Route::get('/orders/{id}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');
+    Route::post('/orders/{id}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.orders.cancel');
 });
 
 // Guest-friendly Cart & Wishlist routes

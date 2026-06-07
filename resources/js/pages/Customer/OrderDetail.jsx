@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     CheckCircle2, Package, Truck, MapPin, CreditCard, ShoppingBag,
-    ArrowLeft, Home, Clock, Banknote, Info, Bike, ShieldCheck, 
-    Phone, Copy, CheckCheck
+    ArrowLeft, Home, Clock, Banknote, Info, Bike, ShieldCheck,
+    Phone, Copy, CheckCheck, XCircle, AlertTriangle, Loader2
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import DeliveryTimeline from '../../components/DeliveryTimeline';
@@ -12,6 +12,21 @@ import toast from 'react-hot-toast';
 
 export default function OrderDetail({ order }) {
     const [otpCopied, setOtpCopied] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+
+    const cancellableStatuses = ['pending', 'confirmed'];
+    const canCancel = cancellableStatuses.includes(order.status);
+
+    const handleCancelOrder = () => {
+        setCancelling(true);
+        router.post(route('customer.orders.cancel', order.id), {}, {
+            onSuccess: () => {
+                setShowCancelModal(false);
+            },
+            onFinish: () => setCancelling(false),
+        });
+    };
 
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-IN', {
@@ -97,6 +112,7 @@ export default function OrderDetail({ order }) {
     ];
 
     return (
+        <>
         <div className="min-h-screen bg-slate-50/50 py-10 sm:py-16">
             <Head title={`Order Details #${order.order_number} - KitabiAdda`} />
 
@@ -123,13 +139,24 @@ export default function OrderDetail({ order }) {
                             Order Details
                         </h1>
                     </div>
-                    {/* Expected delivery message */}
-                    {order.status !== 'delivered' && order.status !== 'cancelled' && (
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold">
-                            <Clock className="h-4 w-4 shrink-0" />
-                            Expected: <span className="font-extrabold">{estimatedDelivery()}</span>
-                        </div>
-                    )}
+                    {/* Expected delivery + Cancel button */}
+                    <div className="flex items-center gap-3 flex-wrap">
+                        {order.status !== 'delivered' && order.status !== 'cancelled' && (
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold">
+                                <Clock className="h-4 w-4 shrink-0" />
+                                Expected: <span className="font-extrabold">{estimatedDelivery()}</span>
+                            </div>
+                        )}
+                        {canCancel && (
+                            <button
+                                onClick={() => setShowCancelModal(true)}
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 hover:border-rose-300 transition-all duration-200 cursor-pointer"
+                            >
+                                <XCircle className="h-3.5 w-3.5" />
+                                Cancel Order
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 {/* ===== ORDER STATUS PROGRESS ===== */}
@@ -511,6 +538,70 @@ export default function OrderDetail({ order }) {
                 </div>
             </div>
         </div>
+
+        {/* ===== CANCEL ORDER CONFIRMATION MODAL ===== */}
+        {showCancelModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                {/* Backdrop */}
+                <div
+                    className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                    onClick={() => !cancelling && setShowCancelModal(false)}
+                />
+                {/* Modal Card */}
+                <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-5">
+                    {/* Icon */}
+                    <div className="flex justify-center">
+                        <div className="h-14 w-14 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center">
+                            <AlertTriangle className="h-7 w-7 text-rose-500" />
+                        </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="text-center space-y-2">
+                        <h2 className="text-base font-extrabold text-slate-900">Cancel This Order?</h2>
+                        <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                            Are you sure you want to cancel order <span className="font-mono font-bold text-slate-700">#{order.order_number}</span>?
+                            This action cannot be undone.
+                        </p>
+                    </div>
+
+                    {/* Order quick info */}
+                    <div className="bg-slate-50 rounded-xl border border-slate-100 p-4 flex items-center justify-between text-xs">
+                        <div>
+                            <p className="text-slate-400 font-medium">Total Amount</p>
+                            <p className="text-slate-900 font-extrabold text-sm">{formatCurrency(order.total)}</p>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-slate-400 font-medium">Items</p>
+                            <p className="text-slate-900 font-bold">{order.items?.length || 0} book(s)</p>
+                        </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex gap-3">
+                        <button
+                            onClick={() => setShowCancelModal(false)}
+                            disabled={cancelling}
+                            className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                            Keep Order
+                        </button>
+                        <button
+                            onClick={handleCancelOrder}
+                            disabled={cancelling}
+                            className="flex-1 h-10 rounded-lg bg-rose-600 text-xs font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                            {cancelling ? (
+                                <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Cancelling...</>
+                            ) : (
+                                <><XCircle className="h-3.5 w-3.5" /> Yes, Cancel Order</>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+        </>
     );
 }
 
