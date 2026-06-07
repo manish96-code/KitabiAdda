@@ -228,11 +228,11 @@ class CustomerController extends Controller
         ]);
     }
 
-    // cancel an order (only if pending or confirmed)
+    // cancel an order
     public function cancelOrder($id)
     {
         $user = Auth::user();
-        $order = $user->orders()->findOrFail($id);
+        $order = $user->orders()->with('items')->findOrFail($id);
 
         $cancellableStatuses = ['pending', 'confirmed'];
 
@@ -240,7 +240,38 @@ class CustomerController extends Controller
             return back()->with('error', 'This order cannot be cancelled anymore. It is already being processed or shipped.');
         }
 
-        $order->update(['status' => 'cancelled']);
+        $oldRiderId = $order->rider_id;
+
+        $order->update([
+            'status' => 'cancelled',
+            'rider_id' => null,
+            'rider_status' => null,
+            'delivery_otp' => null,
+            'delivery_otp_expires_at' => null,
+        ]);
+
+        // Reset item-level pickup timestamps
+        $order->items()->update(['picked_up_at' => null]);
+
+        // Log the cancellation event in assignments if a rider was assigned
+        if ($oldRiderId) {
+            \App\Models\RiderAssignment::create([
+                'rider_id' => $oldRiderId,
+                'order_id' => $order->id,
+                'action' => 'cancelled',
+                'performed_by' => Auth::id(),
+            ]);
+
+            // Notify and broadcast to the rider
+            $rider = \App\Models\Rider::with('user')->find($oldRiderId);
+            if ($rider) {
+                $msgText = "Order #{$order->order_number} has been cancelled by the customer.";
+                if ($rider->user) {
+                    $rider->user->notify(new \App\Notifications\RiderOrderReassignedNotification($order, $msgText));
+                }
+                broadcast(new \App\Events\OrderRemovedFromRider($order, $oldRiderId, $msgText))->toOthers();
+            }
+        }
 
         return back()->with('success', 'Your order has been cancelled successfully.');
     }

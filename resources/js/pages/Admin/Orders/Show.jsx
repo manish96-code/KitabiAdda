@@ -11,6 +11,18 @@ export default function Show({ order, riders = [] }) {
     const [isEditingRider, setIsEditingRider] = useState(false);
     const [selectedRiderId, setSelectedRiderId] = useState(order.rider_id || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [processingRefund, setProcessingRefund] = useState(false);
+
+    const handleProcessRefund = () => {
+        if (!confirm('Are you sure you want to process the refund for this order?')) {
+            return;
+        }
+        setProcessingRefund(true);
+        router.post(route('admin.orders.refund', order.id), {}, {
+            preserveScroll: true,
+            onFinish: () => setProcessingRefund(false),
+        });
+    };
 
     useEffect(() => {
         if (!order?.id) return;
@@ -177,7 +189,11 @@ export default function Show({ order, riders = [] }) {
                         <div className="flex justify-between items-center">
                             <span className="text-slate-400 font-bold">Status:</span>
                             <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold capitalize ${
-                                payment.payment_status === 'success' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-amber-50 text-amber-600 border border-amber-100'
+                                payment.payment_status === 'success' 
+                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' 
+                                    : payment.payment_status === 'refunded'
+                                    ? 'bg-rose-50 text-rose-650 border border-rose-100'
+                                    : 'bg-amber-50 text-amber-600 border border-amber-100'
                             }`}>
                                 {payment.payment_status || 'pending'}
                             </span>
@@ -186,6 +202,28 @@ export default function Show({ order, riders = [] }) {
                             <div className="bg-slate-50 p-2 rounded border border-slate-150 text-[10px] font-mono">
                                 <p className="text-slate-400 font-semibold mb-0.5">Transaction ID:</p>
                                 <p className="font-bold text-slate-700 truncate">{payment.transaction_id}</p>
+                            </div>
+                        )}
+                        {order.status === 'cancelled' && payment.payment_method === 'online' && (
+                            <div className="border-t border-slate-100 pt-2.5 space-y-2">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-slate-400 font-bold">Refund:</span>
+                                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold capitalize ${
+                                        payment.payment_status === 'refunded' ? 'bg-emerald-50 text-emerald-650 border border-emerald-100' : 'bg-orange-50 text-orange-600 border border-orange-100'
+                                    }`}>
+                                        {payment.payment_status === 'refunded' ? 'Refunded' : 'Refund Pending'}
+                                    </span>
+                                </div>
+                                {payment.payment_status !== 'refunded' && (
+                                    <button
+                                        type="button"
+                                        onClick={handleProcessRefund}
+                                        disabled={processingRefund}
+                                        className="w-full flex h-8 items-center justify-center gap-1.5 rounded bg-rose-600 text-[10px] font-bold text-white hover:bg-rose-700 transition-all cursor-pointer disabled:opacity-50 mt-1"
+                                    >
+                                        {processingRefund ? 'Refunding...' : 'Process Refund'}
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>
@@ -291,7 +329,19 @@ export default function Show({ order, riders = [] }) {
                             Logistics & Delivery Assignment
                         </h3>
 
-                        {!isEditingRider && order.rider ? (
+                        {order.status === 'cancelled' ? (
+                            <div className="text-center py-6 space-y-2 border border-slate-100 rounded-xl bg-slate-50/50">
+                                <div className="mx-auto h-12 w-12 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
+                                    <XCircle className="h-6 w-6" />
+                                </div>
+                                <div className="space-y-1 max-w-[200px] mx-auto">
+                                    <p className="text-xs font-bold text-slate-800">Order Cancelled</p>
+                                    <p className="text-[10px] text-slate-400 font-medium leading-relaxed">
+                                        Rider assignment is disabled for cancelled orders.
+                                    </p>
+                                </div>
+                            </div>
+                        ) : !isEditingRider && order.rider ? (
                             /* Rider is Assigned */
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3 p-3 bg-orange-50/50 rounded-lg border border-orange-100/50">

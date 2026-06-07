@@ -376,9 +376,17 @@ export default function OrderDetail({ order }) {
                                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-extrabold capitalize ${
                                         payment.payment_status === 'success'
                                             ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                                            : payment.payment_status === 'refunded'
+                                            ? 'bg-rose-50 text-rose-650 border border-rose-100'
                                             : 'bg-amber-50 text-amber-600 border border-amber-100'
                                     }`}>
-                                        <span className={`h-1.5 w-1.5 rounded-full ${payment.payment_status === 'success' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                                        <span className={`h-1.5 w-1.5 rounded-full ${
+                                            payment.payment_status === 'success' 
+                                                ? 'bg-emerald-500' 
+                                                : payment.payment_status === 'refunded'
+                                                ? 'bg-rose-500'
+                                                : 'bg-amber-400'
+                                        }`} />
                                         {payment.payment_status}
                                     </span>
                                 </div>
@@ -388,6 +396,26 @@ export default function OrderDetail({ order }) {
                                 <div className="space-y-0.5 text-xs bg-slate-50 p-2.5 rounded border border-slate-100">
                                     <p className="text-slate-400 font-medium">Transaction ID</p>
                                     <p className="text-slate-700 font-mono font-bold tracking-wide truncate">{payment.transaction_id}</p>
+                                </div>
+                            )}
+
+                            {order.status === 'cancelled' && payment.payment_method === 'online' && (
+                                <div className="space-y-1 text-xs border-t border-slate-100 pt-2.5">
+                                    <p className="text-slate-400 font-medium">Refund Information</p>
+                                    <div className="flex items-center gap-2">
+                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-extrabold capitalize ${
+                                            payment.payment_status === 'refunded'
+                                                ? 'bg-emerald-50 text-emerald-650 border border-emerald-100'
+                                                : 'bg-orange-50 text-orange-600 border border-orange-100'
+                                        }`}>
+                                            {payment.payment_status === 'refunded' ? 'Refunded' : 'Refund Pending'}
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 font-semibold leading-tight">
+                                            {payment.payment_status === 'refunded'
+                                                ? 'Credited to your original payment source.'
+                                                : 'Initiated. Will reflect in 2-3 working days.'}
+                                        </span>
+                                    </div>
                                 </div>
                             )}
 

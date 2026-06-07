@@ -389,6 +389,14 @@ class AdminController extends Controller
 
         $order = Order::findOrFail($id);
 
+        if ($order->status === 'cancelled') {
+            return back()->with('error', 'Cannot assign or change rider for a cancelled order.');
+        }
+
+        if ($order->status === 'delivered') {
+            return back()->with('error', 'Cannot assign or change rider for a delivered order.');
+        }
+
         // Check if items have already been picked up
         $hasPickedUp = in_array($order->rider_status, ['picking_up', 'on_the_way', 'delivered']) ||
             $order->items()->whereNotNull('picked_up_at')->exists();
@@ -490,6 +498,30 @@ class AdminController extends Controller
 
         // Reset item-level pickup timestamps
         $order->items()->update(['picked_up_at' => null]);
+    }
+
+    // refund cancelled order payment
+    public function refundOrder($id)
+    {
+        $order = Order::with('payment')->findOrFail($id);
+
+        if ($order->status !== 'cancelled') {
+            return back()->with('error', 'Cannot process refund for non-cancelled orders.');
+        }
+
+        if (!$order->payment || $order->payment->payment_method !== 'online') {
+            return back()->with('error', 'Refund is only applicable for online payments.');
+        }
+
+        if ($order->payment->payment_status === 'refunded') {
+            return back()->with('error', 'Refund has already been processed for this order.');
+        }
+
+        $order->payment->update([
+            'payment_status' => 'refunded'
+        ]);
+
+        return back()->with('success', 'Refund has been processed and marked as refunded successfully.');
     }
 
     // Admin list all requested payouts

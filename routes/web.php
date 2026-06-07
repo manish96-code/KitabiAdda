@@ -57,6 +57,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/orders', [AdminController::class, 'ordersIndex'])->name('admin.orders');
     Route::get('/admin/orders/{id}', [AdminController::class, 'ordersShow'])->name('admin.orders.show');
     Route::post('/admin/orders/{id}/assign-rider', [AdminController::class, 'assignRider'])->name('admin.orders.assignRider');
+    Route::post('/admin/orders/{id}/refund', [AdminController::class, 'refundOrder'])->name('admin.orders.refund');
     Route::get('/admin/riders', [AdminController::class, 'riders'])->name('admin.riders');
     Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
     Route::post('/admin/riders/{id}/status', [AdminController::class, 'updateRiderStatus'])->name('admin.riders.status');

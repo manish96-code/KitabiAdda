@@ -138,6 +138,15 @@ export default function Orders({ orders = [] }) {
                                                 <Clock className="h-3 w-3" />
                                                 {order.status}
                                             </span>
+                                            {order.status === 'cancelled' && payment?.payment_method === 'online' && (
+                                                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-extrabold capitalize ${
+                                                    payment.payment_status === 'refunded'
+                                                        ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                                                        : 'bg-orange-50 text-orange-600 border border-orange-100'
+                                                }`}>
+                                                    {payment.payment_status === 'refunded' ? 'Refunded' : 'Refund Pending'}
+                                                </span>
+                                            )}
                                             {cancellableStatuses.includes(order.status) && (
                                                 <button
                                                     onClick={() => setCancelTarget(order)}
