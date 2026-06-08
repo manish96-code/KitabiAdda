@@ -6,6 +6,7 @@ import {
     LayoutDashboard,
     Bike,
     Package,
+    User,
     Menu,
     X,
     LogOut
@@ -98,6 +99,7 @@ export default function RiderLayout({ children }) {
     const menuItems = [
         { name: 'Dashboard', icon: LayoutDashboard, href: route('rider.dashboard'), pattern: /^\/rider\/dashboard/ },
         { name: 'Ride History', icon: Package, href: route('rider.history'), pattern: /^\/rider\/history/ },
+        { name: 'My Profile', icon: User, href: route('rider.profile'), pattern: /^\/rider\/profile/ },
     ];
 
     const isActive = (item) => {
@@ -358,21 +360,24 @@ export default function RiderLayout({ children }) {
                         {/* Split line */}
                         <div className="h-6 w-px bg-slate-200 hidden xs:block" />
 
-                        {/* 👤 Rider Profile User Info (Static - No Dropdown) */}
-                        <div className="flex items-center gap-1.5 sm:gap-2 p-1">
-                            <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-primary/80 text-white flex items-center justify-center font-bold text-xs ring-1 ring-slate-100">
+                        {/* 👤 Rider Profile User Info (Clickable Link to Profile) */}
+                        <Link 
+                            href={route('rider.profile')} 
+                            className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-all duration-200 cursor-pointer group"
+                        >
+                            <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-primary/80 text-white flex items-center justify-center font-bold text-xs ring-1 ring-slate-100 group-hover:scale-105 transition-transform duration-200 shrink-0">
                                 {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RI'}
                                 <span className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full ring-2 ring-white transition-colors duration-300 ${isOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
                             </div>
                             <div className="text-left hidden sm:block">
-                                <p className="text-xs font-semibold text-slate-700 leading-tight">
+                                <p className="text-xs font-semibold text-slate-700 leading-tight group-hover:text-primary transition-colors duration-150">
                                     {user?.name || 'Rider Partner'}
                                 </p>
-                                <p className="text-[9px] text-slate-450 font-medium leading-none mt-0.5">
+                                <p className="text-[9px] text-slate-400 font-medium leading-none mt-0.5">
                                     Delivery Partner
                                 </p>
                             </div>
-                        </div>
+                        </Link>
 
                     </div>
                 </header>

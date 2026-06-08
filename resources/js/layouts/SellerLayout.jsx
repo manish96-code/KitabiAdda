@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import NotificationDropdown from '../components/NotificationDropdown';
 import usePageLoading from '../hooks/usePageLoading';

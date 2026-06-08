@@ -526,4 +526,19 @@ class RiderController extends Controller
         $status = $rider->is_online ? 'Online' : 'Offline';
         return back()->with('success', "You are now {$status}.");
     }
+
+    public function profile()
+    {
+        $user = Auth::user();
+        $rider = $user ? $user->rider : null;
+
+        if (!$rider) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        return inertia('Rider/Profile', [
+            'rider' => $rider,
+            'user'  => $user,
+        ]);
+    }
 }

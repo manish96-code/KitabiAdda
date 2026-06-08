@@ -121,6 +121,7 @@ Route::middleware(['auth', 'role:rider'])->group(function () {
     Route::post('/rider/orders/{id}/deliver', [RiderController::class, 'deliverOrder'])->name('rider.orders.deliver');
     Route::post('/rider/toggle-online', [RiderController::class, 'toggleOnline'])->name('rider.toggleOnline');
     Route::post('/rider/logout', [RiderController::class, 'logout'])->name('rider.logout');
+    Route::get('/rider/profile', [RiderController::class, 'profile'])->name('rider.profile');
 });
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
