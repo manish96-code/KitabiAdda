@@ -42,7 +42,7 @@ const RiderProfile = ({ rider, user }) => {
 
     // Document Card Component
     const DocumentCard = ({ title, path }) => {
-        const docUrl = path ? `/storage/${path}` : null;
+        const docUrl = path || null;
         return (
             <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-sm transition-all duration-200">
                 <div className="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">

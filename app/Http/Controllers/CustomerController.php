@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
@@ -55,18 +57,26 @@ class CustomerController extends Controller
             'password' => 'required|min:6',
         ]);
 
+        $user = User::where('email', $data['email'])->first();
+        if (!$user) {
+            throw ValidationException::withMessages(['email' => 'This email is not registered with us.']);
+        }
+
+        if ($user->role !== 'customer') {
+            throw ValidationException::withMessages(['email' => 'Only customers are allowed to sign in here.']);
+        }
+
+        if (!Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages(['password' => 'The password you entered is incorrect.']);
+        }
+
         if (Auth::attempt($data)) {
             $user = Auth::user();
-            if ($user->role === 'customer') {
-                $this->mergeSessionDataToUser($user);
-                return redirect()->intended(route('home'));
-            }
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->back()->with('error', 'Sellers must use the Seller Portal to sign in.');
+            $this->mergeSessionDataToUser($user);
+            return redirect()->intended(route('home'));
         }
-        return redirect()->back()->with('error', 'Invalid credentials');
+
+        throw ValidationException::withMessages(['email' => 'Invalid credentials']);
     }
 
     public function logout(Request $request){

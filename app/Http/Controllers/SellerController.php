@@ -265,7 +265,13 @@ class SellerController extends Controller
 
         $gstPhotoPath = null;
         if ($request->hasFile('gst_photo')) {
-            $gstPhotoPath = $request->file('gst_photo')->store('sellers/gst', 'public');
+            $gstPhoto = $request->file('gst_photo');
+            $originalName = pathinfo($gstPhoto->getClientOriginalName(), PATHINFO_FILENAME);
+            $fileName = Str::slug($originalName) . '-' . time() . '-gst.' . $gstPhoto->getClientOriginalExtension();
+            $uploadResult = app(ImageKitService::class)->upload($gstPhoto, $fileName, '/sellers/gst');
+            if ($uploadResult && isset($uploadResult->url)) {
+                $gstPhotoPath = $uploadResult->url;
+            }
         }
 
         $user = User::create([

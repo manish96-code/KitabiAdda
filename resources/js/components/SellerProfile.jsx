@@ -473,7 +473,7 @@ export default function SellerProfile({
                                 <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">GST Certificate</span>
                                 {seller?.gst_photo ? (
                                     <a
-                                        href={`/storage/${seller.gst_photo}`}
+                                        href={seller.gst_photo}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="text-xs font-semibold text-primary hover:underline"

@@ -19,6 +19,8 @@ use App\Jobs\AutoRejectRiderJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -36,17 +38,24 @@ class AdminController extends Controller
             'password' => 'required|min:6',
         ]);
 
-        if (Auth::attempt($data)) {
-            $user = Auth::user();
-            if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard')->with('success', 'Welcome to Admin Dashboard!');
-            }
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->back()->with('error', 'Only Admins can sign in here.');
+        $user = User::where('email', $data['email'])->first();
+        if (!$user) {
+            throw ValidationException::withMessages(['email' => 'This email is not registered with us.']);
         }
-        return redirect()->back()->with('error', 'Invalid credentials');
+
+        if ($user->role !== 'admin') {
+            throw ValidationException::withMessages(['email' => 'Only admins are allowed to sign in here.']);
+        }
+
+        if (!Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages(['password' => 'The password you entered is incorrect.']);
+        }
+
+        if (Auth::attempt($data)) {
+            return redirect()->route('admin.dashboard')->with('success', 'Welcome to Admin Dashboard!');
+        }
+
+        throw ValidationException::withMessages(['email' => 'Invalid credentials']);
     }
 
     // handle admin logout

@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use App\Services\ImageKitService;
+use Illuminate\Support\Str;
 
 class RiderController extends Controller
 {
@@ -402,10 +404,16 @@ class RiderController extends Controller
 
         $rider->update($updateData);
 
-        // Store and update documents
+        // Store and update documents to ImageKit
         foreach ($fileFields as $doc) {
             if ($request->hasFile($doc)) {
-                $rider->update([$doc => $request->file($doc)->store('riders/documents', 'public')]);
+                $docFile = $request->file($doc);
+                $originalName = pathinfo($docFile->getClientOriginalName(), PATHINFO_FILENAME);
+                $fileName = Str::slug($originalName) . '-' . time() . '-' . $doc . '.' . $docFile->getClientOriginalExtension();
+                $uploadResult = app(ImageKitService::class)->upload($docFile, $fileName, '/riders/documents');
+                if ($uploadResult && isset($uploadResult->url)) {
+                    $rider->update([$doc => $uploadResult->url]);
+                }
             }
         }
 
