@@ -62,7 +62,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/riders', [AdminController::class, 'riders'])->name('admin.riders');
     Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
     Route::post('/admin/riders/{id}/status', [AdminController::class, 'updateRiderStatus'])->name('admin.riders.status');
-    Route::get('/admin/settings', [AdminController::class, 'dashboard'])->name('admin.settings');
+    Route::get('/admin/settings', [AdminController::class, 'settingsIndex'])->name('admin.settings');
+    Route::post('/admin/settings', [AdminController::class, 'settingsSave'])->name('admin.settings.save');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
     // Category

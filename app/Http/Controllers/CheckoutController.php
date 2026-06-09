@@ -187,9 +187,9 @@ class CheckoutController extends Controller
 
                 $itemSubtotal = $item->book->selling_price * $item->quantity;
 
-                $adminCommissionPercent = 30.00;
-                $adminCommissionAmount = $itemSubtotal * 0.30;
-                $sellerEarning = $itemSubtotal * 0.70;
+                $adminCommissionPercent = (float) \App\Models\Setting::get('admin_commission', 30.00);
+                $adminCommissionAmount = $itemSubtotal * ($adminCommissionPercent / 100);
+                $sellerEarning = $itemSubtotal - $adminCommissionAmount;
 
                 OrderItem::create([
                     'order_id' => $order->id,

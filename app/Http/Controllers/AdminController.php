@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Rider;
 use App\Models\OrderItem;
 use App\Models\RiderAssignment;
+use App\Models\Setting;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use App\Events\OrderAssignedToRider;
@@ -697,5 +698,29 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', 'Payout marked as paid successfully!');
+    }
+
+    // show system settings page
+    public function settingsIndex()
+    {
+        $adminCommission = (float) Setting::get('admin_commission', 30.00);
+
+        return inertia('Admin/Settings', [
+            'settings' => [
+                'admin_commission' => $adminCommission,
+            ]
+        ]);
+    }
+
+    // save system settings
+    public function settingsSave(Request $request)
+    {
+        $data = $request->validate([
+            'admin_commission' => 'required|numeric|min:0|max:100',
+        ]);
+
+        Setting::set('admin_commission', $data['admin_commission']);
+
+        return back()->with('success', 'Settings updated successfully!');
     }
 }

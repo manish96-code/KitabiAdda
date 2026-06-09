@@ -47,20 +47,19 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
         cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
     };
 
-    // Calculate commission splits for individual transaction row (30% / 70%)
-    // But since subtotal is the base price and total has discount, let's calculate based on actual items if available
+    // Calculate commission splits for individual transaction row dynamically
     const getRowCommissionSplits = (order) => {
         if (order.status === 'cancelled') {
             return { adminCommission: 0, sellerPayout: 0 };
         }
         
-        // Calculate splits based on order total
-        // Note: Admin Commission is 30% of selling price, Seller gets 70%
-        // But since there can be delivery fees or coupon discounts, let's sum items or fallback to 30/70 of total.
+        const firstItem = order.items && order.items.length > 0 ? order.items[0] : null;
+        const commPercent = firstItem ? parseFloat(firstItem.admin_commission_percent) : 30;
+
         const adminCommission = order.items?.reduce((sum, item) => sum + parseFloat(item.admin_commission_amount || 0), 0) 
-            || (order.total * 0.3);
+            || (order.total * (commPercent / 100));
         const sellerPayout = order.items?.reduce((sum, item) => sum + parseFloat(item.seller_earning || 0), 0)
-            || (order.total * 0.7);
+            || (order.total * ((100 - commPercent) / 100));
 
         return { adminCommission, sellerPayout };
     };
@@ -97,11 +96,11 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                     </div>
                 </div>
 
-                {/* 2. Admin Commission (30% Split) */}
+                {/* 2. Admin Commission */}
                 <div className="rounded-xl border border-slate-200 bg-white p-5 hover:shadow-md hover:border-slate-300 transition-all duration-200">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Admin Commission (30%)</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Admin Commission</p>
                             <h3 className="text-2xl font-black text-emerald-600 tracking-tight mt-1">
                                 {formatCurrency(stats.earnings.adminCommission)}
                             </h3>
@@ -116,11 +115,11 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                     </div>
                 </div>
 
-                {/* 3. Seller Net Payouts (70% Split) */}
+                {/* 3. Seller Net Payouts */}
                 <div className="rounded-xl border border-slate-200 bg-white p-5 hover:shadow-md hover:border-slate-300 transition-all duration-200">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Seller Share (70%)</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Seller Share</p>
                             <h3 className="text-2xl font-black text-indigo-600 tracking-tight mt-1">
                                 {formatCurrency(stats.earnings.sellerPayouts)}
                             </h3>
@@ -328,8 +327,8 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                                 <th className="px-5 py-3.5">Customer</th>
                                 <th className="px-5 py-3.5">Payment Method</th>
                                 <th className="px-5 py-3.5">Total Amount</th>
-                                <th className="px-5 py-3.5">Admin Comm (30%)</th>
-                                <th className="px-5 py-3.5">Seller Share (70%)</th>
+                                <th className="px-5 py-3.5">Admin Comm</th>
+                                <th className="px-5 py-3.5">Seller Share</th>
                                 <th className="px-5 py-3.5">Order Status</th>
                                 <th className="px-5 py-3.5 text-right">Actions</th>
                             </tr>

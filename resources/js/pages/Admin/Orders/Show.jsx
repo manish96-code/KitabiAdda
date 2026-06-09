@@ -562,13 +562,15 @@ export default function Show({ order, riders = [] }) {
                             </div>
 
                             <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-[10px]">
-                                <p className="font-extrabold text-slate-455 capitalize tracking-wider text-[9px] mb-1">Commission Split (30% / 70%)</p>
+                                <p className="font-extrabold text-slate-455 capitalize tracking-wider text-[9px] mb-1">
+                                    Commission Split ({items.length > 0 ? parseFloat(items[0].admin_commission_percent) : 30}% / {items.length > 0 ? 100 - parseFloat(items[0].admin_commission_percent) : 70}%)
+                                </p>
                                 <div className="flex justify-between text-slate-600">
-                                    <span className="font-medium">Admin Earnings (30% Commission):</span>
+                                    <span className="font-medium">Admin Earnings ({items.length > 0 ? parseFloat(items[0].admin_commission_percent) : 30}% Commission):</span>
                                     <span className="font-bold text-slate-800">{formatCurrency(adminCommissionTotal)}</span>
                                 </div>
                                 <div className="flex justify-between text-slate-600">
-                                    <span className="font-medium">Seller Net Payouts (70%):</span>
+                                    <span className="font-medium">Seller Net Payouts ({items.length > 0 ? 100 - parseFloat(items[0].admin_commission_percent) : 70}%):</span>
                                     <span className="font-bold text-slate-800">{formatCurrency(sellerPayoutsTotal)}</span>
                                 </div>
                             </div>
