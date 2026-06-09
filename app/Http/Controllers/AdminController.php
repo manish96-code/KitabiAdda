@@ -704,10 +704,14 @@ class AdminController extends Controller
     public function settingsIndex()
     {
         $adminCommission = (float) Setting::get('admin_commission', 30.00);
+        $aboutTitle = Setting::get('about_title', 'About KitabiAdda');
+        $aboutContent = Setting::get('about_content', 'Welcome to KitabiAdda - Your ultimate bookstore companion!');
 
         return inertia('Admin/Settings', [
             'settings' => [
                 'admin_commission' => $adminCommission,
+                'about_title' => $aboutTitle,
+                'about_content' => $aboutContent,
             ]
         ]);
     }
@@ -717,9 +721,13 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'admin_commission' => 'required|numeric|min:0|max:100',
+            'about_title' => 'required|string|max:255',
+            'about_content' => 'required|string|max:5000',
         ]);
 
         Setting::set('admin_commission', $data['admin_commission']);
+        Setting::set('about_title', $data['about_title']);
+        Setting::set('about_content', $data['about_content']);
 
         return back()->with('success', 'Settings updated successfully!');
     }

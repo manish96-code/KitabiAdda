@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -39,6 +40,19 @@ class HomeController extends Controller
             'books' => $books,
             'categories' => $categories,
             'search' => $search ?? '',
+        ]);
+    }
+
+    public function about()
+    {
+        $aboutTitle = Setting::get('about_title', 'About KitabiAdda');
+        $aboutContent = Setting::get('about_content', 'Welcome to KitabiAdda - Your ultimate bookstore companion!');
+
+        return inertia('Customer/About', [
+            'about' => [
+                'title' => $aboutTitle,
+                'content' => $aboutContent,
+            ]
         ]);
     }
 }
