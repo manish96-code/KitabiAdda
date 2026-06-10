@@ -77,7 +77,7 @@ const Books = ({ books, filters }) => {
                                             <tr className={`hover:bg-slate-50/40 transition-colors`}>
                                                 <td className="px-4 py-2.5">
                                                     <div className="flex items-start gap-3">
-                                                        <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-500 shrink-0">
+                                                        <div className="rounded-lg bg-primary/10 p-2.5 text-primary shrink-0">
                                                             <Book className="h-5 w-5" />
                                                         </div>
                                                         <div>
@@ -121,7 +121,7 @@ const Books = ({ books, filters }) => {
                                                         <div className="text-[10px] text-slate-400 line-through decoration-slate-300">
                                                             MRP: ₹{book.mrp}
                                                         </div>
-                                                        <div className={`text-[10px] font-semibold mt-1 flex items-center gap-1 ${book.stock > 0 ? 'text-indigo-600' : 'text-rose-500'}`}>
+                                                        <div className={`text-[10px] font-semibold mt-1 flex items-center gap-1 ${book.stock > 0 ? 'text-primary' : 'text-rose-500'}`}>
                                                             <Archive className="h-3 w-3" />
                                                             {book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}
                                                         </div>
@@ -168,7 +168,7 @@ const Books = ({ books, filters }) => {
                                     onClick={() => router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
                                     className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                                         isCurrent 
-                                            ? 'bg-indigo-50 text-indigo-600 border-b-2 border-indigo-600' 
+                                            ? 'bg-primary/10 text-primary border-b-2 border-primary' 
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
                                     } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
                                     dangerouslySetInnerHTML={{ __html: label }}

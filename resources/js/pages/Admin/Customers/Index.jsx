@@ -55,8 +55,8 @@ const Customers = ({ customers = [] }) => {
                     <h3 className="text-lg font-bold text-emerald-600 mt-1">{activeCount} Users</h3>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                    <span className="text-[10px] font-bold text-indigo-500/70 capitalize tracking-wider">Avg Transaction Value</span>
-                    <h3 className="text-lg font-bold text-indigo-600 mt-1">₹480 / order</h3>
+                    <span className="text-[10px] font-bold text-primary/70 capitalize tracking-wider">Avg Transaction Value</span>
+                    <h3 className="text-lg font-bold text-primary mt-1">₹480 / order</h3>
                 </div>
             </div>
 
@@ -65,7 +65,7 @@ const Customers = ({ customers = [] }) => {
                 {/* Status Indicator Tabs */}
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-slate-500">
-                        Total Matches: <span className="text-indigo-600">{filteredCustomers.length}</span>
+                        Total Matches: <span className="text-primary">{filteredCustomers.length}</span>
                     </span>
                 </div>
 
@@ -112,7 +112,7 @@ const Customers = ({ customers = [] }) => {
                                         <td className="px-4 py-2.5 space-y-1">
                                             <div className="flex items-center gap-1.5 text-slate-500">
                                                 <Mail className="h-3.5 w-3.5 text-slate-400" />
-                                                <a href={`mailto:${customer.email}`} className="hover:underline hover:text-indigo-600">
+                                                <a href={`mailto:${customer.email}`} className="hover:underline hover:text-primary">
                                                     {customer.email}
                                                 </a>
                                             </div>

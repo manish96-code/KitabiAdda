@@ -6,6 +6,7 @@ use App\Models\Book;
 use App\Models\Coupon;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -226,6 +227,18 @@ class CartController extends Controller
         }
 
         $user = auth()->user();
+        if ($user) {
+            $alreadyUsed = Order::where('user_id', $user->id)
+                ->where('coupon_code', $coupon->coupon_code)
+                ->where('status', '!=', 'cancelled')
+                ->exists();
+            if ($alreadyUsed) {
+                throw ValidationException::withMessages([
+                    'coupon_code' => 'You have already used this coupon code.',
+                ]);
+            }
+        }
+
         $subtotal = 0;
 
         if ($user) {

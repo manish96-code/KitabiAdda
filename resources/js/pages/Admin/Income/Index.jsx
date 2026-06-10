@@ -41,7 +41,7 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
     const statusColors = {
         pending: 'bg-amber-50 text-amber-700 border-amber-100',
         confirmed: 'bg-blue-50 text-blue-700 border-blue-100',
-        processing: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+        processing: 'bg-primary/10 text-primary border-primary/20',
         shipped: 'bg-purple-50 text-purple-700 border-purple-100',
         delivered: 'bg-emerald-50 text-emerald-700 border-emerald-100',
         cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
@@ -86,12 +86,12 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                                 {formatCurrency(stats.amounts.gross)}
                             </h3>
                         </div>
-                        <div className="rounded-lg bg-indigo-50 p-2.5 text-indigo-600 ring-1 ring-indigo-500/10">
+                        <div className="rounded-lg bg-primary/10 text-primary ring-1 ring-primary/10">
                             <Coins className="h-5 w-5" />
                         </div>
                     </div>
                     <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 mt-4">
-                        <TrendingUp className="h-3.5 w-3.5 text-indigo-500" />
+                        <TrendingUp className="h-3.5 w-3.5 text-primary" />
                         <span>Cumulative orders placed ({stats.counts.total} orders)</span>
                     </div>
                 </div>
@@ -120,16 +120,16 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Seller Share</p>
-                            <h3 className="text-2xl font-black text-indigo-600 tracking-tight mt-1">
+                            <h3 className="text-2xl font-black text-primary tracking-tight mt-1">
                                 {formatCurrency(stats.earnings.sellerPayouts)}
                             </h3>
                         </div>
-                        <div className="rounded-lg bg-blue-50 p-2.5 text-indigo-500 ring-1 ring-indigo-500/10">
+                        <div className="rounded-lg bg-primary/10 text-primary ring-1 ring-primary/10">
                             <Wallet className="h-5 w-5" />
                         </div>
                     </div>
                     <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 mt-4">
-                        <Info className="h-3.5 w-3.5 text-indigo-400" />
+                        <Info className="h-3.5 w-3.5 text-primary/70" />
                         <span>Earnings allocated for seller distribution</span>
                     </div>
                 </div>
@@ -371,7 +371,7 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                                             <td className="px-5 py-3 font-bold text-emerald-600">
                                                 {formatCurrency(adminCommission)}
                                             </td>
-                                            <td className="px-5 py-3 font-bold text-indigo-600">
+                                            <td className="px-5 py-3 font-bold text-primary">
                                                 {formatCurrency(sellerPayout)}
                                             </td>
                                             <td className="px-5 py-3">
@@ -419,8 +419,8 @@ const IncomeIndex = ({ stats, transactions, filters }) => {
                                     onClick={() => router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
                                     className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                                         isCurrent 
-                                            ? 'bg-indigo-50 text-indigo-600 border-b-2 border-indigo-600' 
-                                            : 'text-slate-650 hover:bg-slate-50 hover:text-slate-800'
+                                            ? 'bg-primary/10 text-primary border-b-2 border-primary' 
+                                            : 'text-slate-655 hover:bg-slate-50 hover:text-slate-800'
                                     } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
                                     dangerouslySetInnerHTML={{ __html: label }}
                                 />

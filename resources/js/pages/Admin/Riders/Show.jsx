@@ -67,7 +67,7 @@ const RiderShow = ({ rider, user }) => {
             {/* Back link */}
             <Link
                 href={route('admin.riders')}
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-all duration-200 group"
+                className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-primary transition-all duration-200 group"
             >
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
                 <span>Back to Riders</span>

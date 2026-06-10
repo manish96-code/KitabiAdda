@@ -59,7 +59,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                 actions={
                     <Link
                         href={route('admin.categories.create')}
-                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200 hover:bg-indigo-700"
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/15 hover:shadow-primary/30 transition-all duration-200 hover:bg-primary/95"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Add Category</span>
@@ -125,7 +125,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                                             <td className="px-4 py-2.5">
                                                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                                     category.books_count > 0
-                                                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/50'
+                                                        ? 'bg-primary/10 text-primary border border-primary/20'
                                                         : 'bg-slate-100 text-slate-400 border border-slate-200/50'
                                                 }`}>
                                                     <BookOpen className="h-3 w-3" />
@@ -136,7 +136,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <EditButton 
                                                          href={route('admin.categories.edit', category.id)} 
-                                                         className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-indigo-600 transition-colors cursor-pointer"
+                                                         className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-primary transition-colors cursor-pointer"
                                                          title="Edit Category" 
                                                      />
                                                      <DeleteButton onClick={() => handleDelete(category)} title="Delete Category" />
@@ -172,7 +172,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                                                 preserveScroll
                                                 className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${
                                                     isCurrent
-                                                        ? 'bg-indigo-600 text-white'
+                                                        ? 'bg-primary text-white'
                                                         : 'border border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                                                 }`}
                                             >
@@ -206,7 +206,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                     {!search && (
                         <Link
                             href={route('admin.categories.create')}
-                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition-all duration-200"
+                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/15 hover:shadow-primary/30 transition-all duration-200 hover:bg-primary/95"
                         >
                             <Plus className="h-4 w-4" />
                             <span>Create First Category</span>

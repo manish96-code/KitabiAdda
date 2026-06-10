@@ -43,7 +43,7 @@ export default function SettingsPage({ settings }) {
                     onClick={() => setActiveTab('platform')}
                     className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 cursor-pointer ${
                         activeTab === 'platform'
-                            ? 'border-indigo-600 text-indigo-600 bg-indigo-50/40 rounded-t-lg'
+                            ? 'border-primary text-primary bg-primary/5 rounded-t-lg'
                             : 'border-transparent text-slate-450 hover:text-slate-700 hover:bg-slate-50 rounded-t-lg'
                     }`}
                 >
@@ -55,7 +55,7 @@ export default function SettingsPage({ settings }) {
                     onClick={() => setActiveTab('about')}
                     className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 cursor-pointer ${
                         activeTab === 'about'
-                            ? 'border-indigo-600 text-indigo-600 bg-indigo-50/40 rounded-t-lg'
+                            ? 'border-primary text-primary bg-primary/5 rounded-t-lg'
                             : 'border-transparent text-slate-450 hover:text-slate-700 hover:bg-slate-50 rounded-t-lg'
                     }`}
                 >
@@ -72,8 +72,8 @@ export default function SettingsPage({ settings }) {
                     <>
                         <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
                             <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                                    <Settings className="h-5 w-5 text-indigo-600 animate-spin-slow" />
+                                <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                    <Settings className="h-5 w-5 text-primary animate-spin-slow" />
                                 </div>
                                 <div>
                                     <h2 className="text-base font-bold text-slate-800 tracking-tight">Commission Configuration</h2>
@@ -105,7 +105,7 @@ export default function SettingsPage({ settings }) {
                                         className={`w-full rounded-lg border ${
                                             errors.admin_commission 
                                                 ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' 
-                                                : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'
+                                                : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
                                         } bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                         required
                                     />
@@ -137,7 +137,7 @@ export default function SettingsPage({ settings }) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/15 hover:shadow-primary/30 hover:bg-primary/95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     {processing ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -156,8 +156,8 @@ export default function SettingsPage({ settings }) {
                     <>
                         <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
                             <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                                    <FileText className="h-5 w-5 text-indigo-600" />
+                                <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                    <FileText className="h-5 w-5 text-primary" />
                                 </div>
                                 <div>
                                     <h2 className="text-base font-bold text-slate-800 tracking-tight">About Storefront Editor</h2>
@@ -182,7 +182,7 @@ export default function SettingsPage({ settings }) {
                                     className={`w-full rounded-lg border ${
                                         errors.about_title 
                                             ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' 
-                                            : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'
+                                            : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
                                     } bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                     required
                                 />
@@ -207,7 +207,7 @@ export default function SettingsPage({ settings }) {
                                     className={`w-full rounded-lg border ${
                                         errors.about_content 
                                             ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' 
-                                            : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-100'
+                                            : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
                                     } bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
                                     required
                                 />
@@ -224,7 +224,7 @@ export default function SettingsPage({ settings }) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/15 hover:shadow-primary/30 hover:bg-primary/95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     {processing ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />

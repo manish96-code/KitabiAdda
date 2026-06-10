@@ -48,7 +48,11 @@ class CheckoutController extends Controller
         $couponDiscount = 0;
         if ($coupon) {
             $couponModel = Coupon::find($coupon['id']);
-            if ($couponModel && $couponModel->isValid() && $subtotal >= $couponModel->min_order_amount) {
+            $alreadyUsed = Order::where('user_id', $user->id)
+                ->where('coupon_code', $coupon['code'])
+                ->where('status', '!=', 'cancelled')
+                ->exists();
+            if ($couponModel && $couponModel->isValid() && $subtotal >= $couponModel->min_order_amount && !$alreadyUsed) {
                 $couponDiscount = (float) $couponModel->calculateDiscount($subtotal);
             } else {
                 session()->forget('coupon');
@@ -111,6 +115,14 @@ class CheckoutController extends Controller
         $couponCode = null;
         if ($coupon) {
             $couponModel = Coupon::find($coupon['id']);
+            $alreadyUsed = Order::where('user_id', $user->id)
+                ->where('coupon_code', $coupon['code'])
+                ->where('status', '!=', 'cancelled')
+                ->exists();
+            if ($alreadyUsed) {
+                session()->forget('coupon');
+                return redirect()->back()->with('error', 'You have already used this coupon code.');
+            }
             if ($couponModel && $couponModel->isValid() && $subtotal >= $couponModel->min_order_amount) {
                 $couponDiscount = (float) $couponModel->calculateDiscount($subtotal);
                 $couponCode = $coupon['code'];

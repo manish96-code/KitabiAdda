@@ -78,7 +78,7 @@ export default function Index({ orders = {}, filters }) {
                 title="Orders & Sales Manager"
                 subtitle="Monitor platform purchases, invoice breakdowns, and multi-seller fulfillment pipelines."
                 icon={ShoppingBag}
-                iconColor="text-indigo-650"
+                iconColor="text-primary"
                 border={true}
             />
 
@@ -109,8 +109,8 @@ export default function Index({ orders = {}, filters }) {
                             onClick={() => handleStatusFilterChange(tab.value)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                                 statusFilter === tab.value
-                                    ? 'bg-indigo-600 text-white font-semibold'
-                                    : 'bg-slate-50/50 hover:bg-slate-100 text-slate-550 border border-slate-200/30'
+                                    ? 'bg-primary text-white font-semibold'
+                                    : 'bg-slate-50/50 hover:bg-slate-100 text-slate-555 border border-slate-200/30'
                             }`}
                         >
                             {tab.label}
@@ -249,7 +249,7 @@ export default function Index({ orders = {}, filters }) {
                                     onClick={() => router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
                                     className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                                         isCurrent 
-                                            ? 'bg-indigo-50 text-indigo-600 border-b-2 border-indigo-600' 
+                                            ? 'bg-primary/10 text-primary border-b-2 border-primary' 
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
                                     } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
                                     dangerouslySetInnerHTML={{ __html: label }}

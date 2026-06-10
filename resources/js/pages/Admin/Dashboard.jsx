@@ -52,7 +52,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
     const statusColors = {
         pending: 'bg-amber-50 text-amber-700 border-amber-100',
         confirmed: 'bg-blue-50 text-blue-700 border-blue-100',
-        processing: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+        processing: 'bg-primary/10 text-primary border-primary/20',
         shipped: 'bg-purple-50 text-purple-700 border-purple-100',
         delivered: 'bg-emerald-50 text-emerald-700 border-emerald-100',
         cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
@@ -122,7 +122,7 @@ const Dashboard = ({ dbStats, recentOrders = [] }) => {
                     </div>
                     <Link
                         href={route('admin.orders')}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:opacity-85 transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:opacity-85 transition-colors"
                     >
                         View All
                         <ArrowRight className="h-3.5 w-3.5" />
