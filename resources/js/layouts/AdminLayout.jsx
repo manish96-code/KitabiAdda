@@ -160,7 +160,7 @@ export default function AdminLayout({ children, noCard = true }) {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50/50 flex">
+        <div className="theme-admin min-h-screen bg-slate-50/50 flex">
             {/* react-hot-toast notification panel */}
             <Toaster 
                 position="top-right" 

@@ -52,7 +52,7 @@ const RiderProfile = ({ rider, user }) => {
                             href={docUrl} 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1"
+                            className="text-xs text-primary hover:text-primary/80 font-semibold flex items-center gap-1"
                         >
                             <ExternalLink className="h-3 w-3" />
                             <span>View Full</span>
@@ -97,7 +97,7 @@ const RiderProfile = ({ rider, user }) => {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
                         {/* Avatar */}
-                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-orange-500/15 shrink-0">
+                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
                             {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RD'}
                             <span
                                 className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white"
@@ -139,8 +139,8 @@ const RiderProfile = ({ rider, user }) => {
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
                         <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                                <User className="h-4.5 w-4.5 text-indigo-600" />
+                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <User className="h-4.5 w-4.5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Account Details</h3>
@@ -168,8 +168,8 @@ const RiderProfile = ({ rider, user }) => {
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
                         <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center">
-                                <Bike className="h-4.5 w-4.5 text-orange-600" />
+                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <Bike className="h-4.5 w-4.5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Vehicle & Licensing</h3>
@@ -205,8 +205,8 @@ const RiderProfile = ({ rider, user }) => {
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden md:col-span-2">
                     <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
                         <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
-                                <MapPin className="h-4.5 w-4.5 text-emerald-600" />
+                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <MapPin className="h-4.5 w-4.5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Residential Address</h3>
@@ -242,8 +242,8 @@ const RiderProfile = ({ rider, user }) => {
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden md:col-span-2">
                     <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
                         <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                                <FileText className="h-4.5 w-4.5 text-indigo-600" />
+                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                                <FileText className="h-4.5 w-4.5 text-primary" />
                             </div>
                             <div>
                                 <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Verification Documents</h3>

@@ -72,7 +72,7 @@ const Sellers = ({ sellers = [] }) => {
                             onClick={() => setActiveTab(tab)}
                             className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                 activeTab === tab 
-                                    ? 'bg-white text-indigo-600' 
+                                    ? 'bg-white text-primary' 
                                     : 'text-slate-500 hover:text-slate-800'
                             }`}
                         >
