@@ -554,14 +554,14 @@ class AdminController extends Controller
         $totalCodPayments = (float) \App\Models\Payment::where('payment_method', 'cod')->sum('amount');
 
         $totalRefundedAmount = (float) \App\Models\Payment::where('payment_status', 'refunded')->sum('amount');
-        $totalPendingRefundAmount = (float) \App\Models\Payment::whereHas('order', function($q) {
+        $totalPendingRefundAmount = (float) \App\Models\Payment::whereHas('order', function ($q) {
             $q->where('status', 'cancelled');
         })->where('payment_method', 'online')
-          ->where('payment_status', '!=', 'refunded')
-          ->sum('amount');
+            ->where('payment_status', '!=', 'refunded')
+            ->sum('amount');
 
         // Admin Commission and Seller Earning Breakdown (Only active orders)
-        $activeOrdersQuery = function($q) {
+        $activeOrdersQuery = function ($q) {
             $q->where('status', '!=', 'cancelled');
         };
         $adminCommissionActive = (float) OrderItem::whereHas('order', $activeOrdersQuery)->sum('admin_commission_amount');
@@ -572,13 +572,13 @@ class AdminController extends Controller
 
         // Detailed Transactions list for table representation
         $query = Order::with(['user', 'payment', 'items']);
-        
+
         if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
-        
+
         if ($request->filled('payment_method') && $request->payment_method !== 'all') {
-            $query->whereHas('payment', function($q) use ($request) {
+            $query->whereHas('payment', function ($q) use ($request) {
                 $q->where('payment_method', $request->payment_method);
             });
         }

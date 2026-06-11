@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coupon;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -11,17 +12,34 @@ class CouponController extends Controller
     // coupon index
     public function index(Request $request)
     {
-        $query = Coupon::query();
+        $search = $request->input('search');
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where('coupon_code', 'like', "%{$search}%");
+        // Query Coupons
+        $couponsQuery = Coupon::query();
+        if ($search) {
+            $couponsQuery->where('coupon_code', 'like', "%{$search}%");
         }
+        $coupons = $couponsQuery->latest()->paginate(15, ['*'], 'page')->withQueryString();
 
-        $coupons = $query->latest()->paginate(15)->withQueryString();
+        // Query Order Coupon History
+        $historyQuery = Order::with('user')
+            ->whereNotNull('coupon_code');
+
+        if ($search) {
+            $historyQuery->where(function($q) use ($search) {
+                $q->where('coupon_code', 'like', "%{$search}%")
+                  ->orWhere('order_number', 'like', "%{$search}%")
+                  ->orWhereHas('user', function($userQ) use ($search) {
+                      $userQ->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        }
+        $history = $historyQuery->latest()->paginate(15, ['*'], 'history_page')->withQueryString();
 
         return inertia('Admin/Coupons/Index', [
             'coupons' => $coupons,
+            'history' => $history,
             'filters' => $request->only(['search']),
         ]);
     }

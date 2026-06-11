@@ -5,7 +5,7 @@ import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
 import ViewButton from '@/components/ViewButton';
 import { formatCurrency } from '../../../utils/helpers';
-import { 
+import {
     ShoppingBag, Calendar, Bike
 } from 'lucide-react';
 
@@ -107,11 +107,10 @@ export default function Index({ orders = {}, filters }) {
                         <button
                             key={tab.value}
                             onClick={() => handleStatusFilterChange(tab.value)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                                statusFilter === tab.value
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${statusFilter === tab.value
                                     ? 'bg-primary text-white font-semibold'
                                     : 'bg-slate-50/50 hover:bg-slate-100 text-slate-555 border border-slate-200/30'
-                            }`}
+                                }`}
                         >
                             {tab.label}
                         </button>
@@ -197,9 +196,8 @@ export default function Index({ orders = {}, filters }) {
                                                 <p className="font-bold text-slate-700 capitalize leading-tight">
                                                     {payment.payment_method === 'online' ? 'Online' : 'COD'}
                                                 </p>
-                                                <span className={`inline-block text-[9px] font-bold mt-0.5 capitalize ${
-                                                    payment.payment_status === 'success' ? 'text-emerald-600' : 'text-amber-500'
-                                                }`}>
+                                                <span className={`inline-block text-[9px] font-bold mt-0.5 capitalize ${payment.payment_status === 'success' ? 'text-emerald-600' : 'text-amber-500'
+                                                    }`}>
                                                     ({payment.payment_status || 'pending'})
                                                 </span>
                                             </td>
@@ -238,7 +236,7 @@ export default function Index({ orders = {}, filters }) {
                             const isCurrent = link.active;
                             const isPrevious = link.label.includes('Previous');
                             const isNext = link.label.includes('Next');
-                            
+
                             let label = link.label;
                             if (isPrevious) label = '«';
                             if (isNext) label = '»';
@@ -247,11 +245,10 @@ export default function Index({ orders = {}, filters }) {
                                 <button
                                     key={i}
                                     onClick={() => router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
-                                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                                        isCurrent 
-                                            ? 'bg-primary/10 text-primary border-b-2 border-primary' 
+                                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${isCurrent
+                                            ? 'bg-primary/10 text-primary border-b-2 border-primary'
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
-                                    } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
+                                        } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
                                     dangerouslySetInnerHTML={{ __html: label }}
                                 />
                             ) : (
