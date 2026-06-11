@@ -260,6 +260,14 @@ class CustomerController extends Controller
             'delivery_otp_expires_at' => null,
         ]);
 
+        // If order has a coupon code, decrement the coupon's used_count
+        if ($order->coupon_code) {
+            $couponModel = \App\Models\Coupon::where('coupon_code', $order->coupon_code)->first();
+            if ($couponModel) {
+                $couponModel->decrement('used_count');
+            }
+        }
+
         // Reset item-level pickup timestamps
         $order->items()->update(['picked_up_at' => null]);
 

@@ -238,6 +238,14 @@ class CheckoutController extends Controller
                 $item->book->decrement('stock', $item->quantity);
             }
 
+            // If order has a coupon code, increment the coupon's used_count
+            if ($couponCode) {
+                $couponModel = Coupon::where('coupon_code', $couponCode)->first();
+                if ($couponModel) {
+                    $couponModel->increment('used_count');
+                }
+            }
+
             // Clear cart and coupon immediately for simple flow
             $cart->items()->delete();
             session()->forget('coupon');
