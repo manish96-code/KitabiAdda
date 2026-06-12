@@ -11,6 +11,7 @@ use App\Models\Rider;
 use App\Models\OrderItem;
 use App\Models\RiderAssignment;
 use App\Models\Setting;
+use App\Models\Coupon;
 use App\Services\SellerProfileService;
 use App\Services\CustomerProfileService;
 use App\Events\OrderAssignedToRider;
@@ -730,5 +731,131 @@ class AdminController extends Controller
         Setting::set('about_content', $data['about_content']);
 
         return back()->with('success', 'Settings updated successfully!');
+    }
+
+    // global search endpoint for admin
+    public function globalSearch(Request $request)
+    {
+        $q = $request->query('query');
+        if (empty($q) || strlen(trim($q)) < 2) {
+            return response()->json([
+                'books' => [],
+                'orders' => [],
+                'users' => [],
+                'riders' => [],
+                'categories' => [],
+                'coupons' => [],
+            ]);
+        }
+
+        $books = Book::where('title', 'like', "%{$q}%")
+            ->orWhere('author', 'like', "%{$q}%")
+            ->orWhere('isbn_10', 'like', "%{$q}%")
+            ->orWhere('isbn_13', 'like', "%{$q}%")
+            ->take(5)
+            ->get()
+            ->map(function ($book) {
+                return [
+                    'id' => $book->id,
+                    'title' => $book->title,
+                    'author' => $book->author,
+                    'price' => (float)$book->price,
+                    'url' => route('admin.books.show', $book->id),
+                ];
+            });
+
+        $orders = Order::with('user')
+            ->where('order_number', 'like', "%{$q}%")
+            ->orWhereHas('user', function ($query) use ($q) {
+                $query->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%");
+            })
+            ->take(5)
+            ->get()
+            ->map(function ($order) {
+                return [
+                    'id' => $order->id,
+                    'order_number' => $order->order_number,
+                    'customer_name' => $order->user->name ?? 'Guest',
+                    'total' => (float)$order->total,
+                    'status' => $order->status,
+                    'url' => route('admin.orders.show', $order->id),
+                ];
+            });
+
+        $users = User::with('seller')
+            ->where(function ($query) use ($q) {
+                $query->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('mobile', 'like', "%{$q}%");
+            })
+            ->whereIn('role', ['customer', 'seller'])
+            ->take(5)
+            ->get()
+            ->map(function ($user) {
+                $isSeller = $user->role === 'seller';
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'url' => $isSeller && $user->seller
+                        ? route('admin.sellers.show', $user->seller->id)
+                        : route('admin.customers.show', $user->id),
+                    'detail' => $isSeller && $user->seller ? ($user->seller->shop_name ?? 'Seller Shop') : 'Customer',
+                ];
+            });
+
+        $riders = Rider::with('user')
+            ->whereHas('user', function ($query) use ($q) {
+                $query->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('mobile', 'like', "%{$q}%");
+            })
+            ->orWhere('vehicle_number', 'like', "%{$q}%")
+            ->take(5)
+            ->get()
+            ->map(function ($rider) {
+                return [
+                    'id' => $rider->id,
+                    'name' => $rider->user->name ?? 'Unknown Rider',
+                    'email' => $rider->user->email ?? '',
+                    'vehicle_number' => $rider->vehicle_number,
+                    'url' => route('admin.riders.show', $rider->id),
+                ];
+            });
+
+        $categories = Category::where('name', 'like', "%{$q}%")
+            ->take(5)
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'url' => route('admin.categories.edit', $category->id),
+                ];
+            });
+
+        $coupons = Coupon::where('code', 'like', "%{$q}%")
+            ->take(5)
+            ->get()
+            ->map(function ($coupon) {
+                return [
+                    'id' => $coupon->id,
+                    'code' => $coupon->code,
+                    'type' => $coupon->type,
+                    'value' => (float)$coupon->value,
+                    'url' => route('admin.coupons.edit', $coupon->id),
+                ];
+            });
+
+        return response()->json([
+            'books' => $books,
+            'orders' => $orders,
+            'users' => $users,
+            'riders' => $riders,
+            'categories' => $categories,
+            'coupons' => $coupons,
+        ]);
     }
 }

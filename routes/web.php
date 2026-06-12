@@ -45,6 +45,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/global-search', [AdminController::class, 'globalSearch'])->name('admin.global-search');
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/sellers', [AdminController::class, 'sellers'])->name('admin.sellers');
     Route::get('/admin/sellers/{id}', [AdminController::class, 'showSeller'])->name('admin.sellers.show');
