@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { router } from '@inertiajs/react';
 import axios from 'axios';
-import { Search, Loader2, BookOpen, ShoppingBag, User, Bike, Layers, Ticket, HelpCircle, Command } from 'lucide-react';
+import { Search, Loader2, BookOpen, ShoppingBag, User, Bike, Layers, Ticket, HelpCircle, Command, X } from 'lucide-react';
 
 export default function AdminGlobalSearchbar() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -137,7 +137,7 @@ export default function AdminGlobalSearchbar() {
     };
 
     return (
-        <div ref={searchbarRef} className="relative w-full max-w-xs md:max-w-sm">
+        <div ref={searchbarRef} className="relative w-full">
             {/* Input Element */}
             <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
@@ -157,9 +157,22 @@ export default function AdminGlobalSearchbar() {
                         setIsOpen(true);
                     }}
                     onFocus={() => setIsOpen(true)}
-                    className="w-full rounded-lg border border-slate-205 bg-slate-50/50 py-1.5 pr-8 pl-9 text-xs text-slate-700 transition-all duration-200 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/10"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-1.5 pr-14 pl-9 text-xs text-slate-700 transition-all duration-200 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/10"
                 />
-                <div className="absolute inset-y-0 right-0 flex items-center pr-2.5">
+                <div className="absolute inset-y-0 right-0 flex items-center pr-2.5 gap-1.5">
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSearchQuery('');
+                                inputRef.current?.focus();
+                            }}
+                            className="p-0.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+                            title="Clear search"
+                        >
+                            <X className="h-3.5 w-3.5" />
+                        </button>
+                    )}
                     <kbd className="pointer-events-none hidden sm:inline-block rounded border border-slate-200 bg-white px-1.5 text-[8px] font-medium text-slate-400">
                         ⌘K
                     </kbd>
@@ -168,7 +181,7 @@ export default function AdminGlobalSearchbar() {
 
             {/* Dropdown Overlay */}
             {isOpen && (
-                <div className="absolute top-full left-0 md:right-auto right-0 mt-2 w-[280px] sm:w-[450px] bg-white rounded-xl border border-slate-200/80 shadow-2xl overflow-hidden flex flex-col max-h-[380px] z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute top-full left-0 right-0 mt-2 w-full bg-white rounded-xl border border-slate-200/80 shadow-2xl overflow-hidden flex flex-col max-h-[380px] z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="flex-grow overflow-y-auto p-3 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
                         
                         {/* State 1: Help Tip */}

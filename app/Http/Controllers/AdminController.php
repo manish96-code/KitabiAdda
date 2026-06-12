@@ -759,13 +759,14 @@ class AdminController extends Controller
                     'id' => $book->id,
                     'title' => $book->title,
                     'author' => $book->author,
-                    'price' => (float)$book->price,
+                    'price' => (float)$book->selling_price,
                     'url' => route('admin.books.show', $book->id),
                 ];
             });
 
+        $cleanQ = ltrim($q, '#');
         $orders = Order::with('user')
-            ->where('order_number', 'like', "%{$q}%")
+            ->where('order_number', 'like', "%{$cleanQ}%")
             ->orWhereHas('user', function ($query) use ($q) {
                 $query->where('name', 'like', "%{$q}%")
                     ->orWhere('email', 'like', "%{$q}%");

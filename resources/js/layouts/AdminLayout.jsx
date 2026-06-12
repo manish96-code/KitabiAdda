@@ -370,7 +370,7 @@ export default function AdminLayout({ children, noCard = true }) {
                     </div>
 
                     {/* Middle: Interactive Global Search Input */}
-                    <div className="hidden md:block mx-8 flex-grow max-w-xs">
+                    <div className="hidden md:block mx-8 flex-grow max-w-md lg:max-w-lg">
                         <AdminGlobalSearchbar />
                     </div>
 
