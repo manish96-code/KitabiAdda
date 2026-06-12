@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import NotificationDropdown from '../components/NotificationDropdown';
+import AdminGlobalSearchbar from '../components/AdminGlobalSearchbar';
 import usePageLoading from '../hooks/usePageLoading';
 import FullPageLoader from '../components/FullPageLoader';
 import axios from 'axios';
@@ -87,140 +88,12 @@ export default function AdminLayout({ children, noCard = true }) {
 
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
         if (typeof window !== 'undefined') {
             return localStorage.getItem('admin_sidebar_collapsed') === 'true';
         }
         return false;
     });
-
-    const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const [searchResults, setSearchResults] = useState({
-        books: [],
-        orders: [],
-        users: [],
-        riders: [],
-        categories: [],
-        coupons: []
-    });
-    const [isSearching, setIsSearching] = useState(false);
-    const [activeIdx, setActiveIdx] = useState(0);
-
-    const searchInputRef = useRef(null);
-    const modalRef = useRef(null);
-
-    // Flat list of search results for keyboard navigation
-    const getFlatResults = () => {
-        const flat = [];
-        if (!searchResults) return flat;
-        const order = ['books', 'orders', 'users', 'riders', 'categories', 'coupons'];
-        order.forEach(type => {
-            if (searchResults[type] && searchResults[type].length > 0) {
-                searchResults[type].forEach(item => {
-                    flat.push({ ...item, type });
-                });
-            }
-        });
-        return flat;
-    };
-
-    const flatResults = getFlatResults();
-
-    // Debounced search query fetching
-    useEffect(() => {
-        if (!searchQuery || searchQuery.trim().length < 2) {
-            setSearchResults({
-                books: [],
-                orders: [],
-                users: [],
-                riders: [],
-                categories: [],
-                coupons: []
-            });
-            setIsSearching(false);
-            setActiveIdx(0);
-            return;
-        }
-
-        setIsSearching(true);
-        const delayDebounceFn = setTimeout(() => {
-            axios.get(route('admin.global-search'), { params: { query: searchQuery } })
-                .then(res => {
-                    setSearchResults(res.data);
-                    setActiveIdx(0);
-                })
-                .catch(err => {
-                    console.error("Global search error:", err);
-                })
-                .finally(() => {
-                    setIsSearching(false);
-                });
-        }, 300);
-
-        return () => clearTimeout(delayDebounceFn);
-    }, [searchQuery]);
-
-    // Handle Keyboard Shortcuts
-    useEffect(() => {
-        const handleGlobalKeyDown = (e) => {
-            // Ctrl+K / Cmd+K to toggle/open
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-                e.preventDefault();
-                setIsSearchOpen(prev => !prev);
-            }
-
-            // Keyboard navigation when open
-            if (isSearchOpen) {
-                if (e.key === 'Escape') {
-                    e.preventDefault();
-                    setIsSearchOpen(false);
-                } else if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    if (flatResults.length > 0) {
-                        setActiveIdx(prev => (prev + 1) % flatResults.length);
-                    }
-                } else if (e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    if (flatResults.length > 0) {
-                        setActiveIdx(prev => (prev - 1 + flatResults.length) % flatResults.length);
-                    }
-                } else if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (flatResults.length > 0 && flatResults[activeIdx]) {
-                        const target = flatResults[activeIdx];
-                        setIsSearchOpen(false);
-                        router.visit(target.url);
-                    }
-                }
-            }
-        };
-
-        window.addEventListener('keydown', handleGlobalKeyDown);
-        return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-    }, [isSearchOpen, flatResults, activeIdx]);
-
-    // Focus input on search open
-    useEffect(() => {
-        if (isSearchOpen) {
-            setTimeout(() => {
-                searchInputRef.current?.focus();
-            }, 100);
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-            setSearchQuery('');
-        }
-        return () => {
-            document.body.style.overflow = 'unset';
-        };
-    }, [isSearchOpen]);
-
-    const handleBackdropClick = (e) => {
-        if (modalRef.current && !modalRef.current.contains(e.target)) {
-            setIsSearchOpen(false);
-        }
-    };
 
     const toggleSidebarCollapse = () => {
         setIsSidebarCollapsed(prev => {
@@ -429,6 +302,10 @@ export default function AdminLayout({ children, noCard = true }) {
                             </div>
 
                             {/* Navigation */}
+                            <div className="px-6 py-2 border-b border-slate-800 lg:hidden">
+                                <AdminGlobalSearchbar />
+                            </div>
+
                             <nav className="flex-1 space-y-1.5 px-4 py-6 overflow-y-auto">
                                 <p className="px-3 text-[10px] font-bold text-slate-500 capitalize tracking-wider mb-2">
                                     Navigation
@@ -493,37 +370,12 @@ export default function AdminLayout({ children, noCard = true }) {
                     </div>
 
                     {/* Middle: Interactive Global Search Input */}
-                    <div 
-                        onClick={() => setIsSearchOpen(true)} 
-                        className="relative max-w-xs flex-1 hidden md:block mx-8 cursor-pointer group"
-                    >
-                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 group-hover:text-primary transition-colors">
-                            <Search className="h-3.5 w-3.5" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Global search... (Ctrl+K)"
-                            readOnly
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-1.5 pr-8 pl-9 text-xs text-slate-700 transition-all duration-200 hover:border-primary/45 cursor-pointer focus:outline-none"
-                        />
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-2.5">
-                            <kbd className="pointer-events-none hidden sm:inline-block rounded border border-slate-200 bg-white px-1.5 text-[8px] font-medium text-slate-400">
-                                ⌘K
-                            </kbd>
-                        </div>
+                    <div className="hidden md:block mx-8 flex-grow max-w-xs">
+                        <AdminGlobalSearchbar />
                     </div>
 
                     {/* Right: Actions (Notifications, Profile) */}
                     <div className="flex items-center gap-3.5">
-                        
-                        {/* Mobile Search Button */}
-                        <button
-                            onClick={() => setIsSearchOpen(true)}
-                            className="p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors focus:outline-none cursor-pointer md:hidden"
-                            aria-label="Search"
-                        >
-                            <Search className="h-5 w-5" />
-                        </button>
 
                         {/* 🔔 Notifications Dropdown */}
                         <NotificationDropdown 
@@ -570,209 +422,6 @@ export default function AdminLayout({ children, noCard = true }) {
                     </div>
                 </main>
             </div>
-
-            {/* ─── GLOBAL COMMAND PALETTE SEARCH MODAL ─── */}
-            {isSearchOpen && (
-                <div 
-                    onClick={handleBackdropClick}
-                    className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-28 px-4 overflow-y-auto"
-                >
-                    <div 
-                        ref={modalRef}
-                        className="bg-white rounded-xl border border-slate-200/80 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[80vh] sm:max-h-[70vh] animate-in fade-in zoom-in-95 duration-150"
-                    >
-                        {/* Header Search Input */}
-                        <div className="relative border-b border-slate-100 flex items-center">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                {isSearching ? (
-                                    <Loader2 className="h-4.5 w-4.5 animate-spin text-primary" />
-                                ) : (
-                                    <Search className="h-4.5 w-4.5" />
-                                )}
-                            </div>
-                            <input
-                                ref={searchInputRef}
-                                type="text"
-                                placeholder="Search books, orders, customers, coupons..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full bg-transparent border-0 pl-11 pr-16 py-4 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0"
-                            />
-                            <div className="absolute right-4 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1.5">
-                                <span className="text-[9px] font-bold text-slate-400 border border-slate-200 bg-slate-50 px-1.5 py-0.5 rounded shadow-sm">
-                                    ESC
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Search Body Content */}
-                        <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
-                            {/* State 1: Guide / Empty Query */}
-                            {searchQuery.trim().length < 2 && (
-                                <div className="py-6 px-2 text-center sm:text-left">
-                                    <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 justify-center sm:justify-start">
-                                        <Command className="h-3.5 w-3.5" />
-                                        <span>Quick search guidelines</span>
-                                    </div>
-                                    <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-                                        Type at least 2 characters to search across multiple system records.
-                                    </p>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                        {[
-                                            { label: 'Books', desc: 'Title, Author, ISBN-10, ISBN-13' },
-                                            { label: 'Orders & Sales', desc: 'Order number, Customer name/email' },
-                                            { label: 'Users', desc: 'Seller names, Shop titles, Customers' },
-                                            { label: 'Riders & Coupons', desc: 'Rider registration, Promo codes' },
-                                        ].map((tip, index) => (
-                                            <div key={index} className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                                                <p className="text-xs font-bold text-slate-700">{tip.label}</p>
-                                                <p className="text-[10px] text-slate-400 mt-0.5">{tip.desc}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* State 2: No Results Found */}
-                            {searchQuery.trim().length >= 2 && !isSearching && flatResults.length === 0 && (
-                                <div className="py-12 text-center">
-                                    <HelpCircle className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-                                    <p className="text-sm font-semibold text-slate-700">No results found</p>
-                                    <p className="text-xs text-slate-450 mt-1">
-                                        We couldn't find matches for "<span className="font-bold text-slate-600">{searchQuery}</span>".
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* State 3: Search Results List */}
-                            {searchQuery.trim().length >= 2 && flatResults.length > 0 && (
-                                <div className="space-y-4">
-                                    {(() => {
-                                        let globalItemIndex = 0;
-                                        const getCategoryIcon = (type) => {
-                                            switch (type) {
-                                                case 'books': return BookOpen;
-                                                case 'orders': return ShoppingBag;
-                                                case 'users': return User;
-                                                case 'riders': return Bike;
-                                                case 'categories': return Layers;
-                                                case 'coupons': return Ticket;
-                                                default: return Search;
-                                            }
-                                        };
-
-                                        return ['books', 'orders', 'users', 'riders', 'categories', 'coupons'].map(type => {
-                                            const items = searchResults[type] || [];
-                                            if (items.length === 0) return null;
-                                            
-                                            return (
-                                                <div key={type} className="space-y-1">
-                                                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-2">
-                                                        {type === 'books' && 'Books Catalog'}
-                                                        {type === 'orders' && 'Orders & Sales'}
-                                                        {type === 'users' && 'Sellers & Customers'}
-                                                        {type === 'riders' && 'Delivery Riders'}
-                                                        {type === 'categories' && 'Book Categories'}
-                                                        {type === 'coupons' && 'Discount Coupons'}
-                                                    </h3>
-                                                    <div className="space-y-0.5">
-                                                        {items.map(item => {
-                                                            const currentIndex = globalItemIndex++;
-                                                            const isSelected = activeIdx === currentIndex;
-                                                            const Icon = getCategoryIcon(type);
-                                                            
-                                                            return (
-                                                                <div
-                                                                    key={item.id}
-                                                                    onClick={() => {
-                                                                        setIsSearchOpen(false);
-                                                                        router.visit(item.url);
-                                                                    }}
-                                                                    onMouseEnter={() => setActiveIdx(currentIndex)}
-                                                                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs transition-all cursor-pointer border-l-2 ${
-                                                                        isSelected
-                                                                            ? 'bg-primary/10 text-primary border-primary font-medium'
-                                                                            : 'border-transparent text-slate-700 hover:bg-slate-50'
-                                                                    }`}
-                                                                >
-                                                                    <div className="flex items-center gap-3 min-w-0">
-                                                                        <div className={`p-1.5 rounded bg-slate-50 ${isSelected ? 'bg-white shadow-sm' : ''}`}>
-                                                                            <Icon className={`h-4 w-4 shrink-0 ${isSelected ? 'text-primary' : 'text-slate-400'}`} />
-                                                                        </div>
-                                                                        <div className="min-w-0">
-                                                                            <p className="font-semibold truncate text-slate-800">
-                                                                                {type === 'books' && item.title}
-                                                                                {type === 'orders' && `Order #${item.order_number}`}
-                                                                                {type === 'users' && item.name}
-                                                                                {type === 'riders' && item.name}
-                                                                                {type === 'categories' && item.name}
-                                                                                {type === 'coupons' && `Coupon: ${item.code}`}
-                                                                            </p>
-                                                                            <p className={`text-[10px] truncate mt-0.5 ${isSelected ? 'text-primary/80' : 'text-slate-400'}`}>
-                                                                                {type === 'books' && `by ${item.author}`}
-                                                                                {type === 'orders' && `Customer: ${item.customer_name}`}
-                                                                                {type === 'users' && `${item.email} • ${item.detail}`}
-                                                                                {type === 'riders' && `${item.email} • Vehicle: ${item.vehicle_number}`}
-                                                                                {type === 'categories' && 'System Category'}
-                                                                                {type === 'coupons' && `${item.type === 'percentage' ? `${item.value}%` : `₹${item.value}`} Discount`}
-                                                                            </p>
-                                                                        </div>
-                                                                    </div>
-                                                                    
-                                                                    <div className="text-[10px] shrink-0 font-bold ml-2">
-                                                                        {type === 'books' && `₹${item.price}`}
-                                                                        {type === 'orders' && (
-                                                                            <span className={`px-1.5 py-0.5 rounded border text-[9px] capitalize ${
-                                                                                item.status === 'delivered'
-                                                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                                                                                    : item.status === 'cancelled'
-                                                                                    ? 'bg-rose-50 text-rose-700 border-rose-100'
-                                                                                    : 'bg-amber-50 text-amber-700 border-amber-100'
-                                                                            }`}>
-                                                                                {item.status}
-                                                                            </span>
-                                                                        )}
-                                                                        {type === 'users' && (
-                                                                            <span className={`capitalize px-1.5 py-0.5 rounded text-[9px] border ${
-                                                                                item.role === 'seller' 
-                                                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
-                                                                                    : 'bg-indigo-50 text-indigo-700 border-indigo-100'
-                                                                            }`}>
-                                                                                {item.role}
-                                                                            </span>
-                                                                        )}
-                                                                        {type === 'riders' && (
-                                                                            <span className="px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[9px] border border-slate-200">
-                                                                                Rider
-                                                                            </span>
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                </div>
-                                            );
-                                        });
-                                    })()}
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Search Footer Guide */}
-                        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <span>↑↓ to navigate</span>
-                                <span className="h-3 w-px bg-slate-200" />
-                                <span>Enter to select</span>
-                                <span className="h-3 w-px bg-slate-200" />
-                                <span>Esc to close</span>
-                            </div>
-                            <span className="font-semibold text-slate-400">KitabiAdda</span>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

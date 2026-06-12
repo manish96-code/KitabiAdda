@@ -836,13 +836,13 @@ class AdminController extends Controller
                 ];
             });
 
-        $coupons = Coupon::where('code', 'like', "%{$q}%")
+        $coupons = Coupon::where('coupon_code', 'like', "%{$q}%")
             ->take(5)
             ->get()
             ->map(function ($coupon) {
                 return [
                     'id' => $coupon->id,
-                    'code' => $coupon->code,
+                    'code' => $coupon->coupon_code,
                     'type' => $coupon->type,
                     'value' => (float)$coupon->value,
                     'url' => route('admin.coupons.edit', $coupon->id),
