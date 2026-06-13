@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useForm } from '@inertiajs/react';
 import {
     User, Bike, MapPin, FileText,
     ShieldCheck, Clock, Ban,
-    ExternalLink, Eye, Pencil, X, Save, Loader2,
+    ExternalLink, Eye, Pencil, X, Save, Loader2, Camera,
 } from 'lucide-react';
 import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 
@@ -138,8 +138,12 @@ const RiderProfile = ({ rider, user, updateRoute = null, routeParams = null }) =
     const sc     = statusConfigs[rider?.status] || statusConfigs.pending;
     const SCIcon = sc.icon;
 
+    const fileInputRef = useRef(null);
+    const [imagePreview, setImagePreview] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
-    const { data, setData, put, processing, errors, reset, setError, clearErrors } = useForm({
+    
+    const { data, setData, post, processing, errors, reset, setError, clearErrors } = useForm({
+        _method:            'put',
         name:               user?.name               || '',
         mobile:             user?.mobile             || '',
         vehicle_type:       rider?.vehicle_type       || 'bike',
@@ -150,6 +154,7 @@ const RiderProfile = ({ rider, user, updateRoute = null, routeParams = null }) =
         city:               rider?.city               || '',
         state:              rider?.state              || '',
         pincode:            rider?.pincode            || '',
+        profile_image:      null,
     });
 
     // Auto-fill city/state based on pincode input
@@ -163,10 +168,26 @@ const RiderProfile = ({ rider, user, updateRoute = null, routeParams = null }) =
         clearErrors
     });
 
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setData('profile_image', file);
+            const reader = new FileReader();
+            reader.onloadend = () => setImagePreview(reader.result);
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
         const url = routeParams ? route(updateRoute, routeParams) : route(updateRoute);
-        put(url, { preserveScroll: true, onSuccess: () => setIsEditing(false) });
+        post(url, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setIsEditing(false);
+                setImagePreview(null);
+            }
+        });
     };
 
     /* Shared props passed to every field */
@@ -179,16 +200,51 @@ const RiderProfile = ({ rider, user, updateRoute = null, routeParams = null }) =
             <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
-                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
-                            {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RD'}
+                        <div className="relative group shrink-0">
+                            {imagePreview || user?.profile_image ? (
+                                <img
+                                    src={imagePreview || (user.profile_image.startsWith('http') ? user.profile_image : `/storage/${user.profile_image}`)}
+                                    alt="Profile"
+                                    className="h-16 w-16 rounded-2xl object-cover border border-slate-200 bg-white shadow-md shadow-primary/5"
+                                />
+                            ) : (
+                                <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15">
+                                    {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RD'}
+                                </div>
+                            )}
                             <span className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white"
                                   style={{ backgroundColor: sc.dot }} />
+                            
+                            {updateRoute && isEditing && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="absolute -bottom-1 -right-1 h-6 w-6 bg-white rounded-full border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-primary transition-colors cursor-pointer"
+                                        title="Change Profile Picture"
+                                    >
+                                        <Camera className="h-3 w-3" />
+                                    </button>
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        ref={fileInputRef}
+                                        accept="image/*"
+                                        onChange={handleImageChange}
+                                    />
+                                </>
+                            )}
                         </div>
                         <div>
                             <h2 className="text-xl font-extrabold text-slate-800 tracking-tight capitalize">
                                 {isEditing ? data.name || 'Delivery Partner' : user?.name || 'Delivery Partner'}
                             </h2>
                             <p className="text-sm text-slate-400 font-medium mt-0.5">Rider Profile ID: #{rider?.id}</p>
+                            {errors.profile_image && (
+                                <p className="text-[10px] text-rose-500 font-bold mt-1 bg-rose-50 px-2 py-0.5 rounded border border-rose-100 w-fit">
+                                    {errors.profile_image}
+                                </p>
+                            )}
                             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-2 ${sc.classes}`}>
                                 <SCIcon className="h-3 w-3" />{sc.label}
                             </span>
@@ -211,7 +267,7 @@ const RiderProfile = ({ rider, user, updateRoute = null, routeParams = null }) =
                         )}
                         {updateRoute && isEditing && (
                             <div className="flex gap-2">
-                                <button type="button" onClick={() => { setIsEditing(false); reset(); }}
+                                <button type="button" onClick={() => { setIsEditing(false); reset(); setImagePreview(null); }}
                                     className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">
                                     <X className="h-3.5 w-3.5" /> Cancel
                                 </button>

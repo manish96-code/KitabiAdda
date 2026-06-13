@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Rider;
 use App\Models\User;
+use App\Services\ImageKitService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class RiderProfileService
 {
@@ -25,12 +27,26 @@ class RiderProfileService
             'city'               => 'required|string|min:2|max:100',
             'state'              => 'required|string|min:2|max:100',
             'pincode'            => 'required|string|size:6|regex:/^[1-9][0-9]{5}$/',
+            'profile_image'      => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $user->update([
+        $userData = [
             'name'   => $data['name'],
             'mobile' => $data['mobile'],
-        ]);
+        ];
+
+        if ($request->hasFile('profile_image')) {
+            $imageFile = $request->file('profile_image');
+            $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+            $fileName = Str::slug($originalName) . '-' . time() . '-profile.' . $imageFile->getClientOriginalExtension();
+            
+            $uploadResult = app(ImageKitService::class)->upload($imageFile, $fileName, '/riders/profile_images');
+            if ($uploadResult && isset($uploadResult->url)) {
+                $userData['profile_image'] = $uploadResult->url;
+            }
+        }
+
+        $user->update($userData);
 
         $rider->update([
             'vehicle_type'       => $data['vehicle_type'],
