@@ -2,15 +2,19 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import { formatCurrency, getImageUrl } from '../../../utils/helpers';
-import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw, XCircle } from 'lucide-react';
+import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw, XCircle, AlertTriangle, CheckCircle2, Pin } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DeliveryTimeline from '../../../components/DeliveryTimeline';
 
 
-export default function Show({ order, riders = [] }) {
+export default function Show({ order, riders = [], customerPincode = null, sellerPincodes = [] }) {
     const [isEditingRider, setIsEditingRider] = useState(false);
     const [selectedRiderId, setSelectedRiderId] = useState(order.rider_id || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // Find the selected rider object to show pincode warnings
+    const selectedRider = riders.find(r => String(r.id) === String(selectedRiderId));
+    const selectedRiderHasWarning = selectedRider && !selectedRider.pincode_match;
     const [processingRefund, setProcessingRefund] = useState(false);
 
     const handleProcessRefund = () => {
@@ -409,24 +413,127 @@ export default function Show({ order, riders = [] }) {
                         ) : isEditingRider || !order.rider ? (
                             /* Selector / Dropdown Mode */
                             <form onSubmit={handleAssignRider} className="space-y-4">
+
+                                {/* ── Pincode Summary Card ── */}
+                                {(customerPincode || sellerPincodes.length > 0) && (
+                                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+                                        <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                                            <Pin className="h-3 w-3 text-primary" />
+                                            Pincode Matching Reference
+                                        </p>
+                                        <div className="space-y-1">
+                                            {customerPincode && (
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-[10px] text-slate-500 font-medium">📦 Customer Delivery</span>
+                                                    <span className="font-mono font-black text-[10px] text-slate-800 bg-white border border-slate-200 px-1.5 py-0.5 rounded">{customerPincode}</span>
+                                                </div>
+                                            )}
+                                            {sellerPincodes.map((pin, i) => (
+                                                <div key={i} className="flex items-center justify-between">
+                                                    <span className="text-[10px] text-slate-500 font-medium">🏪 Seller {sellerPincodes.length > 1 ? i + 1 : ''}</span>
+                                                    <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${
+                                                        pin === customerPincode
+                                                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                                            : 'text-amber-700 bg-amber-50 border-amber-200'
+                                                    }`}>{pin}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
                                 <div className="space-y-1.5">
                                     <label htmlFor="rider-select" className="block text-[10px] font-bold text-slate-450 capitalize tracking-wider">
                                         Select Approved Rider
                                     </label>
-                                    <select
-                                        id="rider-select"
-                                        value={selectedRiderId}
-                                        onChange={(e) => setSelectedRiderId(e.target.value)}
-                                        className="w-full rounded-lg border border-slate-200 bg-white py-2 px-3 text-xs text-slate-750 focus:border-primary focus:outline-none"
-                                    >
-                                        <option value="">-- Unassigned / None --</option>
-                                        {riders.map((r) => (
-                                            <option key={r.id} value={r.id}>
-                                                {r.user?.name} ({r.vehicle_type?.toUpperCase()} - {r.pincode})
-                                            </option>
-                                        ))}
-                                    </select>
+
+                                    {/* Custom rider list instead of plain select */}
+                                    <div className="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">
+                                        {/* None option */}
+                                        <label className={`flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition-all ${
+                                            selectedRiderId === ''
+                                                ? 'border-slate-300 bg-slate-50'
+                                                : 'border-slate-150 bg-white hover:bg-slate-50/60'
+                                        }`}>
+                                            <input
+                                                type="radio"
+                                                name="rider_select"
+                                                value=""
+                                                checked={selectedRiderId === ''}
+                                                onChange={() => setSelectedRiderId('')}
+                                                className="accent-primary"
+                                            />
+                                            <span className="text-[11px] font-semibold text-slate-500">— Unassigned / None —</span>
+                                        </label>
+
+                                        {riders.map((r) => {
+                                            const isSelected = String(selectedRiderId) === String(r.id);
+                                            const isMatch = r.pincode_match;
+                                            const warnings = r.pincode_warnings || [];
+                                            return (
+                                                <label
+                                                    key={r.id}
+                                                    className={`flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-all ${
+                                                        isSelected
+                                                            ? isMatch
+                                                                ? 'border-emerald-300 bg-emerald-50/60'
+                                                                : 'border-amber-300 bg-amber-50/60'
+                                                            : 'border-slate-150 bg-white hover:bg-slate-50/60'
+                                                    }`}
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        name="rider_select"
+                                                        value={r.id}
+                                                        checked={isSelected}
+                                                        onChange={() => setSelectedRiderId(String(r.id))}
+                                                        className="accent-primary mt-0.5"
+                                                    />
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-center justify-between gap-1">
+                                                            <p className="text-[11px] font-bold text-slate-800 truncate">
+                                                                {r.user?.name}
+                                                            </p>
+                                                            {isMatch ? (
+                                                                <span className="shrink-0 inline-flex items-center gap-0.5 text-[8px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
+                                                                    <CheckCircle2 className="h-2.5 w-2.5" /> Match
+                                                                </span>
+                                                            ) : (
+                                                                <span className="shrink-0 inline-flex items-center gap-0.5 text-[8px] font-black text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                                                                    <AlertTriangle className="h-2.5 w-2.5" /> Mismatch
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-[9px] text-slate-450 mt-0.5">
+                                                            {r.vehicle_type?.toUpperCase()} &bull; Pincode: <span className="font-mono font-bold text-slate-600">{r.pincode || 'N/A'}</span>
+                                                        </p>
+                                                        {!isMatch && warnings.length > 0 && (
+                                                            <p className="text-[9px] text-amber-600 font-medium mt-0.5 leading-snug">
+                                                                ⚠ {warnings[0]}{warnings.length > 1 ? ` (+${warnings.length - 1} more)` : ''}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
+
+                                {/* Warning banner if selected rider has pincode mismatch */}
+                                {selectedRiderHasWarning && (
+                                    <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                                        <AlertTriangle className="h-3.5 w-3.5 text-amber-500 mt-0.5 shrink-0" />
+                                        <div className="text-[10px] text-amber-700 leading-snug">
+                                            <p className="font-bold mb-0.5">Pincode Mismatch Warning</p>
+                                            <ul className="list-disc list-inside space-y-0.5">
+                                                {(selectedRider.pincode_warnings || []).map((w, i) => (
+                                                    <li key={i}>{w}</li>
+                                                ))}
+                                            </ul>
+                                            <p className="mt-1 text-amber-600 font-medium">You can still assign this rider as an admin override.</p>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {riders.length === 0 && (
                                     <p className="text-[10px] text-amber-600 bg-amber-50/55 border border-amber-100 p-2.5 rounded-lg leading-normal">

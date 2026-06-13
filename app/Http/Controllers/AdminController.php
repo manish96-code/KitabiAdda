@@ -382,12 +382,62 @@ class AdminController extends Controller
     // Admin order details
     public function ordersShow($id)
     {
-        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'rider.user', 'assignments.performer', 'assignments.rider.user'])->findOrFail($id);
-        $riders = Rider::with('user')->where('status', 'approved')->where('is_online', true)->get();
+        $order = Order::with([
+            'user', 'payment',
+            'items.book.seller.seller',
+            'rider.user',
+            'assignments.performer',
+            'assignments.rider.user',
+        ])->findOrFail($id);
+
+        // ── Pincode Extraction ───────────────────────────────────────────
+        // 1. Customer delivery pincode (stored as JSON in shipping_address)
+        $customerPincode = $order->shipping_address['pincode'] ?? null;
+
+        // 2. Collect unique seller pincodes from every order item
+        $sellerPincodes = $order->items
+            ->map(fn($item) => optional(optional($item->book)->seller?->seller)->pincode)
+            ->filter()        // remove nulls
+            ->unique()
+            ->values()
+            ->toArray();
+
+        // ── Rider Matching ───────────────────────────────────────────────
+        $allRiders = Rider::with('user')
+            ->where('status', 'approved')
+            ->where('is_online', true)
+            ->get();
+
+        $riders = $allRiders->map(function ($rider) use ($customerPincode, $sellerPincodes) {
+            $riderPincode   = $rider->pincode;
+            $warnings       = [];
+
+            // Check customer pincode match
+            $matchesCustomer = $customerPincode && ($riderPincode === $customerPincode);
+            if (!$matchesCustomer && $customerPincode) {
+                $warnings[] = "Customer delivery pincode ({$customerPincode}) does not match rider pincode ({$riderPincode})";
+            }
+
+            // Check each seller pincode
+            foreach ($sellerPincodes as $sellerPin) {
+                if ($riderPincode !== $sellerPin) {
+                    $warnings[] = "Seller pincode ({$sellerPin}) does not match rider pincode ({$riderPincode})";
+                }
+            }
+
+            $rider->pincode_match    = $matchesCustomer && empty($warnings);
+            $rider->pincode_warnings = array_unique($warnings);
+
+            return $rider;
+        })
+        ->sortByDesc('pincode_match')   // matched riders pehle aayenge
+        ->values();
 
         return inertia('Admin/Orders/Show', [
-            'order' => $order,
-            'riders' => $riders,
+            'order'           => $order,
+            'riders'          => $riders,
+            'customerPincode' => $customerPincode,
+            'sellerPincodes'  => $sellerPincodes,
         ]);
     }
 
