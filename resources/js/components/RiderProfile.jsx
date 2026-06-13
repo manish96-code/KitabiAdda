@@ -1,265 +1,282 @@
-import React from 'react';
-import { 
-    User, 
-    Bike, 
-    MapPin, 
-    FileText, 
-    ShieldCheck, 
-    Clock, 
-    Ban, 
-    ExternalLink, 
-    Eye 
+import React, { useState } from 'react';
+import { useForm } from '@inertiajs/react';
+import {
+    User, Bike, MapPin, FileText,
+    ShieldCheck, Clock, Ban,
+    ExternalLink, Eye, Pencil, X, Save, Loader2,
 } from 'lucide-react';
+import usePincodeAutofill from '@/hooks/usePincodeAutofill';
 
-const RiderProfile = ({ rider, user }) => {
-    /* Status configuration */
-    const getStatusConfig = (status) => {
-        const configs = {
-            approved: {
-                label: 'Verified & Approved',
-                icon: ShieldCheck,
-                classes: 'bg-emerald-50 text-emerald-700 border border-emerald-200/50',
-                dotColor: '#10b981',
-            },
-            pending: {
-                label: 'Pending Verification',
-                icon: Clock,
-                classes: 'bg-amber-50 text-amber-700 border border-amber-200/50',
-                dotColor: '#f59e0b',
-            },
-            suspended: {
-                label: 'Account Suspended',
-                icon: Ban,
-                classes: 'bg-rose-50 text-rose-700 border border-rose-200/50',
-                dotColor: '#ef4444',
-            }
-        };
-        return configs[status] || configs.pending;
-    };
 
-    const statusConfig = getStatusConfig(rider?.status);
-    const StatusIcon = statusConfig.icon;
+const inputCls = (error) =>
+    `w-full rounded-lg border ${error ? 'border-rose-400 bg-rose-50' : 'border-slate-200 bg-slate-50'} px-2.5 py-1.5 text-xs text-slate-800 font-semibold focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all`;
 
-    // Document Card Component
-    const DocumentCard = ({ title, path }) => {
-        const docUrl = path || null;
-        return (
-            <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-sm transition-all duration-200">
-                <div className="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">{title}</span>
-                    {docUrl && (
-                        <a 
-                            href={docUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="text-xs text-primary hover:text-primary/80 font-semibold flex items-center gap-1"
-                        >
-                            <ExternalLink className="h-3 w-3" />
-                            <span>View Full</span>
-                        </a>
-                    )}
+/* Generic text/input field */
+const Field = ({ label, viewValue, field, data, setData, errors, isEditing, mono = false, extraProps = {} }) => (
+    <div>
+        <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider mb-0.5">{label}</span>
+        {isEditing && field ? (
+            <>
+                <input
+                    value={data[field]}
+                    onChange={e => setData(field, e.target.value)}
+                    className={inputCls(errors[field])}
+                    {...extraProps}
+                />
+                {errors[field] && <p className="text-[10px] text-rose-500 mt-0.5">{errors[field]}</p>}
+            </>
+        ) : (
+            <span className={`text-xs font-semibold text-slate-700 block ${mono ? 'font-mono uppercase' : 'capitalize'}`}>
+                {viewValue || '—'}
+            </span>
+        )}
+    </div>
+);
+
+/* Vehicle type — uses select in edit mode */
+const VehicleTypeField = ({ data, setData, errors, isEditing, viewValue }) => (
+    <div>
+        <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider mb-0.5">Vehicle Type</span>
+        {isEditing ? (
+            <>
+                <select
+                    value={data.vehicle_type}
+                    onChange={e => setData('vehicle_type', e.target.value)}
+                    className={inputCls(errors.vehicle_type)}
+                >
+                    <option value="bike">Bike</option>
+                    <option value="scooter">Scooter</option>
+                    <option value="cycle">Cycle</option>
+                </select>
+                {errors.vehicle_type && <p className="text-[10px] text-rose-500 mt-0.5">{errors.vehicle_type}</p>}
+            </>
+        ) : (
+            <span className="text-xs font-semibold text-slate-700 capitalize block">{viewValue || '—'}</span>
+        )}
+    </div>
+);
+
+/* Pincode with "(Service Area)" hint */
+const PincodeField = ({ data, setData, errors, isEditing, viewValue }) => (
+    <div>
+        <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider mb-0.5">
+            Pincode {isEditing && <span className="text-primary normal-case font-extrabold">(Service Area)</span>}
+        </span>
+        {isEditing ? (
+            <>
+                <input
+                    value={data.pincode}
+                    onChange={e => setData('pincode', e.target.value)}
+                    className={inputCls(errors.pincode)}
+                    maxLength={6}
+                />
+                {errors.pincode && <p className="text-[10px] text-rose-500 mt-0.5">{errors.pincode}</p>}
+            </>
+        ) : (
+            <span className="text-xs font-semibold text-slate-700 font-mono block">{viewValue || '—'}</span>
+        )}
+    </div>
+);
+
+/* Section card wrapper */
+const SectionCard = ({ icon: Icon, title, subtitle, children, span2 = false }) => (
+    <div className={`bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden ${span2 ? 'md:col-span-2' : ''}`}>
+        <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
+            <div className="flex items-center gap-3">
+                <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <Icon className="h-4.5 w-4.5 text-primary" />
                 </div>
-                <div className="aspect-[4/3] flex items-center justify-center bg-slate-200/60 relative group">
-                    {docUrl ? (
-                        <>
-                            <img 
-                                src={docUrl} 
-                                alt={title} 
-                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                                <a 
-                                    href={docUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-2 rounded-full bg-white text-slate-800 hover:bg-slate-50 transition-colors shadow-lg cursor-pointer"
-                                    title="Open Image"
-                                >
-                                    <Eye className="h-4.5 w-4.5" />
-                                </a>
-                            </div>
-                        </>
-                    ) : (
-                        <div className="text-center p-4">
-                            <FileText className="h-10 w-10 text-slate-400 mx-auto mb-1.5" />
-                            <span className="text-[10px] text-slate-500 font-medium">No Document Uploaded</span>
-                        </div>
-                    )}
-                </div>
-            </div>
-        );
-    };
-
-    return (
-        <div className="space-y-6">
-            {/* TOP OVERVIEW CARD */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="flex items-center gap-4">
-                        {/* Avatar */}
-                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
-                            {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RD'}
-                            <span
-                                className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white"
-                                style={{ backgroundColor: statusConfig.dotColor }}
-                            />
-                        </div>
-                        <div>
-                            <h1 className="text-xl font-extrabold text-slate-800 tracking-tight capitalize">
-                                {user?.name || 'Delivery Partner'}
-                            </h1>
-                            <p className="text-sm text-slate-400 font-medium mt-0.5 capitalize">
-                                Rider Profile ID: #{rider?.id}
-                            </p>
-                            <div className="mt-2">
-                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusConfig.classes}`}>
-                                    <StatusIcon className="h-3 w-3" />
-                                    {statusConfig.label}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Member Since Card */}
-                    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 min-w-[150px] text-center">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
-                            Registered On
-                        </span>
-                        <span className="text-sm font-bold text-slate-700 block mt-1.5">
-                            {rider?.created_at ? new Date(rider.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            {/* DETAILS CONTAINER */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                {/* 1. PERSONAL DETAILS CARD */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
-                        <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
-                                <User className="h-4.5 w-4.5 text-primary" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Account Details</h3>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Personal information from sign up.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="p-6 space-y-4">
-                        <div>
-                            <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Full Name</span>
-                            <span className="text-xs font-semibold text-slate-700 capitalize mt-0.5 block">{user?.name || '—'}</span>
-                        </div>
-                        <div>
-                            <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Email Address</span>
-                            <span className="text-xs font-semibold text-slate-700 mt-0.5 block">{user?.email || '—'}</span>
-                        </div>
-                        <div>
-                            <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Mobile Number</span>
-                            <span className="text-xs font-semibold text-slate-700 font-mono mt-0.5 block">{user?.mobile || '—'}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. VEHICLE & REGISTRATION DETAILS */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
-                        <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
-                                <Bike className="h-4.5 w-4.5 text-primary" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Vehicle & Licensing</h3>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Documents and logistics data.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="p-6 space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Vehicle Type</span>
-                                <span className="text-xs font-semibold text-slate-700 mt-0.5 block capitalize">{rider?.vehicle_type || '—'}</span>
-                            </div>
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Vehicle Number</span>
-                                <span className="text-xs font-semibold text-slate-700 font-mono mt-0.5 block uppercase">{rider?.vehicle_number || '—'}</span>
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Driving License No</span>
-                                <span className="text-xs font-semibold text-slate-700 font-mono mt-0.5 block uppercase">{rider?.driving_license_no || '—'}</span>
-                            </div>
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Aadhaar Card No</span>
-                                <span className="text-xs font-semibold text-slate-700 font-mono mt-0.5 block">{rider?.aadhaar_no || '—'}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. ADDRESS CARD */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden md:col-span-2">
-                    <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
-                        <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
-                                <MapPin className="h-4.5 w-4.5 text-primary" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Residential Address</h3>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Address proof and coordinates.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
-                        <div className="sm:col-span-2">
-                            <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Street Address</span>
-                            <span className="text-xs font-semibold text-slate-700 mt-0.5 block capitalize leading-relaxed">
-                                {rider?.address || '—'}
-                            </span>
-                        </div>
-                        <div className="grid grid-cols-3 sm:grid-cols-1 gap-4 sm:gap-2">
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">City</span>
-                                <span className="text-xs font-semibold text-slate-700 mt-0.5 block capitalize">{rider?.city || '—'}</span>
-                            </div>
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">State</span>
-                                <span className="text-xs font-semibold text-slate-700 mt-0.5 block capitalize">{rider?.state || '—'}</span>
-                            </div>
-                            <div>
-                                <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Pincode</span>
-                                <span className="text-xs font-semibold text-slate-700 font-mono mt-0.5 block">{rider?.pincode || '—'}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 4. DOCUMENT AUDIT GALLERY */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden md:col-span-2">
-                    <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50">
-                        <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
-                                <FileText className="h-4.5 w-4.5 text-primary" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Verification Documents</h3>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Official uploads for drivers license and identity cards.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <DocumentCard title="Driving License Front" path={rider?.dl_photo_front} />
-                        <DocumentCard title="Driving License Back" path={rider?.dl_photo_back} />
-                        <DocumentCard title="Aadhaar Card Front" path={rider?.aadhaar_photo_front} />
-                        <DocumentCard title="Aadhaar Card Back" path={rider?.aadhaar_photo_back} />
-                    </div>
+                <div>
+                    <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">{title}</h3>
+                    <p className="text-[10px] text-slate-400 mt-0.5">{subtitle}</p>
                 </div>
             </div>
         </div>
+        <div className="p-6">{children}</div>
+    </div>
+);
+
+/* Document image card */
+const DocCard = ({ title, path }) => (
+    <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-sm transition-all">
+        <div className="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700">{title}</span>
+            {path && (
+                <a href={path} target="_blank" rel="noopener noreferrer"
+                   className="text-xs text-primary hover:text-primary/80 font-semibold flex items-center gap-1">
+                    <ExternalLink className="h-3 w-3" /><span>View Full</span>
+                </a>
+            )}
+        </div>
+        <div className="aspect-[4/3] flex items-center justify-center bg-slate-200/60 relative group">
+            {path ? (
+                <>
+                    <img src={path} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <a href={path} target="_blank" rel="noopener noreferrer"
+                           className="p-2 rounded-full bg-white text-slate-800 shadow-lg cursor-pointer">
+                            <Eye className="h-4 w-4" />
+                        </a>
+                    </div>
+                </>
+            ) : (
+                <div className="text-center p-4">
+                    <FileText className="h-10 w-10 text-slate-400 mx-auto mb-1.5" />
+                    <span className="text-[10px] text-slate-500 font-medium">No Document Uploaded</span>
+                </div>
+            )}
+        </div>
+    </div>
+);
+
+const RiderProfile = ({ rider, user, updateRoute = null, routeParams = null }) => {
+    const statusConfigs = {
+        approved:  { label: 'Verified & Approved',  icon: ShieldCheck, classes: 'bg-emerald-50 text-emerald-700 border border-emerald-200/50', dot: '#10b981' },
+        pending:   { label: 'Pending Verification', icon: Clock,       classes: 'bg-amber-50  text-amber-700  border border-amber-200/50',  dot: '#f59e0b' },
+        suspended: { label: 'Account Suspended',    icon: Ban,         classes: 'bg-rose-50   text-rose-700   border border-rose-200/50',   dot: '#ef4444' },
+    };
+    const sc     = statusConfigs[rider?.status] || statusConfigs.pending;
+    const SCIcon = sc.icon;
+
+    const [isEditing, setIsEditing] = useState(false);
+    const { data, setData, put, processing, errors, reset, setError, clearErrors } = useForm({
+        name:               user?.name               || '',
+        mobile:             user?.mobile             || '',
+        vehicle_type:       rider?.vehicle_type       || 'bike',
+        vehicle_number:     rider?.vehicle_number     || '',
+        driving_license_no: rider?.driving_license_no || '',
+        aadhaar_no:         rider?.aadhaar_no         || '',
+        address:            rider?.address            || '',
+        city:               rider?.city               || '',
+        state:              rider?.state              || '',
+        pincode:            rider?.pincode            || '',
+    });
+
+    // Auto-fill city/state based on pincode input
+    usePincodeAutofill({
+        pincode: data.pincode,
+        initialPincode: rider?.pincode,
+        city: data.city,
+        state: data.state,
+        setData,
+        setError,
+        clearErrors
+    });
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const url = routeParams ? route(updateRoute, routeParams) : route(updateRoute);
+        put(url, { preserveScroll: true, onSuccess: () => setIsEditing(false) });
+    };
+
+    /* Shared props passed to every field */
+    const fieldProps = { data, setData, errors, isEditing };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-6">
+
+            {/* ── HEADER CARD ── */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="flex items-center gap-4">
+                        <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-primary/15 shrink-0">
+                            {user?.name ? user.name.substring(0, 2).toUpperCase() : 'RD'}
+                            <span className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white"
+                                  style={{ backgroundColor: sc.dot }} />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-extrabold text-slate-800 tracking-tight capitalize">
+                                {isEditing ? data.name || 'Delivery Partner' : user?.name || 'Delivery Partner'}
+                            </h2>
+                            <p className="text-sm text-slate-400 font-medium mt-0.5">Rider Profile ID: #{rider?.id}</p>
+                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-2 ${sc.classes}`}>
+                                <SCIcon className="h-3 w-3" />{sc.label}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 min-w-[150px] text-center">
+                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Registered On</span>
+                            <span className="text-sm font-bold text-slate-700 block mt-1.5">
+                                {rider?.created_at ? new Date(rider.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                            </span>
+                        </div>
+
+                        {updateRoute && !isEditing && (
+                            <button type="button" onClick={() => setIsEditing(true)}
+                                className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white hover:bg-primary/90 transition-all shadow-sm shrink-0">
+                                <Pencil className="h-3.5 w-3.5" /> Edit Profile
+                            </button>
+                        )}
+                        {updateRoute && isEditing && (
+                            <div className="flex gap-2">
+                                <button type="button" onClick={() => { setIsEditing(false); reset(); }}
+                                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">
+                                    <X className="h-3.5 w-3.5" /> Cancel
+                                </button>
+                                <button type="submit" disabled={processing}
+                                    className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-bold text-white hover:bg-primary/90 transition-all shadow-sm disabled:opacity-60">
+                                    {processing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                                    {processing ? 'Saving…' : 'Save'}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* ── DETAIL CARDS ── */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                {/* 1. Personal */}
+                <SectionCard icon={User} title="Account Details" subtitle="Personal information from sign up.">
+                    <div className="space-y-4">
+                        <Field {...fieldProps} label="Full Name"     field="name"   viewValue={user?.name} />
+                        <Field {...fieldProps} label="Email Address" field={null}   viewValue={user?.email} />
+                        <Field {...fieldProps} label="Mobile Number" field="mobile" viewValue={user?.mobile} mono />
+                    </div>
+                </SectionCard>
+
+                {/* 2. Vehicle */}
+                <SectionCard icon={Bike} title="Vehicle & Licensing" subtitle="Documents and logistics data.">
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <VehicleTypeField {...fieldProps} viewValue={rider?.vehicle_type} />
+                            <Field {...fieldProps} label="Vehicle Number"     field="vehicle_number"     viewValue={rider?.vehicle_number}     mono extraProps={{ placeholder: 'e.g. RJ01AB1234' }} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <Field {...fieldProps} label="Driving License No" field="driving_license_no" viewValue={rider?.driving_license_no} mono />
+                            <Field {...fieldProps} label="Aadhaar Card No"    field="aadhaar_no"         viewValue={rider?.aadhaar_no}         mono extraProps={{ maxLength: 12 }} />
+                        </div>
+                    </div>
+                </SectionCard>
+
+                {/* 3. Address */}
+                <SectionCard icon={MapPin} title="Residential Address" subtitle="Address proof and service area pincode." span2>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div className="sm:col-span-2">
+                            <Field {...fieldProps} label="Street Address" field="address" viewValue={rider?.address} />
+                        </div>
+                        <div className="grid grid-cols-3 sm:grid-cols-1 gap-4 sm:gap-3">
+                            <Field {...fieldProps} label="City"  field="city"  viewValue={rider?.city} />
+                            <Field {...fieldProps} label="State" field="state" viewValue={rider?.state} />
+                            <PincodeField {...fieldProps} viewValue={rider?.pincode} />
+                        </div>
+                    </div>
+                </SectionCard>
+
+                {/* 4. Documents — always view-only */}
+                <SectionCard icon={FileText} title="Verification Documents" subtitle="Official uploads for drivers license and identity cards." span2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <DocCard title="Driving License Front" path={rider?.dl_photo_front} />
+                        <DocCard title="Driving License Back"  path={rider?.dl_photo_back} />
+                        <DocCard title="Aadhaar Card Front"    path={rider?.aadhaar_photo_front} />
+                        <DocCard title="Aadhaar Card Back"     path={rider?.aadhaar_photo_back} />
+                    </div>
+                </SectionCard>
+            </div>
+        </form>
     );
 };
 

@@ -64,6 +64,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/riders', [AdminController::class, 'riders'])->name('admin.riders');
     Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
     Route::post('/admin/riders/{id}/status', [AdminController::class, 'updateRiderStatus'])->name('admin.riders.status');
+    Route::put('/admin/riders/{id}', [AdminController::class, 'updateRider'])->name('admin.riders.update');
     Route::get('/admin/settings', [AdminController::class, 'settingsIndex'])->name('admin.settings');
     Route::post('/admin/settings', [AdminController::class, 'settingsSave'])->name('admin.settings.save');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
@@ -125,6 +126,7 @@ Route::middleware(['auth', 'role:rider'])->group(function () {
     Route::post('/rider/toggle-online', [RiderController::class, 'toggleOnline'])->name('rider.toggleOnline');
     Route::post('/rider/logout', [RiderController::class, 'logout'])->name('rider.logout');
     Route::get('/rider/profile', [RiderController::class, 'profile'])->name('rider.profile');
+    Route::put('/rider/profile', [RiderController::class, 'updateProfile'])->name('rider.profile.update');
 });
 
 Route::middleware(['auth', 'role:customer'])->group(function () {

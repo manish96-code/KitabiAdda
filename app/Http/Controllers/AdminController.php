@@ -13,6 +13,7 @@ use App\Models\RiderAssignment;
 use App\Models\Setting;
 use App\Models\Coupon;
 use App\Services\SellerProfileService;
+use App\Services\RiderProfileService;
 use App\Services\CustomerProfileService;
 use App\Events\OrderAssignedToRider;
 use App\Events\OrderRemovedFromRider;
@@ -259,6 +260,15 @@ class AdminController extends Controller
         return back()->with('success', 'Rider status updated to ' . ucfirst($request->status) . ' successfully.');
     }
 
+    // Admin: edit rider profile details
+    public function updateRider(Request $request, $id)
+    {
+        $rider = Rider::with('user')->findOrFail($id);
+
+        app(RiderProfileService::class)->update($request, $rider->user, $rider);
+
+        return back()->with('success', 'Rider profile updated successfully.');
+    }
 
     // category index
     public function categoriesIndex(Request $request)
@@ -402,42 +412,54 @@ class AdminController extends Controller
             ->values()
             ->toArray();
 
-        // ── Rider Matching ───────────────────────────────────────────────
-        $allRiders = Rider::with('user')
-            ->where('status', 'approved')
-            ->where('is_online', true)
-            ->get();
+        // ── Eligibility Check ────────────────────────────────────────────
+        // Quick/local delivery is only possible when ALL seller pincodes
+        // are the same as the customer's delivery pincode.
+        $isEligibleForRiderDelivery = $customerPincode !== null
+            && !empty($sellerPincodes)
+            && collect($sellerPincodes)->every(fn($pin) => $pin === $customerPincode);
 
-        $riders = $allRiders->map(function ($rider) use ($customerPincode, $sellerPincodes) {
-            $riderPincode   = $rider->pincode;
-            $warnings       = [];
+        // ── Rider Matching (only if eligible) ───────────────────────────
+        $riders = collect();
 
-            // Check customer pincode match
-            $matchesCustomer = $customerPincode && ($riderPincode === $customerPincode);
-            if (!$matchesCustomer && $customerPincode) {
-                $warnings[] = "Customer delivery pincode ({$customerPincode}) does not match rider pincode ({$riderPincode})";
-            }
+        if ($isEligibleForRiderDelivery) {
+            $allRiders = Rider::with('user')
+                ->where('status', 'approved')
+                ->where('is_online', true)
+                ->get();
 
-            // Check each seller pincode
-            foreach ($sellerPincodes as $sellerPin) {
-                if ($riderPincode !== $sellerPin) {
-                    $warnings[] = "Seller pincode ({$sellerPin}) does not match rider pincode ({$riderPincode})";
+            $riders = $allRiders->map(function ($rider) use ($customerPincode, $sellerPincodes) {
+                $riderPincode = $rider->pincode;
+                $warnings     = [];
+
+                // Check customer pincode match
+                $matchesCustomer = $riderPincode === $customerPincode;
+                if (!$matchesCustomer) {
+                    $warnings[] = "Customer delivery pincode ({$customerPincode}) does not match rider pincode ({$riderPincode})";
                 }
-            }
 
-            $rider->pincode_match    = $matchesCustomer && empty($warnings);
-            $rider->pincode_warnings = array_unique($warnings);
+                // Check each seller pincode (already guaranteed == customerPincode, but kept for completeness)
+                foreach ($sellerPincodes as $sellerPin) {
+                    if ($riderPincode !== $sellerPin) {
+                        $warnings[] = "Seller pincode ({$sellerPin}) does not match rider pincode ({$riderPincode})";
+                    }
+                }
 
-            return $rider;
-        })
-        ->sortByDesc('pincode_match')   // matched riders pehle aayenge
-        ->values();
+                $rider->pincode_match    = $matchesCustomer && empty($warnings);
+                $rider->pincode_warnings = array_unique($warnings);
+
+                return $rider;
+            })
+            ->sortByDesc('pincode_match')   // matched riders first
+            ->values();
+        }
 
         return inertia('Admin/Orders/Show', [
-            'order'           => $order,
-            'riders'          => $riders,
-            'customerPincode' => $customerPincode,
-            'sellerPincodes'  => $sellerPincodes,
+            'order'                       => $order,
+            'riders'                      => $riders,
+            'customerPincode'             => $customerPincode,
+            'sellerPincodes'              => $sellerPincodes,
+            'isEligibleForRiderDelivery'  => $isEligibleForRiderDelivery,
         ]);
     }
 

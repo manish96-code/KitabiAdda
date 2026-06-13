@@ -12,6 +12,7 @@ use App\Events\OrderStatusUpdated;
 use App\Events\RiderOnlineStatusChanged;
 use App\Notifications\OrderDeliveredNotification;
 use App\Notifications\UserRegisteredNotification;
+use App\Services\RiderProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -548,5 +549,20 @@ class RiderController extends Controller
             'rider' => $rider,
             'user'  => $user,
         ]);
+    }
+
+    // Rider updates their own profile
+    public function updateProfile(Request $request)
+    {
+        $user  = Auth::user();
+        $rider = $user ? $user->rider : null;
+
+        if (!$rider) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        app(RiderProfileService::class)->update($request, $user, $rider);
+
+        return back()->with('success', 'Profile updated successfully!');
     }
 }

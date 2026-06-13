@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import DeliveryTimeline from '../../../components/DeliveryTimeline';
 
 
-export default function Show({ order, riders = [], customerPincode = null, sellerPincodes = [] }) {
+export default function Show({ order, riders = [], customerPincode = null, sellerPincodes = [], isEligibleForRiderDelivery = true }) {
     const [isEditingRider, setIsEditingRider] = useState(false);
     const [selectedRiderId, setSelectedRiderId] = useState(order.rider_id || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -409,6 +409,53 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                         <span>Reassign / Change Rider</span>
                                     </button>
                                 )}
+                            </div>
+                        ) : !isEligibleForRiderDelivery ? (
+                            /* Not eligible for local rider delivery */
+                            <div className="space-y-3">
+                                <div className="flex flex-col items-center text-center py-5 space-y-2.5 border border-rose-200 rounded-xl bg-rose-50/40">
+                                    <div className="h-11 w-11 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-500">
+                                        <AlertTriangle className="h-5 w-5" />
+                                    </div>
+                                    <div className="space-y-1 max-w-[220px]">
+                                        <p className="text-xs font-black text-rose-700">Not Eligible for Quick Delivery</p>
+                                        <p className="text-[10px] text-rose-500 font-medium leading-relaxed">
+                                            Seller and customer pincodes do not match. Local rider delivery is not available for this order.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Show the pincode conflict clearly */}
+                                <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                                    <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                                        <Pin className="h-3 w-3 text-rose-400" />
+                                        Pincode Conflict Details
+                                    </p>
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[10px] text-slate-500 font-medium">📦 Customer Delivery</span>
+                                            <span className="font-mono font-black text-[10px] text-slate-800 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded">
+                                                {customerPincode || 'N/A'}
+                                            </span>
+                                        </div>
+                                        {sellerPincodes.map((pin, i) => (
+                                            <div key={i} className="flex items-center justify-between">
+                                                <span className="text-[10px] text-slate-500 font-medium">🏪 Seller {sellerPincodes.length > 1 ? i + 1 : ''}</span>
+                                                <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${
+                                                    pin === customerPincode
+                                                        ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                                        : 'text-rose-700 bg-rose-50 border-rose-200'
+                                                }`}>
+                                                    {pin}
+                                                    {pin !== customerPincode && <span className="ml-1 text-[8px]">✗</span>}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <p className="text-[9px] text-slate-400 font-medium pt-1 border-t border-slate-100">
+                                        This order requires inter-city shipping — rider delivery is unavailable.
+                                    </p>
+                                </div>
                             </div>
                         ) : isEditingRider || !order.rider ? (
                             /* Selector / Dropdown Mode */

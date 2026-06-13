@@ -13,12 +13,16 @@ function Profile({ rider, user }) {
                     My Profile
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    View your personal details, vehicle credentials, residential address, and verification status.
+                    View and update your personal details, vehicle credentials, and residential address.
                 </p>
             </div>
 
             <div className="max-w-4xl mx-auto pb-12 animate-fade-in">
-                <RiderProfile rider={rider} user={user} />
+                <RiderProfile
+                    rider={rider}
+                    user={user}
+                    updateRoute="rider.profile.update"
+                />
             </div>
         </>
     );
