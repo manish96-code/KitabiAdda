@@ -92,8 +92,20 @@ class CustomerController extends Controller
             ->with(['images', 'category', 'seller.seller'])
             ->findOrFail($id);
 
+        $relatedBooks = collect();
+        if ($book->category_id) {
+            $relatedBooks = Book::forCustomer()
+                ->with(['images'])
+                ->where('category_id', $book->category_id)
+                ->where('id', '!=', $book->id)
+                ->inRandomOrder()
+                ->limit(10)
+                ->get();
+        }
+
         return inertia('Customer/BookDetail', [
-            'book' => $book
+            'book'         => $book,
+            'relatedBooks' => $relatedBooks,
         ]);
     }
 

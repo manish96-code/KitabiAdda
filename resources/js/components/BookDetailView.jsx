@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Link, Head, usePage, router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import WishlistButton from '@/components/WishlistButton';
+import BookCard from '@/components/BookCard';
 import {
     BookOpen, Star, ArrowRight, ArrowLeft, Heart, Share2,
     Info, Globe, Award, Truck, Ruler, Scale, FileText,
@@ -36,7 +37,7 @@ const formatEdition = (val) => {
     return trimmed;
 };
 
-export default function BookDetailView({ book, ...individualProps }) {
+export default function BookDetailView({ book, relatedBooks = [], ...individualProps }) {
     const b = book || individualProps;
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
@@ -149,6 +150,16 @@ export default function BookDetailView({ book, ...individualProps }) {
             const { scrollLeft } = scrollRef.current;
             scrollRef.current.scrollTo({
                 left: scrollLeft + (direction === 'left' ? -200 : 200),
+                behavior: 'smooth'
+            });
+        }
+    };
+
+    const relatedScrollRef = useRef(null);
+    const scrollRelated = (direction) => {
+        if (relatedScrollRef.current) {
+            relatedScrollRef.current.scrollTo({
+                left: relatedScrollRef.current.scrollLeft + (direction === 'left' ? -320 : 320),
                 behavior: 'smooth'
             });
         }
@@ -577,6 +588,47 @@ export default function BookDetailView({ book, ...individualProps }) {
                     </div>
                 </div>
             </div>
+
+            {/* ───── RELATED BOOKS CAROUSEL ───── */}
+            {relatedBooks.length > 0 && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                                You May Also Like
+                            </h2>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                                More books in the same category
+                            </p>
+                        </div>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => scrollRelated('left')}
+                                className="h-9 w-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/40 transition shadow-sm"
+                            >
+                                <ArrowLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                                onClick={() => scrollRelated('right')}
+                                className="h-9 w-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/40 transition shadow-sm"
+                            >
+                                <ArrowRight className="h-4 w-4" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        ref={relatedScrollRef}
+                        className="flex gap-4 overflow-x-auto scroll-smooth pb-3 hide-scrollbar"
+                    >
+                        {relatedBooks.map((relBook) => (
+                            <div key={relBook.id} className="shrink-0 w-44 sm:w-48">
+                                <BookCard book={relBook} />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
