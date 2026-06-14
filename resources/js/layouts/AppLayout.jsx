@@ -231,7 +231,7 @@ export default function AppLayout({ children }) {
 
             {/* ── Toaster for react-hot-toast ── */}
             <Toaster 
-                position="bottom-right" 
+                position="top-right" 
                 toastOptions={{
                     style: {
                         fontSize: '12px',

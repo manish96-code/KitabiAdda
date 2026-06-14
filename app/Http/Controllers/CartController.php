@@ -127,6 +127,9 @@ class CartController extends Controller
             if ($book->stock <= $currentQuantity) {
                 return redirect()->back()->with('error', "Cannot add more. Only {$book->stock} copies are in stock.");
             }
+            if ($currentQuantity >= 5) {
+                return redirect()->back()->with('error', 'You can only add up to 5 copies of a book.');
+            }
             $newQuantity = $currentQuantity + 1;
         } else {
             if ($book->stock < 1) {
@@ -179,11 +182,16 @@ class CartController extends Controller
     {
         $this->checkRole();
         $request->validate([
-            'quantity' => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1|max:5',
         ]);
 
         $book = Book::forCustomer()->findOrFail($bookId);
         $quantity = (int) $request->input('quantity');
+
+        // Check max per-item limit
+        if ($quantity > 5) {
+            return redirect()->back()->with('error', 'You can only purchase up to 5 copies of a single book.');
+        }
 
         // Check stock
         if ($book->stock < $quantity) {

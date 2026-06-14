@@ -21,7 +21,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
     const handleUpdateQuantity = (bookId, currentQty, delta, maxStock) => {
         const newQty = currentQty + delta;
-        if (newQty < 1 || newQty > maxStock) return;
+        if (newQty < 1 || newQty > maxStock || newQty > 5) return;
 
         router.post(route('customer.cart.update', { book: bookId }), {
             quantity: newQty
@@ -123,7 +123,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                 <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded p-1">
                                                     <button 
                                                         onClick={() => handleUpdateQuantity(item.book.id, item.quantity, -1, item.book.stock)}
-                                                        className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer"
+                                                        className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                                         disabled={item.quantity <= 1}
                                                     >
                                                         <Minus className="h-4 w-4" />
@@ -133,11 +133,15 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     </span>
                                                     <button 
                                                         onClick={() => handleUpdateQuantity(item.book.id, item.quantity, 1, item.book.stock)}
-                                                        className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer"
+                                                        className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                                        disabled={item.quantity >= 5 || item.quantity >= item.book.stock}
                                                     >
                                                         <Plus className="h-4 w-4" />
                                                     </button>
                                                 </div>
+                                                {item.quantity >= 5 && (
+                                                    <p className="text-[10px] text-amber-600 font-semibold">Max 5 per item</p>
+                                                )}
 
                                                 <button
                                                     onClick={() => handleRemove(item.book.id)}
