@@ -39,12 +39,11 @@ const RiderShow = ({ rider, user }) => {
             <RiderProfile
                 rider={rider}
                 user={user}
-                updateRoute="admin.riders.update"
-                routeParams={rider.id}
+                profileUpdateUrl={route('admin.riders.update', rider.id)}
             />
 
             {/* Verification Action Bar */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
                 <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50 flex items-center gap-3">
                     <div className="h-9 w-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
                         <ShieldCheck className="h-4.5 w-4.5 text-slate-600" />

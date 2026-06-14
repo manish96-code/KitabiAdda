@@ -21,7 +21,7 @@ function Profile({ rider, user }) {
                 <RiderProfile
                     rider={rider}
                     user={user}
-                    updateRoute="rider.profile.update"
+                    profileUpdateUrl={route('rider.profile.update')}
                 />
             </div>
         </>
