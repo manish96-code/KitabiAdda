@@ -108,10 +108,16 @@ class AdminController extends Controller
         $seller = Seller::with('user')->findOrFail($id);
         $bookCount = Book::where('seller_id', $seller->user_id)->count();
 
+        $books = Book::where('seller_id', $seller->user_id)
+            ->with(['category', 'images'])
+            ->latest()
+            ->paginate(5);
+
         return inertia('Admin/Sellers/Show', [
             'seller' => $seller,
             'user' => $seller->user,
             'bookCount' => $bookCount,
+            'books' => $books,
         ]);
     }
 
@@ -234,9 +240,34 @@ class AdminController extends Controller
     {
         $rider = Rider::with('user')->findOrFail($id);
 
+        $assignedOrderIds = RiderAssignment::where('rider_id', $rider->id)
+            ->distinct()
+            ->pluck('order_id')
+            ->toArray();
+
+        $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
+            ->where(function ($query) use ($rider, $assignedOrderIds) {
+                $query->where('rider_id', $rider->id)
+                      ->orWhereIn('id', $assignedOrderIds);
+            })
+            ->latest()
+            ->paginate(5);
+
+        $orders->getCollection()->transform(function ($order) use ($rider) {
+            if ($order->rider_id !== $rider->id) {
+                $lastAction = $order->assignments
+                    ->where('rider_id', $rider->id)
+                    ->sortByDesc('created_at')
+                    ->first();
+                $order->rider_status = $lastAction?->action ?? 'rejected';
+            }
+            return $order;
+        });
+
         return inertia('Admin/Riders/Show', [
             'rider' => $rider,
-            'user' => $rider->user
+            'user' => $rider->user,
+            'orders' => $orders
         ]);
     }
 

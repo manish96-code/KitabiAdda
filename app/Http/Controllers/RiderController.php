@@ -37,7 +37,7 @@ class RiderController extends Controller
         }
 
         return inertia('Rider/Dashboard', [
-            'rider'  => $rider,
+            'rider' => $rider,
             'orders' => $orders
         ]);
     }
@@ -58,7 +58,7 @@ class RiderController extends Controller
             $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
                 ->where(function ($query) use ($rider, $assignedOrderIds) {
                     $query->where('rider_id', $rider->id)
-                          ->orWhereIn('id', $assignedOrderIds);
+                        ->orWhereIn('id', $assignedOrderIds);
                 })
                 ->latest()
                 ->get()
@@ -75,7 +75,7 @@ class RiderController extends Controller
         }
 
         return inertia('Rider/History', [
-            'rider'  => $rider,
+            'rider' => $rider,
             'orders' => $orders,
         ]);
     }
@@ -93,9 +93,9 @@ class RiderController extends Controller
         $hasAccess = Order::where('id', $id)
             ->where(function ($query) use ($rider) {
                 $query->where('rider_id', $rider->id)
-                      ->orWhereHas('assignments', function ($q) use ($rider) {
-                          $q->where('rider_id', $rider->id);
-                      });
+                    ->orWhereHas('assignments', function ($q) use ($rider) {
+                        $q->where('rider_id', $rider->id);
+                    });
             })
             ->exists();
 
@@ -136,16 +136,16 @@ class RiderController extends Controller
         $otp = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $order->update([
-            'rider_status'           => 'accepted',
-            'delivery_otp'           => $otp,
+            'rider_status' => 'accepted',
+            'delivery_otp' => $otp,
             'delivery_otp_expires_at' => now()->addHours(24),
         ]);
 
         // Log event
         RiderAssignment::create([
-            'rider_id'     => $rider->id,
-            'order_id'     => $order->id,
-            'action'       => 'accepted',
+            'rider_id' => $rider->id,
+            'order_id' => $order->id,
+            'action' => 'accepted',
             'performed_by' => Auth::id(),
         ]);
 
@@ -167,15 +167,15 @@ class RiderController extends Controller
 
         // Log rejection in rider_assignments (replaces JSON rider_rejections)
         RiderAssignment::create([
-            'rider_id'     => $rider->id,
-            'order_id'     => $order->id,
-            'action'       => 'rejected',
+            'rider_id' => $rider->id,
+            'order_id' => $order->id,
+            'action' => 'rejected',
             'performed_by' => Auth::id(),
         ]);
 
         // Clear rider assignment so admin can re-assign
         $order->update([
-            'rider_id'     => null,
+            'rider_id' => null,
             'rider_status' => null,
         ]);
 
@@ -203,9 +203,9 @@ class RiderController extends Controller
             $order->update(['rider_status' => 'picking_up']);
 
             RiderAssignment::create([
-                'rider_id'     => $rider->id,
-                'order_id'     => $order->id,
-                'action'       => 'picking_up',
+                'rider_id' => $rider->id,
+                'order_id' => $order->id,
+                'action' => 'picking_up',
                 'performed_by' => Auth::id(),
             ]);
         }
@@ -233,14 +233,14 @@ class RiderController extends Controller
 
         $order->update([
             'rider_status' => 'on_the_way',
-            'status'       => 'shipped',
+            'status' => 'shipped',
         ]);
 
         // Log event
         RiderAssignment::create([
-            'rider_id'     => $rider->id,
-            'order_id'     => $order->id,
-            'action'       => 'on_the_way',
+            'rider_id' => $rider->id,
+            'order_id' => $order->id,
+            'action' => 'on_the_way',
             'performed_by' => Auth::id(),
         ]);
 
@@ -282,16 +282,16 @@ class RiderController extends Controller
         $order->update([
             'rider_status' => 'delivered',
             'delivered_at' => now(),
-            'status'       => 'delivered',
+            'status' => 'delivered',
             'delivery_otp' => null,
             'delivery_otp_expires_at' => null,
         ]);
 
         // Log event
         RiderAssignment::create([
-            'rider_id'     => $rider->id,
-            'order_id'     => $order->id,
-            'action'       => 'delivered',
+            'rider_id' => $rider->id,
+            'order_id' => $order->id,
+            'action' => 'delivered',
             'performed_by' => Auth::id(),
         ]);
 
@@ -323,7 +323,7 @@ class RiderController extends Controller
                 if ($rider->status === 'approved') {
                     return redirect()->route('rider.dashboard');
                 }
-                
+
                 Auth::logout();
                 request()->session()->invalidate();
                 request()->session()->regenerateToken();
@@ -547,14 +547,14 @@ class RiderController extends Controller
 
         return inertia('Rider/Profile', [
             'rider' => $rider,
-            'user'  => $user,
+            'user' => $user,
         ]);
     }
 
     // Rider updates their own profile
     public function updateProfile(Request $request)
     {
-        $user  = Auth::user();
+        $user = Auth::user();
         $rider = $user ? $user->rider : null;
 
         if (!$rider) {
