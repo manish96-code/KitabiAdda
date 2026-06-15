@@ -811,11 +811,15 @@ class AdminController extends Controller
         $aboutTitle = Setting::get('about_title', 'About KitabiAdda');
         $aboutContent = Setting::get('about_content', 'Welcome to KitabiAdda - Your ultimate bookstore companion!');
 
+        $bannersJson = Setting::get('homepage_banners', '[]');
+        $banners = json_decode($bannersJson, true) ?: [];
+
         return inertia('Admin/Settings', [
             'settings' => [
                 'admin_commission' => $adminCommission,
                 'about_title' => $aboutTitle,
                 'about_content' => $aboutContent,
+                'homepage_banners' => $banners,
             ]
         ]);
     }
@@ -834,6 +838,71 @@ class AdminController extends Controller
         Setting::set('about_content', $data['about_content']);
 
         return back()->with('success', 'Settings updated successfully!');
+    }
+
+    // add new homepage banner (admin)
+    public function addBanner(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string|max:500',
+            'badge' => 'nullable|string|max:100',
+            'btnText' => 'nullable|string|max:50',
+            'btnLink' => 'nullable|string|max:255',
+        ]);
+
+        $imageFile = $request->file('image');
+        $fileName = 'banner_' . time() . '.' . $imageFile->getClientOriginalExtension();
+        
+        $uploadResult = app(\App\Services\ImageKitService::class)->upload($imageFile, $fileName, '/banners');
+        
+        if (!$uploadResult) {
+            return back()->with('error', 'Failed to upload banner image.');
+        }
+
+        $imageUrl = $uploadResult->url;
+        $imagekitId = $uploadResult->fileId ?? null;
+
+        $bannersJson = Setting::get('homepage_banners', '[]');
+        $banners = json_decode($bannersJson, true) ?: [];
+
+        $banners[] = [
+            'id' => uniqid(),
+            'image_url' => $imageUrl,
+            'imagekit_id' => $imagekitId,
+            'title' => $request->title,
+            'description' => $request->description,
+            'badge' => $request->badge ?: 'Special Offer',
+            'btnText' => $request->btnText ?: 'Browse Collection',
+            'btnLink' => $request->btnLink ?: '#featured-books',
+        ];
+
+        Setting::set('homepage_banners', json_encode($banners));
+
+        return back()->with('success', 'Banner added successfully!');
+    }
+
+    // delete banner (admin)
+    public function deleteBanner(Request $request, $id)
+    {
+        $bannersJson = Setting::get('homepage_banners', '[]');
+        $banners = json_decode($bannersJson, true) ?: [];
+
+        $filteredBanners = [];
+        foreach ($banners as $banner) {
+            if ($banner['id'] === $id) {
+                if (!empty($banner['imagekit_id'])) {
+                    app(\App\Services\ImageKitService::class)->delete($banner['imagekit_id']);
+                }
+            } else {
+                $filteredBanners[] = $banner;
+            }
+        }
+
+        Setting::set('homepage_banners', json_encode($filteredBanners));
+
+        return back()->with('success', 'Banner deleted successfully!');
     }
 
     // global search endpoint for admin

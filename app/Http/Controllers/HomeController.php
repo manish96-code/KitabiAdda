@@ -36,10 +36,14 @@ class HomeController extends Controller
 
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 
+        $bannersJson = Setting::get('homepage_banners', '[]');
+        $banners = json_decode($bannersJson, true) ?: [];
+
         return inertia('Customer/Home', [
             'books' => $books,
             'categories' => $categories,
             'search' => $search ?? '',
+            'banners' => $banners,
         ]);
     }
 
