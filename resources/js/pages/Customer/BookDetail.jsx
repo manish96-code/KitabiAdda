@@ -2,7 +2,7 @@ import React from 'react';
 import AppLayout from '../../layouts/AppLayout';
 import BookDetailView from '@/components/BookDetailView';
 
-export default function BookDetail({ book, relatedBooks = [] }) {
+export default function BookDetail({ book, relatedBooks = [], combos = [] }) {
     return (
         <div className="max-w-7xl mx-auto px-4 py-8 bg-slate-50/30">
             <BookDetailView
@@ -29,6 +29,7 @@ export default function BookDetail({ book, relatedBooks = [] }) {
                 images={book.images}
                 seller={book.seller}
                 relatedBooks={relatedBooks}
+                combos={combos}
             />
         </div>
     );

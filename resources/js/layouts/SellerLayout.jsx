@@ -17,7 +17,8 @@ import {
     Search,
     User,
     ExternalLink,
-    Activity
+    Activity,
+    Package
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -110,6 +111,7 @@ export default function SellerLayout({ children, noCard = true }) {
     const menuItems = [
         { name: 'Dashboard', icon: LayoutDashboard, href: '/seller/dashboard', pattern: /^\/seller\/dashboard/ },
         { name: 'My Bookstore (Books)', icon: BookOpen, href: '/seller/books', pattern: /^\/seller\/books/ },
+        { name: 'Book Combos', icon: Package, href: '/seller/combos', pattern: /^\/seller\/combos/ },
         { name: 'Orders Received', icon: ShoppingBag, href: '/seller/orders', pattern: /^\/seller\/orders/ },
         { name: 'Earnings & Wallet', icon: Wallet, href: '/seller/wallet', pattern: /^\/seller\/wallet/ },
         { name: 'Shop Profile', icon: User, href: '/seller/profile', pattern: /^\/seller\/profile/ },

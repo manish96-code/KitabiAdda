@@ -3,8 +3,9 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { BookOpenCheck, Flame, ArrowRight, ChevronDown } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
+import ComboCard from '@/components/ComboCard';
 
-const Home = ({ books = [], categories = [], search = '' }) => {
+const Home = ({ books = [], categories = [], combos = [], search = '' }) => {
     const { appName } = usePage().props;
     const [selectedCategoryId, setSelectedCategoryId] = useState(null);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -18,42 +19,31 @@ const Home = ({ books = [], categories = [], search = '' }) => {
         <div className="min-h-screen bg-background pb-16">
             <Head title="Welcome to Bookstore Hub - KitabiAdda" />
 
-            {/* ─── HERO SECTION ─── */}
-            {/* <section className="mx-auto max-w-5xl flex flex-col items-center justify-center px-4 pt-14 pb-10 text-center">
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/5 border border-primary/10 px-4 py-1.5 text-xs font-bold text-primary">
-                    <BookOpenCheck className="h-4 w-4" />
-                    Welcome to the Bookstore Hub
-                </div>
+            {/* FEATURED COMBOS SECTION */}
+            {combos.length > 0 && (
+                <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 mt-8 mb-12">
+                    <div className="flex items-center justify-between border-b border-border pb-5 mb-8">
+                        <div className="space-y-1">
+                            <h2
+                                className="text-xl font-extrabold text-foreground tracking-tight flex items-center gap-2"
+                                style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
+                            >
+                                <BookOpenCheck className="h-5 w-5 text-primary" />
+                                Exclusive Book Combos
+                            </h2>
+                            <p className="text-xs text-secondary font-medium">
+                                Bundle related titles and save big on your favorite collections.
+                            </p>
+                        </div>
+                    </div>
 
-                <h1
-                    className="text-4xl leading-tight font-extrabold tracking-tight text-foreground sm:text-6xl max-w-3xl"
-                    style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
-                >
-                    Find your next favorite story at{' '}
-                    <span className="text-primary">
-                        {appName === 'KitabiAdda' ? (
-                            <>
-                                Kitabi<span className="text-foreground">Adda</span>
-                            </>
-                        ) : appName}
-                    </span>
-                </h1>
-
-                <p className="mt-6 max-w-2xl text-sm sm:text-base leading-relaxed font-medium text-secondary">
-                    Explore thousands of handpicked titles, bestsellers, and
-                    timeless classics. Connect with fellow bibliophiles in our
-                    growing community.
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                    <button className="bg-primary px-7 py-3 text-xs font-bold text-white hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
-                        Browse Books
-                    </button>
-                    <button className="border border-border bg-white px-7 py-3 text-xs font-bold text-secondary hover:text-foreground hover:bg-slate-50 transition-all">
-                        Our Story
-                    </button>
-                </div>
-            </section> */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                        {combos.map((combo) => (
+                            <ComboCard key={combo.id} combo={combo} />
+                        ))}
+                    </div>
+                </section>
+            )}
 
             {/* FEATURED BOOKS SECTION */}
             <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 mt-4">

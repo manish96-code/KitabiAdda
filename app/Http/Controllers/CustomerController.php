@@ -103,9 +103,28 @@ class CustomerController extends Controller
                 ->get();
         }
 
+        $combos = \App\Models\Combo::active()
+            ->whereHas('books', function ($q) use ($id) {
+                $q->where('books.id', $id);
+            })
+            ->with(['books.images', 'books.category'])
+            ->get();
+
         return inertia('Customer/BookDetail', [
             'book'         => $book,
             'relatedBooks' => $relatedBooks,
+            'combos'       => $combos,
+        ]);
+    }
+
+    public function showCombo($id)
+    {
+        $combo = \App\Models\Combo::active()
+            ->with(['books.images', 'books.category', 'seller.seller'])
+            ->findOrFail($id);
+
+        return inertia('Customer/ComboDetail', [
+            'combo' => $combo
         ]);
     }
 

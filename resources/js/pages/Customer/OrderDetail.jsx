@@ -434,10 +434,13 @@ export default function OrderDetail({ order }) {
                         Items Ordered ({order.items?.length || 0})
                     </h3>
 
-                    <div className="space-y-6 divide-y divide-slate-100">
+                    <div className="space-y-6">
                         {order.items?.map((item, idx) => {
                             const details = item.book_details || {};
-                            const coverImage = details.cover_image || item.book?.images?.find(img => img.is_cover) || item.book?.images?.[0];
+                            const isCombo = !!details.is_combo;
+                            const coverImage = isCombo 
+                                ? (details.books?.[0]?.cover_image)
+                                : (details.cover_image || item.book?.images?.find(img => img.is_cover) || item.book?.images?.[0]);
                             const imageUrl = getImageUrl(coverImage);
 
                             return (
@@ -452,12 +455,26 @@ export default function OrderDetail({ order }) {
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <span className="inline-flex bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider mb-1">
-                                                {details.category_name || 'Book'}
+                                            <span className="inline-flex bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[9px] font-extrabold tracking-wider mb-1 uppercase">
+                                                {isCombo ? 'Combo Bundle' : (details.category_name || 'Book')}
                                             </span>
-                                            <p className="text-xs font-bold text-slate-800 truncate">{item.title}</p>
+                                            <p className="text-xs font-bold text-slate-800 truncate first-letter:uppercase">{item.title}</p>
                                             <p className="text-[10px] text-slate-400 font-medium">by <span className="font-semibold text-slate-500">{item.author}</span></p>
                                             
+                                            {isCombo && details.books && (
+                                                <div className="pt-2 space-y-1.5 mt-1.5 border-t border-slate-50">
+                                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Bundled Books:</p>
+                                                    {details.books.map(b => (
+                                                        <div key={b.id} className="text-[11px] font-semibold text-slate-600 flex items-center gap-2">
+                                                            <span className="h-1.5 w-1.5 rounded-full bg-slate-350 shrink-0" />
+                                                            <span className="truncate max-w-[250px] first-letter:uppercase">
+                                                                {b.title} <span className="text-[9px] text-slate-400 font-medium">by {b.author}</span>
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
                                             <div className="flex items-center gap-2 mt-2">
                                                 <span className="text-xs font-extrabold text-slate-900">{formatCurrency(item.selling_price)}</span>
                                                 {item.mrp > item.selling_price && (
@@ -472,9 +489,9 @@ export default function OrderDetail({ order }) {
                                             {formatCurrency(item.selling_price * item.quantity)}
                                         </span>
                                     </div>
-
-                                    {/* Rich Details Expander/Grid (if details are present) */}
-                                    {Object.keys(details).length > 0 && (
+ 
+                                    {/* Rich Details Expander/Grid */}
+                                    {Object.keys(details).length > 0 && !isCombo && (
                                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/70 p-3.5 rounded border border-slate-100 text-[10px] font-semibold text-slate-500">
                                             {details.publisher && (
                                                 <div>
@@ -520,6 +537,13 @@ export default function OrderDetail({ order }) {
                                                     )}
                                                 </div>
                                             )}
+                                        </div>
+                                    )}
+
+                                    {isCombo && (
+                                        <div className="bg-slate-50/70 p-3.5 rounded border border-slate-100 text-[10px] font-semibold text-slate-500 space-y-1">
+                                            <p className="text-slate-400 uppercase text-[8px] font-extrabold">Combo Bundle Description</p>
+                                            <p className="text-slate-750 font-medium leading-relaxed">{details.combo_description || "A special bundle curated by the seller."}</p>
                                         </div>
                                     )}
                                 </div>

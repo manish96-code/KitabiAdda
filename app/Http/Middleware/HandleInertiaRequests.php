@@ -42,6 +42,8 @@ class HandleInertiaRequests extends Middleware
         $rider = null;
         $defaultAddress = null;
 
+        $cartComboIds = [];
+
         $user = $request->user();
 
         if ($user) {
@@ -49,9 +51,9 @@ class HandleInertiaRequests extends Middleware
             if ($user->role === 'customer') {
                 $cart = $user->cart;
                 if ($cart) {
-                    $cartItems = $cart->items()->pluck('book_id')->toArray();
-                    $cartBookIds = $cartItems;
-                    $cartCount = count($cartItems);
+                    $cartBookIds = $cart->items()->whereNotNull('book_id')->pluck('book_id')->toArray();
+                    $cartComboIds = $cart->items()->whereNotNull('combo_id')->pluck('combo_id')->toArray();
+                    $cartCount = count($cartBookIds) + count($cartComboIds);
                 }
                 $wishlistBookIds = $user->wishlistedBooks()->pluck('books.id')->toArray();
                 $wishlistCount = count($wishlistBookIds);
@@ -63,7 +65,17 @@ class HandleInertiaRequests extends Middleware
             }
         } else {
             $guestCart = $request->session()->get('guest_cart', []);
-            $cartBookIds = array_keys($guestCart);
+            $cartBookIds = [];
+            $cartComboIds = [];
+            foreach ($guestCart as $key => $qty) {
+                if (str_starts_with($key, 'book_')) {
+                    $cartBookIds[] = (int) substr($key, 5);
+                } elseif (str_starts_with($key, 'combo_')) {
+                    $cartComboIds[] = (int) substr($key, 6);
+                } else {
+                    $cartBookIds[] = (int) $key;
+                }
+            }
             $cartCount = count($guestCart);
 
             $wishlistBookIds = $request->session()->get('guest_wishlist', []);
@@ -80,6 +92,7 @@ class HandleInertiaRequests extends Middleware
                 'wishlist_book_ids' => $wishlistBookIds,
                 'wishlist_count' => $wishlistCount,
                 'cart_book_ids' => $cartBookIds,
+                'cart_combo_ids' => $cartComboIds,
                 'cart_count' => $cartCount,
             ],
             'flash' => [

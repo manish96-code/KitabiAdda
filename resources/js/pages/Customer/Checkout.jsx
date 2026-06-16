@@ -398,30 +398,66 @@ export default function Checkout({
                                 {/* Items List */}
                                 <div className="space-y-3">
                                     {cart.map((item) => {
-                                        const resolvedImages = item.book.images?.length > 0
-                                            ? item.book.images
-                                            : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
-                                        const coverImage = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
-                                        const activeImage = getImageUrl(coverImage);
+                                        const isCombo = item.type === 'combo';
+                                        let id, title, author, price, mrp, activeImage;
+
+                                        if (isCombo) {
+                                            id = item.combo.id;
+                                            title = item.combo.title;
+                                            author = "Multiple Authors";
+                                            price = parseFloat(item.combo.price);
+                                            mrp = item.combo.books?.reduce((sum, b) => sum + (b.mrp ?? b.selling_price), 0) || 0;
+
+                                            const firstBook = item.combo.books?.[0];
+                                            const resolvedImages = firstBook?.images && firstBook.images.length > 0
+                                                ? firstBook.images
+                                                : (firstBook?.image_path ? [{ image_path: firstBook.image_path, is_cover: true }] : []);
+                                            const coverImage = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
+                                            activeImage = getImageUrl(coverImage);
+                                        } else {
+                                            id = item.book.id;
+                                            title = item.book.title;
+                                            author = item.book.author;
+                                            price = parseFloat(item.book.selling_price);
+                                            mrp = parseFloat(item.book.mrp);
+
+                                            const resolvedImages = item.book.images?.length > 0
+                                                ? item.book.images
+                                                : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
+                                            const coverImage = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
+                                            activeImage = getImageUrl(coverImage);
+                                        }
 
                                         return (
-                                            <div key={item.book.id} className="bg-white rounded border border-slate-200/80 p-4 flex gap-4 items-center">
+                                            <div key={isCombo ? `combo-${id}` : `book-${id}`} className="bg-white rounded border border-slate-200/80 p-4 flex gap-4 items-center">
                                                 {/* Cover */}
                                                 <div className="h-20 w-16 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
                                                     {activeImage ? (
-                                                        <img src={activeImage} alt={item.book.title} className="max-h-full max-w-full object-contain" />
+                                                        <img src={activeImage} alt={title} className="max-h-full max-w-full object-contain" />
                                                     ) : (
                                                         <ShoppingBag className="h-6 w-6 text-slate-300" />
                                                     )}
                                                 </div>
                                                 {/* Info */}
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-xs font-bold text-slate-800 truncate">{item.book.title}</p>
-                                                    <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{item.book.author}</span></p>
+                                                    <p className="text-xs font-bold text-slate-800 truncate first-letter:uppercase">{title}</p>
+                                                    <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{author}</span></p>
+                                                    
+                                                    {isCombo && item.combo.books && (
+                                                        <div className="pt-1 space-y-0.5 mt-1 border-t border-slate-50">
+                                                            {item.combo.books.map(b => (
+                                                                <div key={b.id} className="text-[9px] font-medium text-slate-400 flex items-center gap-1">
+                                                                    <span className="h-0.5 w-0.5 rounded-full bg-slate-300 shrink-0" />
+                                                                    <span className="truncate max-w-[150px]">{b.title}</span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+
                                                     <div className="flex items-center gap-2 mt-1.5">
-                                                        <span className="text-sm font-extrabold text-slate-900">{formatCurrency(item.book.selling_price)}</span>
-                                                        {item.book.mrp > item.book.selling_price && (
-                                                            <span className="text-[10px] text-slate-400 line-through">{formatCurrency(item.book.mrp)}</span>
+                                                        <span className="text-sm font-extrabold text-slate-900">{formatCurrency(price)}</span>
+                                                        {mrp > price && (
+                                                            <span className="text-[10px] text-slate-400 line-through">{formatCurrency(mrp)}</span>
                                                         )}
                                                     </div>
                                                 </div>
@@ -587,13 +623,19 @@ export default function Checkout({
 
                             {/* Mini cart items preview */}
                             <div className="space-y-2.5 max-h-40 overflow-y-auto pr-1">
-                                {cart.map((item) => (
-                                    <div key={item.book.id} className="flex items-center gap-2.5 text-xs">
-                                        <div className="h-2 w-2 rounded-full bg-primary/40 shrink-0" />
-                                        <span className="text-slate-600 font-medium truncate flex-1">{item.book.title}</span>
-                                        <span className="text-slate-400 font-semibold shrink-0">×{item.quantity}</span>
-                                    </div>
-                                ))}
+                                {cart.map((item) => {
+                                    const isCombo = item.type === 'combo';
+                                    const key = isCombo ? `combo-${item.combo.id}` : `book-${item.book.id}`;
+                                    const title = isCombo ? item.combo.title : item.book.title;
+
+                                    return (
+                                        <div key={key} className="flex items-center gap-2.5 text-xs">
+                                            <div className="h-2 w-2 rounded-full bg-primary/40 shrink-0" />
+                                            <span className="text-slate-600 font-medium truncate flex-1 first-letter:uppercase">{title}</span>
+                                            <span className="text-slate-400 font-semibold shrink-0">×{item.quantity}</span>
+                                        </div>
+                                    );
+                                })}
                             </div>
 
                             <div className="h-px bg-slate-100" />

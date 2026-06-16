@@ -83,4 +83,12 @@ class Book extends Model
                 $q->where('status', 'approved');
             });
     }
+
+    /**
+     * Get the combos this book is part of.
+     */
+    public function combos()
+    {
+        return $this->belongsToMany(Combo::class, 'combo_book')->withTimestamps();
+    }
 }

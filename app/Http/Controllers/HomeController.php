@@ -36,9 +36,15 @@ class HomeController extends Controller
 
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 
+        $combos = \App\Models\Combo::active()
+            ->with(['books.images', 'books.category'])
+            ->latest()
+            ->get();
+
         return inertia('Customer/Home', [
             'books' => $books,
             'categories' => $categories,
+            'combos' => $combos,
             'search' => $search ?? '',
         ]);
     }

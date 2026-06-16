@@ -34,18 +34,14 @@ class SellerController extends Controller
         // --- 1. STATISTICS & MOM CHANGE CALCULATIONS ---
 
         // Revenue Calculations (excluding cancelled orders)
-        $revenueThisMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $revenueThisMonth = OrderItem::forSeller($sellerId)
             ->whereHas('order', function ($q) {
                 $q->where('status', '!=', 'cancelled');
             })
             ->where('created_at', '>=', now()->subDays(30))
             ->sum('seller_earning');
 
-        $revenueLastMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $revenueLastMonth = OrderItem::forSeller($sellerId)
             ->whereHas('order', function ($q) {
                 $q->where('status', '!=', 'cancelled');
             })
@@ -60,9 +56,7 @@ class SellerController extends Controller
             $revenueChange = 100.0;
         }
 
-        $totalRevenue = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $totalRevenue = OrderItem::forSeller($sellerId)
             ->whereHas('order', function ($q) {
                 $q->where('status', '!=', 'cancelled');
             })
@@ -87,15 +81,11 @@ class SellerController extends Controller
         }
 
         // Orders Received Calculations
-        $ordersThisMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $ordersThisMonth = OrderItem::forSeller($sellerId)
             ->where('created_at', '>=', now()->subDays(30))
             ->count();
 
-        $ordersLastMonth = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $ordersLastMonth = OrderItem::forSeller($sellerId)
             ->where('created_at', '>=', now()->subDays(60))
             ->where('created_at', '<', now()->subDays(30))
             ->count();
@@ -107,22 +97,16 @@ class SellerController extends Controller
             $ordersChange = 100.0;
         }
 
-        $totalOrders = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })->count();
+        $totalOrders = OrderItem::forSeller($sellerId)->count();
 
         // Pending Orders Count
-        $pendingOrdersCount = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $pendingOrdersCount = OrderItem::forSeller($sellerId)
             ->whereHas('order', function ($q) {
                 $q->whereIn('status', ['confirmed', 'processing']);
             })
             ->count();
 
-        $deliveredOrdersCount = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
+        $deliveredOrdersCount = OrderItem::forSeller($sellerId)
             ->whereHas('order', function ($q) {
                 $q->where('status', 'delivered');
             })
@@ -151,10 +135,8 @@ class SellerController extends Controller
         ];
 
         // --- 2. RECENT ORDERS (LATEST 5) ---
-        $recentOrders = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                $q->where('seller_id', $sellerId);
-            })
-            ->with(['order.user', 'book'])
+        $recentOrders = OrderItem::forSeller($sellerId)
+            ->with(['order.user', 'book', 'combo'])
             ->latest()
             ->take(5)
             ->get()
@@ -211,9 +193,7 @@ class SellerController extends Controller
             $date = now()->subDays($i);
             $dayName = $date->format('D');
             
-            $earnings = OrderItem::whereHas('book', function ($q) use ($sellerId) {
-                    $q->where('seller_id', $sellerId);
-                })
+            $earnings = OrderItem::forSeller($sellerId)
                 ->whereHas('order', function ($q) {
                     $q->where('status', '!=', 'cancelled');
                 })
@@ -661,10 +641,8 @@ class SellerController extends Controller
     {
         $sellerId = Auth::id();
 
-        // Get all order items belonging to books of this seller
-        $query = OrderItem::whereHas('book', function ($query) use ($sellerId) {
-            $query->where('seller_id', $sellerId);
-        });
+        // Get all order items belonging to this seller
+        $query = OrderItem::forSeller($sellerId);
 
         // Search filter
         if ($request->filled('search')) {
@@ -678,7 +656,7 @@ class SellerController extends Controller
             });
         }
 
-        $orderItems = $query->with(['order.user', 'order.payment', 'book.images'])
+        $orderItems = $query->with(['order.user', 'order.payment', 'book.images', 'combo.books.images'])
             ->latest()
             ->get();
 
@@ -703,7 +681,7 @@ class SellerController extends Controller
                         'mrp' => (float) $item->mrp,
                         'seller_earning' => (float) $item->seller_earning,
                         'book_details' => $item->book_details,
-                        'images' => $item->book->images ?? [],
+                        'images' => $item->book ? ($item->book->images ?? []) : ($item->combo ? ($item->combo->books->flatMap(fn($b) => $b->images)->values()) : []),
                         'payout_status' => $item->payout_status,
                     ];
                 })->values()
@@ -722,17 +700,13 @@ class SellerController extends Controller
         $sellerId = Auth::id();
 
         $orderItem = OrderItem::where('id', $id)
-            ->whereHas('book', function ($query) use ($sellerId) {
-                $query->where('seller_id', $sellerId);
-            })
-            ->with(['order.user', 'order.payment', 'book.images'])
+            ->forSeller($sellerId)
+            ->with(['order.user', 'order.payment', 'book.images', 'combo.books.images'])
             ->firstOrFail();
 
         $orderItems = OrderItem::where('order_id', $orderItem->order_id)
-            ->whereHas('book', function ($query) use ($sellerId) {
-                $query->where('seller_id', $sellerId);
-            })
-            ->with(['book.images'])
+            ->forSeller($sellerId)
+            ->with(['book.images', 'combo.books.images'])
             ->latest()
             ->get();
 
@@ -783,13 +757,11 @@ class SellerController extends Controller
         $seller = $user->seller;
         $sellerId = $user->id;
 
-        $orderItems = OrderItem::whereHas('book', function ($query) use ($sellerId) {
-            $query->where('seller_id', $sellerId);
-        })
+        $orderItems = OrderItem::forSeller($sellerId)
         ->whereHas('order', function ($query) {
             $query->where('status', '!=', 'cancelled');
         })
-        ->with(['order.user', 'order.payment', 'book.images'])
+        ->with(['order.user', 'order.payment', 'book.images', 'combo.books.images'])
         ->latest()
         ->get();
 
@@ -838,9 +810,7 @@ class SellerController extends Controller
         $sellerId = Auth::id();
 
         $orderItem = OrderItem::where('id', $id)
-            ->whereHas('book', function ($query) use ($sellerId) {
-                $query->where('seller_id', $sellerId);
-            })
+            ->forSeller($sellerId)
             ->with('order')
             ->firstOrFail();
 
