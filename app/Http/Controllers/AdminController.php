@@ -248,7 +248,7 @@ class AdminController extends Controller
         $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
             ->where(function ($query) use ($rider, $assignedOrderIds) {
                 $query->where('rider_id', $rider->id)
-                      ->orWhereIn('id', $assignedOrderIds);
+                    ->orWhereIn('id', $assignedOrderIds);
             })
             ->latest()
             ->paginate(5);
@@ -424,7 +424,8 @@ class AdminController extends Controller
     public function ordersShow($id)
     {
         $order = Order::with([
-            'user', 'payment',
+            'user',
+            'payment',
             'items.book.seller.seller',
             'rider.user',
             'assignments.performer',
@@ -461,7 +462,7 @@ class AdminController extends Controller
 
             $riders = $allRiders->map(function ($rider) use ($customerPincode, $sellerPincodes) {
                 $riderPincode = $rider->pincode;
-                $warnings     = [];
+                $warnings = [];
 
                 // Check customer pincode match
                 $matchesCustomer = $riderPincode === $customerPincode;
@@ -476,21 +477,21 @@ class AdminController extends Controller
                     }
                 }
 
-                $rider->pincode_match    = $matchesCustomer && empty($warnings);
+                $rider->pincode_match = $matchesCustomer && empty($warnings);
                 $rider->pincode_warnings = array_unique($warnings);
 
                 return $rider;
             })
-            ->sortByDesc('pincode_match')   // matched riders first
-            ->values();
+                ->sortByDesc('pincode_match')   // matched riders first
+                ->values();
         }
 
         return inertia('Admin/Orders/Show', [
-            'order'                       => $order,
-            'riders'                      => $riders,
-            'customerPincode'             => $customerPincode,
-            'sellerPincodes'              => $sellerPincodes,
-            'isEligibleForRiderDelivery'  => $isEligibleForRiderDelivery,
+            'order' => $order,
+            'riders' => $riders,
+            'customerPincode' => $customerPincode,
+            'sellerPincodes' => $sellerPincodes,
+            'isEligibleForRiderDelivery' => $isEligibleForRiderDelivery,
         ]);
     }
 
@@ -811,15 +812,11 @@ class AdminController extends Controller
         $aboutTitle = Setting::get('about_title', 'About KitabiAdda');
         $aboutContent = Setting::get('about_content', 'Welcome to KitabiAdda - Your ultimate bookstore companion!');
 
-        $bannersJson = Setting::get('homepage_banners', '[]');
-        $banners = json_decode($bannersJson, true) ?: [];
-
         return inertia('Admin/Settings', [
             'settings' => [
                 'admin_commission' => $adminCommission,
                 'about_title' => $aboutTitle,
                 'about_content' => $aboutContent,
-                'homepage_banners' => $banners,
             ]
         ]);
     }
@@ -838,71 +835,6 @@ class AdminController extends Controller
         Setting::set('about_content', $data['about_content']);
 
         return back()->with('success', 'Settings updated successfully!');
-    }
-
-    // add new homepage banner (admin)
-    public function addBanner(Request $request)
-    {
-        $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'title' => 'required|string|max:255',
-            'description' => 'required|string|max:500',
-            'badge' => 'nullable|string|max:100',
-            'btnText' => 'nullable|string|max:50',
-            'btnLink' => 'nullable|string|max:255',
-        ]);
-
-        $imageFile = $request->file('image');
-        $fileName = 'banner_' . time() . '.' . $imageFile->getClientOriginalExtension();
-        
-        $uploadResult = app(\App\Services\ImageKitService::class)->upload($imageFile, $fileName, '/banners');
-        
-        if (!$uploadResult) {
-            return back()->with('error', 'Failed to upload banner image.');
-        }
-
-        $imageUrl = $uploadResult->url;
-        $imagekitId = $uploadResult->fileId ?? null;
-
-        $bannersJson = Setting::get('homepage_banners', '[]');
-        $banners = json_decode($bannersJson, true) ?: [];
-
-        $banners[] = [
-            'id' => uniqid(),
-            'image_url' => $imageUrl,
-            'imagekit_id' => $imagekitId,
-            'title' => $request->title,
-            'description' => $request->description,
-            'badge' => $request->badge ?: 'Special Offer',
-            'btnText' => $request->btnText ?: 'Browse Collection',
-            'btnLink' => $request->btnLink ?: '#featured-books',
-        ];
-
-        Setting::set('homepage_banners', json_encode($banners));
-
-        return back()->with('success', 'Banner added successfully!');
-    }
-
-    // delete banner (admin)
-    public function deleteBanner(Request $request, $id)
-    {
-        $bannersJson = Setting::get('homepage_banners', '[]');
-        $banners = json_decode($bannersJson, true) ?: [];
-
-        $filteredBanners = [];
-        foreach ($banners as $banner) {
-            if ($banner['id'] === $id) {
-                if (!empty($banner['imagekit_id'])) {
-                    app(\App\Services\ImageKitService::class)->delete($banner['imagekit_id']);
-                }
-            } else {
-                $filteredBanners[] = $banner;
-            }
-        }
-
-        Setting::set('homepage_banners', json_encode($filteredBanners));
-
-        return back()->with('success', 'Banner deleted successfully!');
     }
 
     // global search endpoint for admin
@@ -931,7 +863,7 @@ class AdminController extends Controller
                     'id' => $book->id,
                     'title' => $book->title,
                     'author' => $book->author,
-                    'price' => (float)$book->selling_price,
+                    'price' => (float) $book->selling_price,
                     'url' => route('admin.books.show', $book->id),
                 ];
             });
@@ -950,7 +882,7 @@ class AdminController extends Controller
                     'id' => $order->id,
                     'order_number' => $order->order_number,
                     'customer_name' => $order->user->name ?? 'Guest',
-                    'total' => (float)$order->total,
+                    'total' => (float) $order->total,
                     'status' => $order->status,
                     'url' => route('admin.orders.show', $order->id),
                 ];
@@ -1017,7 +949,7 @@ class AdminController extends Controller
                     'id' => $coupon->id,
                     'code' => $coupon->coupon_code,
                     'type' => $coupon->type,
-                    'value' => (float)$coupon->value,
+                    'value' => (float) $coupon->value,
                     'url' => route('admin.coupons.edit', $coupon->id),
                 ];
             });

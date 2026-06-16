@@ -119,6 +119,27 @@ export default function Show({ order, riders = [], customerPincode = null, selle
     const adminCommissionTotal = items.reduce((sum, item) => sum + parseFloat(item.admin_commission_amount || 0), 0);
     const sellerPayoutsTotal = items.reduce((sum, item) => sum + parseFloat(item.seller_earning || 0), 0);
 
+    // Group items by seller
+    const groupedItems = items.reduce((acc, item) => {
+        const book = item.book || {};
+        const sellerUser = book.seller || {};
+        const sellerId = sellerUser.id || 'individual';
+        if (!acc[sellerId]) {
+            acc[sellerId] = {
+                sellerUser,
+                sellerProfile: sellerUser.seller || {},
+                items: [],
+                totalSellerEarning: 0,
+                totalAdminCommission: 0,
+            };
+        }
+        acc[sellerId].items.push(item);
+        acc[sellerId].totalSellerEarning += parseFloat(item.seller_earning || 0);
+        acc[sellerId].totalAdminCommission += parseFloat(item.admin_commission_amount || 0);
+        return acc;
+    }, {});
+    const sellerGroups = Object.values(groupedItems);
+
     return (
         <div className="space-y-6 text-slate-700">
             <Head title={`Order #${order.order_number} Details`} />
@@ -244,44 +265,50 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                     </h3>
 
                     <div className="divide-y divide-slate-100 space-y-6">
-                        {items.map((item, idx) => {
-                            const book = item.book || {};
-                            const sellerUser = book.seller || {};
-                            const sellerProfile = sellerUser.seller || {};
-
-                            const details = item.book_details || {};
-                            const coverImage = details.cover_image || book.images?.find(img => img.is_cover) || book.images?.[0];
-                            const imageUrl = getImageUrl(coverImage);
-
+                        {sellerGroups.map((group, idx) => {
+                            const { sellerUser, sellerProfile, items: groupItems, totalSellerEarning, totalAdminCommission } = group;
                             return (
-                                <div key={item.id} className={`flex flex-col sm:flex-row justify-between items-start gap-4 ${idx > 0 ? 'pt-6' : ''}`}>
+                                <div key={sellerUser.id || idx} className={`flex flex-col sm:flex-row justify-between items-start gap-6 ${idx > 0 ? 'pt-6' : ''}`}>
 
-                                    {/* Product and book column */}
-                                    <div className="flex gap-4 items-start flex-1 min-w-0">
-                                        <div className="h-16 w-12 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-0.5">
-                                            {imageUrl ? (
-                                                <img src={imageUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
-                                            ) : (
-                                                <div className="text-[9px] text-slate-400">No Image</div>
-                                            )}
-                                        </div>
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <span className="inline-flex bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[8px] font-bold capitalize tracking-wider">
-                                                {details.category_name || 'Book'}
-                                            </span>
-                                            <p className="text-xs font-bold text-slate-800 truncate">{item.title}</p>
-                                            <p className="text-[10px] text-slate-400">by {item.author}</p>
+                                    {/* Books list for this seller */}
+                                    <div className="flex-1 min-w-0 space-y-4 w-full">
+                                        {groupItems.map((item, itemIdx) => {
+                                            const book = item.book || {};
+                                            const details = item.book_details || {};
+                                            const coverImage = details.cover_image || book.images?.find(img => img.is_cover) || book.images?.[0];
+                                            const imageUrl = getImageUrl(coverImage);
+                                            return (
+                                                <div key={item.id} className={`flex gap-4 items-start ${itemIdx > 0 ? 'pt-4 border-t border-slate-100' : ''}`}>
+                                                    <div className="h-16 w-12 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-0.5">
+                                                        {imageUrl ? (
+                                                            <img src={imageUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
+                                                        ) : (
+                                                            <div className="text-[9px] text-slate-400">No Image</div>
+                                                        )}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1 space-y-1">
+                                                        <span className="inline-flex bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[8px] font-bold capitalize tracking-wider">
+                                                            {details.category_name || 'Book'}
+                                                        </span>
+                                                        <p className="text-xs font-bold text-slate-800 truncate">{item.title}</p>
+                                                        <p className="text-[10px] text-slate-400">by {item.author}</p>
 
-                                            <div className="flex items-center gap-3 text-[10px] text-slate-500 pt-1">
-                                                <span>Price: <span className="text-slate-850 font-bold">{formatCurrency(item.selling_price)}</span></span>
-                                                <span>Qty: <span className="text-slate-850 font-bold">{item.quantity}</span></span>
-                                                <span>Total: <span className="text-primary font-extrabold">{formatCurrency(item.selling_price * item.quantity)}</span></span>
-                                            </div>
-                                        </div>
+                                                        <div className="flex items-center gap-3 text-[10px] text-slate-500 pt-1">
+                                                            <span>Price: <span className="text-slate-850 font-bold">{formatCurrency(item.selling_price)}</span></span>
+                                                            <span>Qty: <span className="text-slate-850 font-bold">{item.quantity}</span></span>
+                                                            <span>Total: <span className="text-primary font-extrabold">{formatCurrency(item.selling_price * item.quantity)}</span></span>
+                                                        </div>
+                                                        <div className="text-[9px] text-slate-400 font-medium pt-0.5">
+                                                            Payout: <span className="text-slate-650 font-semibold">{formatCurrency(item.seller_earning)}</span> &bull; Comm. ({item.admin_commission_percent}%): <span className="text-slate-650 font-semibold">{formatCurrency(item.admin_commission_amount)}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
 
                                     {/* Seller Info column (Who Sold It & Bank Transfer details) */}
-                                    <div className="w-full sm:w-64 bg-slate-50/50 border border-slate-150 p-3.5 rounded-lg text-[10px] text-slate-600 leading-normal space-y-2">
+                                    <div className="w-full sm:w-64 bg-slate-50/50 border border-slate-150 p-3.5 rounded-lg text-[10px] text-slate-600 leading-normal space-y-2 shrink-0">
                                         <div className="flex items-center gap-1.5 text-[10px] text-slate-800 font-extrabold capitalize tracking-wider mb-1 border-b border-slate-200/50 pb-1">
                                             <Store className="h-3.5 w-3.5 text-primary" />
                                             <span>Seller Details</span>
@@ -290,13 +317,13 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                         <p><span className="text-slate-455 font-bold">Owner Name:</span> <span className="font-bold text-slate-800 capitalize">{sellerUser.name || 'N/A'}</span></p>
                                         <p><span className="text-slate-455 font-bold">Contact:</span> <span className="font-bold text-slate-800">{sellerUser.mobile || 'N/A'}</span></p>
 
-                                        {/* Payout Earning Specific to this book item */}
+                                        {/* Total Payout Earning for this seller */}
                                         <div className="bg-primary/10 border border-primary/20 p-2 rounded-lg text-slate-700 mt-2 space-y-1">
                                             <div className="flex justify-between items-center">
-                                                <span className="font-bold text-primary">Net Payout ({100 - parseFloat(item.admin_commission_percent)}%):</span>
-                                                <span className="font-black text-primary text-xs">{formatCurrency(item.seller_earning)}</span>
+                                                <span className="font-bold text-primary">Total Net Payout:</span>
+                                                <span className="font-black text-primary text-xs">{formatCurrency(totalSellerEarning)}</span>
                                             </div>
-                                            <p className="text-[8px] text-slate-400 font-semibold leading-none">(Commission cut: {formatCurrency(item.admin_commission_amount)})</p>
+                                            <p className="text-[8px] text-slate-400 font-semibold leading-none">(Total Commission: {formatCurrency(totalAdminCommission)})</p>
                                         </div>
 
                                         {/* Seller's registered Bank Details */}

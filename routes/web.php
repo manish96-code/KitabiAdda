@@ -67,8 +67,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/riders/{id}', [AdminController::class, 'updateRider'])->name('admin.riders.update');
     Route::get('/admin/settings', [AdminController::class, 'settingsIndex'])->name('admin.settings');
     Route::post('/admin/settings', [AdminController::class, 'settingsSave'])->name('admin.settings.save');
-    Route::post('/admin/settings/banners', [AdminController::class, 'addBanner'])->name('admin.settings.banners.add');
-    Route::delete('/admin/settings/banners/{id}', [AdminController::class, 'deleteBanner'])->name('admin.settings.banners.delete');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
     // Category

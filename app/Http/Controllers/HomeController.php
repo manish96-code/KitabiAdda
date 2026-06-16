@@ -18,17 +18,17 @@ class HomeController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('author', 'like', "%{$search}%")
-                  ->orWhere('isbn_10', 'like', "%{$search}%")
-                  ->orWhere('isbn_13', 'like', "%{$search}%")
-                  ->orWhere('publisher', 'like', "%{$search}%")
-                  ->orWhere('edition', 'like', "%{$search}%")
-                  ->orWhere('language', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('publication_year', 'like', "%{$search}%")
-                  ->orWhereHas('category', function ($catQuery) use ($search) {
-                      $catQuery->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhere('isbn_10', 'like', "%{$search}%")
+                    ->orWhere('isbn_13', 'like', "%{$search}%")
+                    ->orWhere('publisher', 'like', "%{$search}%")
+                    ->orWhere('edition', 'like', "%{$search}%")
+                    ->orWhere('language', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('publication_year', 'like', "%{$search}%")
+                    ->orWhereHas('category', function ($catQuery) use ($search) {
+                        $catQuery->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -36,14 +36,10 @@ class HomeController extends Controller
 
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 
-        $bannersJson = Setting::get('homepage_banners', '[]');
-        $banners = json_decode($bannersJson, true) ?: [];
-
         return inertia('Customer/Home', [
             'books' => $books,
             'categories' => $categories,
             'search' => $search ?? '',
-            'banners' => $banners,
         ]);
     }
 
