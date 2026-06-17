@@ -208,7 +208,9 @@ export default function OrderSuccess({ order }) {
                             </div>
                             <div className="h-px bg-white/60" />
                             <div className="flex justify-between items-baseline">
-                                <span className="text-sm font-extrabold text-slate-900">Total Paid</span>
+                                <span className="text-sm font-extrabold text-slate-900">
+                                    {(order.payment || {}).payment_method === 'online' ? 'Total Paid' : 'Total Amount'}
+                                </span>
                                 <span className="text-xl font-black text-primary tracking-tight">{formatCurrency(order.total)}</span>
                             </div>
                         </div>

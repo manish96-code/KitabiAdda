@@ -5,7 +5,6 @@ import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
 
 export default function Wishlist({ wishlist = [] }) {
-
     return (
         <div className="min-h-screen bg-slate-50/50 py-10 sm:py-16">
             <Head title="My Wishlist - KitabiAdda" />
@@ -31,11 +30,14 @@ export default function Wishlist({ wishlist = [] }) {
                     )}
                 </div>
 
-                {/* WISHLIST GRID */}
+                {/* WISHLIST SECTION */}
                 {wishlist.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         {wishlist.map((book) => (
-                            <BookCard key={book.id} book={book} />
+                            <BookCard
+                                key={book.id}
+                                book={book}
+                            />
                         ))}
                     </div>
                 ) : (

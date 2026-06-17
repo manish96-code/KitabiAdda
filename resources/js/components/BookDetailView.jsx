@@ -136,6 +136,19 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
         });
     };
 
+    const handleBuyNow = () => {
+        if (isInCart) {
+            router.get(route('customer.checkout'));
+        } else {
+            router.post(route('customer.cart.add', { book: id }), {}, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    router.get(route('customer.checkout'));
+                }
+            });
+        }
+    };
+
     if (id !== prevId) {
         setSelectedImage(null);
         setPrevId(id);
@@ -423,25 +436,32 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                             </div>
 
                             {stock > 0 ? (
-                                <div className="mt-5 pt-5 border-t border-slate-100">
+                                <div className="mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {isInCart ? (
                                         <Link
                                             href="/cart"
-                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-md bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-600/95 transition-all duration-200 cursor-pointer"
+                                            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-all duration-200 cursor-pointer shadow-sm shadow-emerald-600/10"
                                         >
-                                            <ShoppingCart className="h-5 w-5" />
+                                            <ShoppingCart className="h-4.5 w-4.5" />
                                             <span>Go to Cart</span>
-                                            <ArrowRight className="h-4 w-4" />
+                                            <ArrowRight className="h-3.5 w-3.5" />
                                         </Link>
                                     ) : (
                                         <button
                                             onClick={handleAddToCart}
-                                            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-md bg-primary text-white font-bold text-sm hover:bg-primary/95 transition-all duration-200 cursor-pointer"
+                                            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-white border border-primary text-primary font-bold text-sm hover:bg-primary/5 transition-all duration-200 cursor-pointer"
                                         >
-                                            <ShoppingCart className="h-5 w-5" />
+                                            <ShoppingCart className="h-4.5 w-4.5" />
                                             <span>Add to Cart</span>
                                         </button>
                                     )}
+                                    <button
+                                        onClick={handleBuyNow}
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary text-white font-bold text-sm hover:bg-primary/95 transition-all duration-200 cursor-pointer shadow-md shadow-primary/10"
+                                    >
+                                        <Zap className="h-4.5 w-4.5 fill-current" />
+                                        <span>Buy Now</span>
+                                    </button>
                                 </div>
                             ) : (
                                 <div className="mt-5 pt-5 border-t border-slate-100">

@@ -550,7 +550,9 @@ export default function OrderDetail({ order }) {
                             </div>
                             <div className="h-px bg-slate-100" />
                             <div className="flex justify-between items-baseline">
-                                <span className="text-sm font-extrabold text-slate-900">Grand Total Paid</span>
+                                <span className="text-sm font-extrabold text-slate-900">
+                                    {payment?.payment_method === 'online' ? 'Grand Total Paid' : 'Grand Total'}
+                                </span>
                                 <span className="text-xl font-black text-primary tracking-tight">{formatCurrency(order.total)}</span>
                             </div>
                         </div>

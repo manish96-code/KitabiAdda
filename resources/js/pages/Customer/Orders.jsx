@@ -114,7 +114,9 @@ export default function Orders({ orders = [] }) {
                                             </div>
                                             {/* Total Amount */}
                                             <div className="space-y-0.5">
-                                                <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider">Total Paid</p>
+                                                <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider">
+                                                    {payment?.payment_method === 'online' ? 'Total Paid' : 'Total Amount'}
+                                                </p>
                                                 <p className="text-sm font-extrabold text-primary">{formatCurrency(order.total)}</p>
                                             </div>
                                         </div>

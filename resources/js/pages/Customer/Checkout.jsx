@@ -48,6 +48,18 @@ export default function Checkout({
         };
     }, []);
 
+    useEffect(() => {
+        if (addresses.length > 0) {
+            const hasSelectedExist = addresses.some(a => a.id === selectedAddressId);
+            if (!hasSelectedExist) {
+                const defaultAddr = addresses.find(a => a.is_default) || addresses[0];
+                setSelectedAddressId(defaultAddr.id);
+            }
+        } else {
+            setSelectedAddressId(null);
+        }
+    }, [addresses, selectedAddressId]);
+
     const {
         subtotal = 0,
         mrpTotal = 0,

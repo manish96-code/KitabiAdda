@@ -48,8 +48,8 @@ class WishlistController extends Controller
         if ($user) {
             $result = $user->wishlistedBooks()->toggle($book->id);
             $isAdded = count($result['attached']) > 0;
-            $message = $isAdded 
-                ? 'Added to your wishlist!' 
+            $message = $isAdded
+                ? 'Added to your wishlist!'
                 : 'Removed from your wishlist.';
         } else {
             $guestWishlist = session()->get('guest_wishlist', []);
