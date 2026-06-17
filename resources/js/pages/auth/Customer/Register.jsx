@@ -120,7 +120,7 @@ export default function Register() {
                                         placeholder="Enter your full name"
                                         autoComplete="name"
                                         
-                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
+                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none capitalize"
                                     />
                                 </div>
                                 {errors.name && (
@@ -169,7 +169,7 @@ export default function Register() {
                                         onChange={(e) => setData('phone', e.target.value)}
                                         placeholder="10-digit mobile number"
                                         autoComplete="tel"
-                                        
+                                        maxLength={10}
                                         className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-4.5 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
                                     />
                                 </div>

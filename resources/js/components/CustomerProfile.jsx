@@ -73,7 +73,17 @@ export default function CustomerProfile({
 
     const openAddForm = () => {
         setEditingAddress(null);
-        addressForm.reset();
+        addressForm.setData({
+            receiver_name: customer?.name || '',
+            receiver_phone: customer?.mobile || '',
+            address_line_1: '',
+            address_line_2: '',
+            city: '',
+            state: '',
+            pincode: '',
+            type: 'home',
+            is_default: false,
+        });
         addressForm.clearErrors();
         setIsAddressFormOpen(true);
     };

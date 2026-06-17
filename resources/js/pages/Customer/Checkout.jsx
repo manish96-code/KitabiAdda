@@ -70,6 +70,31 @@ export default function Checkout({
         is_default: false,
     });
 
+    const openNewAddressForm = () => {
+        addressForm.setData({
+            receiver_name: auth?.user?.name || '',
+            receiver_phone: auth?.user?.mobile || '',
+            address_line_1: '',
+            address_line_2: '',
+            city: '',
+            state: '',
+            pincode: '',
+            type: 'home',
+            is_default: false,
+        });
+        addressForm.clearErrors();
+        setShowAddressForm(true);
+    };
+
+    const toggleAddressForm = () => {
+        if (!showAddressForm) {
+            openNewAddressForm();
+        } else {
+            setShowAddressForm(false);
+            addressForm.reset();
+        }
+    };
+
     const handleAddressSubmit = (e) => {
         e.preventDefault();
         addressForm.post(route('customer.addresses.store'), {
@@ -257,7 +282,7 @@ export default function Checkout({
                                             <p className="text-xs text-slate-400 mt-0.5">Choose where you'd like your books delivered</p>
                                         </div>
                                         <button
-                                            onClick={() => setShowAddressForm(!showAddressForm)}
+                                            onClick={toggleAddressForm}
                                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary/10 text-primary text-xs font-bold hover:bg-primary/15 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
                                         >
                                             <Plus className="h-3.5 w-3.5" />
@@ -270,7 +295,10 @@ export default function Checkout({
                                         <AddressForm
                                             form={addressForm}
                                             onSubmit={handleAddressSubmit}
-                                            onCancel={() => setShowAddressForm(false)}
+                                            onCancel={() => {
+                                                setShowAddressForm(false);
+                                                addressForm.reset();
+                                            }}
                                             editingAddress={null}
                                         />
                                     )}
@@ -343,7 +371,7 @@ export default function Checkout({
                                                     <p className="text-xs text-slate-400 mt-1">Add a delivery address to continue</p>
                                                 </div>
                                                 <button
-                                                    onClick={() => setShowAddressForm(true)}
+                                                    onClick={openNewAddressForm}
                                                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer"
                                                 >
                                                     <PlusCircle className="h-4 w-4" />
