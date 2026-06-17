@@ -222,8 +222,8 @@ export default function Login() {
 
                         {/* Google Button */}
                         <div className="flex justify-center">
-                            <button
-                                type="button"
+                            <a
+                                href={route('auth.google')}
                                 className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white py-2.5 text-xs font-semibold text-secondary hover:bg-slate-50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                             >
                                 <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -233,7 +233,7 @@ export default function Login() {
                                     <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
                                 </svg>
                                 Continue with Google
-                            </button>
+                            </a>
                         </div>
 
                     </div>

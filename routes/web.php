@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
@@ -42,6 +43,8 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
     Route::post('/admin/login', [AdminController::class, 'loginSave'])->name('admin.login.save');
+    Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
