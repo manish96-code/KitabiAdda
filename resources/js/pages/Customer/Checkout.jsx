@@ -201,8 +201,8 @@ export default function Checkout({
                         {/* Connecting background track */}
                         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-0.5 bg-slate-200/80 z-0" />
                         {/* Active sliding track */}
-                        <div 
-                            className="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 bg-primary transition-all duration-500 z-0" 
+                        <div
+                            className="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 bg-primary transition-all duration-500 z-0"
                             style={{ width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%` }}
                         />
 
@@ -218,21 +218,18 @@ export default function Checkout({
                                             if (isCompleted) setCurrentStep(step.id);
                                         }}
                                         disabled={!isCompleted}
-                                        className={`h-9 w-9 rounded-full flex items-center justify-center border-2 transition-all duration-300 focus:outline-none ${
-                                            isActive
+                                        className={`h-9 w-9 rounded-full flex items-center justify-center border-2 transition-all duration-300 focus:outline-none ${isActive
                                                 ? 'bg-primary border-primary text-white scale-110'
                                                 : isCompleted
                                                     ? 'bg-emerald-500 border-emerald-500 text-white cursor-pointer hover:bg-emerald-600 hover:border-emerald-600'
                                                     : 'bg-white border-slate-200 text-slate-400 cursor-default'
-                                        }`}
+                                            }`}
                                     >
                                         {isCompleted ? <Check className="h-4 w-4" /> : <Icon className="h-3.5 w-3.5" />}
                                     </button>
-                                    <span className={`absolute top-11 whitespace-nowrap text-[10px] sm:text-xs font-bold transition-all duration-300 ${
-                                        isActive ? 'text-primary' : isCompleted ? 'text-emerald-600' : 'text-slate-400'
-                                    } ${
-                                        index === 0 ? 'left-0 sm:left-1/2 sm:-translate-x-1/2' : index === STEPS.length - 1 ? 'right-0 sm:right-1/2 sm:translate-x-1/2' : 'left-1/2 -translate-x-1/2'
-                                    }`}>
+                                    <span className={`absolute top-11 whitespace-nowrap text-[10px] sm:text-xs font-bold transition-all duration-300 ${isActive ? 'text-primary' : isCompleted ? 'text-emerald-600' : 'text-slate-400'
+                                        } ${index === 0 ? 'left-0 sm:left-1/2 sm:-translate-x-1/2' : index === STEPS.length - 1 ? 'right-0 sm:right-1/2 sm:translate-x-1/2' : 'left-1/2 -translate-x-1/2'
+                                        }`}>
                                         {step.label}
                                     </span>
                                 </div>
@@ -287,26 +284,23 @@ export default function Checkout({
                                                     <button
                                                         key={address.id}
                                                         onClick={() => setSelectedAddressId(address.id)}
-                                                        className={`text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                                                            isSelected
+                                                        className={`text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${isSelected
                                                                 ? 'border-primary bg-primary/[0.03]'
                                                                 : 'border-slate-200/80 bg-white hover:border-slate-300'
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {/* Selection indicator */}
-                                                        <div className={`absolute top-3.5 right-3.5 h-6 w-6 rounded-full flex items-center justify-center transition-all ${
-                                                            isSelected
+                                                        <div className={`absolute top-3.5 right-3.5 h-6 w-6 rounded-full flex items-center justify-center transition-all ${isSelected
                                                                 ? 'bg-primary text-white scale-100'
                                                                 : 'bg-slate-50 text-slate-300 border border-slate-200 scale-90 group-hover:scale-100'
-                                                        }`}>
+                                                            }`}>
                                                             {isSelected ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
                                                         </div>
 
                                                         {/* Type badge */}
                                                         <div className="flex items-center gap-2 mb-3">
-                                                            <div className={`h-8 w-8 rounded flex items-center justify-center ${
-                                                                isSelected ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-500'
-                                                            }`}>
+                                                            <div className={`h-8 w-8 rounded flex items-center justify-center ${isSelected ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-500'
+                                                                }`}>
                                                                 {getAddressTypeIcon(address.type)}
                                                             </div>
                                                             <span className="capitalize text-xs font-extrabold text-slate-800">
@@ -320,252 +314,210 @@ export default function Checkout({
                                                             )}
                                                         </div>
 
-                                                    {/* Details */}
-                                                    <div className="space-y-1.5">
-                                                        <p className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                                                            <span className="capitalize">{address.receiver_name}</span>
-                                                            <span className="h-3 w-px bg-slate-300" />
-                                                            <span className="text-slate-500 font-semibold">{address.receiver_phone}</span>
-                                                        </p>
-                                                        <p className="text-[11px] text-slate-500 font-semibold leading-relaxed pr-6">
-                                                            {address.address_line_1}
-                                                            {address.address_line_2 && `, ${address.address_line_2}`}
-                                                            <br />
-                                                            <span className="capitalize">{address.city}, {address.state}</span> — <span className="font-mono font-extrabold">{address.pincode}</span>
-                                                        </p>
-                                                    </div>
+                                                        {/* Details */}
+                                                        <div className="space-y-1.5">
+                                                            <p className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                                                <span className="capitalize">{address.receiver_name}</span>
+                                                                <span className="h-3 w-px bg-slate-300" />
+                                                                <span className="text-slate-500 font-semibold">{address.receiver_phone}</span>
+                                                            </p>
+                                                            <p className="text-[11px] text-slate-500 font-semibold leading-relaxed pr-6">
+                                                                {address.address_line_1}
+                                                                {address.address_line_2 && `, ${address.address_line_2}`}
+                                                                <br />
+                                                                <span className="capitalize">{address.city}, {address.state}</span> — <span className="font-mono font-extrabold">{address.pincode}</span>
+                                                            </p>
+                                                        </div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        !showAddressForm && (
+                                            <div className="bg-white rounded border border-dashed border-slate-300 p-10 text-center space-y-4">
+                                                <div className="h-14 w-14 mx-auto rounded bg-slate-50 flex items-center justify-center text-slate-300">
+                                                    <MapPin className="h-7 w-7" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-bold text-slate-700">No saved addresses</p>
+                                                    <p className="text-xs text-slate-400 mt-1">Add a delivery address to continue</p>
+                                                </div>
+                                                <button
+                                                    onClick={() => setShowAddressForm(true)}
+                                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer"
+                                                >
+                                                    <PlusCircle className="h-4 w-4" />
+                                                    Add Address
                                                 </button>
-                                            );
-                                        })}
-                                    </div>
-                                ) : (
-                                    !showAddressForm && (
-                                        <div className="bg-white rounded border border-dashed border-slate-300 p-10 text-center space-y-4">
-                                            <div className="h-14 w-14 mx-auto rounded bg-slate-50 flex items-center justify-center text-slate-300">
-                                                <MapPin className="h-7 w-7" />
                                             </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-slate-700">No saved addresses</p>
-                                                <p className="text-xs text-slate-400 mt-1">Add a delivery address to continue</p>
+                                        )
+                                    )}
+                                </div>
+                            )}
+
+                            {/* ===== STEP 2: ORDER REVIEW ===== */}
+                            {currentStep === 2 && (
+                                <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
+                                    <div>
+                                        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                            <Package className="h-5 w-5 text-primary" />
+                                            Review Your Order
+                                        </h2>
+                                        <p className="text-xs text-slate-400 mt-0.5">{totalItems} {totalItems === 1 ? 'item' : 'items'} in your order</p>
+                                    </div>
+
+                                    {/* Delivery Address Preview */}
+                                    {selectedAddress && (
+                                        <div className="bg-emerald-50/50 border border-emerald-100 rounded p-4 flex items-start gap-3">
+                                            <div className="h-9 w-9 rounded bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
+                                                <Truck className="h-4.5 w-4.5" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-xs font-bold text-emerald-800">Delivering to</p>
+                                                <p className="text-[11px] text-emerald-700 font-semibold leading-relaxed mt-0.5">
+                                                    <span className="capitalize font-extrabold">{selectedAddress.receiver_name}</span> — {selectedAddress.address_line_1}
+                                                    {selectedAddress.address_line_2 && `, ${selectedAddress.address_line_2}`},
+                                                    {' '}<span className="capitalize">{selectedAddress.city}, {selectedAddress.state}</span> — {selectedAddress.pincode}
+                                                </p>
                                             </div>
                                             <button
-                                                onClick={() => setShowAddressForm(true)}
-                                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all cursor-pointer"
+                                                onClick={() => setCurrentStep(1)}
+                                                className="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 shrink-0 cursor-pointer"
                                             >
-                                                <PlusCircle className="h-4 w-4" />
-                                                Add Address
+                                                Change
                                             </button>
                                         </div>
-                                    )
-                                )}
-                            </div>
-                        )}
+                                    )}
 
-                        {/* ===== STEP 2: ORDER REVIEW ===== */}
-                        {currentStep === 2 && (
-                            <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
-                                <div>
-                                    <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                                        <Package className="h-5 w-5 text-primary" />
-                                        Review Your Order
-                                    </h2>
-                                    <p className="text-xs text-slate-400 mt-0.5">{totalItems} {totalItems === 1 ? 'item' : 'items'} in your order</p>
-                                </div>
-
-                                {/* Delivery Address Preview */}
-                                {selectedAddress && (
-                                    <div className="bg-emerald-50/50 border border-emerald-100 rounded p-4 flex items-start gap-3">
-                                        <div className="h-9 w-9 rounded bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
-                                            <Truck className="h-4.5 w-4.5" />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-xs font-bold text-emerald-800">Delivering to</p>
-                                            <p className="text-[11px] text-emerald-700 font-semibold leading-relaxed mt-0.5">
-                                                <span className="capitalize font-extrabold">{selectedAddress.receiver_name}</span> — {selectedAddress.address_line_1}
-                                                {selectedAddress.address_line_2 && `, ${selectedAddress.address_line_2}`},
-                                                {' '}<span className="capitalize">{selectedAddress.city}, {selectedAddress.state}</span> — {selectedAddress.pincode}
-                                            </p>
-                                        </div>
-                                        <button
-                                            onClick={() => setCurrentStep(1)}
-                                            className="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 shrink-0 cursor-pointer"
-                                        >
-                                            Change
-                                        </button>
-                                    </div>
-                                )}
-
-                                {/* Items List */}
-                                <div className="space-y-3">
-                                    {cart.map((item) => {
-                                        const isCombo = item.type === 'combo';
-                                        let id, title, author, price, mrp, activeImage;
-
-                                        if (isCombo) {
-                                            id = item.combo.id;
-                                            title = item.combo.title;
-                                            author = "Multiple Authors";
-                                            price = parseFloat(item.combo.price);
-                                            mrp = item.combo.books?.reduce((sum, b) => sum + (b.mrp ?? b.selling_price), 0) || 0;
-
-                                            const firstBook = item.combo.books?.[0];
-                                            const resolvedImages = firstBook?.images && firstBook.images.length > 0
-                                                ? firstBook.images
-                                                : (firstBook?.image_path ? [{ image_path: firstBook.image_path, is_cover: true }] : []);
-                                            const coverImage = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
-                                            activeImage = getImageUrl(coverImage);
-                                        } else {
-                                            id = item.book.id;
-                                            title = item.book.title;
-                                            author = item.book.author;
-                                            price = parseFloat(item.book.selling_price);
-                                            mrp = parseFloat(item.book.mrp);
-
+                                    {/* Items List */}
+                                    <div className="space-y-3">
+                                        {cart.map((item) => {
                                             const resolvedImages = item.book.images?.length > 0
                                                 ? item.book.images
                                                 : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
                                             const coverImage = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
-                                            activeImage = getImageUrl(coverImage);
-                                        }
+                                            const activeImage = getImageUrl(coverImage);
 
-                                        return (
-                                            <div key={isCombo ? `combo-${id}` : `book-${id}`} className="bg-white rounded border border-slate-200/80 p-4 flex gap-4 items-center">
-                                                {/* Cover */}
-                                                <div className="h-20 w-16 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
-                                                    {activeImage ? (
-                                                        <img src={activeImage} alt={title} className="max-h-full max-w-full object-contain" />
-                                                    ) : (
-                                                        <ShoppingBag className="h-6 w-6 text-slate-300" />
-                                                    )}
-                                                </div>
-                                                {/* Info */}
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-xs font-bold text-slate-800 truncate first-letter:uppercase">{title}</p>
-                                                    <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{author}</span></p>
-                                                    
-                                                    {isCombo && item.combo.books && (
-                                                        <div className="pt-1 space-y-0.5 mt-1 border-t border-slate-50">
-                                                            {item.combo.books.map(b => (
-                                                                <div key={b.id} className="text-[9px] font-medium text-slate-400 flex items-center gap-1">
-                                                                    <span className="h-0.5 w-0.5 rounded-full bg-slate-300 shrink-0" />
-                                                                    <span className="truncate max-w-[150px]">{b.title}</span>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-
-                                                    <div className="flex items-center gap-2 mt-1.5">
-                                                        <span className="text-sm font-extrabold text-slate-900">{formatCurrency(price)}</span>
-                                                        {mrp > price && (
-                                                            <span className="text-[10px] text-slate-400 line-through">{formatCurrency(mrp)}</span>
+                                            return (
+                                                <div key={item.book.id} className="bg-white rounded border border-slate-200/80 p-4 flex gap-4 items-center">
+                                                    {/* Cover */}
+                                                    <div className="h-20 w-16 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
+                                                        {activeImage ? (
+                                                            <img src={activeImage} alt={item.book.title} className="max-h-full max-w-full object-contain" />
+                                                        ) : (
+                                                            <ShoppingBag className="h-6 w-6 text-slate-300" />
                                                         )}
                                                     </div>
+                                                    {/* Info */}
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-xs font-bold text-slate-800 truncate">{item.book.title}</p>
+                                                        <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{item.book.author}</span></p>
+                                                        <div className="flex items-center gap-2 mt-1.5">
+                                                            <span className="text-sm font-extrabold text-slate-900">{formatCurrency(item.book.selling_price)}</span>
+                                                            {item.book.mrp > item.book.selling_price && (
+                                                                <span className="text-[10px] text-slate-400 line-through">{formatCurrency(item.book.mrp)}</span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    {/* Qty */}
+                                                    <div className="shrink-0 text-center">
+                                                        <span className="inline-flex h-8 px-3 items-center rounded bg-slate-100 text-xs font-bold text-slate-700">
+                                                            Qty: {item.quantity}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                {/* Qty */}
-                                                <div className="shrink-0 text-center">
-                                                    <span className="inline-flex h-8 px-3 items-center rounded bg-slate-100 text-xs font-bold text-slate-700">
-                                                        Qty: {item.quantity}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* ===== STEP 3: PAYMENT ===== */}
-                        {currentStep === 3 && (
-                            <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
-                                <div>
-                                    <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                                        <CreditCard className="h-5 w-5 text-primary" />
-                                        Payment Method
-                                    </h2>
-                                    <p className="text-xs text-slate-400 mt-0.5">Select how you'd like to pay</p>
-                                </div>
-
-                                {/* Payment Options */}
-                                <div className="space-y-3">
-                                    {/* COD */}
-                                    <button
-                                        onClick={() => setPaymentMethod('cod')}
-                                        className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                                            paymentMethod === 'cod'
-                                                ? 'border-primary bg-primary/[0.03]'
-                                                : 'border-slate-200/80 bg-white hover:border-slate-300'
-                                        }`}
-                                    >
-                                        <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${
-                                            paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
-                                        }`}>
-                                            {paymentMethod === 'cod' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className={`h-12 w-12 rounded flex items-center justify-center ${
-                                                paymentMethod === 'cod' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
-                                            }`}>
-                                                <Banknote className="h-6 w-6" />
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-extrabold text-slate-800">Cash on Delivery</p>
-                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">Pay when your books arrive at your doorstep</p>
-                                            </div>
-                                        </div>
-                                    </button>
-
-                                    {/* Online Payment via Razorpay */}
-                                    <button
-                                        onClick={() => setPaymentMethod('online')}
-                                        type="button"
-                                        className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                                            paymentMethod === 'online'
-                                                ? 'border-primary bg-primary/[0.03]'
-                                                : 'border-slate-200/80 bg-white hover:border-slate-300'
-                                        }`}
-                                    >
-                                        <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${
-                                            paymentMethod === 'online' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
-                                        }`}>
-                                            {paymentMethod === 'online' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className={`h-12 w-12 rounded flex items-center justify-center ${
-                                                paymentMethod === 'online' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
-                                            }`}>
-                                                <CreditCard className="h-6 w-6" />
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-extrabold text-slate-800">Online Payment</p>
-                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">UPI, Debit/Credit Card, Net Banking (secured by Razorpay)</p>
-                                            </div>
-                                        </div>
-                                    </button>
-                                </div>
-
-                                {/* Delivery Summary on Step 3 */}
-                                {selectedAddress && (
-                                    <div className="bg-slate-50 border border-slate-200/60 rounded p-4 flex items-start gap-3">
-                                        <Truck className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
-                                        <div>
-                                            <p className="text-xs font-bold text-slate-700">Delivery to <span className="capitalize">{selectedAddress.receiver_name}</span></p>
-                                            <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                                                {selectedAddress.address_line_1}, <span className="capitalize">{selectedAddress.city}</span> — {selectedAddress.pincode}
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Security assurance */}
-                                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded p-4 flex items-center gap-3">
-                                    <ShieldCheck className="h-8 w-8 text-emerald-600 shrink-0" />
-                                    <div className="space-y-0.5">
-                                        <p className="text-xs font-bold text-emerald-800">100% Safe & Secure</p>
-                                        <p className="text-[10px] text-emerald-600/80 font-semibold">Your data is protected. We guarantee a safe shopping experience.</p>
+                                            );
+                                        })}
                                     </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+
+                            {/* ===== STEP 3: PAYMENT ===== */}
+                            {currentStep === 3 && (
+                                <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
+                                    <div>
+                                        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                            <CreditCard className="h-5 w-5 text-primary" />
+                                            Payment Method
+                                        </h2>
+                                        <p className="text-xs text-slate-400 mt-0.5">Select how you'd like to pay</p>
+                                    </div>
+
+                                    {/* Payment Options */}
+                                    <div className="space-y-3">
+                                        {/* COD */}
+                                        <button
+                                            onClick={() => setPaymentMethod('cod')}
+                                            className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'cod'
+                                                    ? 'border-primary bg-primary/[0.03]'
+                                                    : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                                }`}
+                                        >
+                                            <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
+                                                }`}>
+                                                {paymentMethod === 'cod' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <div className={`h-12 w-12 rounded flex items-center justify-center ${paymentMethod === 'cod' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
+                                                    }`}>
+                                                    <Banknote className="h-6 w-6" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-extrabold text-slate-800">Cash on Delivery</p>
+                                                    <p className="text-[11px] text-slate-400 font-medium mt-0.5">Pay when your books arrive at your doorstep</p>
+                                                </div>
+                                            </div>
+                                        </button>
+
+                                        {/* Online Payment via Razorpay */}
+                                        <button
+                                            onClick={() => setPaymentMethod('online')}
+                                            type="button"
+                                            className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'online'
+                                                    ? 'border-primary bg-primary/[0.03]'
+                                                    : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                                }`}
+                                        >
+                                            <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'online' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
+                                                }`}>
+                                                {paymentMethod === 'online' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <div className={`h-12 w-12 rounded flex items-center justify-center ${paymentMethod === 'online' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
+                                                    }`}>
+                                                    <CreditCard className="h-6 w-6" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-extrabold text-slate-800">Online Payment</p>
+                                                    <p className="text-[11px] text-slate-400 font-medium mt-0.5">UPI, Debit/Credit Card, Net Banking (secured by Razorpay)</p>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </div>
+
+                                    {/* Delivery Summary on Step 3 */}
+                                    {selectedAddress && (
+                                        <div className="bg-slate-50 border border-slate-200/60 rounded p-4 flex items-start gap-3">
+                                            <Truck className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
+                                            <div>
+                                                <p className="text-xs font-bold text-slate-700">Delivery to <span className="capitalize">{selectedAddress.receiver_name}</span></p>
+                                                <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                                                    {selectedAddress.address_line_1}, <span className="capitalize">{selectedAddress.city}</span> — {selectedAddress.pincode}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Security assurance */}
+                                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded p-4 flex items-center gap-3">
+                                        <ShieldCheck className="h-8 w-8 text-emerald-600 shrink-0" />
+                                        <div className="space-y-0.5">
+                                            <p className="text-xs font-bold text-emerald-800">100% Safe & Secure</p>
+                                            <p className="text-[10px] text-emerald-600/80 font-semibold">Your data is protected. We guarantee a safe shopping experience.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* ===== STEP NAVIGATION ===== */}
@@ -623,19 +575,13 @@ export default function Checkout({
 
                             {/* Mini cart items preview */}
                             <div className="space-y-2.5 max-h-40 overflow-y-auto pr-1">
-                                {cart.map((item) => {
-                                    const isCombo = item.type === 'combo';
-                                    const key = isCombo ? `combo-${item.combo.id}` : `book-${item.book.id}`;
-                                    const title = isCombo ? item.combo.title : item.book.title;
-
-                                    return (
-                                        <div key={key} className="flex items-center gap-2.5 text-xs">
-                                            <div className="h-2 w-2 rounded-full bg-primary/40 shrink-0" />
-                                            <span className="text-slate-600 font-medium truncate flex-1 first-letter:uppercase">{title}</span>
-                                            <span className="text-slate-400 font-semibold shrink-0">×{item.quantity}</span>
-                                        </div>
-                                    );
-                                })}
+                                {cart.map((item) => (
+                                    <div key={item.book.id} className="flex items-center gap-2.5 text-xs">
+                                        <div className="h-2 w-2 rounded-full bg-primary/40 shrink-0" />
+                                        <span className="text-slate-600 font-medium truncate flex-1">{item.book.title}</span>
+                                        <span className="text-slate-400 font-semibold shrink-0">×{item.quantity}</span>
+                                    </div>
+                                ))}
                             </div>
 
                             <div className="h-px bg-slate-100" />

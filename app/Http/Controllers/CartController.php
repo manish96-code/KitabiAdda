@@ -34,13 +34,8 @@ class CartController extends Controller
             // Retrieve cart, or create empty one if not exists
             $cart = $user->cart ?: $user->cart()->create();
 
-            // Load items with books and combos relationships
-            $cart->load([
-                'items.book.category', 
-                'items.book.images', 
-                'items.combo.books.category', 
-                'items.combo.books.images'
-            ]);
+            // Load items with books, category, and images relationships
+            $cart->load(['items.book.category', 'items.book.images']);
 
             $subtotal = $cart->getSubtotal();
             $mrpTotal = $cart->getMrpTotal();
@@ -48,16 +43,7 @@ class CartController extends Controller
             foreach ($cart->items as $item) {
                 if ($item->book) {
                     $cartItems[] = [
-                        'type' => 'book',
                         'book' => $item->book,
-                        'combo' => null,
-                        'quantity' => $item->quantity,
-                    ];
-                } elseif ($item->combo) {
-                    $cartItems[] = [
-                        'type' => 'combo',
-                        'book' => null,
-                        'combo' => $item->combo,
                         'quantity' => $item->quantity,
                     ];
                 }
@@ -65,93 +51,24 @@ class CartController extends Controller
         } else {
             // Guest session-based cart
             $guestCart = session()->get('guest_cart', []);
-            $bookIds = [];
-            $comboIds = [];
-            foreach ($guestCart as $key => $qty) {
-                if (str_starts_with($key, 'book_')) {
-                    $bookIds[] = (int) substr($key, 5);
-                } elseif (str_starts_with($key, 'combo_')) {
-                    $comboIds[] = (int) substr($key, 6);
-                } else {
-                    $bookIds[] = (int) $key;
-                }
-            }
-
             $books = Book::forCustomer()
-                ->whereIn('id', $bookIds)
+                ->whereIn('id', array_keys($guestCart))
                 ->with(['category', 'images'])
-                ->get()
-                ->keyBy('id');
+                ->get();
 
-            $combos = \App\Models\Combo::active()
-                ->whereIn('id', $comboIds)
-                ->with(['books.category', 'books.images'])
-                ->get()
-                ->keyBy('id');
-
-            foreach ($guestCart as $key => $qty) {
-                if (str_starts_with($key, 'book_')) {
-                    $id = (int) substr($key, 5);
-                    $book = $books->get($id);
-                    if ($book) {
-                        if ($qty > $book->stock) {
-                            $qty = $book->stock;
-                            $guestCart[$key] = $qty;
-                        }
-                        if ($qty > 0) {
-                            $cartItems[] = [
-                                'type' => 'book',
-                                'book' => $book,
-                                'combo' => null,
-                                'quantity' => $qty,
-                            ];
-                            $subtotal += $book->selling_price * $qty;
-                            $mrpTotal += ($book->mrp ?? $book->selling_price) * $qty;
-                        }
-                    }
-                } elseif (str_starts_with($key, 'combo_')) {
-                    $id = (int) substr($key, 6);
-                    $combo = $combos->get($id);
-                    if ($combo) {
-                        $comboStock = $combo->getStock();
-                        if ($qty > $comboStock) {
-                            $qty = $comboStock;
-                            $guestCart[$key] = $qty;
-                        }
-                        if ($qty > 0) {
-                            $cartItems[] = [
-                                'type' => 'combo',
-                                'book' => null,
-                                'combo' => $combo,
-                                'quantity' => $qty,
-                            ];
-                            $subtotal += $combo->price * $qty;
-                            $comboMrp = $combo->books->sum(function ($b) {
-                                return $b->mrp ?? $b->selling_price;
-                            });
-                            $mrpTotal += $comboMrp * $qty;
-                        }
-                    }
-                } else {
-                    // Legacy key format
-                    $id = (int) $key;
-                    $book = $books->get($id);
-                    if ($book) {
-                        if ($qty > $book->stock) {
-                            $qty = $book->stock;
-                            $guestCart[$key] = $qty;
-                        }
-                        if ($qty > 0) {
-                            $cartItems[] = [
-                                'type' => 'book',
-                                'book' => $book,
-                                'combo' => null,
-                                'quantity' => $qty,
-                            ];
-                            $subtotal += $book->selling_price * $qty;
-                            $mrpTotal += ($book->mrp ?? $book->selling_price) * $qty;
-                        }
-                    }
+            foreach ($books as $book) {
+                $qty = $guestCart[$book->id];
+                if ($qty > $book->stock) {
+                    $qty = $book->stock;
+                    $guestCart[$book->id] = $qty;
+                }
+                if ($qty > 0) {
+                    $cartItems[] = [
+                        'book' => $book,
+                        'quantity' => $qty,
+                    ];
+                    $subtotal += $book->selling_price * $qty;
+                    $mrpTotal += ($book->mrp ?? $book->selling_price) * $qty;
                 }
             }
             session()->put('guest_cart', $guestCart);
@@ -337,23 +254,10 @@ class CartController extends Controller
             $subtotal = $cart->getSubtotal();
         } else {
             $guestCart = session()->get('guest_cart', []);
-            foreach ($guestCart as $key => $qty) {
-                if (str_starts_with($key, 'book_')) {
-                    $book = Book::find((int) substr($key, 5));
-                    if ($book) {
-                        $subtotal += $book->selling_price * $qty;
-                    }
-                } elseif (str_starts_with($key, 'combo_')) {
-                    $combo = \App\Models\Combo::find((int) substr($key, 6));
-                    if ($combo) {
-                        $subtotal += $combo->price * $qty;
-                    }
-                } else {
-                    $book = Book::find((int) $key);
-                    if ($book) {
-                        $subtotal += $book->selling_price * $qty;
-                    }
-                }
+            $books = Book::forCustomer()->whereIn('id', array_keys($guestCart))->get();
+            foreach ($books as $book) {
+                $qty = $guestCart[$book->id];
+                $subtotal += $book->selling_price * $qty;
             }
         }
 
@@ -382,116 +286,5 @@ class CartController extends Controller
         $this->checkRole();
         session()->forget('coupon');
         return redirect()->back()->with('success', 'Coupon removed successfully');
-    }
-
-    // add combo to cart
-    public function addCombo(Request $request, $comboId)
-    {
-        $this->checkRole();
-        $combo = \App\Models\Combo::active()->findOrFail($comboId);
-        $user = auth()->user();
-
-        // Determine current quantity in cart
-        $currentQuantity = 0;
-        if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
-            $cartItem = $cart->items()->where('combo_id', $combo->id)->first();
-            $currentQuantity = $cartItem ? $cartItem->quantity : 0;
-        } else {
-            $guestCart = session()->get('guest_cart', []);
-            $currentQuantity = $guestCart["combo_{$combo->id}"] ?? 0;
-        }
-
-        $comboStock = $combo->getStock();
-
-        // Validate stock
-        if ($currentQuantity > 0) {
-            if ($comboStock <= $currentQuantity) {
-                return redirect()->back()->with('error', "Cannot add more. Only {$comboStock} bundles are in stock.");
-            }
-            if ($currentQuantity >= 5) {
-                return redirect()->back()->with('error', 'You can only add up to 5 bundles of a combo.');
-            }
-            $newQuantity = $currentQuantity + 1;
-        } else {
-            if ($comboStock < 1) {
-                return redirect()->back()->with('error', 'This combo is out of stock.');
-            }
-            $newQuantity = 1;
-        }
-
-        // Save quantity
-        if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
-            $cart->items()->updateOrCreate(
-                ['combo_id' => $combo->id],
-                ['quantity' => $newQuantity]
-            );
-        } else {
-            $guestCart = session()->get('guest_cart', []);
-            $guestCart["combo_{$combo->id}"] = $newQuantity;
-            session()->put('guest_cart', $guestCart);
-        }
-
-        return redirect()->back()->with('success', 'Combo added to cart');
-    }
-
-    // remove combo from cart
-    public function removeCombo(Request $request, $comboId)
-    {
-        $this->checkRole();
-        $user = auth()->user();
-
-        if ($user) {
-            $cart = $user->cart;
-            if ($cart) {
-                $cart->items()->where('combo_id', $comboId)->delete();
-            }
-        } else {
-            $guestCart = session()->get('guest_cart', []);
-            if (isset($guestCart["combo_{$comboId}"])) {
-                unset($guestCart["combo_{$comboId}"]);
-                session()->put('guest_cart', $guestCart);
-            }
-        }
-
-        return redirect()->back()->with('success', 'Combo removed from cart');
-    }
-
-    // update combo quantity in cart
-    public function updateCombo(Request $request, $comboId)
-    {
-        $this->checkRole();
-        $request->validate([
-            'quantity' => 'required|integer|min:1|max:5',
-        ]);
-
-        $combo = \App\Models\Combo::active()->findOrFail($comboId);
-        $quantity = (int) $request->input('quantity');
-
-        if ($quantity > 5) {
-            return redirect()->back()->with('error', 'You can only purchase up to 5 bundles of a combo.');
-        }
-
-        $comboStock = $combo->getStock();
-        if ($comboStock < $quantity) {
-            return redirect()->back()->with('error', "Only {$comboStock} bundles are available.");
-        }
-
-        $user = auth()->user();
-
-        if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
-            $cartItem = $cart->items()->where('combo_id', $comboId)->first();
-            if ($cartItem) {
-                $cartItem->update(['quantity' => $quantity]);
-            }
-        } else {
-            $guestCart = session()->get('guest_cart', []);
-            $guestCart["combo_{$comboId}"] = $quantity;
-            session()->put('guest_cart', $guestCart);
-        }
-
-        return redirect()->back()->with('success', 'Cart updated successfully');
     }
 }

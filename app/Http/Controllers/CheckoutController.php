@@ -28,7 +28,7 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book.category', 'items.book.images', 'items.combo.books.category', 'items.combo.books.images']);
+        $cart->load(['items.book.category', 'items.book.images']);
 
         $cartItems = [];
         $subtotal = $cart->getSubtotal();
@@ -37,16 +37,7 @@ class CheckoutController extends Controller
         foreach ($cart->items as $item) {
             if ($item->book) {
                 $cartItems[] = [
-                    'type' => 'book',
                     'book' => $item->book,
-                    'combo' => null,
-                    'quantity' => $item->quantity,
-                ];
-            } elseif ($item->combo) {
-                $cartItems[] = [
-                    'type' => 'combo',
-                    'book' => null,
-                    'combo' => $item->combo,
                     'quantity' => $item->quantity,
                 ];
             }
@@ -110,7 +101,7 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book.images', 'items.book.category', 'items.combo.books.images', 'items.combo.books.category']);
+        $cart->load(['items.book.images', 'items.book.category']);
 
         // Verify the address belongs to this user
         $address = $user->addresses()->findOrFail($request->address_id);
@@ -143,18 +134,11 @@ class CheckoutController extends Controller
 
         // Check stock for all items
         foreach ($cart->items as $item) {
-            if ($item->book) {
-                if ($item->book->stock < $item->quantity) {
-                    return redirect()->back()->with('error', "Insufficient stock for \"{$item->book->title}\". Please update your cart.");
-                }
-            } elseif ($item->combo) {
-                foreach ($item->combo->books as $book) {
-                    if ($book->stock < $item->quantity) {
-                        return redirect()->back()->with('error', "Insufficient stock for \"{$book->title}\" in combo \"{$item->combo->title}\". Please update your cart.");
-                    }
-                }
-            } else {
-                return redirect()->back()->with('error', 'One or more items in your cart are no longer available.');
+            if (!$item->book) {
+                return redirect()->back()->with('error', 'One or more books in your cart are no longer available.');
+            }
+            if ($item->book->stock < $item->quantity) {
+                return redirect()->back()->with('error', "Insufficient stock for \"{$item->book->title}\". Please update your cart.");
             }
         }
 
@@ -204,114 +188,54 @@ class CheckoutController extends Controller
 
             // Create order items and decrease stock
             foreach ($cart->items as $item) {
-                if ($item->book) {
-                    // Get cover image or first image path
-                    $coverImage = null;
-                    if ($item->book->images && $item->book->images->count() > 0) {
-                        $coverImage = $item->book->images->where('is_cover', true)->first()?->image_path ?? $item->book->images->first()?->image_path;
-                    }
-                    if (!$coverImage) {
-                        $coverImage = $item->book->image_path;
-                    }
-
-                    $itemSubtotal = $item->book->selling_price * $item->quantity;
-
-                    $adminCommissionPercent = (float) \App\Models\Setting::get('admin_commission', 30.00);
-                    $adminCommissionAmount = $itemSubtotal * ($adminCommissionPercent / 100);
-                    $sellerEarning = $itemSubtotal - $adminCommissionAmount;
-
-                    OrderItem::create([
-                        'order_id' => $order->id,
-                        'book_id' => $item->book->id,
-                        'combo_id' => null,
-                        'title' => $item->book->title,
-                        'author' => $item->book->author,
-                        'mrp' => $item->book->mrp ?? $item->book->selling_price,
-                        'selling_price' => $item->book->selling_price,
-                        'quantity' => $item->quantity,
-                        'total_price' => $itemSubtotal,
-                        'admin_commission_percent' => $adminCommissionPercent,
-                        'admin_commission_amount' => $adminCommissionAmount,
-                        'seller_earning' => $sellerEarning,
-                        'book_details' => [
-                            'isbn_10' => $item->book->isbn_10,
-                            'isbn_13' => $item->book->isbn_13,
-                            'publisher' => $item->book->publisher,
-                            'edition' => $item->book->edition,
-                            'language' => $item->book->language,
-                            'condition' => $item->book->condition,
-                            'pages' => $item->book->pages,
-                            'publication_year' => $item->book->publication_year,
-                            'description' => $item->book->description,
-                            'weight' => $item->book->weight,
-                            'length' => $item->book->length,
-                            'breadth' => $item->book->breadth,
-                            'height' => $item->book->height,
-                            'category_name' => $item->book->category?->name,
-                            'cover_image' => $coverImage,
-                        ],
-                    ]);
-
-                    // Decrease stock
-                    $item->book->decrement('stock', $item->quantity);
-                } elseif ($item->combo) {
-                    $itemSubtotal = $item->combo->price * $item->quantity;
-
-                    $adminCommissionPercent = (float) \App\Models\Setting::get('admin_commission', 30.00);
-                    $adminCommissionAmount = $itemSubtotal * ($adminCommissionPercent / 100);
-                    $sellerEarning = $itemSubtotal - $adminCommissionAmount;
-
-                    $comboMrp = $item->combo->books->sum(function ($b) {
-                        return $b->mrp ?? $b->selling_price;
-                    });
-
-                    // Build book details array containing details for all books in the combo
-                    $comboBooksDetails = [];
-                    foreach ($item->combo->books as $b) {
-                        $cImg = null;
-                        if ($b->images && $b->images->count() > 0) {
-                            $cImg = $b->images->where('is_cover', true)->first()?->image_path ?? $b->images->first()?->image_path;
-                        }
-                        if (!$cImg) {
-                            $cImg = $b->image_path;
-                        }
-
-                        $comboBooksDetails[] = [
-                            'id' => $b->id,
-                            'title' => $b->title,
-                            'author' => $b->author,
-                            'mrp' => $b->mrp ?? $b->selling_price,
-                            'selling_price' => $b->selling_price,
-                            'cover_image' => $cImg,
-                        ];
-                    }
-
-                    OrderItem::create([
-                        'order_id' => $order->id,
-                        'book_id' => null,
-                        'combo_id' => $item->combo->id,
-                        'title' => $item->combo->title,
-                        'author' => 'Multiple Authors',
-                        'mrp' => $comboMrp,
-                        'selling_price' => $item->combo->price,
-                        'quantity' => $item->quantity,
-                        'total_price' => $itemSubtotal,
-                        'admin_commission_percent' => $adminCommissionPercent,
-                        'admin_commission_amount' => $adminCommissionAmount,
-                        'seller_earning' => $sellerEarning,
-                        'book_details' => [
-                            'is_combo' => true,
-                            'combo_title' => $item->combo->title,
-                            'combo_description' => $item->combo->description,
-                            'books' => $comboBooksDetails,
-                        ],
-                    ]);
-
-                    // Decrease stock for each individual book in the combo
-                    foreach ($item->combo->books as $b) {
-                        $b->decrement('stock', $item->quantity);
-                    }
+                // Get cover image or first image path
+                $coverImage = null;
+                if ($item->book->images && $item->book->images->count() > 0) {
+                    $coverImage = $item->book->images->where('is_cover', true)->first()?->image_path ?? $item->book->images->first()?->image_path;
                 }
+                if (!$coverImage) {
+                    $coverImage = $item->book->image_path;
+                }
+
+                $itemSubtotal = $item->book->selling_price * $item->quantity;
+
+                $adminCommissionPercent = (float) \App\Models\Setting::get('admin_commission', 30.00);
+                $adminCommissionAmount = $itemSubtotal * ($adminCommissionPercent / 100);
+                $sellerEarning = $itemSubtotal - $adminCommissionAmount;
+
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'book_id' => $item->book->id,
+                    'title' => $item->book->title,
+                    'author' => $item->book->author,
+                    'mrp' => $item->book->mrp ?? $item->book->selling_price,
+                    'selling_price' => $item->book->selling_price,
+                    'quantity' => $item->quantity,
+                    'total_price' => $itemSubtotal,
+                    'admin_commission_percent' => $adminCommissionPercent,
+                    'admin_commission_amount' => $adminCommissionAmount,
+                    'seller_earning' => $sellerEarning,
+                    'book_details' => [
+                        'isbn_10' => $item->book->isbn_10,
+                        'isbn_13' => $item->book->isbn_13,
+                        'publisher' => $item->book->publisher,
+                        'edition' => $item->book->edition,
+                        'language' => $item->book->language,
+                        'condition' => $item->book->condition,
+                        'pages' => $item->book->pages,
+                        'publication_year' => $item->book->publication_year,
+                        'description' => $item->book->description,
+                        'weight' => $item->book->weight,
+                        'length' => $item->book->length,
+                        'breadth' => $item->book->breadth,
+                        'height' => $item->book->height,
+                        'category_name' => $item->book->category?->name,
+                        'cover_image' => $coverImage,
+                    ],
+                ]);
+
+                // Decrease stock
+                $item->book->decrement('stock', $item->quantity);
             }
 
             // If order has a coupon code, increment the coupon's used_count
@@ -329,16 +253,14 @@ class CheckoutController extends Controller
             return $order;
         });
 
-        $order->load(['user', 'items.book', 'items.combo']);
+        $order->load(['user', 'items.book']);
 
         // Notify admins
         $admins = User::where('role', 'admin')->get();
         Notification::send($admins, new NewOrderNotification($order));
 
-        // Notify sellers whose books or combos are in this order
-        $sellerIds = $order->items->map(function ($item) {
-            return $item->book ? $item->book->seller_id : ($item->combo ? $item->combo->seller_id : null);
-        })->unique()->filter();
+        // Notify sellers whose books are in this order
+        $sellerIds = $order->items->pluck('book.seller_id')->unique()->filter();
         $sellers = User::whereIn('id', $sellerIds)->where('role', 'seller')->get();
         Notification::send($sellers, new NewOrderNotification($order));
 

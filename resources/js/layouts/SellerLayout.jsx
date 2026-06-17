@@ -17,8 +17,7 @@ import {
     Search,
     User,
     ExternalLink,
-    Activity,
-    Package
+    Activity
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -111,7 +110,6 @@ export default function SellerLayout({ children, noCard = true }) {
     const menuItems = [
         { name: 'Dashboard', icon: LayoutDashboard, href: '/seller/dashboard', pattern: /^\/seller\/dashboard/ },
         { name: 'My Bookstore (Books)', icon: BookOpen, href: '/seller/books', pattern: /^\/seller\/books/ },
-        { name: 'Book Combos', icon: Package, href: '/seller/combos', pattern: /^\/seller\/combos/ },
         { name: 'Orders Received', icon: ShoppingBag, href: '/seller/orders', pattern: /^\/seller\/orders/ },
         { name: 'Earnings & Wallet', icon: Wallet, href: '/seller/wallet', pattern: /^\/seller\/wallet/ },
         { name: 'Shop Profile', icon: User, href: '/seller/profile', pattern: /^\/seller\/profile/ },
@@ -223,8 +221,8 @@ export default function SellerLayout({ children, noCard = true }) {
                                 href={item.href}
                                 title={isSidebarCollapsed ? item.name : undefined}
                                 className={`flex items-center ${isSidebarCollapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3 py-2.5'} rounded-lg text-xs font-medium transition-all duration-200 group ${active
-                                        ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold'
-                                        : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
+                                    ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold'
+                                    : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
                                     }`}
                             >
                                 <Icon className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
@@ -305,8 +303,8 @@ export default function SellerLayout({ children, noCard = true }) {
                                             href={item.href}
                                             onClick={() => setIsMobileSidebarOpen(false)}
                                             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${active
-                                                    ? 'bg-primary text-white shadow-md shadow-primary/15'
-                                                    : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
+                                                ? 'bg-primary text-white shadow-md shadow-primary/15'
+                                                : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
                                                 }`}
                                         >
                                             <Icon className={`h-4.5 w-4.5 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
@@ -430,11 +428,10 @@ export default function SellerLayout({ children, noCard = true }) {
                     {/* Dashboard Tab */}
                     <Link
                         href={route('seller.dashboard')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/seller\/dashboard/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/dashboard/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <LayoutDashboard className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">Dashboard</span>
@@ -443,11 +440,10 @@ export default function SellerLayout({ children, noCard = true }) {
                     {/* Books Tab */}
                     <Link
                         href={route('seller.books.index')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/seller\/books/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/books/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <BookOpen className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">My Books</span>
@@ -456,11 +452,10 @@ export default function SellerLayout({ children, noCard = true }) {
                     {/* Orders Tab */}
                     <Link
                         href={route('seller.orders.index')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/seller\/orders/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/orders/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <ShoppingBag className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">Orders</span>
@@ -469,11 +464,10 @@ export default function SellerLayout({ children, noCard = true }) {
                     {/* Wallet Tab */}
                     <Link
                         href={route('seller.wallet')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/seller\/wallet/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/wallet/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <Wallet className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">Wallet</span>
@@ -482,11 +476,10 @@ export default function SellerLayout({ children, noCard = true }) {
                     {/* Profile Tab */}
                     <Link
                         href={route('seller.profile')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/seller\/profile/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/profile/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <User className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">Profile</span>

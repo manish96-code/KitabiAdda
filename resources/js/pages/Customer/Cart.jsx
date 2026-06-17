@@ -7,7 +7,7 @@ import CouponCard from '../../components/CouponCard';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 
 export default function Cart({ cart = [], coupon = null, summary = {}, errors = {} }) {
-    
+
     const {
         subtotal = 0,
         mrpTotal = 0,
@@ -19,30 +19,24 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
 
 
-    const handleUpdateQuantity = (id, type, currentQty, delta, maxStock) => {
+    const handleUpdateQuantity = (bookId, currentQty, delta, maxStock) => {
         const newQty = currentQty + delta;
         if (newQty < 1 || newQty > maxStock || newQty > 5) return;
 
-        const url = type === 'combo'
-            ? route('customer.cart.combo.update', { combo: id })
-            : route('customer.cart.update', { book: id });
-
-        router.post(url, {
+        router.post(route('customer.cart.update', { book: bookId }), {
             quantity: newQty
         }, {
             preserveScroll: true,
         });
     };
 
-    const handleRemove = (id, type) => {
-        const url = type === 'combo'
-            ? route('customer.cart.combo.remove', { combo: id })
-            : route('customer.cart.remove', { book: id });
-
-        router.post(url, {}, {
+    const handleRemove = (bookId) => {
+        router.post(route('customer.cart.remove', { book: bookId }), {}, {
             preserveScroll: true,
         });
     };
+
+
 
     return (
         <div className="min-h-screen bg-slate-50/50 py-10 sm:py-16">
@@ -74,53 +68,23 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                         {/* LEFT COLUMN: CART ITEMS */}
                         <div className="lg:col-span-2 space-y-4">
                             {cart.map((item) => {
-                                const isCombo = item.type === 'combo';
-                                let id, title, author, price, mrp, categoryName, activeImage, stock, detailUrl;
-
-                                if (isCombo) {
-                                    id = item.combo.id;
-                                    title = item.combo.title;
-                                    author = "Multiple Authors";
-                                    price = parseFloat(item.combo.price);
-                                    mrp = item.combo.books?.reduce((sum, b) => sum + (b.mrp ?? b.selling_price), 0) || 0;
-                                    categoryName = "Combo Bundle";
-                                    stock = item.combo.books ? Math.min(...item.combo.books.map(b => b.stock)) : 0;
-                                    detailUrl = route('customer.combos.show', id);
-
-                                    const firstBook = item.combo.books?.[0];
-                                    const resolvedImages = firstBook?.images && firstBook.images.length > 0
-                                        ? firstBook.images
-                                        : (firstBook?.image_path ? [{ image_path: firstBook.image_path, is_cover: true }] : []);
-                                    const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
-                                    activeImage = getImageUrl(coverImage);
-                                } else {
-                                    id = item.book.id;
-                                    title = item.book.title;
-                                    author = item.book.author;
-                                    price = parseFloat(item.book.selling_price);
-                                    mrp = parseFloat(item.book.mrp);
-                                    categoryName = item.book.category?.name || 'Book';
-                                    stock = item.book.stock;
-                                    detailUrl = `/books/${id}`;
-
-                                    const resolvedImages = item.book.images && item.book.images.length > 0
-                                        ? item.book.images
-                                        : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
-                                    const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
-                                    activeImage = getImageUrl(coverImage);
-                                }
+                                const resolvedImages = item.book.images && item.book.images.length > 0
+                                    ? item.book.images
+                                    : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
+                                const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
+                                const activeImage = getImageUrl(coverImage);
 
                                 return (
-                                    <div 
-                                        key={isCombo ? `combo-${id}` : `book-${id}`} 
+                                    <div
+                                        key={item.book.id}
                                         className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 flex gap-4 sm:gap-6 items-start transition-shadow"
                                     >
                                         {/* Cover Image */}
                                         <div className="h-24 w-20 sm:h-32 sm:w-24 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-2">
                                             {activeImage ? (
-                                                <img 
-                                                    src={activeImage} 
-                                                    alt={title} 
+                                                <img
+                                                    src={activeImage}
+                                                    alt={item.book.title}
                                                     className="max-h-full max-w-full object-contain"
                                                 />
                                             ) : (
@@ -132,34 +96,23 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                         <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:justify-between gap-4 h-full">
                                             <div className="space-y-1">
                                                 <span className="inline-flex bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
-                                                    {categoryName}
+                                                    {item.book.category?.name || 'Book'}
                                                 </span>
-                                                <Link 
-                                                    href={detailUrl}
-                                                    className="block font-bold text-slate-800 text-sm sm:text-base hover:text-primary transition-colors truncate first-letter:uppercase"
+                                                <Link
+                                                    href={`/books/${item.book.id}`}
+                                                    className="block font-bold text-slate-800 text-sm sm:text-base hover:text-primary transition-colors truncate"
                                                 >
-                                                    {title}
+                                                    {item.book.title}
                                                 </Link>
-                                                <p className="text-xs text-slate-400">by <span className="font-semibold text-slate-500">{author}</span></p>
-                                                
-                                                {isCombo && item.combo.books && (
-                                                    <div className="pt-1.5 space-y-0.5 border-t border-slate-50 mt-1">
-                                                        {item.combo.books.map(b => (
-                                                            <div key={b.id} className="text-[10px] font-medium text-slate-405 flex items-center gap-1.5">
-                                                                <span className="h-1 w-1 rounded-full bg-slate-350 shrink-0" />
-                                                                <span className="truncate max-w-[180px]">{b.title}</span>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
+                                                <p className="text-xs text-slate-400">by <span className="font-semibold text-slate-500">{item.book.author}</span></p>
 
                                                 <div className="pt-2 flex items-center gap-3">
                                                     <span className="text-base font-extrabold text-slate-900">
-                                                        {formatCurrency(price)}
+                                                        {formatCurrency(item.book.selling_price)}
                                                     </span>
-                                                    {mrp > price && (
+                                                    {item.book.mrp > item.book.selling_price && (
                                                         <span className="text-xs text-slate-400 line-through">
-                                                            {formatCurrency(mrp)}
+                                                            {formatCurrency(item.book.mrp)}
                                                         </span>
                                                     )}
                                                 </div>
@@ -168,8 +121,8 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                             {/* Quantity and Remove Actions */}
                                             <div className="flex sm:flex-col justify-between sm:items-end gap-3 shrink-0 pt-2 sm:pt-0">
                                                 <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded p-1">
-                                                    <button 
-                                                        onClick={() => handleUpdateQuantity(id, isCombo ? 'combo' : 'book', item.quantity, -1, stock)}
+                                                    <button
+                                                        onClick={() => handleUpdateQuantity(item.book.id, item.quantity, -1, item.book.stock)}
                                                         className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                                         disabled={item.quantity <= 1}
                                                     >
@@ -178,10 +131,10 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     <span className="w-8 text-center text-xs font-bold text-slate-800">
                                                         {item.quantity}
                                                     </span>
-                                                    <button 
-                                                        onClick={() => handleUpdateQuantity(id, isCombo ? 'combo' : 'book', item.quantity, 1, stock)}
+                                                    <button
+                                                        onClick={() => handleUpdateQuantity(item.book.id, item.quantity, 1, item.book.stock)}
                                                         className="h-8 w-8 rounded flex items-center justify-center hover:bg-white text-slate-500 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                                                        disabled={item.quantity >= 5 || item.quantity >= stock}
+                                                        disabled={item.quantity >= 5 || item.quantity >= item.book.stock}
                                                     >
                                                         <Plus className="h-4 w-4" />
                                                     </button>
@@ -191,7 +144,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                 )}
 
                                                 <button
-                                                    onClick={() => handleRemove(id, isCombo ? 'combo' : 'book')}
+                                                    onClick={() => handleRemove(item.book.id)}
                                                     className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-rose-600 transition cursor-pointer"
                                                 >
                                                     <Trash2 className="h-4 w-4" />

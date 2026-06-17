@@ -17,11 +17,13 @@ use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
-    public function register(){
+    public function register()
+    {
         return inertia('auth/Customer/Register');
     }
 
-    public function registerSave(Request $request){
+    public function registerSave(Request $request)
+    {
         $data = $request->validate([
             'name' => 'required|string|min:3|max:25|regex:/^[a-zA-Z\s]+$/',
             'email' => 'required|email|unique:users,email',
@@ -47,11 +49,13 @@ class CustomerController extends Controller
         return redirect()->intended(route('home'));
     }
 
-    public function login(){
+    public function login()
+    {
         return inertia('auth/Customer/Login');
     }
 
-    public function loginSave(Request $request){
+    public function loginSave(Request $request)
+    {
         $data = $request->validate([
             'email' => 'required|email',
             'password' => 'required|min:6',
@@ -79,7 +83,8 @@ class CustomerController extends Controller
         throw ValidationException::withMessages(['email' => 'Invalid credentials']);
     }
 
-    public function logout(Request $request){
+    public function logout(Request $request)
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -103,28 +108,9 @@ class CustomerController extends Controller
                 ->get();
         }
 
-        $combos = \App\Models\Combo::active()
-            ->whereHas('books', function ($q) use ($id) {
-                $q->where('books.id', $id);
-            })
-            ->with(['books.images', 'books.category'])
-            ->get();
-
         return inertia('Customer/BookDetail', [
-            'book'         => $book,
+            'book' => $book,
             'relatedBooks' => $relatedBooks,
-            'combos'       => $combos,
-        ]);
-    }
-
-    public function showCombo($id)
-    {
-        $combo = \App\Models\Combo::active()
-            ->with(['books.images', 'books.category', 'seller.seller'])
-            ->findOrFail($id);
-
-        return inertia('Customer/ComboDetail', [
-            'combo' => $combo
         ]);
     }
 
@@ -221,7 +207,7 @@ class CustomerController extends Controller
     {
         $user = Auth::user();
         $address = $user->addresses()->findOrFail($id);
-        
+
         $wasDefault = $address->is_default;
         $address->delete();
 

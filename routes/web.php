@@ -6,7 +6,6 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RiderController;
 use App\Http\Controllers\SellerController;
-use App\Http\Controllers\SellerComboController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CheckoutController;
@@ -23,7 +22,6 @@ Route::middleware('auth')->group(function () {
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/books/{id}', [CustomerController::class, 'showBook'])->name('customer.books.show');
-Route::get('/combos/{id}', [CustomerController::class, 'showCombo'])->name('customer.combos.show');
 
 Route::get('/rider/register', [RiderController::class, 'register'])->name('rider.register');
 Route::post('/rider/register', [RiderController::class, 'registerSave'])->name('rider.register.save');
@@ -114,14 +112,6 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     // Seller Wallet & Payout
     Route::get('/seller/wallet', [SellerController::class, 'wallet'])->name('seller.wallet');
     Route::post('/seller/orders/{id}/request-payout', [SellerController::class, 'requestPayout'])->name('seller.orders.requestPayout');
-
-    // Seller Combos
-    Route::get('/seller/combos', [SellerComboController::class, 'index'])->name('seller.combos.index');
-    Route::get('/seller/combos/create', [SellerComboController::class, 'create'])->name('seller.combos.create');
-    Route::post('/seller/combos', [SellerComboController::class, 'store'])->name('seller.combos.store');
-    Route::get('/seller/combos/{id}/edit', [SellerComboController::class, 'edit'])->name('seller.combos.edit');
-    Route::put('/seller/combos/{id}', [SellerComboController::class, 'update'])->name('seller.combos.update');
-    Route::delete('/seller/combos/{id}', [SellerComboController::class, 'destroy'])->name('seller.combos.destroy');
 });
 
 Route::middleware(['auth', 'role:rider'])->group(function () {
@@ -173,9 +163,4 @@ Route::group([], function () {
     Route::post('/cart/{book}/add', [CartController::class, 'add'])->name('customer.cart.add');
     Route::post('/cart/{book}/remove', [CartController::class, 'remove'])->name('customer.cart.remove');
     Route::post('/cart/{book}/update', [CartController::class, 'update'])->name('customer.cart.update');
-
-    // Cart Combos
-    Route::post('/cart/combo/{combo}/add', [CartController::class, 'addCombo'])->name('customer.cart.combo.add');
-    Route::post('/cart/combo/{combo}/remove', [CartController::class, 'removeCombo'])->name('customer.cart.combo.remove');
-    Route::post('/cart/combo/{combo}/update', [CartController::class, 'updateCombo'])->name('customer.cart.combo.update');
 });

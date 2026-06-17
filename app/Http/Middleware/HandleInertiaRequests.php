@@ -42,8 +42,6 @@ class HandleInertiaRequests extends Middleware
         $rider = null;
         $defaultAddress = null;
 
-        $cartComboIds = [];
-
         $user = $request->user();
 
         if ($user) {
@@ -51,31 +49,21 @@ class HandleInertiaRequests extends Middleware
             if ($user->role === 'customer') {
                 $cart = $user->cart;
                 if ($cart) {
-                    $cartBookIds = $cart->items()->whereNotNull('book_id')->pluck('book_id')->toArray();
-                    $cartComboIds = $cart->items()->whereNotNull('combo_id')->pluck('combo_id')->toArray();
-                    $cartCount = count($cartBookIds) + count($cartComboIds);
+                    $cartItems = $cart->items()->pluck('book_id')->toArray();
+                    $cartBookIds = $cartItems;
+                    $cartCount = count($cartItems);
                 }
                 $wishlistBookIds = $user->wishlistedBooks()->pluck('books.id')->toArray();
                 $wishlistCount = count($wishlistBookIds);
-                
-                $defaultAddress = $user->addresses()->where('is_default', true)->first() 
+
+                $defaultAddress = $user->addresses()->where('is_default', true)->first()
                     ?? $user->addresses()->first();
             } elseif ($user->role === 'rider') {
                 $rider = $user->rider;
             }
         } else {
             $guestCart = $request->session()->get('guest_cart', []);
-            $cartBookIds = [];
-            $cartComboIds = [];
-            foreach ($guestCart as $key => $qty) {
-                if (str_starts_with($key, 'book_')) {
-                    $cartBookIds[] = (int) substr($key, 5);
-                } elseif (str_starts_with($key, 'combo_')) {
-                    $cartComboIds[] = (int) substr($key, 6);
-                } else {
-                    $cartBookIds[] = (int) $key;
-                }
-            }
+            $cartBookIds = array_keys($guestCart);
             $cartCount = count($guestCart);
 
             $wishlistBookIds = $request->session()->get('guest_wishlist', []);
@@ -92,7 +80,6 @@ class HandleInertiaRequests extends Middleware
                 'wishlist_book_ids' => $wishlistBookIds,
                 'wishlist_count' => $wishlistCount,
                 'cart_book_ids' => $cartBookIds,
-                'cart_combo_ids' => $cartComboIds,
                 'cart_count' => $cartCount,
             ],
             'flash' => [

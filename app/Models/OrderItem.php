@@ -9,7 +9,6 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'book_id',
-        'combo_id',
         'title',
         'author',
         'mrp',
@@ -43,14 +42,6 @@ class OrderItem extends Model
     }
 
     /**
-     * Get the combo associated with this item.
-     */
-    public function combo()
-    {
-        return $this->belongsTo(Combo::class);
-    }
-
-    /**
      * Cast attributes to native types.
      */
     protected function casts(): array
@@ -61,19 +52,5 @@ class OrderItem extends Model
             'payout_requested_at' => 'datetime',
             'payout_paid_at' => 'datetime',
         ];
-    }
-
-    /**
-     * Scope query to order items belonging to a specific seller.
-     */
-    public function scopeForSeller($query, $sellerId)
-    {
-        return $query->where(function ($q) use ($sellerId) {
-            $q->whereHas('book', function ($b) use ($sellerId) {
-                $b->where('seller_id', $sellerId);
-            })->orWhereHas('combo', function ($c) use ($sellerId) {
-                $c->where('seller_id', $sellerId);
-            });
-        });
     }
 }

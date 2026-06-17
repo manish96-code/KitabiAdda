@@ -68,7 +68,7 @@ class Book extends Model
             }
             return asset('storage/' . $cover->image_path);
         }
-        
+
         // Fallback to a placeholder
         return asset('images/book_placeholder.png');
     }
@@ -82,13 +82,5 @@ class Book extends Model
             ->whereHas('seller.seller', function ($q) {
                 $q->where('status', 'approved');
             });
-    }
-
-    /**
-     * Get the combos this book is part of.
-     */
-    public function combos()
-    {
-        return $this->belongsToMany(Combo::class, 'combo_book')->withTimestamps();
     }
 }
