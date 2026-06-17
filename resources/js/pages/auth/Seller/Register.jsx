@@ -189,7 +189,7 @@ export default function Register() {
                             <p className="mt-2 text-xs sm:text-sm text-secondary">
                                 Already registered as seller?{' '}
                                 <Link
-                                    href={route('seller.login')}
+                                    href={route('login')}
                                     className="font-semibold text-primary hover:underline transition-all cursor-pointer"
                                 >
                                     Sign in

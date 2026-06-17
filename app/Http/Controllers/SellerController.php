@@ -28,7 +28,7 @@ class SellerController extends Controller
         $sellerId = $user ? $user->id : null;
 
         if (!$sellerId) {
-            return redirect()->route('seller.login')->with('error', 'Please log in first.');
+            return redirect()->route('login')->with('error', 'Please log in first.');
         }
 
         // --- 1. STATISTICS & MOM CHANGE CALCULATIONS ---
@@ -298,63 +298,7 @@ class SellerController extends Controller
         $admins = User::where('role', 'admin')->get();
         Notification::send($admins, new UserRegisteredNotification($user, 'seller'));
 
-        return redirect()->route('seller.login')->with('success', 'Registration successful! Your seller account is pending admin approval. You can log in once approved.');
-    }
-
-    public function login()
-    {
-        return inertia('auth/Seller/Login');
-    }
-
-    public function loginSave(Request $request)
-    {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:6',
-        ]);
-
-        // 1. Check if email exists
-        $user = User::where('email', $data['email'])->first();
-        if (!$user) {
-            throw ValidationException::withMessages([
-                'email' => 'This email is not registered with us.',
-            ]);
-        }
-
-        // 2. Check if password matches
-        if (!Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'password' => 'The password you entered is incorrect.',
-            ]);
-        }
-
-        // 3. Attempt login
-        Auth::attempt($data);
-        $user = Auth::user();
-
-        if ($user && $user->role === 'seller') {
-            $seller = $user->seller;
-            if ($seller && $seller->status !== 'approved') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                if ($seller->status === 'pending') {
-                    return redirect()->back()->with('error', 'Your seller account is pending approval from the admin.');
-                } elseif ($seller->status === 'suspended') {
-                    return redirect()->back()->with('error', 'Your seller account has been suspended. Please contact admin support.');
-                }
-
-                return redirect()->back()->with('error', 'Your seller account status is: ' . $seller->status);
-            }
-
-            return redirect()->route('seller.dashboard');
-        }
-
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-        return redirect()->back()->with('error', 'Only sellers are allowed to access this portal.');
+        return redirect()->route('login')->with('success', 'Registration successful! Your seller account is pending admin approval. You can log in once approved.');
     }
 
     public function logout(Request $request)
@@ -362,7 +306,7 @@ class SellerController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('seller.login');
+        return redirect()->route('login');
     }
 
     public function booksIndex(Request $request)

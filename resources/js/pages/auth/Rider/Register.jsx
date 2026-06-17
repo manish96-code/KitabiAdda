@@ -272,7 +272,7 @@ export default function Register({ step = 1, user = null, rider = null }) {
                             <p className="mt-2 text-xs sm:text-sm text-secondary">
                                 Already registered as rider?{' '}
                                 <Link
-                                    href={route('rider.login')}
+                                    href={route('login')}
                                     className="font-semibold text-primary hover:underline transition-all cursor-pointer"
                                 >
                                     Sign in
@@ -826,7 +826,7 @@ export default function Register({ step = 1, user = null, rider = null }) {
                             <span className="text-xs text-secondary block">
                                 Already have a rider account?{' '}
                                 <Link
-                                    href={route('rider.login')}
+                                    href={route('login')}
                                     className="font-bold text-primary hover:underline cursor-pointer"
                                 >
                                     Sign In

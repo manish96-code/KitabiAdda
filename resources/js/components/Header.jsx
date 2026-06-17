@@ -63,7 +63,7 @@ const Header = () => {
                             Contact
                         </Link>
                         <Link
-                            href={route('seller.login')}
+                            href={route('login')}
                             className="text-xs font-semibold text-indigo-600 transition-colors duration-150 hover:text-indigo-700 cursor-pointer flex items-center gap-1 bg-indigo-50 px-2.5 py-1 rounded"
                         >
                             <Store className="h-3.5 w-3.5" />
@@ -183,7 +183,7 @@ const Header = () => {
                             ) : (
                                 <>
                                     <Link
-                                        href={route('customer.login')}
+                                        href={route('login')}
                                         className="px-3 py-1.5 text-xs font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
                                     >
                                         Login
@@ -274,7 +274,7 @@ const Header = () => {
                             Contact
                         </Link>
                         <Link
-                            href={route('seller.login')}
+                            href={route('login')}
                             className="rounded px-2.5 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50/50 hover:bg-indigo-50 transition-colors cursor-pointer flex items-center gap-1.5"
                             onClick={() => setIsMobileMenuOpen(false)}
                         >
@@ -362,7 +362,7 @@ const Header = () => {
                             ) : (
                                 <div className="grid grid-cols-2 gap-2">
                                     <Link
-                                        href={route('customer.login')}
+                                        href={route('login')}
                                         className="flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 cursor-pointer"
                                         onClick={() => setIsMobileMenuOpen(false)}
                                     >

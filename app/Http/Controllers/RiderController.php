@@ -327,7 +327,7 @@ class RiderController extends Controller
                 Auth::logout();
                 request()->session()->invalidate();
                 request()->session()->regenerateToken();
-                return redirect()->route('rider.login')->with('error', 'Your rider account is pending approval from the admin.');
+                return redirect()->route('login')->with('error', 'Your rider account is pending approval from the admin.');
             }
         }
 
@@ -424,64 +424,10 @@ class RiderController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('rider.login')->with('success', 'Registration successful! Your rider account is pending admin approval. You can log in once approved.');
+            return redirect()->route('login')->with('success', 'Registration successful! Your rider account is pending admin approval. You can log in once approved.');
         }
 
         return redirect()->route('rider.register');
-    }
-
-    public function login()
-    {
-        return inertia('auth/Rider/Login');
-    }
-
-    public function loginSave(Request $request)
-    {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:6',
-        ]);
-
-        $user = User::where('email', $data['email'])->first();
-        if (!$user) {
-            throw ValidationException::withMessages(['email' => 'This email is not registered with us.']);
-        }
-
-        if (!Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['password' => 'The password you entered is incorrect.']);
-        }
-
-        Auth::attempt($data);
-        $user = Auth::user();
-
-        if ($user && $user->role === 'rider') {
-            $rider = $user->rider;
-
-            // If profile is incomplete, let them stay logged in but redirect them to finish registration!
-            if (!$rider || $rider->getCurrentStep() < 4) {
-                return redirect()->route('rider.register');
-            }
-
-            if ($rider->status !== 'approved') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                $messages = [
-                    'pending' => 'Your rider account is pending approval from the admin.',
-                    'suspended' => 'Your rider account has been suspended. Please contact admin support.'
-                ];
-
-                return redirect()->back()->with('error', $messages[$rider->status] ?? 'Your rider account status is: ' . $rider->status);
-            }
-
-            return redirect()->route('rider.dashboard');
-        }
-
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-        return redirect()->back()->with('error', 'Only riders are allowed to access this portal.');
     }
 
     public function logout(Request $request)
@@ -504,7 +450,7 @@ class RiderController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('rider.login');
+        return redirect()->route('login');
     }
 
     // Toggle online/offline status

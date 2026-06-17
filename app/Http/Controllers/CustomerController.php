@@ -49,39 +49,7 @@ class CustomerController extends Controller
         return redirect()->intended(route('home'));
     }
 
-    public function login()
-    {
-        return inertia('auth/Customer/Login');
-    }
 
-    public function loginSave(Request $request)
-    {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:6',
-        ]);
-
-        $user = User::where('email', $data['email'])->first();
-        if (!$user) {
-            throw ValidationException::withMessages(['email' => 'This email is not registered with us.']);
-        }
-
-        if ($user->role !== 'customer') {
-            throw ValidationException::withMessages(['email' => 'Only customers are allowed to sign in here.']);
-        }
-
-        if (!Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['password' => 'The password you entered is incorrect.']);
-        }
-
-        if (Auth::attempt($data)) {
-            $user = Auth::user();
-            $this->mergeSessionDataToUser($user);
-            return redirect()->intended(route('home'));
-        }
-
-        throw ValidationException::withMessages(['email' => 'Invalid credentials']);
-    }
 
     public function logout(Request $request)
     {

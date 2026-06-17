@@ -35,7 +35,69 @@ class GoogleAuthController extends Controller
                 'password' => bcrypt(Str::random(12)),
             ]);
         }
+        
         Auth::login($user);
+
+        return $this->redirectUserBasedOnRole($user);
+    }
+
+    protected function redirectUserBasedOnRole($user)
+    {
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard')->with('success', 'Welcome to Admin Dashboard!');
+        }
+
+        if ($user->role === 'seller') {
+            return redirect()->route('seller.dashboard');
+        }
+
+        if ($user->role === 'rider') {
+            $rider = $user->rider;
+            if (!$rider || $rider->getCurrentStep() < 4) {
+                return redirect()->route('rider.register');
+            }
+            return redirect()->route('rider.dashboard');
+        }
+
+        // Customer
+        if ($user->role === 'customer') {
+            $this->mergeSessionDataToUser($user);
+            return redirect()->intended(route('home'));
+        }
+
         return redirect()->route('home');
+    }
+
+    private function mergeSessionDataToUser(User $user)
+    {
+        // 1. Wishlist merge
+        $guestWishlist = session()->get('guest_wishlist', []);
+        if (!empty($guestWishlist)) {
+            $user->wishlistedBooks()->syncWithoutDetaching($guestWishlist);
+            session()->forget('guest_wishlist');
+        }
+
+        // 2. Cart merge
+        $guestCart = session()->get('guest_cart', []);
+        if (!empty($guestCart)) {
+            $cart = $user->cart ?: $user->cart()->create();
+            foreach ($guestCart as $bookId => $qty) {
+                $book = \App\Models\Book::find($bookId);
+                if ($book && $book->stock > 0) {
+                    $cartItem = $cart->items()->where('book_id', $bookId)->first();
+                    if ($cartItem) {
+                        $newQty = min($book->stock, $cartItem->quantity + $qty);
+                        $cartItem->update(['quantity' => $newQty]);
+                    } else {
+                        $newQty = min($book->stock, $qty);
+                        $cart->items()->create([
+                            'book_id' => $bookId,
+                            'quantity' => $newQty
+                        ]);
+                    }
+                }
+            }
+            session()->forget('guest_cart');
+        }
     }
 }

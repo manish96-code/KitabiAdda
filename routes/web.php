@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
@@ -30,19 +31,12 @@ Route::post('/rider/register', [RiderController::class, 'registerSave'])->name('
 Route::middleware('guest')->group(function () {
     Route::get('/customer/register', [CustomerController::class, 'register'])->name('customer.register');
     Route::post('/customer/register', [CustomerController::class, 'registerSave'])->name('customer.register.save');
-    Route::get('/customer/login', [CustomerController::class, 'login'])->name('customer.login');
-    Route::post('/customer/login', [CustomerController::class, 'loginSave'])->name('customer.login.save');
 
     Route::get('/seller/register', [SellerController::class, 'register'])->name('seller.register');
     Route::post('/seller/register', [SellerController::class, 'registerSave'])->name('seller.register.save');
-    Route::get('/seller/login', [SellerController::class, 'login'])->name('seller.login');
-    Route::post('/seller/login', [SellerController::class, 'loginSave'])->name('seller.login.save');
 
-    Route::get('/rider/login', [RiderController::class, 'login'])->name('rider.login');
-    Route::post('/rider/login', [RiderController::class, 'loginSave'])->name('rider.login.save');
-
-    Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
-    Route::post('/admin/login', [AdminController::class, 'loginSave'])->name('admin.login.save');
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.save');
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });

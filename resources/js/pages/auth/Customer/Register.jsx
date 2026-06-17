@@ -92,7 +92,7 @@ export default function Register() {
                             <p className="mt-2 text-xs sm:text-sm text-secondary">
                                 Already have an account?{' '}
                                 <Link
-                                    href={route('customer.login')}
+                                    href={route('login')}
                                     className="font-semibold text-primary hover:underline transition-all cursor-pointer"
                                 >
                                     Sign in

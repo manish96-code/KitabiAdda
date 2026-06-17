@@ -27,47 +27,13 @@ use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
-    // admin login form
-    public function login()
-    {
-        return inertia('auth/Admin/Login');
-    }
-
-    // handle admin login
-    public function loginSave(Request $request)
-    {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:6',
-        ]);
-
-        $user = User::where('email', $data['email'])->first();
-        if (!$user) {
-            throw ValidationException::withMessages(['email' => 'This email is not registered with us.']);
-        }
-
-        if ($user->role !== 'admin') {
-            throw ValidationException::withMessages(['email' => 'Only admins are allowed to sign in here.']);
-        }
-
-        if (!Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['password' => 'The password you entered is incorrect.']);
-        }
-
-        if (Auth::attempt($data)) {
-            return redirect()->route('admin.dashboard')->with('success', 'Welcome to Admin Dashboard!');
-        }
-
-        throw ValidationException::withMessages(['email' => 'Invalid credentials']);
-    }
-
     // handle admin logout
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('admin.login')->with('success', 'Logged out successfully.');
+        return redirect()->route('login')->with('success', 'Logged out successfully.');
     }
     // dashboard
     public function dashboard()
