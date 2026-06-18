@@ -52,12 +52,32 @@ class HomeController extends Controller
 
         $books = $query->get();
 
+        // New Arrivals: Recently added books
+        $newArrivals = Book::forCustomer()
+            ->with(['images', 'category'])
+            ->latest()
+            ->take(10)
+            ->get();
+
+        // Trending Books: Most sold (high sales) books
+        $trendingBooks = Book::forCustomer()
+            ->with(['images', 'category'])
+            ->withSum('orderItems', 'quantity')
+            ->orderByRaw('COALESCE(order_items_sum_quantity, 0) DESC')
+            ->latest()
+            ->take(10)
+            ->get();
+
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 
         return inertia('Customer/Home', [
             'books' => $books,
+            'newArrivals' => $newArrivals,
+            'trendingBooks' => $trendingBooks,
             'categories' => $categories,
             'search' => $search ?? '',
+            
+            'banners' => json_decode(Setting::get('home_banners'), true) ?: []
         ]);
     }
 

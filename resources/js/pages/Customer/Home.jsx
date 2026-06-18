@@ -20,47 +20,24 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
 
-const Home = ({ books = [], categories = [], search = '' }) => {
+const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [], search = '', banners = [] }) => {
     const { appName } = usePage().props;
     const [selectedCategoryId, setSelectedCategoryId] = useState(null);
     const [activeSlide, setActiveSlide] = useState(0);
     const [emailSubscribed, setEmailSubscribed] = useState(false);
     const [emailInput, setEmailInput] = useState('');
 
-    // Banners for the main hero carousel
-    const carouselBanners = [
-        {
-            image: '/images/book_fair_banner.png',
-            title: 'International Book Fair 2026',
-            subtitle: 'Discover global bestsellers, exclusive launches, and author meetups.',
-            linkText: 'Explore Fair Highlights',
-            badge: 'Featured Event'
-        },
-        {
-            image: '/images/top100_banner.png',
-            title: 'BW Top 100 Collections',
-            subtitle: 'Handpicked literature masterpieces and critical modern reads up to 40% off.',
-            linkText: 'View Bestsellers',
-            badge: 'Weekly Top 100'
-        },
-        {
-            image: '/images/boxsets_banner.png',
-            title: 'Premium Collector Box Sets',
-            subtitle: 'Beautifully bound multi-volume editions. The perfect addition to your home library.',
-            linkText: 'Shop Gift Sets',
-            badge: 'Limited Edition'
-        }
-    ];
+    const carouselBanners = banners || [];
 
     // Carousel auto-rotate effect
     useEffect(() => {
+        if (carouselBanners.length <= 1) return;
         const timer = setInterval(() => {
             setActiveSlide((prev) => (prev + 1) % carouselBanners.length);
         }, 6000);
         return () => clearInterval(timer);
-    }, []);
+    }, [carouselBanners.length]);
 
-    // Scroll handlers for horizontal book shelves
     const trendingRef = useRef(null);
     const newArrivalsRef = useRef(null);
     const fictionRef = useRef(null);
@@ -79,9 +56,6 @@ const Home = ({ books = [], categories = [], search = '' }) => {
         ? books.filter(book => book.category?.id === selectedCategoryId)
         : books;
 
-    // Curated subcategories of books
-    const trendingBooks = books.slice(0, 8); // Display first 8 as trending
-    const newArrivals = books.slice(0, 10); // Display all as new arrivals
     
     // Filter categories for Fiction and Academic
     const fictionBooks = books.filter(book => 
@@ -187,64 +161,66 @@ const Home = ({ books = [], categories = [], search = '' }) => {
             ) : (
                 <>
                     {/* ─── HERO CAROUSEL SECTION ─── */}
-                    <section className="relative overflow-hidden bg-[#faf9f5] border-b border-slate-200">
-                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-                            <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden shadow-sm group">
-                                {/* Banners slides wrapper */}
-                                <div className="absolute inset-0 flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
-                                    {carouselBanners.map((banner, index) => (
-                                        <div key={index} className="relative min-w-full h-full flex flex-col justify-end p-6 md:p-12 text-white">
-                                            {/* Background image overlay */}
-                                            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${banner.image}')` }} />
-                                            {/* Soft Gradient Overlay for text contrast */}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                                            
-                                            {/* Text Content */}
-                                            <div className="relative z-10 max-w-lg space-y-2 md:space-y-4">
-                                                <span className="inline-block bg-amber-500/90 text-[10px] font-bold tracking-widest text-slate-950 px-2.5 py-1 rounded uppercase">
-                                                    {banner.badge}
-                                                </span>
-                                                <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                                    {banner.title}
-                                                </h2>
-                                                <p className="text-xs md:text-sm text-slate-200 leading-relaxed font-medium">
-                                                    {banner.subtitle}
-                                                </p>
-                                                <button className="inline-flex items-center gap-1.5 bg-white text-slate-900 px-5 py-2.5 rounded text-xs font-bold shadow-xs hover:bg-slate-100 hover:translate-x-0.5 transition-all mt-2 cursor-pointer">
-                                                    {banner.linkText} <ArrowRight className="h-3.5 w-3.5" />
-                                                </button>
+                    {carouselBanners.length > 0 && (
+                        <section className="relative overflow-hidden bg-[#faf9f5] border-b border-slate-200">
+                            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+                                <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden shadow-sm group">
+                                    {/* Banners slides wrapper */}
+                                    <div className="absolute inset-0 flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
+                                        {carouselBanners.map((banner, index) => (
+                                            <div key={index} className="relative min-w-full h-full flex flex-col justify-end p-6 md:p-12 text-white">
+                                                {/* Background image overlay */}
+                                                <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${banner.image}')` }} />
+                                                {/* Soft Gradient Overlay for text contrast */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                                                
+                                                {/* Text Content */}
+                                                <div className="relative z-10 max-w-lg space-y-2 md:space-y-4">
+                                                    <span className="inline-block bg-amber-500/90 text-[10px] font-bold tracking-widest text-slate-950 px-2.5 py-1 rounded uppercase">
+                                                        {banner.badge}
+                                                    </span>
+                                                    <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight" style={{ fontFamily: '"Libre Baskerville", serif' }}>
+                                                        {banner.title}
+                                                    </h2>
+                                                    <p className="text-xs md:text-sm text-slate-200 leading-relaxed font-medium">
+                                                        {banner.subtitle}
+                                                    </p>
+                                                    <button className="inline-flex items-center gap-1.5 bg-white text-slate-900 px-5 py-2.5 rounded text-xs font-bold shadow-xs hover:bg-slate-100 hover:translate-x-0.5 transition-all mt-2 cursor-pointer">
+                                                        {banner.linkText} <ArrowRight className="h-3.5 w-3.5" />
+                                                    </button>
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
-                                </div>
+                                        ))}
+                                    </div>
 
-                                {/* Slide controls */}
-                                <button 
-                                    onClick={() => setActiveSlide((prev) => (prev - 1 + carouselBanners.length) % carouselBanners.length)}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                >
-                                    <ChevronLeft className="h-5 w-5" />
-                                </button>
-                                <button 
-                                    onClick={() => setActiveSlide((prev) => (prev + 1) % carouselBanners.length)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                >
-                                    <ChevronRight className="h-5 w-5" />
-                                </button>
+                                    {/* Slide controls */}
+                                    <button 
+                                        onClick={() => setActiveSlide((prev) => (prev - 1 + carouselBanners.length) % carouselBanners.length)}
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button 
+                                        onClick={() => setActiveSlide((prev) => (prev + 1) % carouselBanners.length)}
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
 
-                                {/* Slide dots indicators */}
-                                <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
-                                    {carouselBanners.map((_, index) => (
-                                        <button 
-                                            key={index} 
-                                            onClick={() => setActiveSlide(index)}
-                                            className={`h-2 rounded-full transition-all duration-300 ${activeSlide === index ? 'w-6 bg-white' : 'w-2 bg-white/50'}`}
-                                        />
-                                    ))}
+                                    {/* Slide dots indicators */}
+                                    <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
+                                        {carouselBanners.map((_, index) => (
+                                            <button 
+                                                key={index} 
+                                                onClick={() => setActiveSlide(index)}
+                                                className={`h-2 rounded-full transition-all duration-300 ${activeSlide === index ? 'w-6 bg-white' : 'w-2 bg-white/50'}`}
+                                            />
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </section>
+                        </section>
+                    )}
 
                     {/* ─── QUICK CATEGORIES BAR ─── */}
                     <section className="bg-white border-b border-slate-200 py-3 sticky top-16 z-30 shadow-xs">
@@ -369,28 +345,28 @@ const Home = ({ books = [], categories = [], search = '' }) => {
                             <div className="grid md:grid-cols-2 gap-6">
                                 {/* Promo Item 1 */}
                                 <div className="relative rounded-2xl overflow-hidden shadow-xs group aspect-[21/10] flex flex-col justify-end p-6 md:p-8 text-white border border-slate-200">
-                                    <div className="absolute inset-0 bg-cover bg-center group-hover:scale-[1.02] transition-transform duration-500" style={{ backgroundImage: "url('/images/top100_banner.png')" }} />
+                                    <div className="absolute inset-0 bg-cover bg-center group-hover:scale-[1.02] transition-transform duration-500" style={{ backgroundImage: `url('${carouselBanners[1]?.image || '/images/top100_banner.png'}')` }} />
                                     <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/90 via-indigo-950/20 to-transparent" />
                                     <div className="relative z-10 space-y-1.5">
-                                        <span className="text-[9px] uppercase tracking-widest font-extrabold text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded border border-amber-400/20">Hot Deal</span>
-                                        <h3 className="text-lg md:text-xl font-bold" style={{ fontFamily: '"Libre Baskerville", serif' }}>BW Top 100 Literature</h3>
-                                        <p className="text-[11px] text-slate-200 max-w-xs">Explore standard world-class literature bundles at discounted rates.</p>
+                                        <span className="text-[9px] uppercase tracking-widest font-extrabold text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded border border-amber-400/20">{carouselBanners[1]?.badge || 'Hot Deal'}</span>
+                                        <h3 className="text-lg md:text-xl font-bold" style={{ fontFamily: '"Libre Baskerville", serif' }}>{carouselBanners[1]?.title || 'BW Top 100 Literature'}</h3>
+                                        <p className="text-[11px] text-slate-200 max-w-xs">{carouselBanners[1]?.subtitle || 'Explore standard world-class literature bundles at discounted rates.'}</p>
                                         <Link href="/?search=top 100" className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400 hover:text-amber-300 transition-colors mt-1.5">
-                                            Browse Top 100 Collection →
+                                            {carouselBanners[1]?.linkText || 'Browse Top 100 Collection'} →
                                         </Link>
                                     </div>
                                 </div>
 
                                 {/* Promo Item 2 */}
                                 <div className="relative rounded-2xl overflow-hidden shadow-xs group aspect-[21/10] flex flex-col justify-end p-6 md:p-8 text-white border border-slate-200">
-                                    <div className="absolute inset-0 bg-cover bg-center group-hover:scale-[1.02] transition-transform duration-500" style={{ backgroundImage: "url('/images/boxsets_banner.png')" }} />
+                                    <div className="absolute inset-0 bg-cover bg-center group-hover:scale-[1.02] transition-transform duration-500" style={{ backgroundImage: `url('${carouselBanners[2]?.image || '/images/boxsets_banner.png'}')` }} />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
                                     <div className="relative z-10 space-y-1.5">
-                                        <span className="text-[9px] uppercase tracking-widest font-extrabold text-indigo-300 bg-indigo-400/10 px-2.5 py-0.5 rounded border border-indigo-400/20">Collector Edition</span>
-                                        <h3 className="text-lg md:text-xl font-bold" style={{ fontFamily: '"Libre Baskerville", serif' }}>Premium Box Sets</h3>
-                                        <p className="text-[11px] text-slate-200 max-w-xs">Complete curated author volumes and sets, styled to perfection.</p>
+                                        <span className="text-[9px] uppercase tracking-widest font-extrabold text-indigo-300 bg-indigo-400/10 px-2.5 py-0.5 rounded border border-indigo-400/20">{carouselBanners[2]?.badge || 'Collector Edition'}</span>
+                                        <h3 className="text-lg md:text-xl font-bold" style={{ fontFamily: '"Libre Baskerville", serif' }}>{carouselBanners[2]?.title || 'Premium Box Sets'}</h3>
+                                        <p className="text-[11px] text-slate-200 max-w-xs">{carouselBanners[2]?.subtitle || 'Complete curated author volumes and sets, styled to perfection.'}</p>
                                         <Link href="/?search=set" className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-300 hover:text-indigo-200 transition-colors mt-1.5">
-                                            Shop Collector Volumes →
+                                            {carouselBanners[2]?.linkText || 'Shop Collector Volumes'} →
                                         </Link>
                                     </div>
                                 </div>

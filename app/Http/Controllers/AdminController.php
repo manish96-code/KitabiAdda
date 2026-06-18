@@ -12,9 +12,12 @@ use App\Models\OrderItem;
 use App\Models\RiderAssignment;
 use App\Models\Setting;
 use App\Models\Coupon;
+use App\Notifications\RiderStatusUpdatedNotification;
+use App\Notifications\SellerStatusUpdatedNotification;
 use App\Services\SellerProfileService;
 use App\Services\RiderProfileService;
 use App\Services\CustomerProfileService;
+use App\Services\ImageKitService;
 use App\Events\OrderAssignedToRider;
 use App\Events\OrderRemovedFromRider;
 use App\Notifications\RiderOrderReassignedNotification;
@@ -203,7 +206,7 @@ class AdminController extends Controller
 
         // Notify seller user in real-time
         if ($seller->user) {
-            $seller->user->notify(new \App\Notifications\SellerStatusUpdatedNotification($seller, $request->status));
+            $seller->user->notify(new SellerStatusUpdatedNotification($seller, $request->status));
         }
 
         return back()->with('success', 'Seller status updated to ' . ucfirst($request->status) . ' successfully.');
@@ -269,13 +272,13 @@ class AdminController extends Controller
 
         // Notify rider user in real-time
         if ($rider->user) {
-            $rider->user->notify(new \App\Notifications\RiderStatusUpdatedNotification($rider, $request->status));
+            $rider->user->notify(new RiderStatusUpdatedNotification($rider, $request->status));
         }
 
         return back()->with('success', 'Rider status updated to ' . ucfirst($request->status) . ' successfully.');
     }
 
-    // Admin: edit rider profile details
+    // edit rider profile details
     public function updateRider(Request $request, $id)
     {
         $rider = Rider::with('user')->findOrFail($id);
@@ -416,26 +419,22 @@ class AdminController extends Controller
             'assignments.rider.user',
         ])->findOrFail($id);
 
-        // ── Pincode Extraction ───────────────────────────────────────────
-        // 1. Customer delivery pincode (stored as JSON in shipping_address)
         $customerPincode = $order->shipping_address['pincode'] ?? null;
 
-        // 2. Collect unique seller pincodes from every order item
+        // Collect unique seller pincodes from every order item
         $sellerPincodes = $order->items
             ->map(fn($item) => optional(optional($item->book)->seller?->seller)->pincode)
-            ->filter()        // remove nulls
+            ->filter()
             ->unique()
             ->values()
             ->toArray();
 
-        // ── Eligibility Check ────────────────────────────────────────────
-        // Quick/local delivery is only possible when ALL seller pincodes
-        // are the same as the customer's delivery pincode.
+        // Quick/local delivery is only possible when ALL seller pincodes match customer pincode
         $isEligibleForRiderDelivery = $customerPincode !== null
             && !empty($sellerPincodes)
             && collect($sellerPincodes)->every(fn($pin) => $pin === $customerPincode);
 
-        // ── Rider Matching (only if eligible) ───────────────────────────
+        // Rider Matching (only if eligible)
         $riders = collect();
 
         if ($isEligibleForRiderDelivery) {
@@ -796,11 +795,16 @@ class AdminController extends Controller
         $aboutTitle = Setting::get('about_title', 'About KitabiAdda');
         $aboutContent = Setting::get('about_content', 'Welcome to KitabiAdda - Your ultimate bookstore companion!');
 
+        // Get banners from settings (JSON array, decoding it)
+        $bannersJson = Setting::get('home_banners');
+        $banners = $bannersJson ? json_decode($bannersJson, true) : [];
+
         return inertia('Admin/Settings', [
             'settings' => [
                 'admin_commission' => $adminCommission,
                 'about_title' => $aboutTitle,
                 'about_content' => $aboutContent,
+                'banners' => $banners,
             ]
         ]);
     }
@@ -812,11 +816,53 @@ class AdminController extends Controller
             'admin_commission' => 'required|numeric|min:0|max:100',
             'about_title' => 'required|string|max:255',
             'about_content' => 'required|string|max:5000',
+            
+            // Validate dynamic banners list
+            'banners' => 'nullable|array',
+            'banners.*.image' => 'nullable', // Allow both string URL and file upload
+            'banners.*.title' => 'nullable|string|max:255',
+            'banners.*.subtitle' => 'nullable|string|max:500',
+            'banners.*.badge' => 'nullable|string|max:100',
+            'banners.*.linkText' => 'nullable|string|max:100',
         ]);
 
         Setting::set('admin_commission', $data['admin_commission']);
         Setting::set('about_title', $data['about_title']);
         Setting::set('about_content', $data['about_content']);
+
+        $bannersList = $data['banners'] ?? [];
+
+        foreach ($bannersList as $index => &$banner) {
+            if ($request->hasFile("banners.{$index}.image")) {
+                $imageFile = $request->file("banners.{$index}.image");
+                
+                // Validate mime type and file size
+                if (!in_array($imageFile->getMimeType(), ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/webp'])) {
+                    throw ValidationException::withMessages([
+                        "banners.{$index}.image" => 'The banner image must be a valid image file (jpeg, png, jpg, gif, webp).'
+                    ]);
+                }
+                if ($imageFile->getSize() > 2048 * 1024) { // 2MB
+                    throw ValidationException::withMessages([
+                        "banners.{$index}.image" => 'The banner image must not be larger than 2MB.'
+                    ]);
+                }
+
+                $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+                $fileName = Str::slug($originalName) . '-' . time() . '-banner.' . $imageFile->getClientOriginalExtension();
+                
+                $uploadResult = app(ImageKitService::class)->upload($imageFile, $fileName, '/banners');
+                if ($uploadResult && isset($uploadResult->url)) {
+                    $banner['image'] = $uploadResult->url;
+                } else {
+                    throw ValidationException::withMessages([
+                        "banners.{$index}.image" => 'Failed to upload the banner image to cloud storage.'
+                    ]);
+                }
+            }
+        }
+
+        Setting::set('home_banners', json_encode($bannersList));
 
         return back()->with('success', 'Settings updated successfully!');
     }

@@ -32,33 +32,22 @@ class Book extends Model
         'is_featured',
     ];
 
-    /**
-     * Get the seller user that owns this book.
-     */
     public function seller()
     {
         return $this->belongsTo(User::class, 'seller_id');
     }
 
-    /**
-     * Get the category that this book belongs to.
-     */
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Get the images associated with this book.
-     */
+
     public function images()
     {
         return $this->hasMany(BookImage::class);
     }
 
-    /**
-     * Helper to get the primary cover image path.
-     */
     public function getCoverImagePath()
     {
         $cover = $this->images()->where('is_cover', true)->first();
@@ -69,18 +58,19 @@ class Book extends Model
             return asset('storage/' . $cover->image_path);
         }
 
-        // Fallback to a placeholder
         return asset('images/book_placeholder.png');
     }
 
-    /**
-     * Scope a query to only include books from approved sellers.
-     */
     public function scopeForCustomer($query)
     {
         return $query->where('status', 'active')
             ->whereHas('seller.seller', function ($q) {
                 $q->where('status', 'approved');
             });
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
     }
 }
