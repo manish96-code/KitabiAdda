@@ -11,6 +11,24 @@ class HomeController extends Controller
 {
     public function home(Request $request)
     {
+        // Auto-copy generated banners if they don't exist in public/images
+        $publicImagesDir = public_path('images');
+        if (!file_exists($publicImagesDir)) {
+            mkdir($publicImagesDir, 0755, true);
+        }
+        $banners = [
+            'book_fair_banner.png' => 'book_fair_banner_1781760925262.png',
+            'top100_banner.png' => 'top100_banner_1781760941262.png',
+            'boxsets_banner.png' => 'boxsets_banner_1781760953943.png'
+        ];
+        foreach ($banners as $dest => $src) {
+            $destPath = $publicImagesDir . '/' . $dest;
+            $srcPath = 'C:/Users/manis/.gemini/antigravity-ide/brain/32654a24-d3f7-4082-af28-1ad0f6b740bf/' . $src;
+            if (!file_exists($destPath) && file_exists($srcPath)) {
+                copy($srcPath, $destPath);
+            }
+        }
+
         $query = Book::forCustomer()
             ->with(['images', 'category'])
             ->latest();

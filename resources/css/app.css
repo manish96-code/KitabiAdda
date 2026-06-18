@@ -39,7 +39,44 @@
 
     body {
         @apply bg-background text-foreground;
+        background-color: #fcfbf7; /* Premium warm cream paper background */
     }
+}
+
+/* Hide scrollbar for clean shelves */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Decorative background paper-like grain/overlay */
+.paper-grain {
+    position: relative;
+}
+.paper-grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(0,0,0,0.015) 1px, transparent 0);
+    background-size: 24px 24px;
+    opacity: 0.5;
+}
+
+/* Smooth shelf-scroll button indicator hover animation */
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 12px 4px rgba(79, 70, 229, 0.2);
+    }
+}
+.pulse-glow-hover:hover {
+    animation: pulseGlow 2s infinite;
 }
 
 
