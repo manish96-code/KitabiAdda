@@ -32,6 +32,9 @@ class LoginController extends Controller
         if ($user->account_status === 'inactive') {
             throw ValidationException::withMessages(['email' => 'Your account has been deactivated. Please contact support.']);
         }
+        if ($user->account_status === 'suspended') {
+            throw ValidationException::withMessages(['email' => 'Your account has been suspended. Please contact admin support.']);
+        }
 
         // Role-specific validation (approvals, suspensions)
         if ($user->role === 'seller') {
@@ -39,8 +42,8 @@ class LoginController extends Controller
             if ($seller && $seller->status !== 'approved') {
                 if ($seller->status === 'pending') {
                     throw ValidationException::withMessages(['email' => 'Your seller account is pending approval from the admin.']);
-                } elseif ($seller->status === 'suspended') {
-                    throw ValidationException::withMessages(['email' => 'Your seller account has been suspended. Please contact admin support.']);
+                } elseif ($seller->status === 'rejected') {
+                    throw ValidationException::withMessages(['email' => 'Your seller registration has been rejected. Please contact admin support.']);
                 }
                 throw ValidationException::withMessages(['email' => 'Your seller account status is: ' . $seller->status]);
             }

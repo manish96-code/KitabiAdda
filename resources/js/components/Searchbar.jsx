@@ -44,14 +44,8 @@ export default function Searchbar({
 
     if (onSubmit) {
         return (
-            <form onSubmit={onSubmit} className={`flex items-center gap-2 ${className}`}>
+            <form onSubmit={onSubmit} className={className}>
                 {inputEl}
-                <button 
-                    type="submit" 
-                    className={`px-4 py-1.5 text-white rounded-md text-xs font-semibold transition-colors shrink-0 ${buttonClass}`}
-                >
-                    Search
-                </button>
             </form>
         );
     }

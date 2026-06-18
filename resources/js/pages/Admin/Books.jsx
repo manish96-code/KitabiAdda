@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { router, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
@@ -19,14 +19,19 @@ import ViewButton from '@/components/ViewButton';
 const Books = ({ books, filters }) => {
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
 
-    // --- Search Submit ---
-    const handleSearch = (e) => {
-        e.preventDefault();
-        router.get(route('admin.books'), { search: searchQuery }, {
-            preserveState: true,
-            preserveScroll: true,
-        });
-    };
+    // Live Search
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('admin.books'), { 
+                search: searchQuery || undefined 
+            }, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 400);
+        return () => clearTimeout(timeout);
+    }, [searchQuery]);
 
     return (
         <div className="space-y-4 animate-fade-in">
@@ -47,11 +52,7 @@ const Books = ({ books, filters }) => {
                     placeholder="Search by title, author, ISBN or seller..."
                     value={searchQuery}
                     onChange={setSearchQuery}
-                    onSubmit={handleSearch}
-                    onClear={() => {
-                        setSearchQuery('');
-                        router.get(route('admin.books'), { search: '' }, { preserveState: true });
-                    }}
+                    onClear={() => setSearchQuery('')}
                     className="relative max-w-sm w-full"
                 />
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
@@ -41,28 +41,27 @@ export default function Index({ orders = {}, filters }) {
 
     const orderList = orders?.data || [];
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        router.get(route('admin.orders'), { search: searchTerm, status: statusFilter }, {
-            preserveState: true,
-            preserveScroll: true,
-        });
-    };
+    // Live Search
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('admin.orders'), {
+                search: searchTerm || undefined,
+                status: statusFilter !== 'all' ? statusFilter : undefined,
+            }, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 400);
+        return () => clearTimeout(timeout);
+    }, [searchTerm, statusFilter]);
 
     const handleClearSearch = () => {
         setSearchTerm('');
-        router.get(route('admin.orders'), { search: '', status: statusFilter }, {
-            preserveState: true,
-            preserveScroll: true,
-        });
     };
 
     const handleStatusFilterChange = (status) => {
         setStatusFilter(status);
-        router.get(route('admin.orders'), { search: searchTerm, status: status }, {
-            preserveState: true,
-            preserveScroll: true,
-        });
     };
 
     const getAvatarInitials = (name) => {
@@ -88,7 +87,6 @@ export default function Index({ orders = {}, filters }) {
                     placeholder="Search by Order ID or Customer..."
                     value={searchTerm}
                     onChange={setSearchTerm}
-                    onSubmit={handleSearch}
                     onClear={handleClearSearch}
                     className="relative w-full xl:max-w-xs"
                 />

@@ -175,13 +175,31 @@ class AdminController extends Controller
     public function updateSellerStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:approved,suspended,pending'
+            'status' => 'required|in:approved,rejected,pending,suspended'
         ]);
 
-        $seller = Seller::findOrFail($id);
+        $seller = Seller::with('user')->findOrFail($id);
+
+        if ($request->status === 'suspended') {
+            if ($seller->user) {
+                $seller->user->update([
+                    'account_status' => 'suspended'
+                ]);
+            }
+            return back()->with('success', 'Seller account has been suspended successfully.');
+        }
+
+        // Otherwise update seller registration status (approved, rejected, pending)
         $seller->update([
             'status' => $request->status
         ]);
+
+        // If approved and the user account was suspended, unsuspend/reactivate it
+        if ($request->status === 'approved' && $seller->user) {
+            $seller->user->update([
+                'account_status' => 'active'
+            ]);
+        }
 
         // Notify seller user in real-time
         if ($seller->user) {

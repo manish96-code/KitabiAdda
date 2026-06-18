@@ -40,6 +40,8 @@ class SellerStatusUpdatedNotification extends Notification implements ShouldQueu
         $message = "Your seller account status has been updated to {$statusLabel}.";
         if ($this->status === 'approved') {
             $message = "Congratulations! 🎉 Your seller account has been approved. You can now manage your bookstore.";
+        } elseif ($this->status === 'rejected') {
+            $message = "❌ Your seller registration has been rejected. Please contact admin support for details.";
         } elseif ($this->status === 'suspended') {
             $message = "⚠️ Your seller account has been suspended. Please contact admin support for details.";
         }

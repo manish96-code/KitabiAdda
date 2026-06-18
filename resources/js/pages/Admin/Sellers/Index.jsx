@@ -15,23 +15,37 @@ const Sellers = ({ sellers = [] }) => {
     // --- Stats calculations ---
     const totalCount = sellers.length;
     const pendingCount = sellers.filter(s => s.status === 'pending').length;
-    const approvedCount = sellers.filter(s => s.status === 'approved').length;
-    const rejectedCount = sellers.filter(s => s.status === 'suspended').length;
+    const approvedCount = sellers.filter(s => s.status === 'approved' && s.user?.account_status !== 'suspended').length;
+    const rejectedCount = sellers.filter(s => s.status === 'rejected').length;
+    const suspendedCount = sellers.filter(s => s.user?.account_status === 'suspended').length;
 
 
     // --- Filter logic ---
     const filteredSellers = sellers.filter(seller => {
         if (activeTab === 'Pending' && seller.status !== 'pending') return false;
-        if (activeTab === 'Approved' && seller.status !== 'approved') return false;
-        if (activeTab === 'Rejected' && seller.status !== 'suspended') return false;
+        if (activeTab === 'Approved' && (seller.status !== 'approved' || seller.user?.account_status === 'suspended')) return false;
+        if (activeTab === 'Rejected' && seller.status !== 'rejected') return false;
+        if (activeTab === 'Suspended' && seller.user?.account_status !== 'suspended') return false;
 
-        const term = searchQuery.toLowerCase();
+        const term = searchQuery.trim().toLowerCase();
+        if (!term) return true;
+
+        const shopName = seller.shop_name ? String(seller.shop_name).toLowerCase() : '';
+        const gstNumber = seller.gst_number ? String(seller.gst_number).toLowerCase() : '';
+        const userName = seller.user?.name ? String(seller.user.name).toLowerCase() : '';
+        const userEmail = seller.user?.email ? String(seller.user.email).toLowerCase() : '';
+        const userMobile = seller.user?.mobile ? String(seller.user.mobile).toLowerCase() : '';
+        const city = seller.city ? String(seller.city).toLowerCase() : '';
+        const state = seller.state ? String(seller.state).toLowerCase() : '';
+
         return (
-            seller.shop_name?.toLowerCase().includes(term) ||
-            seller.gst_number?.toLowerCase().includes(term) ||
-            seller.user?.name?.toLowerCase().includes(term) ||
-            seller.user?.email?.toLowerCase().includes(term) ||
-            seller.user?.mobile?.includes(term)
+            shopName.includes(term) ||
+            gstNumber.includes(term) ||
+            userName.includes(term) ||
+            userEmail.includes(term) ||
+            userMobile.includes(term) ||
+            city.includes(term) ||
+            state.includes(term)
         );
     });
 
@@ -44,7 +58,7 @@ const Sellers = ({ sellers = [] }) => {
             />
 
             {/* ─── QUICK METRICS GRID ─── */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
                 <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Registers</span>
                     <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Stores</h3>
@@ -61,12 +75,16 @@ const Sellers = ({ sellers = [] }) => {
                     <span className="text-[10px] font-bold text-rose-500 capitalize tracking-wider">Rejected</span>
                     <h3 className="text-lg font-bold text-rose-600 mt-1">{rejectedCount} Stores</h3>
                 </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                    <span className="text-[10px] font-bold text-red-500 capitalize tracking-wider">Suspended</span>
+                    <h3 className="text-lg font-bold text-red-600 mt-1">{suspendedCount} Stores</h3>
+                </div>
             </div>
 
             {/* ─── FILTER CONTROL BAR ─── */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-3">
                 <div className="inline-flex rounded-lg bg-slate-100 p-0.5 max-w-max">
-                    {['All', 'Pending', 'Approved', 'Rejected'].map((tab) => (
+                    {['All', 'Pending', 'Approved', 'Rejected', 'Suspended'].map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
@@ -86,7 +104,7 @@ const Sellers = ({ sellers = [] }) => {
                 </div>
 
                 <Searchbar
-                    placeholder="Search by shop name, representative, GST..."
+                    placeholder="Search by shop name, representative, email, GST..."
                     value={searchQuery}
                     onChange={setSearchQuery}
                     onClear={() => setSearchQuery('')}
@@ -140,15 +158,21 @@ const Sellers = ({ sellers = [] }) => {
                                             {seller.gst_number}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider ${
-                                                seller.status === 'approved' 
-                                                    ? 'bg-emerald-50 text-emerald-700' 
-                                                    : seller.status === 'suspended'
-                                                    ? 'bg-rose-50 text-rose-700'
-                                                    : 'bg-amber-50 text-amber-700'
-                                            }`}>
-                                                {seller.status}
-                                            </span>
+                                            {seller.user?.account_status === 'suspended' ? (
+                                                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider bg-rose-50 text-rose-700 border border-rose-200/50">
+                                                    suspended
+                                                </span>
+                                            ) : (
+                                                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider ${
+                                                    seller.status === 'approved' 
+                                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' 
+                                                        : seller.status === 'rejected'
+                                                        ? 'bg-rose-50 text-rose-700 border border-rose-200/50'
+                                                        : 'bg-amber-50 text-amber-700 border border-amber-200/50'
+                                                }`}>
+                                                    {seller.status}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-4 py-2.5 space-x-1 text-right whitespace-nowrap">
                                             <ViewButton href={route('admin.sellers.show', seller.id)} />

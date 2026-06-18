@@ -17,7 +17,7 @@ export default function SellerProfile({
     isAdmin = false,
 }) {
     /* Status config */
-    const getStatusConfig = (status) => {
+    const getStatusConfig = (status, userAccountStatus) => {
         const configs = {
             approved: {
                 label: 'Verified & Approved',
@@ -44,10 +44,13 @@ export default function SellerProfile({
                 dotColor: '#ef4444',
             },
         };
+        if (userAccountStatus === 'suspended') {
+            return configs.suspended;
+        }
         return configs[status] || configs.pending;
     };
 
-    const statusConfig = getStatusConfig(seller?.status);
+    const statusConfig = getStatusConfig(seller?.status, user?.account_status);
     const StatusIcon = statusConfig.icon;
 
     /* Profile edit form */
@@ -517,13 +520,15 @@ export default function SellerProfile({
                             </div>
                             <div>
                                 <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Seller Audit & Action</h3>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Determine seller verification status.</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5">Determine seller verification and login status.</p>
                             </div>
                         </div>
                     </div>
                     <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6 bg-slate-50/40">
                         <div className="flex items-start gap-3">
-                            {seller?.status === 'pending' ? (
+                            {user?.account_status === 'suspended' ? (
+                                <Lock className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+                            ) : seller?.status === 'pending' ? (
                                 <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                             ) : seller?.status === 'approved' ? (
                                 <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
@@ -532,21 +537,25 @@ export default function SellerProfile({
                             )}
                             <div>
                                 <p className="text-xs font-semibold text-slate-700">
-                                    {seller?.status === 'pending' ? (
+                                    {user?.account_status === 'suspended' ? (
+                                        'Seller Account Suspended'
+                                    ) : seller?.status === 'pending' ? (
                                         'Audit Compliance Warning'
                                     ) : seller?.status === 'approved' ? (
                                         'Account Verified & Active'
                                     ) : (
-                                        'Account Suspended / Blocked'
+                                        'Seller Registration Rejected'
                                     )}
                                 </p>
                                 <p className="text-[10px] text-slate-500 mt-0.5 leading-normal max-w-xl">
-                                    {seller?.status === 'pending' ? (
+                                    {user?.account_status === 'suspended' ? (
+                                        'This seller\'s user account is suspended. They are blocked from logging in or listing books.'
+                                    ) : seller?.status === 'pending' ? (
                                         'Before approving, make sure that both the GST Number and GST Certificate matches the business name and details entered.'
                                     ) : seller?.status === 'approved' ? (
-                                        'This bookstore profile is currently verified. You can temporarily suspend this account if they violate store policies.'
+                                        'This bookstore profile is verified. You can suspend this seller if they violate store policies.'
                                     ) : (
-                                        'This account is currently blocked from selling. Reactivating it will restore their listing permissions.'
+                                        'This seller registration has been rejected. You can re-evaluate and approve them if needed.'
                                     )}
                                 </p>
                             </div>
@@ -564,25 +573,37 @@ export default function SellerProfile({
                                         Verify & Approve
                                     </ActionButton>
                                     <ActionButton
+                                        onClick={() => handleStatusUpdate('rejected')}
+                                        disabled={statusUpdating !== null}
+                                        loading={statusUpdating === 'rejected'}
+                                        variant="rose"
+                                        icon={Ban}
+                                    >
+                                        Reject Registration
+                                    </ActionButton>
+                                </>
+                            ) : seller?.status === 'approved' ? (
+                                user?.account_status === 'suspended' ? (
+                                    <ActionButton
+                                        onClick={() => handleStatusUpdate('approved')}
+                                        disabled={statusUpdating !== null}
+                                        loading={statusUpdating === 'approved'}
+                                        variant="emerald"
+                                        icon={Check}
+                                    >
+                                        Reactivate / Unsuspend
+                                    </ActionButton>
+                                ) : (
+                                    <ActionButton
                                         onClick={() => handleStatusUpdate('suspended')}
                                         disabled={statusUpdating !== null}
                                         loading={statusUpdating === 'suspended'}
                                         variant="rose"
-                                        icon={Ban}
+                                        icon={Lock}
                                     >
-                                        Suspend / Reject
+                                        Suspend Seller
                                     </ActionButton>
-                                </>
-                            ) : seller?.status === 'approved' ? (
-                                <ActionButton
-                                    onClick={() => handleStatusUpdate('suspended')}
-                                    disabled={statusUpdating !== null}
-                                    loading={statusUpdating === 'suspended'}
-                                    variant="rose"
-                                    icon={Ban}
-                                >
-                                    Suspend Seller
-                                </ActionButton>
+                                )
                             ) : (
                                 <ActionButton
                                     onClick={() => handleStatusUpdate('approved')}
@@ -591,7 +612,7 @@ export default function SellerProfile({
                                     variant="emerald"
                                     icon={Check}
                                 >
-                                    Reactivate Seller
+                                    Re-evaluate & Approve
                                 </ActionButton>
                             )}
                         </div>
