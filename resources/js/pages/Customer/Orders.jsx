@@ -64,9 +64,9 @@ export default function Orders({ orders = [] }) {
                 {/* PAGE HEADER */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 mb-10 gap-4">
                     <div className="space-y-1.5">
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-                            <div className="h-10 w-10 rounded bg-primary/10 flex items-center justify-center text-primary">
-                                <ShoppingBag className="h-5 w-5" />
+                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+                            <div className="h-8 w-8 rounded bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                <ShoppingBag className="h-4.5 w-4.5" />
                             </div>
                             My Purchase Orders
                         </h1>

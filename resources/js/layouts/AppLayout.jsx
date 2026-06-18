@@ -70,7 +70,7 @@ export default function AppLayout({ children }) {
             </main>
 
             {/* ── Gorgeous Dark Theme Footer ── */}
-            <footer className="bg-slate-950 border-t border-slate-900 text-slate-400">
+            <footer className={`bg-slate-950 border-t border-slate-900 text-slate-400 ${loading ? 'hidden' : ''}`}>
                 
                 {/* Upper Footer section: Grid */}
                 <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -245,7 +245,7 @@ export default function AppLayout({ children }) {
             />
 
             {/* ── Smooth Back to Top Button ── */}
-            {showScrollTop && (
+            {showScrollTop && !loading && (
                 <button
                     onClick={scrollToTop}
                     className="fixed bottom-6 left-6 z-40 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white shadow-md transition-all duration-200 hover:scale-105 hover:bg-opacity-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 animate-bounce-subtle"

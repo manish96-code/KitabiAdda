@@ -135,7 +135,7 @@ export default function OrderDetail({ order }) {
                                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Order ID:</span>
                                 <span className="text-xs font-mono font-extrabold text-primary tracking-wide">#{order.order_number}</span>
                             </div>
-                            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+                            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
                                 Order Details
                             </h1>
                         </div>
