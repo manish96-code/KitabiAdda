@@ -56,6 +56,7 @@ return [
         'email' => env('SHIPROCKET_EMAIL'),
         'password' => env('SHIPROCKET_PASSWORD'),
         'base_url' => env('SHIPROCKET_BASE_URL'),
+        'mock' => env('SHIPROCKET_MOCK', false),
     ],
 
 ];

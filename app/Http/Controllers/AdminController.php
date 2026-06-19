@@ -451,40 +451,41 @@ class AdminController extends Controller
             && !empty($sellerPincodes)
             && collect($sellerPincodes)->every(fn($pin) => $pin === $customerPincode);
 
-        // Rider Matching (only if eligible)
-        $riders = collect();
+        // Rider Matching (available for all orders)
+        $allRiders = Rider::with('user')
+            ->where('status', 'approved')
+            ->where('is_online', true)
+            ->get();
 
-        if ($isEligibleForRiderDelivery) {
-            $allRiders = Rider::with('user')
-                ->where('status', 'approved')
-                ->where('is_online', true)
-                ->get();
+        $riders = $allRiders->map(function ($rider) use ($customerPincode, $sellerPincodes) {
+            $riderPincode = $rider->pincode;
+            $warnings = [];
 
-            $riders = $allRiders->map(function ($rider) use ($customerPincode, $sellerPincodes) {
-                $riderPincode = $rider->pincode;
-                $warnings = [];
-
-                // Check customer pincode match
+            // Check customer pincode match
+            if ($customerPincode !== null) {
                 $matchesCustomer = $riderPincode === $customerPincode;
                 if (!$matchesCustomer) {
                     $warnings[] = "Customer delivery pincode ({$customerPincode}) does not match rider pincode ({$riderPincode})";
                 }
+            } else {
+                $matchesCustomer = false;
+                $warnings[] = "Customer delivery pincode is not set";
+            }
 
-                // Check each seller pincode (already guaranteed == customerPincode, but kept for completeness)
-                foreach ($sellerPincodes as $sellerPin) {
-                    if ($riderPincode !== $sellerPin) {
-                        $warnings[] = "Seller pincode ({$sellerPin}) does not match rider pincode ({$riderPincode})";
-                    }
+            // Check each seller pincode
+            foreach ($sellerPincodes as $sellerPin) {
+                if ($riderPincode !== $sellerPin) {
+                    $warnings[] = "Seller pincode ({$sellerPin}) does not match rider pincode ({$riderPincode})";
                 }
+            }
 
-                $rider->pincode_match = $matchesCustomer && empty($warnings);
-                $rider->pincode_warnings = array_unique($warnings);
+            $rider->pincode_match = $matchesCustomer && empty($warnings);
+            $rider->pincode_warnings = array_unique($warnings);
 
-                return $rider;
-            })
-                ->sortByDesc('pincode_match')   // matched riders first
-                ->values();
-        }
+            return $rider;
+        })
+            ->sortByDesc('pincode_match')   // matched riders first
+            ->values();
 
         return inertia('Admin/Orders/Show', [
             'order' => $order,
@@ -644,12 +645,13 @@ class AdminController extends Controller
     {
         $order = Order::with('items.book')->findOrFail($id);
 
-        if ($order->shiprocket_order_id) {
+        if (!empty($order->shiprocket_order_id)) {
             return back()->with('error', 'Shiprocket order already created.');
         }
 
         try {
             $result = $shiprocket->createOrder($order);
+
             $order->update([
                 'shiprocket_order_id' => $result['order_id'],
                 'shiprocket_shipment_id' => $result['shipment_id'],

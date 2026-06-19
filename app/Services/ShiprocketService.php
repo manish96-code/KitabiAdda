@@ -13,9 +13,10 @@ class ShiprocketService
 
     protected function isMockMode(): bool
     {
-        return empty(config('services.shiprocket.email')) || 
-               empty(config('services.shiprocket.password')) || 
-               config('app.env') === 'testing';
+        return config('services.shiprocket.mock', false) ||
+            empty(config('services.shiprocket.email')) ||
+            empty(config('services.shiprocket.password')) ||
+            config('app.env') === 'testing';
     }
 
     public function getToken()
@@ -76,7 +77,7 @@ class ShiprocketService
         $payload = [
             'order_id' => (string) $order->order_number,
             'order_date' => $order->created_at->format('Y-m-d H:i'),
-            'pickup_location' => env('SHIPROCKET_PICKUP_LOCATION', 'Primary'),
+            'pickup_location' => env('SHIPROCKET_PICKUP_LOCATION', 'warehouse'),
             'comment' => 'KitabiAdda Shipment',
             'billing_customer_name' => $firstName,
             'billing_last_name' => $lastName,
@@ -101,14 +102,15 @@ class ShiprocketService
             ->withToken($token)
             ->post("{$this->baseUrl}/orders/create/adhoc", $payload);
 
-        if ($response->successful()) {
+        if ($response->successful() && $response->json('order_id')) {
             return [
                 'order_id' => (string) $response->json('order_id'),
                 'shipment_id' => (string) $response->json('shipment_id'),
             ];
         }
 
-        throw new \Exception('Failed to create Shiprocket order: ' . $response->body());
+        $errorMessage = $response->json('message') ?? $response->body();
+        throw new \Exception('Failed to create Shiprocket order: ' . $errorMessage);
     }
 
     public function assignAWB($shipmentId)
@@ -129,14 +131,17 @@ class ShiprocketService
             ]);
 
         if ($response->successful()) {
-            $awbData = $response->json('response.data');
-            return [
-                'awb_code' => $awbData['awb_code'] ?? null,
-                'courier_name' => $awbData['courier_name'] ?? 'Shiprocket Courier',
-            ];
+            $awbData = $response->json('response.data') ?? $response->json();
+            if (!empty($awbData['awb_code'])) {
+                return [
+                    'awb_code' => $awbData['awb_code'],
+                    'courier_name' => $awbData['courier_name'] ?? 'Shiprocket Courier',
+                ];
+            }
         }
 
-        throw new \Exception('Failed to assign Shiprocket AWB: ' . $response->body());
+        $errorMsg = $response->json('message') ?? ($response->json('response.message') ?? $response->body());
+        throw new \Exception('Failed to assign Shiprocket AWB: ' . $errorMsg);
     }
 
     public function generateLabel($shipmentId)
@@ -153,11 +158,12 @@ class ShiprocketService
                 'shipment_id' => [(int) $shipmentId],
             ]);
 
-        if ($response->successful()) {
+        if ($response->successful() && $response->json('label_url')) {
             return $response->json('label_url');
         }
 
-        throw new \Exception('Failed to generate Shiprocket label: ' . $response->body());
+        $errorMsg = $response->json('message') ?? ($response->json('response.message') ?? $response->body());
+        throw new \Exception('Failed to generate Shiprocket label: ' . $errorMsg);
     }
 
     public function getTrackingData($shipmentId)
@@ -212,6 +218,7 @@ class ShiprocketService
             return $response->json();
         }
 
-        throw new \Exception('Failed to fetch Shiprocket tracking data: ' . $response->body());
+        $errorMsg = $response->json('message') ?? $response->body();
+        throw new \Exception('Failed to fetch Shiprocket tracking data: ' . $errorMsg);
     }
 }

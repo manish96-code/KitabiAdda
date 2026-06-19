@@ -168,11 +168,4 @@ Route::group([], function () {
 
 use App\Services\ShiprocketService;
 
-Route::get('/test-shiprocket', function (ShiprocketService $shiprocket) {
-    try {
-        $token = $shiprocket->getToken();
-        return response()->json(['status' => 'Success', 'token' => $token]);
-    } catch (\Exception $e) {
-        return response()->json(['status' => 'Failed', 'error' => $e->getMessage()]);
-    }
-});
+
