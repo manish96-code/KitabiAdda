@@ -40,6 +40,8 @@ class RiderStatusUpdatedNotification extends Notification implements ShouldQueue
         $message = "Your rider verification status has been updated to {$statusLabel}.";
         if ($this->status === 'approved') {
             $message = "Congratulations! 🎉 Your rider profile has been verified and approved. You can now accept deliveries.";
+        } elseif ($this->status === 'rejected') {
+            $message = "❌ Your rider registration has been rejected. Please verify your documents and try again.";
         } elseif ($this->status === 'suspended') {
             $message = "⚠️ Your rider profile has been suspended. Please contact admin support for details.";
         }

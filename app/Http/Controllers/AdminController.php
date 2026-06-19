@@ -262,13 +262,29 @@ class AdminController extends Controller
     public function updateRiderStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:approved,suspended,pending'
+            'status' => 'required|in:approved,rejected,pending,suspended'
         ]);
 
-        $rider = Rider::findOrFail($id);
+        $rider = Rider::with('user')->findOrFail($id);
+
+        if ($request->status === 'suspended') {
+            if ($rider->user) {
+                $rider->user->update([
+                    'account_status' => 'suspended'
+                ]);
+            }
+            return back()->with('success', 'Rider account has been suspended successfully.');
+        }
+
         $rider->update([
             'status' => $request->status
         ]);
+
+        if ($request->status === 'approved' && $rider->user) {
+            $rider->user->update([
+                'account_status' => 'active'
+            ]);
+        }
 
         // Notify rider user in real-time
         if ($rider->user) {

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Payment;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Seller;
@@ -281,7 +282,7 @@ class DatabaseSeeder extends Seeder
                 $payStatus = 'failed';
             }
 
-            \App\Models\Payment::create([
+            Payment::create([
                 'order_id' => $order->id,
                 'user_id' => $customer->id,
                 'payment_method' => $method,
@@ -293,7 +294,8 @@ class DatabaseSeeder extends Seeder
         }
 
         // 5. Seed 5 Riders with password 123456789 and varied statuses
-        $riderStatuses = ['pending', 'approved', 'suspended', 'pending', 'approved'];
+        $riderStatuses = ['pending', 'approved', 'approved', 'rejected', 'approved'];
+        $userStatuses = ['active', 'active', 'suspended', 'active', 'active'];
         $vehicles = ['bike', 'scooter', 'cycle', 'bike', 'scooter'];
         
         for ($r = 1; $r <= 5; $r++) {
@@ -304,7 +306,7 @@ class DatabaseSeeder extends Seeder
                     'mobile' => '987654333' . ($r - 1),
                     'password' => Hash::make('123456789'),
                     'role' => 'rider',
-                    'account_status' => 'active',
+                    'account_status' => $userStatuses[$r - 1],
                 ]
             );
 

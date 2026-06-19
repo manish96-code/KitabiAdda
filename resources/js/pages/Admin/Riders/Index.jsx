@@ -15,15 +15,17 @@ const Riders = ({ riders = [] }) => {
     // --- Stats calculations ---
     const totalCount = riders.length;
     const pendingCount = riders.filter(r => r.status === 'pending').length;
-    const approvedCount = riders.filter(r => r.status === 'approved').length;
-    const suspendedCount = riders.filter(r => r.status === 'suspended').length;
+    const approvedCount = riders.filter(r => r.status === 'approved' && r.user?.account_status !== 'suspended').length;
+    const rejectedCount = riders.filter(r => r.status === 'rejected').length;
+    const suspendedCount = riders.filter(r => r.user?.account_status === 'suspended').length;
 
 
     // --- Filter logic ---
     const filteredRiders = riders.filter(rider => {
         if (activeTab === 'Pending' && rider.status !== 'pending') return false;
-        if (activeTab === 'Approved' && rider.status !== 'approved') return false;
-        if (activeTab === 'Suspended' && rider.status !== 'suspended') return false;
+        if (activeTab === 'Approved' && (rider.status !== 'approved' || rider.user?.account_status === 'suspended')) return false;
+        if (activeTab === 'Rejected' && rider.status !== 'rejected') return false;
+        if (activeTab === 'Suspended' && rider.user?.account_status !== 'suspended') return false;
 
         const term = searchQuery.toLowerCase();
         return (
@@ -47,7 +49,7 @@ const Riders = ({ riders = [] }) => {
             />
 
             {/* ─── QUICK METRICS GRID ─── */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
                 <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                     <span className="text-[10px] font-bold text-slate-400 capitalize tracking-wider">Total Riders</span>
                     <h3 className="text-lg font-bold text-slate-800 mt-1">{totalCount} Partners</h3>
@@ -61,15 +63,19 @@ const Riders = ({ riders = [] }) => {
                     <h3 className="text-lg font-bold text-emerald-600 mt-1">{approvedCount} Partners</h3>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                    <span className="text-[10px] font-bold text-rose-500 capitalize tracking-wider">Suspended</span>
-                    <h3 className="text-lg font-bold text-rose-600 mt-1">{suspendedCount} Partners</h3>
+                    <span className="text-[10px] font-bold text-rose-500 capitalize tracking-wider">Rejected</span>
+                    <h3 className="text-lg font-bold text-rose-600 mt-1">{rejectedCount} Partners</h3>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                    <span className="text-[10px] font-bold text-red-500 capitalize tracking-wider">Suspended</span>
+                    <h3 className="text-lg font-bold text-red-600 mt-1">{suspendedCount} Partners</h3>
                 </div>
             </div>
 
             {/* ─── FILTER CONTROL BAR ─── */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-3">
                 <div className="inline-flex rounded-lg bg-slate-100 p-0.5 max-w-max">
-                    {['All', 'Pending', 'Approved', 'Suspended'].map((tab) => (
+                    {['All', 'Pending', 'Approved', 'Rejected', 'Suspended'].map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
@@ -153,17 +159,23 @@ const Riders = ({ riders = [] }) => {
                                         <td className="px-4 py-2.5 font-mono text-[11px] font-bold text-slate-600 capitalize">
                                             {rider.driving_license_no || '—'}
                                         </td>
-                                        <td className="px-4 py-2.5">
-                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider ${
-                                                rider.status === 'approved' 
-                                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
-                                                    : rider.status === 'suspended'
-                                                    ? 'bg-rose-50 text-rose-700 border border-rose-100'
-                                                    : 'bg-amber-50 text-amber-700 border border-amber-100'
-                                            }`}>
-                                                {rider.status}
-                                            </span>
-                                        </td>
+                                         <td className="px-4 py-2.5">
+                                             {rider.user?.account_status === 'suspended' ? (
+                                                 <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider bg-rose-50 text-rose-700 border border-rose-200/50">
+                                                     suspended
+                                                 </span>
+                                             ) : (
+                                                 <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize tracking-wider ${
+                                                     rider.status === 'approved' 
+                                                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' 
+                                                         : rider.status === 'rejected'
+                                                         ? 'bg-rose-50 text-rose-700 border border-rose-200/50'
+                                                         : 'bg-amber-50 text-amber-700 border border-amber-200/50'
+                                                 }`}>
+                                                     {rider.status}
+                                                 </span>
+                                             )}
+                                         </td>
                                         <td className="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
                                             <ViewButton href={route('admin.riders.show', rider.id)} />
                                             <EditButton href={route('admin.riders.show', rider.id)} />

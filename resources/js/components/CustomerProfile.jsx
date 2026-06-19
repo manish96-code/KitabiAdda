@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import AddressCard from '@/components/AddressCard';
 import AddressForm from '@/components/AddressForm';
+import ConfirmModal from '@/components/ConfirmModal';
 
 export default function CustomerProfile({
     customer,
@@ -19,6 +20,7 @@ export default function CustomerProfile({
     const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
     const [editingAddress, setEditingAddress] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
+    const [addressToDelete, setAddressToDelete] = useState(null);
     const fileInputRef = useRef(null);
 
     const initials = customer.name
@@ -119,9 +121,14 @@ export default function CustomerProfile({
     };
 
     const handleDeleteAddress = (id) => {
-        if (confirm('Are you sure you want to delete this address?')) {
-            router.delete(addressRoutes.destroy(id), {
+        setAddressToDelete(id);
+    };
+
+    const confirmDeleteAddress = () => {
+        if (addressToDelete) {
+            router.delete(addressRoutes.destroy(addressToDelete), {
                 preserveScroll: true,
+                onSuccess: () => setAddressToDelete(null),
             });
         }
     };
@@ -442,6 +449,17 @@ export default function CustomerProfile({
                     </div>
                 </div>
             )}
+
+            {/* Confirm Delete Address Modal */}
+            <ConfirmModal
+                isOpen={addressToDelete !== null}
+                onClose={() => setAddressToDelete(null)}
+                onConfirm={confirmDeleteAddress}
+                title="Delete Address"
+                message="Are you sure you want to delete this address from your profile? This action cannot be undone."
+                confirmText="Delete"
+                cancelText="Cancel"
+            />
         </div>
     );
 }

@@ -13,7 +13,7 @@ export default function RiderProfile({
     profileUpdateUrl,
 }) {
     /* Status config */
-    const getStatusConfig = (status) => {
+    const getStatusConfig = (status, userAccountStatus) => {
         const configs = {
             approved: {
                 label: 'Verified & Approved',
@@ -33,11 +33,20 @@ export default function RiderProfile({
                 classes: 'bg-rose-50 text-rose-700 border border-rose-200/50',
                 dotColor: '#ef4444',
             },
+            rejected: {
+                label: 'Registration Rejected',
+                icon: Ban,
+                classes: 'bg-rose-50 text-rose-700 border border-rose-200/50',
+                dotColor: '#ef4444',
+            },
         };
+        if (userAccountStatus === 'suspended') {
+            return configs.suspended;
+        }
         return configs[status] || configs.pending;
     };
 
-    const statusConfig = getStatusConfig(rider?.status);
+    const statusConfig = getStatusConfig(rider?.status, user?.account_status);
     const StatusIcon = statusConfig.icon;
 
     /* Profile image */

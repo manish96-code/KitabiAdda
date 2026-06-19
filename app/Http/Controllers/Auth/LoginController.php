@@ -56,8 +56,8 @@ class LoginController extends Controller
                 } elseif ($rider->status !== 'approved') {
                     if ($rider->status === 'pending') {
                         throw ValidationException::withMessages(['email' => 'Your rider account is pending approval from the admin.']);
-                    } elseif ($rider->status === 'suspended') {
-                        throw ValidationException::withMessages(['email' => 'Your rider account has been suspended. Please contact admin support.']);
+                    } elseif ($rider->status === 'rejected') {
+                        throw ValidationException::withMessages(['email' => 'Your rider registration has been rejected. Please contact admin support.']);
                     }
                     throw ValidationException::withMessages(['email' => 'Your rider account status is: ' . $rider->status]);
                 }

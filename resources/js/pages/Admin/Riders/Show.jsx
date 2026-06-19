@@ -5,16 +5,20 @@ import RiderProfile from '@/components/RiderProfile';
 import ActionButton from '@/components/ActionButton';
 import {
     ArrowLeft, ShieldCheck, Clock, Ban, AlertTriangle, 
-    Calendar, Bike, ChevronLeft, ChevronRight, X
+    Calendar, Bike, ChevronLeft, ChevronRight, X, Lock
 } from 'lucide-react';
 
 const RiderShow = ({ rider, user, orders = { data: [], links: [], current_page: 1, last_page: 1, total: 0 } }) => {
-    const getStatusConfig = (status) => {
+    const getStatusConfig = (status, userAccountStatus) => {
         const configs = {
             approved:  { label: 'Verified & Approved',    icon: ShieldCheck, classes: 'bg-emerald-50 text-emerald-700 border border-emerald-200/50' },
             pending:   { label: 'Pending Verification',   icon: Clock,       classes: 'bg-amber-50  text-amber-700  border border-amber-200/50'  },
             suspended: { label: 'Account Suspended',      icon: Ban,         classes: 'bg-rose-50   text-rose-700   border border-rose-200/50'   },
+            rejected:  { label: 'Registration Rejected',  icon: Ban,         classes: 'bg-rose-50   text-rose-700   border border-rose-200/50'   },
         };
+        if (userAccountStatus === 'suspended') {
+            return configs.suspended;
+        }
         return configs[status] || configs.pending;
     };
 
@@ -53,46 +57,98 @@ const RiderShow = ({ rider, user, orders = { data: [], links: [], current_page: 
                     </div>
                     <div>
                         <h3 className="text-sm font-extrabold text-slate-800 tracking-tight">Rider Audit & Action</h3>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Determine rider verification status.</p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">Determine rider verification and login status.</p>
                     </div>
                 </div>
                 <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-6 bg-slate-50/40">
                     <div className="flex items-start gap-3">
-                        {rider?.status === 'pending'  ? <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-                         : rider?.status === 'approved' ? <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
-                         :                               <Ban className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />}
+                        {user?.account_status === 'suspended' ? (
+                            <Lock className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+                        ) : rider?.status === 'pending' ? (
+                            <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                        ) : rider?.status === 'approved' ? (
+                            <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+                        ) : (
+                            <Ban className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+                        )}
                         <div>
                             <p className="text-xs font-semibold text-slate-700">
-                                {rider?.status === 'pending'  ? 'Audit Compliance Warning'
-                                : rider?.status === 'approved' ? 'Account Verified & Active'
-                                :                               'Account Suspended / Blocked'}
+                                {user?.account_status === 'suspended' ? (
+                                    'Rider Account Suspended'
+                                ) : rider?.status === 'pending' ? (
+                                    'Audit Compliance Warning'
+                                ) : rider?.status === 'approved' ? (
+                                    'Account Verified & Active'
+                                ) : (
+                                    'Rider Registration Rejected'
+                                )}
                             </p>
                             <p className="text-[10px] text-slate-500 mt-0.5 leading-normal max-w-xl">
-                                {rider?.status === 'pending'
-                                    ? 'Before approving, make sure that both the Driving License and Aadhaar Card images match the personal names, vehicle type, and details entered.'
-                                : rider?.status === 'approved'
-                                    ? 'This rider profile is currently verified. You can temporarily suspend this account if they violate delivery policies.'
-                                    : 'This account is currently blocked from delivering. Reactivating it will restore their listing and assignment permissions.'}
+                                {user?.account_status === 'suspended' ? (
+                                    'This rider\'s user account is suspended. They are blocked from logging in or receiving order assignments.'
+                                ) : rider?.status === 'pending' ? (
+                                    'Before approving, make sure that both the Driving License and Aadhaar Card images match the personal names, vehicle type, and details entered.'
+                                ) : rider?.status === 'approved' ? (
+                                    'This rider profile is verified. You can suspend this rider if they violate delivery policies.'
+                                ) : (
+                                    'This rider registration has been rejected. You can re-evaluate and approve them if needed.'
+                                )}
                             </p>
                         </div>
                     </div>
                     <div className="flex gap-3 shrink-0">
                         {rider?.status === 'pending' ? (
                             <>
-                                <ActionButton onClick={() => handleStatusUpdate('approved')} disabled={statusUpdating !== null} loading={statusUpdating === 'approved'} variant="emerald" icon={ShieldCheck}>
+                                <ActionButton
+                                    onClick={() => handleStatusUpdate('approved')}
+                                    disabled={statusUpdating !== null}
+                                    loading={statusUpdating === 'approved'}
+                                    variant="emerald"
+                                    icon={ShieldCheck}
+                                >
                                     Verify & Approve
                                 </ActionButton>
-                                <ActionButton onClick={() => handleStatusUpdate('suspended')} disabled={statusUpdating !== null} loading={statusUpdating === 'suspended'} variant="rose" icon={Ban}>
-                                    Suspend / Reject
+                                <ActionButton
+                                    onClick={() => handleStatusUpdate('rejected')}
+                                    disabled={statusUpdating !== null}
+                                    loading={statusUpdating === 'rejected'}
+                                    variant="rose"
+                                    icon={Ban}
+                                >
+                                    Reject Registration
                                 </ActionButton>
                             </>
                         ) : rider?.status === 'approved' ? (
-                            <ActionButton onClick={() => handleStatusUpdate('suspended')} disabled={statusUpdating !== null} loading={statusUpdating === 'suspended'} variant="rose" icon={Ban}>
-                                Suspend Rider
-                            </ActionButton>
+                            user?.account_status === 'suspended' ? (
+                                <ActionButton
+                                    onClick={() => handleStatusUpdate('approved')}
+                                    disabled={statusUpdating !== null}
+                                    loading={statusUpdating === 'approved'}
+                                    variant="emerald"
+                                    icon={ShieldCheck}
+                                >
+                                    Reactivate / Unsuspend
+                                </ActionButton>
+                            ) : (
+                                <ActionButton
+                                    onClick={() => handleStatusUpdate('suspended')}
+                                    disabled={statusUpdating !== null}
+                                    loading={statusUpdating === 'suspended'}
+                                    variant="rose"
+                                    icon={Lock}
+                                >
+                                    Suspend Rider
+                                </ActionButton>
+                            )
                         ) : (
-                            <ActionButton onClick={() => handleStatusUpdate('approved')} disabled={statusUpdating !== null} loading={statusUpdating === 'approved'} variant="emerald" icon={ShieldCheck}>
-                                Reactivate Rider
+                            <ActionButton
+                                onClick={() => handleStatusUpdate('approved')}
+                                disabled={statusUpdating !== null}
+                                loading={statusUpdating === 'approved'}
+                                variant="emerald"
+                                icon={ShieldCheck}
+                            >
+                                Re-evaluate & Approve
                             </ActionButton>
                         )}
                     </div>

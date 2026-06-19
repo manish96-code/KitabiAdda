@@ -324,10 +324,15 @@ class RiderController extends Controller
                     return redirect()->route('rider.dashboard');
                 }
 
+                $msg = 'Your rider account is pending approval from the admin.';
+                if ($rider->status === 'rejected') {
+                    $msg = 'Your rider registration has been rejected. Please contact admin support.';
+                }
+
                 Auth::logout();
                 request()->session()->invalidate();
                 request()->session()->regenerateToken();
-                return redirect()->route('login')->with('error', 'Your rider account is pending approval from the admin.');
+                return redirect()->route('login')->with('error', $msg);
             }
         }
 

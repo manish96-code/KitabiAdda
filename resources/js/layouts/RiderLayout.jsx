@@ -128,9 +128,9 @@ export default function RiderLayout({ children }) {
     return (
         <div className="theme-rider min-h-screen bg-slate-50/50 flex">
             {/* react-hot-toast notification panel */}
-            <Toaster 
-                position="top-right" 
-                reverseOrder={false} 
+            <Toaster
+                position="top-right"
+                reverseOrder={false}
                 toastOptions={{
                     style: {
                         borderRadius: '12px',
@@ -198,8 +198,8 @@ export default function RiderLayout({ children }) {
                                 href={item.href}
                                 title={isSidebarCollapsed ? item.name : undefined}
                                 className={`flex items-center ${isSidebarCollapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3 py-2.5'} rounded-lg text-xs font-medium transition-all duration-200 group ${active
-                                        ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold'
-                                        : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
+                                    ? 'bg-primary text-white shadow-md shadow-primary/15 font-semibold'
+                                    : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
                                     }`}
                             >
                                 <Icon className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
@@ -280,8 +280,8 @@ export default function RiderLayout({ children }) {
                                             href={item.href}
                                             onClick={() => setIsMobileSidebarOpen(false)}
                                             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150 group ${active
-                                                    ? 'bg-primary text-white shadow-md shadow-primary/15'
-                                                    : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
+                                                ? 'bg-primary text-white shadow-md shadow-primary/15'
+                                                : 'hover:bg-slate-800/50 hover:text-white text-slate-400'
                                                 }`}
                                         >
                                             <Icon className={`h-4.5 w-4.5 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
@@ -344,16 +344,14 @@ export default function RiderLayout({ children }) {
                         <button
                             onClick={handleToggleOnline}
                             disabled={togglingOnline}
-                            className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-all duration-300 cursor-pointer ${
-                                isOnline
+                            className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-all duration-300 cursor-pointer ${isOnline
                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                                     : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-150'
-                            } ${togglingOnline ? 'opacity-60 pointer-events-none' : ''}`}
+                                } ${togglingOnline ? 'opacity-60 pointer-events-none' : ''}`}
                             title={isOnline ? 'Go Offline' : 'Go Online'}
                         >
-                            <span className={`h-2 w-2 rounded-full shrink-0 transition-colors duration-300 ${
-                                isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
-                            }`} />
+                            <span className={`h-2 w-2 rounded-full shrink-0 transition-colors duration-300 ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                                }`} />
                             <span className="text-[9px]">{isOnline ? 'Online' : 'Offline'}</span>
                         </button>
 
@@ -361,8 +359,8 @@ export default function RiderLayout({ children }) {
                         <div className="h-6 w-px bg-slate-200 hidden xs:block" />
 
                         {/* 👤 Rider Profile User Info (Clickable Link to Profile) */}
-                        <Link 
-                            href={route('rider.profile')} 
+                        <Link
+                            href={route('rider.profile')}
                             className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-all duration-200 cursor-pointer group"
                         >
                             <div className="relative h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-primary/80 text-white flex items-center justify-center font-bold text-xs ring-1 ring-slate-100 group-hover:scale-105 transition-transform duration-200 shrink-0">
@@ -395,11 +393,10 @@ export default function RiderLayout({ children }) {
                     {/* Dashboard Tab */}
                     <Link
                         href={route('rider.dashboard')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/rider\/dashboard/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/rider\/dashboard/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <LayoutDashboard className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">Dashboard</span>
@@ -409,19 +406,16 @@ export default function RiderLayout({ children }) {
                     <button
                         onClick={handleToggleOnline}
                         disabled={togglingOnline}
-                        className={`flex flex-col items-center gap-1 py-0.5 px-3 rounded-lg transition-colors relative cursor-pointer ${
-                            togglingOnline ? 'opacity-65' : ''
-                        }`}
+                        className={`flex flex-col items-center gap-1 py-0.5 px-3 rounded-lg transition-colors relative cursor-pointer ${togglingOnline ? 'opacity-65' : ''
+                            }`}
                     >
                         <div className="relative flex items-center justify-center">
                             <Bike className={`h-5 w-5 ${isOnline ? 'text-emerald-600' : 'text-slate-400'}`} />
-                            <span className={`absolute -top-1 -right-1 flex h-2 w-2 rounded-full ${
-                                isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
-                            }`} />
+                            <span className={`absolute -top-1 -right-1 flex h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                                }`} />
                         </div>
-                        <span className={`text-[9px] tracking-tight font-bold ${
-                            isOnline ? 'text-emerald-700' : 'text-slate-500'
-                        }`}>
+                        <span className={`text-[9px] tracking-tight font-bold ${isOnline ? 'text-emerald-700' : 'text-slate-500'
+                            }`}>
                             {isOnline ? 'Online' : 'Offline'}
                         </span>
                     </button>
@@ -429,11 +423,10 @@ export default function RiderLayout({ children }) {
                     {/* History Tab */}
                     <Link
                         href={route('rider.history')}
-                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${
-                            /^\/rider\/history/.test(url)
+                        className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/rider\/history/.test(url)
                                 ? 'text-primary font-bold'
                                 : 'text-slate-500 hover:text-slate-800'
-                        }`}
+                            }`}
                     >
                         <Package className="h-5 w-5" />
                         <span className="text-[9px] tracking-tight">History</span>

@@ -114,7 +114,6 @@ export default function Checkout({
             onSuccess: () => {
                 setShowAddressForm(false);
                 addressForm.reset();
-                toast.success('Address added successfully!');
             },
         });
     };

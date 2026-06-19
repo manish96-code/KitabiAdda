@@ -429,8 +429,8 @@ export default function SellerLayout({ children, noCard = true }) {
                     <Link
                         href={route('seller.dashboard')}
                         className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/dashboard/.test(url)
-                                ? 'text-primary font-bold'
-                                : 'text-slate-500 hover:text-slate-800'
+                            ? 'text-primary font-bold'
+                            : 'text-slate-500 hover:text-slate-800'
                             }`}
                     >
                         <LayoutDashboard className="h-5 w-5" />
@@ -441,8 +441,8 @@ export default function SellerLayout({ children, noCard = true }) {
                     <Link
                         href={route('seller.books.index')}
                         className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/books/.test(url)
-                                ? 'text-primary font-bold'
-                                : 'text-slate-500 hover:text-slate-800'
+                            ? 'text-primary font-bold'
+                            : 'text-slate-500 hover:text-slate-800'
                             }`}
                     >
                         <BookOpen className="h-5 w-5" />
@@ -453,8 +453,8 @@ export default function SellerLayout({ children, noCard = true }) {
                     <Link
                         href={route('seller.orders.index')}
                         className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/orders/.test(url)
-                                ? 'text-primary font-bold'
-                                : 'text-slate-500 hover:text-slate-800'
+                            ? 'text-primary font-bold'
+                            : 'text-slate-500 hover:text-slate-800'
                             }`}
                     >
                         <ShoppingBag className="h-5 w-5" />
@@ -465,8 +465,8 @@ export default function SellerLayout({ children, noCard = true }) {
                     <Link
                         href={route('seller.wallet')}
                         className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/wallet/.test(url)
-                                ? 'text-primary font-bold'
-                                : 'text-slate-500 hover:text-slate-800'
+                            ? 'text-primary font-bold'
+                            : 'text-slate-500 hover:text-slate-800'
                             }`}
                     >
                         <Wallet className="h-5 w-5" />
@@ -477,8 +477,8 @@ export default function SellerLayout({ children, noCard = true }) {
                     <Link
                         href={route('seller.profile')}
                         className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg transition-colors ${/^\/seller\/profile/.test(url)
-                                ? 'text-primary font-bold'
-                                : 'text-slate-500 hover:text-slate-800'
+                            ? 'text-primary font-bold'
+                            : 'text-slate-500 hover:text-slate-800'
                             }`}
                     >
                         <User className="h-5 w-5" />

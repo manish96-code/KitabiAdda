@@ -4,17 +4,17 @@ import Header from '@/components/Header';
 import toast, { Toaster } from 'react-hot-toast';
 import usePageLoading from '../hooks/usePageLoading';
 import FullPageLoader from '../components/FullPageLoader';
-import { 
-    BookOpen, 
-    Send, 
-    ArrowUp, 
+import {
+    BookOpen,
+    Send,
+    ArrowUp,
     ShieldCheck
 } from 'lucide-react';
 
 export default function AppLayout({ children }) {
     const { flash, appName } = usePage().props;
     const loading = usePageLoading();
-    
+
     // --- Floating Toasts via react-hot-toast ---
     useEffect(() => {
         if (flash?.success) {
@@ -59,7 +59,7 @@ export default function AppLayout({ children }) {
 
     return (
         <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
-            
+
             {/* ── Sticky Top Navbar ── */}
             <Header />
 
@@ -71,11 +71,11 @@ export default function AppLayout({ children }) {
 
             {/* ── Gorgeous Dark Theme Footer ── */}
             <footer className={`bg-slate-950 border-t border-slate-900 text-slate-400 ${loading ? 'hidden' : ''}`}>
-                
+
                 {/* Upper Footer section: Grid */}
                 <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
-                        
+
                         {/* Column 1: Brand Info (4 cols) */}
                         <div className="space-y-6 lg:col-span-4">
                             <div className="flex items-center gap-2">
@@ -93,11 +93,11 @@ export default function AppLayout({ children }) {
                             <p className="text-xs leading-relaxed text-slate-400">
                                 Your trusted neighborhood digital bookstore. We offer a curated catalog of thousands of books, from bestsellers and educational classics to rare indie gems. Discover, read, and share.
                             </p>
-                            
+
                             {/* Social Icons */}
                             <div className="flex items-center gap-3">
-                                <a 
-                                    href="#" 
+                                <a
+                                    href="#"
                                     className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 bg-slate-900/50 hover:bg-primary hover:text-white hover:border-primary transition-all duration-150"
                                     aria-label="Facebook"
                                 >
@@ -105,8 +105,8 @@ export default function AppLayout({ children }) {
                                         <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z" />
                                     </svg>
                                 </a>
-                                <a 
-                                    href="#" 
+                                <a
+                                    href="#"
                                     className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 bg-slate-900/50 hover:bg-primary hover:text-white hover:border-primary transition-all duration-150"
                                     aria-label="Twitter"
                                 >
@@ -114,8 +114,8 @@ export default function AppLayout({ children }) {
                                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                                     </svg>
                                 </a>
-                                <a 
-                                    href="#" 
+                                <a
+                                    href="#"
                                     className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 bg-slate-900/50 hover:bg-primary hover:text-white hover:border-primary transition-all duration-150"
                                     aria-label="Instagram"
                                 >
@@ -125,8 +125,8 @@ export default function AppLayout({ children }) {
                                         <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                                     </svg>
                                 </a>
-                                <a 
-                                    href="#" 
+                                <a
+                                    href="#"
                                     className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 bg-slate-900/50 hover:bg-primary hover:text-white hover:border-primary transition-all duration-150"
                                     aria-label="GitHub"
                                 >
@@ -177,7 +177,7 @@ export default function AppLayout({ children }) {
                             <p className="text-xs leading-relaxed text-slate-400">
                                 Subscribe to receive updates, exclusive reading club picks, and special digital discounts directly to your inbox.
                             </p>
-                            
+
                             <form onSubmit={handleSubscribe} className="flex gap-2">
                                 <input
                                     type="email"
@@ -195,7 +195,7 @@ export default function AppLayout({ children }) {
                                     <Send className="h-3.5 w-3.5" />
                                 </button>
                             </form>
-                            
+
                             <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
                                 <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                                 <span>Zero spam. Unsubscribe anytime.</span>
@@ -209,7 +209,7 @@ export default function AppLayout({ children }) {
                 <div className="border-t border-slate-900 bg-slate-950/60 py-6">
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-                            
+
                             {/* Copyright */}
                             <p className="text-xs text-slate-500">
                                 © {new Date().getFullYear()} {appName}. All rights reserved. Made with ❤️ for bibliophiles.
@@ -222,7 +222,7 @@ export default function AppLayout({ children }) {
                                 <div className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-[9px] font-bold text-slate-400">PAYPAL</div>
                                 <div className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-[9px] font-bold text-slate-400">UPI</div>
                             </div>
-                            
+
                         </div>
                     </div>
                 </div>
@@ -230,8 +230,8 @@ export default function AppLayout({ children }) {
             </footer>
 
             {/* ── Toaster for react-hot-toast ── */}
-            <Toaster 
-                position="top-right" 
+            <Toaster
+                position="top-right"
                 toastOptions={{
                     style: {
                         fontSize: '12px',

@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('city')->nullable();
             $table->string('state')->nullable();
             $table->string('pincode', 6)->nullable();
-            $table->enum('status', ['pending', 'approved', 'suspended'])->default('pending');
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->boolean('is_online')->default(false);
             $table->timestamps();
         });
