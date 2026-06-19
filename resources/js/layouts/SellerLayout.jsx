@@ -109,7 +109,7 @@ export default function SellerLayout({ children, noCard = true }) {
     // --- Sidebar navigation list ---
     const menuItems = [
         { name: 'Dashboard', icon: LayoutDashboard, href: '/seller/dashboard', pattern: /^\/seller\/dashboard/ },
-        { name: 'My Bookstore (Books)', icon: BookOpen, href: '/seller/books', pattern: /^\/seller\/books/ },
+        { name: 'My Books', icon: BookOpen, href: '/seller/books', pattern: /^\/seller\/books/ },
         { name: 'Orders Received', icon: ShoppingBag, href: '/seller/orders', pattern: /^\/seller\/orders/ },
         { name: 'Earnings & Wallet', icon: Wallet, href: '/seller/wallet', pattern: /^\/seller\/wallet/ },
         { name: 'Shop Profile', icon: User, href: '/seller/profile', pattern: /^\/seller\/profile/ },

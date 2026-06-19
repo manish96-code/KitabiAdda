@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../layouts/AdminLayout';
 import { formatCurrency, getImageUrl } from '../../../utils/helpers';
-import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw, XCircle, AlertTriangle, CheckCircle2, Pin } from 'lucide-react';
+import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw, XCircle, AlertTriangle, CheckCircle2, Pin, Truck, FileText, Download, Navigation } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DeliveryTimeline from '../../../components/DeliveryTimeline';
 
@@ -16,6 +16,45 @@ export default function Show({ order, riders = [], customerPincode = null, selle
     const selectedRider = riders.find(r => String(r.id) === String(selectedRiderId));
     const selectedRiderHasWarning = selectedRider && !selectedRider.pincode_match;
     const [processingRefund, setProcessingRefund] = useState(false);
+
+    // Shiprocket Integration state
+    const [trackingInfo, setTrackingInfo] = useState(null);
+    const [isLoadingTracking, setIsLoadingTracking] = useState(false);
+    const [trackingError, setTrackingError] = useState(null);
+    const [isShiprocketSubmitting, setIsShiprocketSubmitting] = useState(false);
+
+    const handleSendToShiprocket = () => {
+        setIsShiprocketSubmitting(true);
+        router.post(route('admin.orders.shiprocketCreate', order.id), {}, {
+            preserveScroll: true,
+            onFinish: () => setIsShiprocketSubmitting(false),
+        });
+    };
+
+    const handleAssignShiprocketAwb = () => {
+        setIsShiprocketSubmitting(true);
+        router.post(route('admin.orders.shiprocketAwb', order.id), {}, {
+            preserveScroll: true,
+            onFinish: () => setIsShiprocketSubmitting(false),
+        });
+    };
+
+    const fetchTrackingData = async () => {
+        setIsLoadingTracking(true);
+        setTrackingError(null);
+        try {
+            const response = await fetch(route('admin.orders.shiprocketTrack', order.id));
+            if (!response.ok) {
+                throw new Error('Failed to fetch tracking details');
+            }
+            const data = await response.json();
+            setTrackingInfo(data.tracking_data);
+        } catch (err) {
+            setTrackingError(err.message || 'Error fetching tracking details');
+        } finally {
+            setIsLoadingTracking(false);
+        }
+    };
 
     const handleProcessRefund = () => {
         if (!confirm('Are you sure you want to process the refund for this order?')) {
@@ -437,17 +476,18 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                     </button>
                                 )}
                             </div>
+
                         ) : !isEligibleForRiderDelivery ? (
-                            /* Not eligible for local rider delivery */
-                            <div className="space-y-3">
-                                <div className="flex flex-col items-center text-center py-5 space-y-2.5 border border-rose-200 rounded-xl bg-rose-50/40">
-                                    <div className="h-11 w-11 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-500">
-                                        <AlertTriangle className="h-5 w-5" />
+                            /* Not eligible for local rider delivery - Shiprocket Integration */
+                            <div className="space-y-4">
+                                <div className="flex flex-col items-center text-center py-4 px-3 border border-amber-200 rounded-xl bg-amber-50/40">
+                                    <div className="h-9 w-9 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-600 mb-2">
+                                        <AlertTriangle className="h-4.5 w-4.5" />
                                     </div>
-                                    <div className="space-y-1 max-w-[220px]">
-                                        <p className="text-xs font-black text-rose-700">Not Eligible for Quick Delivery</p>
-                                        <p className="text-[10px] text-rose-500 font-medium leading-relaxed">
-                                            Seller and customer pincodes do not match. Local rider delivery is not available for this order.
+                                    <div className="space-y-1">
+                                        <p className="text-xs font-black text-amber-800">Quick Delivery Unavailable</p>
+                                        <p className="text-[10px] text-amber-600 font-medium leading-relaxed">
+                                            Seller & Customer pincodes mismatch. Local rider delivery is disabled.
                                         </p>
                                     </div>
                                 </div>
@@ -455,7 +495,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                 {/* Show the pincode conflict clearly */}
                                 <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
                                     <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                                        <Pin className="h-3 w-3 text-rose-400" />
+                                        <Pin className="h-3 w-3 text-slate-400" />
                                         Pincode Conflict Details
                                     </p>
                                     <div className="space-y-1.5">
@@ -471,7 +511,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                 <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${
                                                     pin === customerPincode
                                                         ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                                                        : 'text-rose-700 bg-rose-50 border-rose-200'
+                                                        : 'text-amber-700 bg-amber-50 border-amber-200'
                                                 }`}>
                                                     {pin}
                                                     {pin !== customerPincode && <span className="ml-1 text-[8px]">✗</span>}
@@ -479,9 +519,126 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             </div>
                                         ))}
                                     </div>
-                                    <p className="text-[9px] text-slate-400 font-medium pt-1 border-t border-slate-100">
-                                        This order requires inter-city shipping — rider delivery is unavailable.
-                                    </p>
+                                </div>
+
+                                {/* ── Shiprocket Logistics Panel ── */}
+                                <div className="border border-indigo-150 rounded-xl bg-gradient-to-b from-indigo-50/20 to-white p-4 space-y-4">
+                                    <div className="flex items-center gap-2 border-b border-indigo-50 pb-2.5">
+                                        <Truck className="h-4.5 w-4.5 text-indigo-600" />
+                                        <div>
+                                            <h4 className="text-xs font-bold text-slate-800 leading-none">Shiprocket Shipping</h4>
+                                            <span className="text-[8px] text-slate-400 font-semibold tracking-wider uppercase">Inter-city Logistics</span>
+                                        </div>
+                                    </div>
+
+                                    {!order.shiprocket_order_id ? (
+                                        /* Case 1: Send to Shiprocket */
+                                        <div className="space-y-3">
+                                            <p className="text-[10px] text-slate-500 leading-relaxed">
+                                                Assign this order to Shiprocket for delivery via reliable external courier partners.
+                                            </p>
+                                            <button
+                                                type="button"
+                                                onClick={handleSendToShiprocket}
+                                                disabled={isShiprocketSubmitting}
+                                                className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all cursor-pointer shadow-md shadow-indigo-600/10 disabled:opacity-50"
+                                            >
+                                                <Truck className="h-3.5 w-3.5" />
+                                                <span>{isShiprocketSubmitting ? 'Processing...' : 'Send to Shiprocket'}</span>
+                                            </button>
+                                        </div>
+                                    ) : !order.awb_code ? (
+                                        /* Case 2: Assign AWB */
+                                        <div className="space-y-3">
+                                            <div className="bg-slate-50 p-2.5 rounded border border-slate-150 text-[10px] space-y-1">
+                                                <p className="flex justify-between">
+                                                    <span className="text-slate-400 font-semibold">Shiprocket Order ID:</span>
+                                                    <span className="font-mono font-bold text-slate-700">{order.shiprocket_order_id}</span>
+                                                </p>
+                                                <p className="flex justify-between">
+                                                    <span className="text-slate-400 font-semibold">Shipment ID:</span>
+                                                    <span className="font-mono font-bold text-slate-700">{order.shiprocket_shipment_id}</span>
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={handleAssignShiprocketAwb}
+                                                disabled={isShiprocketSubmitting}
+                                                className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white hover:bg-primary/95 transition-all cursor-pointer shadow-md shadow-primary/10 disabled:opacity-50"
+                                            >
+                                                <Navigation className="h-3.5 w-3.5" />
+                                                <span>{isShiprocketSubmitting ? 'Assigning AWB...' : 'Generate AWB / Assign Courier'}</span>
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        /* Case 3: AWB Assigned & Shipped */
+                                        <div className="space-y-4">
+                                            <div className="bg-emerald-50/40 p-3 rounded-lg border border-emerald-100 text-[10px] space-y-1.5">
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-slate-450 font-semibold">Courier Partner:</span>
+                                                    <span className="font-bold text-slate-800 capitalize">{order.courier_name || 'Shiprocket Partner'}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-slate-455 font-semibold">AWB Tracking Code:</span>
+                                                    <span className="font-mono font-extrabold text-primary">{order.awb_code}</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col gap-2">
+                                                <a
+                                                    href={route('admin.orders.shiprocketLabel', order.id)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="w-full flex h-8.5 items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/50 text-indigo-700 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-bold transition-all cursor-pointer"
+                                                >
+                                                    <Download className="h-3.5 w-3.5" />
+                                                    <span>Download Shipping Label</span>
+                                                </a>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={fetchTrackingData}
+                                                    disabled={isLoadingTracking}
+                                                    className="w-full flex h-8.5 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+                                                >
+                                                    <Navigation className="h-3.5 w-3.5 text-slate-500" />
+                                                    <span>{isLoadingTracking ? 'Fetching details...' : 'Track Shipment'}</span>
+                                                </button>
+                                            </div>
+
+                                            {/* Tracking Details display */}
+                                            {trackingError && (
+                                                <p className="text-[9px] text-rose-600 bg-rose-50 p-2 rounded border border-rose-100">{trackingError}</p>
+                                            )}
+
+                                            {trackingInfo && (
+                                                <div className="border-t border-slate-100 pt-3.5 space-y-3">
+                                                    <h5 className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">Tracking Timeline</h5>
+                                                    
+                                                    {trackingInfo.shipment_track_activities && trackingInfo.shipment_track_activities.length > 0 ? (
+                                                        <div className="relative pl-4 space-y-3 border-l-1.5 border-slate-200/80 text-[10px]">
+                                                            {trackingInfo.shipment_track_activities.map((act, i) => (
+                                                                <div key={i} className="relative">
+                                                                    <span className="absolute -left-[21px] top-1 h-2 w-2 rounded-full bg-indigo-600 ring-4 ring-white" />
+                                                                    <div className="space-y-0.5">
+                                                                        <p className="font-extrabold text-slate-800 leading-none capitalize">{act.status}</p>
+                                                                        <p className="text-[9px] text-slate-550">{act.activity}</p>
+                                                                        <div className="flex gap-1.5 text-[8px] text-slate-400 font-medium">
+                                                                            <span>{act.location}</span>
+                                                                            <span>&bull;</span>
+                                                                            <span>{act.date}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <p className="text-[9px] text-slate-400 italic">No tracking updates available yet.</p>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         ) : isEditingRider || !order.rider ? (

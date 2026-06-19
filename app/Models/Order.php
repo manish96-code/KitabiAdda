@@ -23,6 +23,10 @@ class Order extends Model
         'shipping',
         'total',
         'status',
+        'shiprocket_order_id',
+        'shiprocket_shipment_id',
+        'awb_code',
+        'courier_name',
     ];
 
     /**

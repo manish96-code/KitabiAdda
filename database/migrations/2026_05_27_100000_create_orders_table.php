@@ -26,6 +26,10 @@ return new class extends Migration
             $table->decimal('shipping', 10, 2)->default(0);
             $table->decimal('total', 10, 2); 
             $table->enum('status', ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'])->default('confirmed');
+            $table->string('shiprocket_order_id')->nullable();
+            $table->string('shiprocket_shipment_id')->nullable();
+            $table->string('awb_code')->nullable();
+            $table->string('courier_name')->nullable();
             $table->timestamps();
         });
     }

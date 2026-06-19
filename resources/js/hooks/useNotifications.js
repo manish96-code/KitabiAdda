@@ -105,16 +105,24 @@ export default function useNotifications() {
 
         if (channel) {
             channel.notification((notification) => {
-                // New notification aaya! Add to top of list
+                // New notification aaya! Parse fields correctly from both root and nested data properties
+                const messageText = notification.message || notification.data?.message || 'New notification received!';
+                const notifType = notification.data?.type || notification.type || 'general';
+                const orderId = notification.order_id || notification.data?.order_id || null;
+                const orderNumber = notification.order_number || notification.data?.order_number || null;
+                const totalAmount = notification.total || notification.data?.total || null;
+                const customerName = notification.customer_name || notification.data?.customer_name || null;
+                const itemsCount = notification.items_count || notification.data?.items_count || null;
+
                 const newNotif = {
                     id: notification.id,
-                    type: notification.type || 'general',
-                    message: notification.message || '',
-                    order_id: notification.order_id || null,
-                    order_number: notification.order_number || null,
-                    total: notification.total || null,
-                    customer_name: notification.customer_name || null,
-                    items_count: notification.items_count || null,
+                    type: notifType,
+                    message: messageText,
+                    order_id: orderId,
+                    order_number: orderNumber,
+                    total: totalAmount,
+                    customer_name: customerName,
+                    items_count: itemsCount,
                     read: false,
                     time: 'Just now',
                     created_at: new Date().toISOString(),
@@ -124,7 +132,7 @@ export default function useNotifications() {
                 setUnreadCount(prev => prev + 1);
 
                 // Show toast notification
-                toast.success(notification.message || 'New notification received!', {
+                toast.success(messageText, {
                     duration: 5000,
                     icon: '🔔',
                     style: {

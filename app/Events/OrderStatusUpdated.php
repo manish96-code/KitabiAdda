@@ -32,7 +32,7 @@ class OrderStatusUpdated implements ShouldBroadcast
         ];
     }
 
-  
+
     public function broadcastOn(): array
     {
         $channels = [

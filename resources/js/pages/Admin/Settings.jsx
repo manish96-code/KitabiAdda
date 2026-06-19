@@ -214,7 +214,6 @@ export default function SettingsPage({ settings }) {
                                                 ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
                                                 : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
                                             } bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
-                                        required
                                     />
                                 </div>
 
@@ -290,7 +289,6 @@ export default function SettingsPage({ settings }) {
                                             ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
                                             : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
                                         } bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
-                                    required
                                 />
 
                                 {errors.about_title && (
@@ -314,7 +312,6 @@ export default function SettingsPage({ settings }) {
                                             ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
                                             : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
                                         } bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
-                                    required
                                 />
 
                                 {errors.about_content && (
@@ -553,7 +550,6 @@ export default function SettingsPage({ settings }) {
                                                                     onChange={(e) => updateBannerField(index, 'title', e.target.value)}
                                                                     placeholder="e.g. Exclusive Book Fair 2026"
                                                                     className="w-full rounded-lg border border-slate-200 py-2.5 px-3 text-xs focus:border-primary/50 focus:ring-primary/10 focus:outline-none"
-                                                                    required
                                                                 />
                                                                 {errors[`banners.${index}.title`] && (
                                                                     <p className="mt-1 text-[11px] font-semibold text-rose-500">

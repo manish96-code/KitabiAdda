@@ -22,6 +22,7 @@ use App\Events\OrderAssignedToRider;
 use App\Events\OrderRemovedFromRider;
 use App\Notifications\RiderOrderReassignedNotification;
 use App\Jobs\AutoRejectRiderJob;
+use App\Services\ShiprocketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -636,6 +637,84 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', 'Refund has been processed and marked as refunded successfully.');
+    }
+
+    // Create Shiprocket order and shipment
+    public function createShiprocketOrder(ShiprocketService $shiprocket, $id)
+    {
+        $order = Order::with('items.book')->findOrFail($id);
+
+        if ($order->shiprocket_order_id) {
+            return back()->with('error', 'Shiprocket order already created.');
+        }
+
+        try {
+            $result = $shiprocket->createOrder($order);
+            $order->update([
+                'shiprocket_order_id' => $result['order_id'],
+                'shiprocket_shipment_id' => $result['shipment_id'],
+                'status' => 'processing',
+            ]);
+            return back()->with('success', 'Shiprocket order and shipment created successfully!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Shiprocket Error: ' . $e->getMessage());
+        }
+    }
+
+    // Assign Shiprocket AWB / Courier
+    public function assignShiprocketAWB(ShiprocketService $shiprocket, $id)
+    {
+        $order = Order::findOrFail($id);
+
+        if (!$order->shiprocket_shipment_id) {
+            return back()->with('error', 'Shiprocket shipment must be created first.');
+        }
+
+        try {
+            $result = $shiprocket->assignAWB($order->shiprocket_shipment_id);
+            $order->update([
+                'awb_code' => $result['awb_code'],
+                'courier_name' => $result['courier_name'],
+                'status' => 'shipped',
+            ]);
+            return back()->with('success', "AWB {$result['awb_code']} assigned successfully via {$result['courier_name']}!");
+        } catch (\Exception $e) {
+            return back()->with('error', 'Shiprocket Error: ' . $e->getMessage());
+        }
+    }
+
+    // Generate Shiprocket shipping label PDF
+    public function generateShiprocketLabel(ShiprocketService $shiprocket, $id)
+    {
+        $order = Order::findOrFail($id);
+
+        if (!$order->shiprocket_shipment_id || !$order->awb_code) {
+            return back()->with('error', 'AWB must be assigned before generating label.');
+        }
+
+        try {
+            $labelUrl = $shiprocket->generateLabel($order->shiprocket_shipment_id);
+            return redirect($labelUrl);
+        } catch (\Exception $e) {
+            return back()->with('error', 'Shiprocket Error: ' . $e->getMessage());
+        }
+    }
+
+    // Get live tracking updates
+    public function trackShiprocketOrder(ShiprocketService $shiprocket, $id)
+    {
+        $order = Order::findOrFail($id);
+
+        if (!$order->shiprocket_shipment_id) {
+            return response()->json(['error' => 'No shipment registered for this order.'], 400);
+        }
+
+        try {
+            $tracking = $shiprocket->getTrackingData($order->shiprocket_shipment_id);
+            return response()->json($tracking);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     // Admin income and financial analytics dashboard

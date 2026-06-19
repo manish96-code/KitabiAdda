@@ -57,6 +57,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/orders/{id}', [AdminController::class, 'ordersShow'])->name('admin.orders.show');
     Route::post('/admin/orders/{id}/assign-rider', [AdminController::class, 'assignRider'])->name('admin.orders.assignRider');
     Route::post('/admin/orders/{id}/refund', [AdminController::class, 'refundOrder'])->name('admin.orders.refund');
+    Route::post('/admin/orders/{id}/shiprocket-create', [AdminController::class, 'createShiprocketOrder'])->name('admin.orders.shiprocketCreate');
+    Route::post('/admin/orders/{id}/shiprocket-awb', [AdminController::class, 'assignShiprocketAWB'])->name('admin.orders.shiprocketAwb');
+    Route::get('/admin/orders/{id}/shiprocket-label', [AdminController::class, 'generateShiprocketLabel'])->name('admin.orders.shiprocketLabel');
+    Route::get('/admin/orders/{id}/shiprocket-track', [AdminController::class, 'trackShiprocketOrder'])->name('admin.orders.shiprocketTrack');
     Route::get('/admin/income', [AdminController::class, 'incomeIndex'])->name('admin.income');
     Route::get('/admin/riders', [AdminController::class, 'riders'])->name('admin.riders');
     Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
@@ -160,4 +164,15 @@ Route::group([], function () {
     Route::post('/cart/{book}/add', [CartController::class, 'add'])->name('customer.cart.add');
     Route::post('/cart/{book}/remove', [CartController::class, 'remove'])->name('customer.cart.remove');
     Route::post('/cart/{book}/update', [CartController::class, 'update'])->name('customer.cart.update');
+});
+
+use App\Services\ShiprocketService;
+
+Route::get('/test-shiprocket', function (ShiprocketService $shiprocket) {
+    try {
+        $token = $shiprocket->getToken();
+        return response()->json(['status' => 'Success', 'token' => $token]);
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'Failed', 'error' => $e->getMessage()]);
+    }
 });
