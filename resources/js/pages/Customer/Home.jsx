@@ -135,7 +135,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                     </div>
 
                     {books.length > 0 ? (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-6">
                             {books.map((book) => (
                                 <BookCard key={book.id} book={book} />
                             ))}
@@ -277,7 +277,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             </div>
 
                             {filteredBooks.length > 0 ? (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-6">
                                     {filteredBooks.map((book) => (
                                         <BookCard key={book.id} book={book} />
                                     ))}
@@ -328,7 +328,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
                                     {trendingBooks.map((book) => (
-                                        <div key={book.id} className="min-w-[170px] sm:min-w-[200px] max-w-[200px] flex-shrink-0">
+                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
                                             <BookCard book={book} />
                                         </div>
                                     ))}
@@ -406,7 +406,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
                                     {newArrivals.map((book) => (
-                                        <div key={book.id} className="min-w-[170px] sm:min-w-[200px] max-w-[200px] flex-shrink-0">
+                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
                                             <BookCard book={book} />
                                         </div>
                                     ))}
@@ -451,7 +451,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
                                     {fictionBooks.map((book) => (
-                                        <div key={book.id} className="min-w-[170px] sm:min-w-[200px] max-w-[200px] flex-shrink-0">
+                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
                                             <BookCard book={book} />
                                         </div>
                                     ))}
@@ -492,7 +492,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
                                     {academicBooks.map((book) => (
-                                        <div key={book.id} className="min-w-[170px] sm:min-w-[200px] max-w-[200px] flex-shrink-0">
+                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
                                             <BookCard book={book} />
                                         </div>
                                     ))}

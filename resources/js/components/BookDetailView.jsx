@@ -642,7 +642,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                         className="flex gap-4 overflow-x-auto scroll-smooth pb-3 hide-scrollbar"
                     >
                         {relatedBooks.map((relBook) => (
-                            <div key={relBook.id} className="shrink-0 w-44 sm:w-48">
+                            <div key={relBook.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
                                 <BookCard book={relBook} />
                             </div>
                         ))}

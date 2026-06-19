@@ -39,20 +39,11 @@ export default function BookCard({ book, ...individualProps }) {
         }).format(value);
 
     return (
-        <Link
-            href={`/books/${id}`}
-            className="group relative flex flex-col bg-white rounded-lg border border-border hover:border-primary/50 overflow-hidden transition-all duration-300 hover:-translate-y-1"
-        >
+        <div className="group relative flex flex-col bg-white rounded-lg border border-slate-150 hover:border-primary/50 overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-2xs hover:shadow-xs w-full min-w-0 h-full">
             {/* ── Cover Image Area ── */}
-            <div className="relative aspect-[4/5] bg-slate-50 flex items-center justify-center p-6 overflow-hidden">
-                {/* Wishlist Button */}
-                <WishlistButton
-                    bookId={id}
-                    className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white transition-all duration-200 cursor-pointer"
-                />
-
+            <div className="relative aspect-[3/4] bg-slate-50 overflow-hidden">
                 {/* Discount Badge */}
-                <div className="absolute top-4 left-4 z-10">
+                <div className="absolute top-3 left-3 z-10">
                     <DiscountBadge
                         mrp={mrp}
                         sellingPrice={selling_price}
@@ -65,46 +56,61 @@ export default function BookCard({ book, ...individualProps }) {
                     <img
                         src={activeImage}
                         alt={title}
-                        className="h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                 ) : (
-                    <div className="h-full w-full flex flex-col items-center justify-center text-slate-300">
+                    <div className="h-full w-full flex flex-col items-center justify-center bg-slate-100 text-slate-300">
                         <BookOpen className="h-10 w-10 mb-2 stroke-[1.5]" />
                         <span className="text-xs">No Cover</span>
                     </div>
                 )}
             </div>
 
-            {/* ── Book Info ── */}
-            <div className="p-4 flex flex-col flex-grow">
+            {/* ── Book Info (Centered text) ── */}
+            <div className="p-4 flex flex-col flex-grow text-center min-w-0">
                 {categoryName && (
-                    <span className="text-[9px] tracking-[0.12em] font-bold text-secondary/70 mb-1 uppercase">
+                    <span className="text-[9px] tracking-[0.12em] font-bold text-slate-400 mb-1 uppercase block truncate">
                         {categoryName}
                     </span>
                 )}
 
                 <h3
-                    className="text-sm font-semibold text-foreground mb-0.5 leading-snug line-clamp-1 group-hover:text-primary transition-colors first-letter:uppercase"
+                    className="text-sm font-bold text-slate-800 mb-0.5 leading-snug line-clamp-1 group-hover:text-primary transition-colors first-letter:uppercase"
                     style={{ fontFamily: '"Libre Baskerville", "Georgia", serif' }}
                 >
                     {title}
                 </h3>
 
-                <p className="text-[11px] text-secondary mt-0.5 mb-3 italic capitalize">
+                <p className="text-[11px] text-slate-450 mt-0.5 mb-3 italic capitalize">
                     by {author}
                 </p>
 
-                <div className="mt-auto flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-foreground">
+                <div className="mt-auto flex items-baseline justify-center gap-1.5">
+                    <span className="text-sm font-bold text-indigo-600">
                         {formatCurrency(selling_price)}
                     </span>
                     {mrp > selling_price && (
-                        <span className="text-[11px] text-secondary/60 line-through">
+                        <span className="text-[11px] text-slate-400 line-through">
                             {formatCurrency(mrp)}
                         </span>
                     )}
                 </div>
             </div>
-        </Link>
+
+            {/* ── Link Overlay ── */}
+            <Link
+                href={`/books/${id}`}
+                className="absolute inset-0 z-10"
+                aria-label={title}
+            />
+
+            {/* ── Wishlist Button ── */}
+            <div className="absolute top-3 right-3 z-20">
+                <WishlistButton
+                    bookId={id}
+                    className="p-1.5 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white shadow-sm transition-all duration-200 cursor-pointer"
+                />
+            </div>
+        </div>
     );
 }
