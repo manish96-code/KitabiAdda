@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('city');
             $table->string('state');
             $table->string('pincode', 6);
-            $table->enum('status', ['pending', 'approved', 'suspended'])->default('pending');
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->string('bank_name')->nullable();
             $table->string('account_holder_name')->nullable();
             $table->string('bank_account')->nullable();

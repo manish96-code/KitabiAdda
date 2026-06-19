@@ -22,6 +22,10 @@ return new class extends Migration
             $table->decimal('admin_commission_amount', 10, 2)->default(0);
             $table->decimal('seller_earning', 10, 2)->default(0);
             $table->json('book_details')->nullable();
+            $table->timestamp('picked_up_at')->nullable();
+            $table->string('payout_status')->default('pending');
+            $table->timestamp('payout_requested_at')->nullable();
+            $table->timestamp('payout_paid_at')->nullable();
             $table->timestamps();
         });
     }

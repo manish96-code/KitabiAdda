@@ -179,11 +179,24 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
+            // Map category slug to beautiful high-quality Unsplash book cover images
+            $coverImages = [
+                'fiction-literature' => 'https://images.unsplash.com/photo-1474932430478-367dbb6832c1?auto=format&fit=crop&w=400&q=80',
+                'self-help-mindset' => 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=400&q=80',
+                'academic-science' => 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=400&q=80',
+                'biography-memoir' => 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80',
+                'business-finance' => 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=400&q=80',
+                'aeronautical-engineering' => 'https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=400&q=80',
+                'children-kids' => 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=400&q=80',
+            ];
+
+            $coverUrl = $coverImages[$catSlug] ?? 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=400&q=80';
+
             // Seed a sample cover image for the book
             BookImage::updateOrCreate(
                 ['book_id' => $book->id, 'is_cover' => true],
                 [
-                    'image_path' => 'books/cover_placeholder.jpg',
+                    'image_path' => $coverUrl,
                     'imagekit_id' => null,
                 ]
             );
@@ -321,7 +334,24 @@ class DatabaseSeeder extends Seeder
             $ordersToAssign = \App\Models\Order::inRandomOrder()->take(20)->get();
             foreach ($ordersToAssign as $ord) {
                 $randomRider = $approvedRiders->random();
-                $ord->update(['rider_id' => $randomRider->id]);
+                
+                // Map order status to matching rider status
+                $riderStatus = 'pending';
+                if ($ord->status === 'delivered') {
+                    $riderStatus = 'delivered';
+                } elseif ($ord->status === 'shipped') {
+                    $riderStatus = 'on_the_way';
+                } elseif ($ord->status === 'processing') {
+                    $riderStatus = 'accepted';
+                }
+                
+                $ord->update([
+                    'rider_id' => $randomRider->id,
+                    'rider_status' => $riderStatus,
+                    'delivery_otp' => '123456',
+                    'delivery_otp_expires_at' => now()->addHours(2),
+                    'delivered_at' => $ord->status === 'delivered' ? $ord->created_at->addHours(rand(1, 4)) : null,
+                ]);
             }
         }
     }

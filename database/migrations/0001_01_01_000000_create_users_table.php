@@ -15,12 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('mobile')->unique();
+            $table->string('mobile')->unique()->nullable();
+            $table->string('google_id')->nullable();
             $table->enum('role', ['customer', 'seller', 'admin', 'rider'])->default('customer');
             $table->enum('gender', ['male', 'female', 'other'])->nullable();
             $table->string('profile_image')->nullable();
             $table->date('dob')->nullable();
-            $table->enum('account_status', ['active', 'inactive'])->default('active');
+            $table->enum('account_status', ['active', 'inactive', 'suspended'])->default('active');
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();

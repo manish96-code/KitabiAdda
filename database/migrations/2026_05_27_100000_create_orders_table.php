@@ -12,6 +12,11 @@ return new class extends Migration
             $table->id();
             $table->string('order_number')->unique();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('rider_id')->nullable()->constrained('riders')->onDelete('set null');
+            $table->enum('rider_status', ['pending', 'accepted', 'rejected', 'picking_up', 'on_the_way', 'delivered'])->nullable()->default(null);
+            $table->string('delivery_otp', 6)->nullable();
+            $table->timestamp('delivery_otp_expires_at')->nullable();
+            $table->timestamp('delivered_at')->nullable();
             $table->json('shipping_address');
             $table->decimal('subtotal', 10, 2);
             $table->decimal('tax_amount', 10, 2)->default(0);

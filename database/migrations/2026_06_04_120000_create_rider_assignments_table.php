@@ -28,28 +28,10 @@ return new class extends Migration
             $table->index(['rider_id', 'order_id']);
             $table->index('action');
         });
-
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn([
-                'rider_assigned_at',
-                'rider_accepted_at',
-                'picked_up_at',
-                'on_the_way_at',
-                'rider_rejections',
-            ]);
-        });
     }
 
     public function down(): void
     {
         Schema::dropIfExists('rider_assignments');
-
-        Schema::table('orders', function (Blueprint $table) {
-            $table->timestamp('rider_assigned_at')->nullable();
-            $table->timestamp('rider_accepted_at')->nullable();
-            $table->timestamp('picked_up_at')->nullable();
-            $table->timestamp('on_the_way_at')->nullable();
-            $table->json('rider_rejections')->nullable();
-        });
     }
 };
