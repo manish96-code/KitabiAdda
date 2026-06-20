@@ -78,16 +78,9 @@ export default function AppLayout({ children }) {
 
                         {/* Column 1: Brand Info (4 cols) */}
                         <div className="space-y-6 lg:col-span-4">
-                            <div className="flex items-center gap-2">
-                                <div className="rounded bg-primary p-2 text-white">
-                                    <BookOpen className="h-5 w-5" />
-                                </div>
-                                <span className="text-xl font-bold tracking-tight text-white">
-                                    {appName === 'KitabiAdda' ? (
-                                        <>
-                                            Kitabi<span className="font-semibold text-indigo-400">Adda</span>
-                                        </>
-                                    ) : appName}
+                            <div className="flex items-center">
+                                <span className="text-xl font-bold tracking-tight text-white font-serif">
+                                    KitabiAdda
                                 </span>
                             </div>
                             <p className="text-xs leading-relaxed text-slate-400">
@@ -178,18 +171,18 @@ export default function AppLayout({ children }) {
                                 Subscribe to receive updates, exclusive reading club picks, and special digital discounts directly to your inbox.
                             </p>
 
-                            <form onSubmit={handleSubscribe} className="flex gap-2">
+                            <form onSubmit={handleSubscribe} className="relative flex items-center">
                                 <input
                                     type="email"
                                     placeholder="Enter your email..."
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full rounded bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-primary focus:outline-none"
+                                    className="w-full rounded-lg bg-slate-900 border border-slate-800 py-2.5 pl-4 pr-12 text-xs text-slate-200 placeholder-slate-500 focus:border-primary focus:outline-none"
                                 />
                                 <button
                                     type="submit"
-                                    className="flex items-center justify-center rounded bg-primary px-4 text-xs font-semibold text-white hover:bg-opacity-95 transition-all"
+                                    className="absolute right-1.5 h-7 w-7 rounded flex items-center justify-center bg-primary text-white hover:bg-opacity-90 transition-all cursor-pointer"
                                     aria-label="Subscribe"
                                 >
                                     <Send className="h-3.5 w-3.5" />

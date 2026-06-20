@@ -27,17 +27,10 @@ const Header = () => {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="flex h-16 items-center justify-between gap-4">
                     {/* Logo */}
-                    <div className="flex items-center gap-2">
-                        <Link href="/" className="flex items-center gap-2 cursor-pointer">
-                            <div className="rounded bg-primary p-1.5 text-white">
-                                <BookOpen className="h-4.5 w-4.5" />
-                            </div>
-                            <span className="text-lg font-bold tracking-tight text-foreground">
-                                {appName === 'KitabiAdda' ? (
-                                    <>
-                                        Kitabi<span className="font-semibold text-secondary">Adda</span>
-                                    </>
-                                ) : appName}
+                    <div className="flex items-center">
+                        <Link href={route('home')} className="flex items-center cursor-pointer">
+                            <span className="text-2xl font-bold tracking-tight text-slate-900 font-serif">
+                                KitabiAdda
                             </span>
                         </Link>
                     </div>
@@ -46,28 +39,27 @@ const Header = () => {
                     <nav className="hidden items-center gap-6 md:flex">
                         <Link
                             href={route('home')}
-                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
+                            className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
                         >
                             Home
                         </Link>
                         <Link
                             href="/about"
-                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
+                            className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
                         >
                             About
                         </Link>
                         <Link
                             href="/contact"
-                            className="text-sm font-medium text-secondary transition-colors duration-150 hover:text-foreground cursor-pointer"
+                            className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
                         >
                             Contact
                         </Link>
                         <Link
                             href={route('login')}
-                            className="text-xs font-semibold text-indigo-600 transition-colors duration-150 hover:text-indigo-700 cursor-pointer flex items-center gap-1 bg-indigo-50 px-2.5 py-1 rounded"
+                            className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
                         >
-                            <Store className="h-3.5 w-3.5" />
-                            Sell on {appName === 'KitabiAdda' ? 'KitabiAdda' : appName}
+                            Sell on KitabiAdda
                         </Link>
                     </nav>
 
@@ -101,7 +93,7 @@ const Header = () => {
                         >
                             <Heart className="h-4.5 w-4.5" />
                             {(auth?.wishlist_count ?? 0) > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-rose-600 text-[9px] font-bold text-white">
+                                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-650 text-[9px] font-bold text-white shadow-xs">
                                     {auth.wishlist_count}
                                 </span>
                             )}
@@ -115,7 +107,7 @@ const Header = () => {
                         >
                             <ShoppingCart className="h-4.5 w-4.5" />
                             {(auth?.cart_count ?? 0) > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-primary text-[9px] font-bold text-white">
+                                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white shadow-xs">
                                     {auth.cart_count}
                                 </span>
                             )}
@@ -134,10 +126,19 @@ const Header = () => {
                                 <div className="relative">
                                     <button
                                         onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                                        className="flex items-center gap-2 rounded-md bg-slate-50 border border-border px-3 py-1.5 text-xs font-semibold text-secondary transition-colors hover:bg-slate-100 hover:text-foreground cursor-pointer"
+                                        className="flex items-center justify-center h-8 w-8 rounded-full border border-slate-200 bg-slate-50 transition-all hover:scale-105 duration-200 cursor-pointer focus:outline-none overflow-hidden"
                                     >
-                                        <User className="h-3.5 w-3.5 text-primary" />
-                                        <span className="capitalize">{user.name}</span>
+                                        {user.profile_image ? (
+                                            <img
+                                                src={`/storage/${user.profile_image}`}
+                                                alt="User Profile"
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="h-full w-full flex items-center justify-center font-bold text-[10px] text-indigo-700 bg-indigo-50">
+                                                {user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}
+                                            </div>
+                                        )}
                                     </button>
 
                                     {isProfileMenuOpen && (

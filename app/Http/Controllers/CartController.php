@@ -87,8 +87,21 @@ class CartController extends Controller
             }
         }
 
-        $shipping = ($subtotal > 500 || $subtotal === 0) ? 0 : 49;
+        $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
         $finalTotal = max(0, $subtotal - $couponDiscount + $shipping);
+
+        if ($user) {
+            $wishlist = $user->wishlistedBooks()
+                ->forCustomer()
+                ->with(['category', 'images'])
+                ->get();
+        } else {
+            $guestWishlist = session()->get('guest_wishlist', []);
+            $wishlist = Book::forCustomer()
+                ->whereIn('id', $guestWishlist)
+                ->with(['category', 'images'])
+                ->get();
+        }
 
         return Inertia::render('Customer/Cart', [
             'cart' => $cartItems,
@@ -100,7 +113,8 @@ class CartController extends Controller
                 'couponDiscount' => $couponDiscount,
                 'shipping' => $shipping,
                 'total' => $finalTotal,
-            ]
+            ],
+            'wishlist' => $wishlist
         ]);
     }
 

@@ -9,6 +9,9 @@
     --color-background: #f8fafc;
     --color-foreground: #0f172a;
     --color-border: #e2e8f0;
+
+    --font-serif: "Libre Baskerville", Georgia, serif;
+    --font-sans: "Inter", sans-serif;
 }
 
 /* Seller Theme */

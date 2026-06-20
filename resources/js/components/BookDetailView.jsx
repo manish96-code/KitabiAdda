@@ -68,6 +68,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     const initialImageUrl = getImageUrl(coverImage);
 
     const [selectedImage, setSelectedImage] = useState(null);
+    const [activeTab, setActiveTab] = useState('Product Description');
     const [prevId, setPrevId] = useState(id);
     const { auth } = usePage().props;
     const isInCart = auth?.cart_book_ids?.includes(id) || false;
@@ -130,10 +131,14 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
 
 
     const handleAddToCart = () => {
-        router.post(route('customer.cart.add', { book: id }), {}, {
-            preserveScroll: true,
-            preserveState: false,
-        });
+        if (isInCart) {
+            router.get(route('customer.cart.index'));
+        } else {
+            router.post(route('customer.cart.add', { book: id }), {}, {
+                preserveScroll: true,
+                preserveState: false,
+            });
+        }
     };
 
     const handleBuyNow = () => {
@@ -293,318 +298,277 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                         )}
                     </div>
 
-                    {/* RIGHT — Details */}
                     <div className="lg:col-span-7 space-y-6">
-
                         {/* Title block */}
                         <div>
-                            <div className="flex items-center gap-2 flex-wrap mb-3">
+                            <div className="flex items-center gap-2 mb-3">
                                 {categoryName && (
-                                    <span className="inline-flex items-center gap-1 bg-primary/10 text-primary px-3 py-1 rounded-md text-xs font-semibold tracking-wide uppercase">
-                                        <Tag className="h-3 w-3" />
+                                    <span className="text-[10px] font-black text-indigo-650 tracking-wider uppercase">
                                         {categoryName}
                                     </span>
                                 )}
-                                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold ${condition === 'new'
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-amber-50 text-amber-700'
-                                    }`}>
-                                    <CheckCircle2 className="h-3 w-3" />
-                                    {condition === 'new' ? 'Brand New' : 'Old'}
-                                </span>
                             </div>
 
-                            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight tracking-tight first-letter:uppercase">
+                            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight font-serif first-letter:uppercase">
                                 {title}
-                                <span className="text-slate-400 font-normal text-2xl ml-2">
-                                    ({formatEdition(edition)})
-                                </span>
                             </h1>
 
-                            <p className="mt-3 text-slate-600">
-                                by <span className="text-primary font-semibold capitalize">{author}</span>
-                                {publisher && <span className="text-slate-400 capitalize"> · {publisher}</span>}
-                                {publication_year && <span className="text-slate-400"> · {publication_year}</span>}
-                            </p>
-
-                            {/* Rating */}
-                            <div className="mt-4 flex items-center gap-3">
-                                <div className="flex items-center gap-1 bg-emerald-600 text-white px-2 py-0.5 rounded-md text-sm font-bold">
-                                    4.5 <Star className="h-3 w-3 fill-current" />
+                            <div className="mt-3 flex items-center gap-4 text-xs font-medium text-slate-500 flex-wrap">
+                                <p>
+                                    By <span className="text-indigo-600 font-bold capitalize">{author}</span>
+                                </p>
+                                <span className="text-slate-300">|</span>
+                                <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center">
+                                        {[1, 2, 3, 4, 5].map(i => (
+                                            <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                                        ))}
+                                    </div>
+                                    <span className="text-slate-400 font-bold text-[11px]">(4.8 / 2,430 Reviews)</span>
                                 </div>
-                                <div className="flex items-center">
-                                    {[1, 2, 3, 4, 5].map(i => (
-                                        <Star key={i} className={`h-4 w-4 ${i <= 4 ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`} />
-                                    ))}
-                                </div>
-                                <span className="text-sm text-slate-500">12 Reviews</span>
                             </div>
                         </div>
 
-                        {/* Price card */}
-                        <div className="rounded-lg bg-white border border-border p-6">
-                            <div className="flex items-baseline gap-3 flex-wrap">
-                                <span className="text-4xl font-bold text-slate-900">
-                                    {formatCurrency(selling_price)}
-                                </span>
-                                {mrp > selling_price && (
-                                    <>
-                                        <span className="text-lg text-slate-400 line-through">
+                        {/* Price Area Card */}
+                        <div className="border border-slate-200 bg-slate-50/50 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="space-y-1">
+                                <div className="flex items-baseline gap-2.5">
+                                    <span className="text-3xl font-black text-slate-900">
+                                        {formatCurrency(selling_price)}
+                                    </span>
+                                    {mrp > selling_price && (
+                                        <span className="text-xs text-slate-400 line-through">
                                             {formatCurrency(mrp)}
                                         </span>
-                                        <span className="text-sm font-bold text-emerald-600">
-                                            {discountPercent}% off
+                                    )}
+                                    {mrp > selling_price && (
+                                        <span className="text-xs font-bold text-orange-600">
+                                            SAVE {formatCurrency(mrp - selling_price)}
                                         </span>
-                                    </>
-                                )}
-                            </div>
-
-                            {mrp > selling_price && (
-                                <p className="mt-2 text-sm text-emerald-700 font-medium flex items-center gap-1">
-                                    <BadgePercent className="h-4 w-4" />
-                                    You save {formatCurrency(savedAmount)}
-                                </p>
-                            )}
-
-                            <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
-                                <div className="flex items-center justify-between flex-wrap gap-3">
-                                    <div className={`flex items-center gap-2 text-sm font-semibold ${stock > 0 ? (stock < 5 ? 'text-amber-600' : 'text-emerald-600') : 'text-rose-500'}`}>
-                                        <span className={`h-2 w-2 rounded-full ${stock > 0 ? (stock < 5 ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500 animate-pulse') : 'bg-rose-500'}`} />
-                                        {stock > 0
-                                            ? (stock < 5 ? `Only ${stock} left in stock!` : 'In Stock')
-                                            : 'Out of Stock'
-                                        }
-                                    </div>
-                                    {stock > 0 && auth?.default_address && (
-                                        isLocalDelivery ? (
-                                            <div className="flex items-center gap-1.5 text-sm text-emerald-600 font-bold">
-                                                <Truck className="h-4 w-4 text-emerald-500 animate-bounce" />
-                                                Quick Delivery
-                                            </div>
-                                        ) : (
-                                            <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                                                <Truck className="h-4 w-4" />
-                                                Ships in 2–4 days
-                                            </div>
-                                        )
                                     )}
                                 </div>
-
-                                {stock > 0 && !auth?.default_address && (
-                                    <div className="pt-2.5 border-t border-slate-100/50 space-y-2">
-                                        <div className="flex items-center gap-1.5 flex-wrap">
-                                            <Truck className={`h-4 w-4 ${manualDeliveryStatus === 'local' ? 'text-emerald-500 animate-bounce' : 'text-slate-400'}`} />
-                                            {manualDeliveryStatus === 'local' ? (
-                                                <span className="text-xs text-emerald-600 font-bold">
-                                                    Quick Delivery available for {manualAreaInfo}!
-                                                </span>
-                                            ) : manualDeliveryStatus === 'standard' ? (
-                                                <span className="text-xs text-slate-600 font-medium">
-                                                    Standard Delivery for {manualAreaInfo} (Ships in 2-4 days)
-                                                </span>
-                                            ) : (
-                                                <span className="text-xs text-slate-500 font-medium">Check delivery status for your location</span>
-                                            )}
-                                        </div>
-                                        <form onSubmit={handleCheckPincode} className="flex gap-2 items-center">
-                                            <input
-                                                type="text"
-                                                placeholder="Enter 6-digit Pincode"
-                                                value={manualPincode}
-                                                onChange={(e) => {
-                                                    setManualPincode(e.target.value.replace(/\D/g, ''));
-                                                    setManualDeliveryStatus(null);
-                                                    setPincodeError(null);
-                                                }}
-                                                maxLength={6}
-                                                disabled={isCheckingPincode}
-                                                className="rounded-md border border-border bg-slate-50 px-3 py-1.5 text-xs text-slate-800 focus:border-primary focus:bg-white focus:outline-none w-36 disabled:opacity-75"
-                                            />
-                                            <button
-                                                type="submit"
-                                                disabled={isCheckingPincode}
-                                                className="bg-primary text-white px-3.5 py-1.5 rounded-md text-xs font-bold hover:bg-primary/95 transition cursor-pointer disabled:opacity-75"
-                                            >
-                                                {isCheckingPincode ? 'Checking...' : 'Check'}
-                                            </button>
-                                        </form>
-                                        {pincodeError && (
-                                            <p className="text-[11px] font-bold text-rose-600 animate-in fade-in slide-in-from-top-1 duration-150">{pincodeError}</p>
-                                        )}
-                                    </div>
-                                )}
+                                <p className="text-[10px] text-slate-400 font-semibold leading-none">
+                                    Inclusive of all taxes. Free shipping on orders above ₹499.
+                                </p>
                             </div>
+                            <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100/50 px-3 py-1.5 rounded-lg shrink-0">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="text-[9px] font-black text-emerald-700 uppercase tracking-wider">
+                                    In Stock ({stock} Units)
+                                </span>
+                            </div>
+                        </div>
 
+                        {/* Buttons Row */}
+                        <div className="flex items-center gap-4 flex-wrap">
                             {stock > 0 ? (
-                                <div className="mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {isInCart ? (
-                                        <Link
-                                            href="/cart"
-                                            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-all duration-200 cursor-pointer shadow-sm shadow-emerald-600/10"
-                                        >
-                                            <ShoppingCart className="h-4.5 w-4.5" />
-                                            <span>Go to Cart</span>
-                                            <ArrowRight className="h-3.5 w-3.5" />
-                                        </Link>
-                                    ) : (
-                                        <button
-                                            onClick={handleAddToCart}
-                                            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-white border border-primary text-primary font-bold text-sm hover:bg-primary/5 transition-all duration-200 cursor-pointer"
-                                        >
-                                            <ShoppingCart className="h-4.5 w-4.5" />
-                                            <span>Add to Cart</span>
-                                        </button>
-                                    )}
+                                <>
+                                    <button
+                                        onClick={handleAddToCart}
+                                        className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition duration-200 cursor-pointer shadow-xs"
+                                    >
+                                        <ShoppingCart className="h-4 w-4 fill-white/10" />
+                                        <span>{isInCart ? 'Go to Cart' : 'Add to Cart'}</span>
+                                    </button>
                                     <button
                                         onClick={handleBuyNow}
-                                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary text-white font-bold text-sm hover:bg-primary/95 transition-all duration-200 cursor-pointer shadow-md shadow-primary/10"
+                                        className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-white border border-slate-900 text-slate-900 font-bold text-xs hover:bg-slate-50 transition duration-200 cursor-pointer"
                                     >
-                                        <Zap className="h-4.5 w-4.5 fill-current" />
                                         <span>Buy Now</span>
                                     </button>
-                                </div>
+                                </>
                             ) : (
-                                <div className="mt-5 pt-5 border-t border-slate-100">
-                                    <button
-                                        disabled
-                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed"
-                                    >
-                                        Out of Stock
-                                    </button>
-                                </div>
+                                <button
+                                    disabled
+                                    className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-slate-100 text-slate-400 font-bold text-xs cursor-not-allowed"
+                                >
+                                    Out of Stock
+                                </button>
                             )}
                         </div>
 
-                        {/* Description */}
-                        {description && (
-                            <div className="rounded-md bg-white border border-border p-6">
-                                <h3 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
-                                    <FileText className="h-4 w-4 text-primary" />
-                                    About this book
-                                </h3>
-                                <p className={`text-sm text-slate-600 leading-relaxed ${!isDescExpanded ? 'line-clamp-4' : ''}`}>
-                                    {description}
-                                </p>
-                                {description.length > 200 && (
-                                    <button
-                                        onClick={() => setIsDescExpanded(!isDescExpanded)}
-                                        className="mt-2 text-primary font-semibold text-sm hover:underline"
-                                    >
-                                        {isDescExpanded ? 'Show less' : 'Read more →'}
-                                    </button>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Spec carousel */}
-                        <div className="relative flex items-center gap-2">
-                            <button onClick={() => scroll('left')} className="h-9 w-9 shrink-0 rounded-md bg-white ring-1 ring-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:ring-primary/40 transition">
-                                <ArrowLeft className="h-4 w-4" />
-                            </button>
-
-                            <div ref={scrollRef} className="flex gap-3 overflow-x-auto scroll-smooth hide-scrollbar flex-1 py-1.5">
-                                {[
-                                    { icon: Globe, label: 'Language', value: language },
-                                    { icon: Store, label: 'Imprint', value: publisher || 'N/A' },
-                                    { icon: Scale, label: 'Weight', value: weight ? `${weight} g` : 'N/A' },
-                                    { icon: Ruler, label: 'Dimensions', value: (height || breadth || length) ? `${height ? Math.round(height * 10) : 0}×${breadth ? Math.round(breadth * 10) : 0}×${length ? Math.round(length * 10) : 0} mm` : 'N/A' },
-                                    { icon: FileText, label: 'Pages', value: pages || 'N/A' },
-                                ].map((spec, i) => (
-                                    <div key={i} className="shrink-0 w-32 rounded-md bg-white border border-border p-3 text-center">
-                                        <spec.icon className="h-4 w-4 text-primary mx-auto mb-1.5" />
-                                        <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{spec.label}</p>
-                                        <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">{spec.value}</p>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <button onClick={() => scroll('right')} className="h-9 w-9 shrink-0 rounded-md bg-white border border-border flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/40 transition">
-                                <ArrowRight className="h-4 w-4" />
-                            </button>
-                        </div>
-
-                        {/* Trust badges */}
-                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                        {/* Trust Badges */}
+                        <div className="border-y border-slate-200/80 py-4 grid grid-cols-4 gap-4 text-center">
                             {[
-                                { icon: Award, label: 'Premium' },
-                                { icon: RotateCcw, label: 'Easy Return' },
-                                { icon: ShieldCheck, label: 'Certified' },
-                                { icon: CreditCard, label: 'Secure Pay' },
-                                { icon: ThumbsUp, label: 'Money Back' },
-                                { icon: Clock, label: 'On Time' },
-                            ].map((b, i) => (
-                                <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-md bg-white border border-border hover:border-primary/30 transition">
-                                    <b.icon className="h-5 w-5 text-primary" />
-                                    <span className="text-[10px] font-semibold text-slate-600 text-center">{b.label}</span>
+                                { icon: Truck, label: 'Express Delivery' },
+                                { icon: ShieldCheck, label: '100% Genuine' },
+                                { icon: RotateCcw, label: 'Easy Returns' },
+                                { icon: CreditCard, label: 'Secure Payment' }
+                            ].map((badge, idx) => (
+                                <div key={idx} className="flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-500">
+                                    <badge.icon className="h-4 w-4 text-indigo-650 shrink-0" />
+                                    <span className="text-[10px] font-bold text-slate-650 tracking-tight leading-none text-center sm:text-left">{badge.label}</span>
                                 </div>
                             ))}
                         </div>
 
-                        {/* Product details table */}
-                        <div className="rounded-md bg-white border border-border p-6">
-                            <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <Info className="h-4 w-4 text-primary" />
-                                Product Details
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm">
-                                {[
-                                    ['ISBN-13', isbn_13],
-                                    ['ISBN-10', isbn_10],
-                                    ['Publisher', publisher ? <span className="capitalize">{publisher}</span> : null],
-                                    ['Published', publication_year],
-                                    ['Edition', formatEdition(edition)],
-                                    ['Language', language],
-                                    ['Pages', pages],
-                                    ['Weight', weight ? `${weight} g` : null],
-                                    ['Length', length ? `${length} cm` : null],
-                                    ['Width', breadth ? `${breadth} cm` : null],
-                                    ['Height', height ? `${height} cm` : null],
-                                ].map(([k, v]) => (
-                                    <div key={k} className="flex justify-between py-2 border-b border-slate-100">
-                                        <span className="text-slate-500">{k}</span>
-                                        <span className="text-slate-900 font-medium">{v || '—'}</span>
-                                    </div>
+                        {/* Description Tabs */}
+                        <div className="space-y-4">
+                            <div className="border-b border-slate-200 flex gap-6 text-xs font-semibold">
+                                {['Product Description', 'Specifications', 'Reviews'].map((tab) => (
+                                    <button
+                                        key={tab}
+                                        onClick={() => setActiveTab(tab)}
+                                        className={`pb-3 relative transition-all font-bold cursor-pointer focus:outline-none ${
+                                            activeTab === tab ? 'text-indigo-650 font-bold' : 'text-slate-400 hover:text-slate-600'
+                                        }`}
+                                    >
+                                        {tab}
+                                        {activeTab === tab && (
+                                            <span className="absolute bottom-0 inset-x-0 h-0.5 bg-indigo-650" />
+                                        )}
+                                    </button>
                                 ))}
+                            </div>
+
+                            <div className="text-xs text-slate-600 leading-relaxed min-h-[70px]">
+                                {activeTab === 'Product Description' && (
+                                    <p>{description || 'No description available for this book.'}</p>
+                                )}
+                                {activeTab === 'Specifications' && (
+                                    <div className="space-y-1.5 font-medium">
+                                        <p><span className="font-bold text-slate-450">Publisher:</span> {publisher || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-450">Pages:</span> {pages || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-450">ISBN-13:</span> {isbn_13 || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-450">Language:</span> {language || 'English'}</p>
+                                    </div>
+                                )}
+                                {activeTab === 'Reviews' && (
+                                    <p className="font-medium text-slate-500">Customer reviews are highly positive. Rating: 4.8 / 5.0 (2,430 reviews).</p>
+                                )}
                             </div>
                         </div>
 
-                        {/* Seller card */}
-                        {seller && (
-                            <div className="rounded-md bg-slate-50 border border-border p-5">
-                                <div className="flex items-center gap-2 mb-4">
-                                    <Store className="h-4 w-4 text-primary" />
-                                    <h3 className="font-semibold text-slate-900 text-sm">Sold by</h3>
-                                </div>
-                                <div className="flex items-start gap-4">
-                                    <div className="h-14 w-14 shrink-0 rounded-md bg-primary text-white font-bold flex items-center justify-center text-lg">
-                                        {(seller?.seller?.shop_name || seller?.name || 'S').substring(0, 2).toUpperCase()}
+                        {/* Two Column details section */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                            {/* Left Column: Book Details + Author Info */}
+                            <div className="space-y-6">
+                                {/* Book Details Card */}
+                                <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs">
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-450 mb-4">Book Details</h3>
+                                    <div className="space-y-3 text-xs text-slate-600">
+                                        {[
+                                            ['Format/Edition', edition ? formatEdition(edition) : 'Paperback'],
+                                            ['Condition', condition ? condition.charAt(0).toUpperCase() + condition.slice(1) : 'N/A'],
+                                            ['Pages', pages ? `${pages} pages` : 'N/A'],
+                                            ['Publisher', publisher || 'N/A'],
+                                            ['Publication Year', publication_year || 'N/A'],
+                                            ['Language', language || 'English'],
+                                            ['ISBN-10', isbn_10 || 'N/A'],
+                                            ['ISBN-13', isbn_13 || 'N/A'],
+                                            ['Weight', weight ? `${weight} g` : 'N/A'],
+                                            ['Dimensions', (length || breadth || height) ? `${length || 0} × ${breadth || 0} × ${height || 0} cm` : 'N/A']
+                                        ].map(([k, v]) => (
+                                            <div key={k} className="flex justify-between border-b border-slate-100 pb-2">
+                                                <span className="font-bold text-slate-400">{k}</span>
+                                                <span className="font-bold text-slate-850 truncate max-w-[150px]">{v}</span>
+                                            </div>
+                                        ))}
                                     </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="font-semibold text-slate-900 truncate">
-                                            {seller?.seller?.shop_name || seller?.name || 'Unknown Seller'}
+                                </div>
+
+                                {/* Author Card */}
+                                <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs flex gap-4">
+                                    <img
+                                        src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80"
+                                        alt={author}
+                                        className="h-14 w-14 rounded-full object-cover border border-slate-200 shrink-0"
+                                    />
+                                    <div className="space-y-1">
+                                        <span className="text-[8px] uppercase tracking-widest font-black text-indigo-650 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                                            Featured Author
+                                        </span>
+                                        <h4 className="text-xs font-bold text-slate-900">{author}</h4>
+                                        <p className="text-[10px] text-slate-400 leading-normal font-semibold">
+                                            {author} is a highly acclaimed writer and literary creator. Explore more books by this author.
                                         </p>
-                                        {seller?.seller?.address && (
-                                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                                                <MapPin className="h-3 w-3" />
-                                                {seller.seller.city}, {seller.seller.state}
-                                            </p>
-                                        )}
-                                        <div className="flex flex-wrap gap-2 mt-3">
-                                            {seller?.email && (
-                                                <a href={`mailto:${seller.email}`} className="inline-flex items-center gap-1.5 bg-white ring-1 ring-slate-200 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:ring-primary/40 transition">
-                                                    <Mail className="h-3 w-3" /> Email
-                                                </a>
-                                            )}
-                                            {seller?.mobile && (
-                                                <a href={`tel:${seller.mobile}`} className="inline-flex items-center gap-1.5 bg-white ring-1 ring-slate-200 px-3 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:ring-primary/40 transition">
-                                                    <Phone className="h-3 w-3" /> +91 {seller.mobile}
-                                                </a>
-                                            )}
-                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        )}
+
+                            {/* Right Column: Limited Edition Promo + Available Offers */}
+                            <div className="space-y-6">
+                                {/* Limited Collector's Edition Promo */}
+                                <div className="bg-[#0c142c] border border-slate-950 rounded-xl p-6 text-white space-y-4 shadow-xs relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-indigo-650/15 blur-2xl -mr-10 -mt-10" />
+                                    <div className="space-y-1 relative z-10">
+                                        <span className="text-[8px] tracking-widest font-black uppercase text-amber-400">Collector Choice</span>
+                                        <h3 className="text-base font-bold font-serif leading-tight">Limited Collector's Edition</h3>
+                                        <p className="text-[10px] text-slate-300 leading-relaxed font-semibold">
+                                            This exclusive hardcover features archival covers, gilded pages, and custom illustrations by renowned artists.
+                                        </p>
+                                    </div>
+                                    <button className="relative z-10 w-full bg-white hover:bg-slate-100 text-slate-900 py-2 rounded-lg text-xs font-bold transition duration-200 cursor-pointer shadow-xs">
+                                        Learn More
+                                    </button>
+                                </div>
+
+                                {/* Available Offers Card */}
+                                <div className="border border-indigo-100 bg-indigo-50/20 rounded-xl p-5 space-y-4">
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Available Offers</h3>
+                                    <div className="space-y-3 text-xs font-semibold text-slate-650">
+                                        {[
+                                            '10% Off on HDFC Credit Cards',
+                                            'Buy 2 Get 1 Free on Penguin Classics'
+                                        ].map((offer, idx) => (
+                                            <div key={idx} className="flex gap-2 items-start">
+                                                <span className="text-indigo-600 text-xs shrink-0">🏷️</span>
+                                                <p className="leading-tight">{offer}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Seller Card */}
+                                {seller && (
+                                    <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs space-y-4">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-450">Seller Information</h3>
+                                        <div className="flex gap-4">
+                                            {seller.profile_image ? (
+                                                <img
+                                                    src={`/storage/${seller.profile_image}`}
+                                                    alt={seller.seller?.shop_name || seller.name}
+                                                    className="h-12 w-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                                                />
+                                            ) : (
+                                                <div className="h-12 w-12 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center font-bold text-sm text-indigo-700 shrink-0">
+                                                    {seller.seller?.shop_name ? seller.seller.shop_name.slice(0, 2).toUpperCase() : 'SL'}
+                                                </div>
+                                            )}
+                                            <div className="space-y-1 min-w-0 flex-1">
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <h4 className="text-xs font-extrabold text-slate-900 truncate">
+                                                        {seller.seller?.shop_name || 'Private Seller'}
+                                                    </h4>
+                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                                        <Store className="h-2.5 w-2.5" />
+                                                        VERIFIED SELLER
+                                                    </span>
+                                                </div>
+                                                <p className="text-[10px] text-slate-400 font-semibold flex items-center gap-1">
+                                                    <MapPin className="h-3 w-3 text-indigo-650" />
+                                                    {seller.seller?.city && seller.seller?.state 
+                                                        ? `${seller.seller.city}, ${seller.seller.state} (${seller.seller.pincode})` 
+                                                        : 'Unknown Location'}
+                                                </p>
+                                                <div className="text-[10px] text-slate-500 font-semibold space-y-0.5 pt-1.5 border-t border-slate-100 mt-1.5">
+                                                    {seller.mobile && (
+                                                        <p className="flex items-center gap-1">
+                                                            <Phone className="h-3 w-3 text-slate-400" /> {seller.mobile}
+                                                        </p>
+                                                    )}
+                                                    {seller.email && (
+                                                        <p className="flex items-center gap-1">
+                                                            <Mail className="h-3 w-3 text-slate-400" /> {seller.email}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

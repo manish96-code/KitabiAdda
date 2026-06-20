@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { useForm, router, Link } from '@inertiajs/react';
 import {
     User, Mail, Phone, MapPin, Plus, Save, Loader2,
-    Calendar, Camera, Image as ImageIcon
+    Calendar, Camera, Image as ImageIcon, ClipboardList, Heart, Settings, Award
 } from 'lucide-react';
 import AddressCard from '@/components/AddressCard';
 import AddressForm from '@/components/AddressForm';
@@ -46,6 +46,7 @@ export default function CustomerProfile({
                     profileForm.reset('profile_image');
                     setImagePreview(null);
                 }
+                toast.success('Profile updated successfully');
             },
         });
     };
@@ -111,11 +112,17 @@ export default function CustomerProfile({
         e.preventDefault();
         if (editingAddress) {
             addressForm.put(addressRoutes.update(editingAddress.id), {
-                onSuccess: () => setIsAddressFormOpen(false),
+                onSuccess: () => {
+                    setIsAddressFormOpen(false);
+                    toast.success('Address updated successfully');
+                },
             });
         } else {
             addressForm.post(addressRoutes.store, {
-                onSuccess: () => setIsAddressFormOpen(false),
+                onSuccess: () => {
+                    setIsAddressFormOpen(false);
+                    toast.success('New address added');
+                },
             });
         }
     };
@@ -128,7 +135,10 @@ export default function CustomerProfile({
         if (addressToDelete) {
             router.delete(addressRoutes.destroy(addressToDelete), {
                 preserveScroll: true,
-                onSuccess: () => setAddressToDelete(null),
+                onSuccess: () => {
+                    setAddressToDelete(null);
+                    toast.success('Address deleted');
+                },
             });
         }
     };
@@ -136,139 +146,151 @@ export default function CustomerProfile({
     const handleSetDefault = (id) => {
         router.post(addressRoutes.setDefault(id), {}, {
             preserveScroll: true,
+            onSuccess: () => {
+                toast.success('Default address updated');
+            }
         });
     };
 
     return (
-        <div className="space-y-8">
-
-            {/* PROFILE SECTION */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                {/* Left: Profile Summary Card */}
-                <div className="bg-white rounded-lg border border-slate-200/80 p-6 flex flex-col items-center text-center space-y-4 lg:col-span-1 h-fit">
-                    {/* Avatar */}
-                    <div className="relative group">
-                         {showProfileImage && (imagePreview || customer.profile_image) ? (
-                             <img
-                                 src={imagePreview || `/storage/${customer.profile_image}`}
-                                 alt="Profile"
-                                 className="h-20 w-20 rounded-full object-cover border border-slate-200 bg-white"
-                             />
-                         ) : (
-                             <div className="h-20 w-20 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white flex items-center justify-center font-extrabold text-2xl border border-white">
-                                 {initials}
-                             </div>
-                         )}
-                        {showProfileImage && (
-                            <>
-                                <button
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="absolute bottom-0 right-0 h-7 w-7 bg-white rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
-                                    title="Change Profile Picture"
-                                >
-                                    <Camera className="h-3.5 w-3.5" />
-                                </button>
-                                <input
-                                    type="file"
-                                    className="hidden"
-                                    ref={fileInputRef}
-                                    accept="image/*"
-                                    onChange={handleImageChange}
-                                />
-                            </>
-                        )}
-                    </div>
-
-                    {/* Name & Role */}
-                    <div className="space-y-1">
-                        <h3 className="text-sm font-bold text-slate-800 capitalize">{customer.name}</h3>
-                        {customer.role && (
-                            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-700 uppercase tracking-wider">
-                                {customer.role}
-                            </span>
-                        )}
-                    </div>
-
-                    {/* Contact Info */}
-                    <div className="w-full pt-4 border-t border-slate-100 space-y-2.5 text-left text-xs font-semibold text-slate-500">
-                        <div className="flex items-center gap-2">
-                            <Mail className="h-4 w-4 text-slate-400 shrink-0" />
-                            <span className="truncate break-all">{customer.email}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 text-slate-400 shrink-0" />
-                            <span>{customer.mobile || 'Not provided'}</span>
-                        </div>
-                        {customer.gender && (
-                            <div className="flex items-center gap-2">
-                                <User className="h-4 w-4 text-slate-400 shrink-0" />
-                                <span className="capitalize">{customer.gender}</span>
-                            </div>
-                        )}
-                        {customer.dob && (
-                            <div className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
-                                <span>
-                                    {new Date(customer.dob).toLocaleDateString('en-IN', {
-                                        year: 'numeric', month: 'short', day: 'numeric',
-                                    })}
-                                </span>
-                            </div>
-                        )}
-                    </div>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {/* LEFT COLUMN: Sidebar Menu */}
+            <div className="lg:col-span-1 space-y-6">
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+                    <nav className="flex flex-col p-2 space-y-1">
+                        <Link
+                            href={route('customer.profile')}
+                            className="flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition bg-[#0c142c] text-white"
+                        >
+                            <User className="h-4.5 w-4.5 shrink-0" />
+                            <span>Profile Info</span>
+                        </Link>
+                        <Link
+                            href={route('customer.orders')}
+                            className="flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                        >
+                            <ClipboardList className="h-4.5 w-4.5 shrink-0" />
+                            <span>Order History</span>
+                        </Link>
+                        <Link
+                            href={route('customer.wishlist.index')}
+                            className="flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                        >
+                            <Heart className="h-4.5 w-4.5 shrink-0" />
+                            <span>My Wishlist</span>
+                        </Link>
+                        <Link
+                            href={route('customer.profile')}
+                            className="flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                        >
+                            <Settings className="h-4.5 w-4.5 shrink-0" />
+                            <span>Account Settings</span>
+                        </Link>
+                    </nav>
                 </div>
 
-                {/* ── Right: Edit Form Card ── */}
-                <div className="bg-white rounded-lg border border-slate-200/80 p-6 sm:p-8 lg:col-span-2 space-y-6">
-                    <div>
-                        <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <User className="h-5 w-5 text-indigo-500" />
-                            Profile Details
-                        </h2>
-                        <p className="text-xs text-slate-400 mt-1">Keep contact information and personal details up to date.</p>
+                {/* Membership Status Box */}
+                <div className="bg-indigo-50/40 border border-indigo-100 rounded-2xl p-5 space-y-4 shadow-3xs">
+                    <div className="space-y-1">
+                        <p className="text-[9px] font-black tracking-widest text-indigo-750 uppercase">Membership Status</p>
+                        <h4 className="text-sm font-bold text-slate-805">Literary Club Gold</h4>
+                        <p className="text-[10px] text-slate-400 font-semibold leading-relaxed">
+                            You have 2,450 points ready to redeem.
+                        </p>
+                    </div>
+                    <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-xs font-bold transition duration-200 cursor-pointer shadow-xs">
+                        View Rewards
+                    </button>
+                </div>
+            </div>
+
+            {/* RIGHT COLUMN: Profile Content & Address Book */}
+            <div className="lg:col-span-3 space-y-8">
+                {/* Profile Card */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                    {/* User profile photo top part */}
+                    <div className="flex flex-col items-center text-center pb-6 border-b border-slate-100 relative">
+                        <div className="relative group">
+                            {showProfileImage && (imagePreview || customer.profile_image) ? (
+                                <img
+                                    src={imagePreview || `/storage/${customer.profile_image}`}
+                                    alt="Profile"
+                                    className="h-24 w-24 rounded-full object-cover border border-slate-200 bg-white"
+                                />
+                            ) : (
+                                <div className="h-24 w-24 rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white flex items-center justify-center font-extrabold text-2xl border border-white">
+                                    {initials}
+                                </div>
+                            )}
+                            {showProfileImage && (
+                                <>
+                                    <button
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="absolute bottom-0 right-0 h-8 w-8 bg-indigo-600 rounded-full border-2 border-white flex items-center justify-center text-white hover:bg-indigo-700 transition cursor-pointer"
+                                        title="Change Profile Picture"
+                                    >
+                                        <Camera className="h-4 w-4" />
+                                    </button>
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        ref={fileInputRef}
+                                        accept="image/*"
+                                        onChange={handleImageChange}
+                                    />
+                                </>
+                            )}
+                        </div>
+                        <h3 className="text-base font-bold text-slate-805 mt-3 capitalize">{customer.name}</h3>
+                        <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Literary Club Gold Member</p>
                     </div>
 
-                    <form onSubmit={handleProfileSubmit} className="space-y-5">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4.5">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 font-serif">
+                            Personal Information
+                        </h2>
+                    </div>
+
+                    <form onSubmit={handleProfileSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             {/* Full Name */}
-                            <div className="sm:col-span-2">
-                                <label htmlFor="cp-name" className="block text-xs font-bold text-slate-600 mb-1.5">
-                                    Full Name <span className="text-rose-500">*</span>
+                            <div>
+                                <label htmlFor="cp-name" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                    Full Name *
                                 </label>
                                 <input
                                     id="cp-name"
                                     type="text"
                                     value={profileForm.data.name}
                                     onChange={(e) => profileForm.setData('name', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.name ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 capitalize placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.name ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.name && (
-                                    <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.name}</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.name}</p>
                                 )}
                             </div>
 
                             {/* Email */}
                             <div>
-                                <label htmlFor="cp-email" className="block text-xs font-bold text-slate-600 mb-1.5">
-                                    Email Address <span className="text-rose-500">*</span>
+                                <label htmlFor="cp-email" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                    Email Address *
                                 </label>
                                 <input
                                     id="cp-email"
                                     type="email"
                                     value={profileForm.data.email}
                                     onChange={(e) => profileForm.setData('email', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.email ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.email ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.email && (
-                                    <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.email}</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.email}</p>
                                 )}
                             </div>
 
                             {/* Mobile */}
                             <div>
-                                <label htmlFor="cp-mobile" className="block text-xs font-bold text-slate-600 mb-1.5">
-                                    Mobile Number <span className="text-rose-500">*</span>
+                                <label htmlFor="cp-mobile" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                    Mobile Number *
                                 </label>
                                 <input
                                     id="cp-mobile"
@@ -276,16 +298,16 @@ export default function CustomerProfile({
                                     value={profileForm.data.mobile}
                                     onChange={(e) => profileForm.setData('mobile', e.target.value)}
                                     placeholder="e.g. 9876543210"
-                                    className={`w-full rounded-lg border ${profileForm.errors.mobile ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.mobile ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.mobile && (
-                                    <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.mobile}</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.mobile}</p>
                                 )}
                             </div>
 
                             {/* Date of Birth */}
                             <div>
-                                <label htmlFor="cp-dob" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <label htmlFor="cp-dob" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
                                     Date of Birth
                                 </label>
                                 <input
@@ -293,23 +315,23 @@ export default function CustomerProfile({
                                     type="date"
                                     value={profileForm.data.dob}
                                     onChange={(e) => profileForm.setData('dob', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.dob ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.dob ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-750 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.dob && (
-                                    <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.dob}</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.dob}</p>
                                 )}
                             </div>
 
                             {/* Gender */}
                             <div>
-                                <label htmlFor="cp-gender" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <label htmlFor="cp-gender" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
                                     Gender
                                 </label>
                                 <select
                                     id="cp-gender"
                                     value={profileForm.data.gender}
                                     onChange={(e) => profileForm.setData('gender', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.gender ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'} bg-white py-2.5 px-4 text-xs font-semibold text-slate-700 transition-all duration-200 focus:ring-2 focus:outline-none cursor-pointer`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.gender ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs font-semibold text-slate-700 transition focus:outline-none cursor-pointer`}
                                 >
                                     <option value="">Select Gender</option>
                                     <option value="male">Male</option>
@@ -317,28 +339,26 @@ export default function CustomerProfile({
                                     <option value="other">Other</option>
                                 </select>
                                 {profileForm.errors.gender && (
-                                    <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{profileForm.errors.gender}</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.gender}</p>
                                 )}
                             </div>
-
-                            {/* Profile Image Upload Errors */}
-                            {showProfileImage && profileForm.errors.profile_image && (
-                                <div className="sm:col-span-2">
-                                    <p className="text-[11px] font-semibold text-rose-500 bg-rose-50 p-2 rounded-lg border border-rose-100 flex items-center gap-1.5">
-                                        <ImageIcon className="h-3.5 w-3.5" />
-                                        {profileForm.errors.profile_image}
-                                    </p>
-                                </div>
-                            )}
                         </div>
 
+                        {/* Profile Image Errors */}
+                        {showProfileImage && profileForm.errors.profile_image && (
+                            <p className="text-[11px] font-semibold text-rose-500 bg-rose-50 p-2 rounded-lg border border-rose-100 flex items-center gap-1.5">
+                                <ImageIcon className="h-3.5 w-3.5" />
+                                {profileForm.errors.profile_image}
+                            </p>
+                        )}
+
                         {/* Save Button */}
-                         <div className="flex items-center justify-end pt-4 border-t border-slate-100">
-                             <button
-                                 type="submit"
-                                 disabled={profileForm.processing}
-                                 className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                             >
+                        <div className="flex justify-end pt-4 border-t border-slate-100">
+                            <button
+                                type="submit"
+                                disabled={profileForm.processing}
+                                className="inline-flex h-9 px-5 items-center justify-center gap-2 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition duration-200 disabled:opacity-50 cursor-pointer shadow-xs"
+                            >
                                 {profileForm.processing ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
@@ -349,106 +369,74 @@ export default function CustomerProfile({
                         </div>
                     </form>
                 </div>
-            </div>
 
-            {/* ADDRESS SECTION */}
-            {canManageAddresses && addressRoutes ? (
-                /*  Editable address section (Customer)  */
-                <div className="border-t border-slate-200/80 pt-10 space-y-6">
-                    {isAddressFormOpen ? (
-                        <AddressForm
-                            form={addressForm}
-                            onSubmit={handleAddressSubmit}
-                            onCancel={() => setIsAddressFormOpen(false)}
-                            editingAddress={editingAddress}
-                        />
-                    ) : (
-                        <>
-                            {/* Header Row */}
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-5">
-                                <div>
-                                    <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                                        <MapPin className="h-5 w-5 text-indigo-500" />
-                                        Address Book
-                                    </h2>
-                                    <p className="text-xs text-slate-400 mt-1">Configure your default shipping locations.</p>
-                                </div>
-                                 <button
-                                     onClick={openAddForm}
-                                     className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
-                                 >
-                                    <Plus className="h-4 w-4" />
-                                    <span>Add Address</span>
-                                </button>
-                            </div>
-
-                            {/* Address List */}
-                            {addresses.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {addresses.map((address) => (
-                                        <AddressCard
-                                            key={address.id}
-                                            address={address}
-                                            onEdit={openEditForm}
-                                            onDelete={handleDeleteAddress}
-                                            onSetDefault={handleSetDefault}
-                                        />
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 bg-white rounded-lg border border-slate-200/80">
-                                    <div className="h-16 w-16 rounded-lg bg-indigo-50 flex items-center justify-center border border-indigo-100">
-                                        <MapPin className="h-8 w-8 text-indigo-500" />
+                {/* ADDRESS BOOK SECTION */}
+                {canManageAddresses && addressRoutes && (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                        {isAddressFormOpen ? (
+                            <AddressForm
+                                form={addressForm}
+                                onSubmit={handleAddressSubmit}
+                                onCancel={() => setIsAddressFormOpen(false)}
+                                editingAddress={editingAddress}
+                            />
+                        ) : (
+                            <>
+                                {/* Header Row */}
+                                <div className="flex items-center justify-between border-b border-slate-100 pb-5">
+                                    <div>
+                                        <h2 className="text-base font-bold text-slate-805 flex items-center gap-2 font-serif">
+                                            Address Book
+                                        </h2>
+                                        <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Configure your default shipping locations.</p>
                                     </div>
-                                    <div className="space-y-1.5">
-                                        <h3 className="text-sm font-bold text-slate-700">No addresses saved yet</h3>
-                                        <p className="text-xs text-slate-400 max-w-sm">
-                                            Save your home or office delivery addresses to make checkouts fast and seamless.
-                                        </p>
-                                    </div>
-                                     <button
-                                         onClick={openAddForm}
-                                         className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-md bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-all duration-200 cursor-pointer"
-                                     >
+                                    <button
+                                        onClick={openAddForm}
+                                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition duration-200 cursor-pointer shadow-xs"
+                                    >
                                         <Plus className="h-4 w-4" />
-                                        <span>Add Your First Address</span>
+                                        <span>Add Address</span>
                                     </button>
                                 </div>
-                            )}
-                        </>
-                    )}
-                </div>
-            ) : addresses && addresses.length > 0 && (
-                /* Read‑only address display (Admin) */
-                <div className="border-t border-slate-200/80 pt-8">
-                    <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3">
-                        <h3 className="text-[10px] font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                            <MapPin className="h-3.5 w-3.5 text-indigo-500" />
-                            Saved Addresses
-                        </h3>
-                        <div className="space-y-3">
-                            {addresses.map((addr) => (
-                                <div key={addr.id} className="text-[11px] text-slate-600 leading-relaxed bg-slate-50 rounded-lg p-3 border border-slate-100">
-                                    <p className="font-bold text-slate-800 capitalize">{addr.receiver_name}</p>
-                                    <p className="text-slate-500">{addr.receiver_phone}</p>
-                                    <p className="text-slate-600 mt-1">
-                                        {addr.address_line_1}
-                                        {addr.address_line_2 && `, ${addr.address_line_2}`}
-                                    </p>
-                                    <p className="capitalize">
-                                        {addr.city}, {addr.state} — <span className="font-mono font-bold">{addr.pincode}</span>
-                                    </p>
-                                    {addr.is_default && (
-                                        <span className="mt-1.5 inline-block text-[9px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded">
-                                            Default
-                                        </span>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
+
+                                {/* Address List */}
+                                {addresses.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {addresses.map((address) => (
+                                            <AddressCard
+                                                key={address.id}
+                                                address={address}
+                                                onEdit={openEditForm}
+                                                onDelete={handleDeleteAddress}
+                                                onSetDefault={handleSetDefault}
+                                            />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 rounded-xl border border-slate-200">
+                                        <div className="h-14 w-14 rounded-xl bg-indigo-50 flex items-center justify-center border border-indigo-100">
+                                            <MapPin className="h-6 w-6 text-indigo-500" />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <h3 className="text-xs font-bold text-slate-700">No addresses saved yet</h3>
+                                            <p className="text-[11px] text-slate-400 max-w-xs font-semibold leading-relaxed">
+                                                Save your home or office delivery addresses to make checkouts fast and seamless.
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={openAddForm}
+                                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition duration-200 cursor-pointer"
+                                        >
+                                            <Plus className="h-4 w-4" />
+                                            <span>Add Your First Address</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
                     </div>
-                </div>
-            )}
+                )}
+            </div>
 
             {/* Confirm Delete Address Modal */}
             <ConfirmModal

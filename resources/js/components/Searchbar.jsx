@@ -16,29 +16,29 @@ export default function Searchbar({
     
     const inputEl = (
         <div className="relative w-full">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                <Search className={isMd ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
-            </div>
             <input
                 type="text"
                 placeholder={placeholder}
                 value={value}
                 onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-                className={`w-full bg-white border border-slate-200 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:outline-none focus:ring-1 ${focusClass} ${
+                className={`w-full bg-slate-50 border border-slate-200/80 text-xs text-slate-700 placeholder-slate-400 transition-all duration-200 focus:bg-white focus:outline-none focus:ring-1 ${focusClass} ${
                     isMd 
-                        ? 'rounded-md py-2.5 pl-10 pr-8 font-medium' 
-                        : 'rounded-md py-1.5 pl-9 pr-8'
+                        ? 'rounded-lg py-2.5 pl-4 pr-10 font-medium' 
+                        : 'rounded-lg py-1.5 pl-4 pr-9'
                 }`}
             />
-            {value && onClear && (
+            {value && onClear ? (
                 <button
                     type="button"
                     onClick={onClear}
-                    className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-slate-605 transition-colors"
+                    className="absolute inset-y-0 right-8 flex items-center pr-1 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                     <X className="h-3.5 w-3.5" />
                 </button>
-            )}
+            ) : null}
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+                <Search className={isMd ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
+            </div>
         </div>
     );
 
