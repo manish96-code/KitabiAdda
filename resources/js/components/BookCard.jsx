@@ -39,7 +39,7 @@ export default function BookCard({ book, ...individualProps }) {
         }).format(value);
 
     return (
-        <div className="group relative flex flex-col bg-white rounded-lg border border-slate-150 hover:border-primary/50 overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-2xs hover:shadow-xs w-full min-w-0 h-full">
+        <div className="group relative flex flex-col bg-white rounded-lg border border-slate-200/80 hover:border-primary/50 overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-2xs hover:shadow-xs w-full min-w-0 h-full">
             {/* ── Cover Image Area ── */}
             <div className="relative aspect-[3/4] bg-slate-50 overflow-hidden">
                 {/* Discount Badge */}
@@ -81,7 +81,7 @@ export default function BookCard({ book, ...individualProps }) {
                     {title}
                 </h3>
 
-                <p className="text-[11px] text-slate-450 mt-0.5 mb-3 italic capitalize">
+                <p className="text-[11px] text-slate-400 mt-0.5 mb-3 italic capitalize">
                     by {author}
                 </p>
 

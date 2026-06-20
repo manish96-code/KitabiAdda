@@ -344,8 +344,8 @@ export default function BookDetailASCard({
                             </h2>
                             <p className="text-xs text-slate-500 mt-1">
                                 by <span className="text-indigo-600 font-semibold capitalize">{author}</span>
-                                {publisher && <span className="text-slate-450 capitalize"> · {publisher}</span>}
-                                {publication_year && <span className="text-slate-450"> · {publication_year}</span>}
+                                {publisher && <span className="text-slate-400 capitalize"> · {publisher}</span>}
+                                {publication_year && <span className="text-slate-400"> · {publication_year}</span>}
                             </p>
                         </div>
                     </div>

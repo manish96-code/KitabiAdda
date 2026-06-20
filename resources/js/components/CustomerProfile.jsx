@@ -7,6 +7,7 @@ import {
 import AddressCard from '@/components/AddressCard';
 import AddressForm from '@/components/AddressForm';
 import ConfirmModal from '@/components/ConfirmModal';
+import toast from 'react-hot-toast';
 
 export default function CustomerProfile({
     customer,
@@ -156,7 +157,7 @@ export default function CustomerProfile({
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* LEFT COLUMN: Sidebar Menu */}
             <div className="lg:col-span-1 space-y-6">
-                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
                     <nav className="flex flex-col p-2 space-y-1">
                         <Link
                             href={route('customer.profile')}
@@ -192,8 +193,8 @@ export default function CustomerProfile({
                 {/* Membership Status Box */}
                 <div className="bg-indigo-50/40 border border-indigo-100 rounded-2xl p-5 space-y-4 shadow-3xs">
                     <div className="space-y-1">
-                        <p className="text-[9px] font-black tracking-widest text-indigo-750 uppercase">Membership Status</p>
-                        <h4 className="text-sm font-bold text-slate-805">Literary Club Gold</h4>
+                        <p className="text-[9px] font-black tracking-widest text-indigo-700 uppercase">Membership Status</p>
+                        <h4 className="text-sm font-bold text-slate-800">Literary Club Gold</h4>
                         <p className="text-[10px] text-slate-400 font-semibold leading-relaxed">
                             You have 2,450 points ready to redeem.
                         </p>
@@ -207,7 +208,7 @@ export default function CustomerProfile({
             {/* RIGHT COLUMN: Profile Content & Address Book */}
             <div className="lg:col-span-3 space-y-8">
                 {/* Profile Card */}
-                <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
                     {/* User profile photo top part */}
                     <div className="flex flex-col items-center text-center pb-6 border-b border-slate-100 relative">
                         <div className="relative group">
@@ -241,7 +242,7 @@ export default function CustomerProfile({
                                 </>
                             )}
                         </div>
-                        <h3 className="text-base font-bold text-slate-805 mt-3 capitalize">{customer.name}</h3>
+                        <h3 className="text-base font-bold text-slate-800 mt-3 capitalize">{customer.name}</h3>
                         <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Literary Club Gold Member</p>
                     </div>
 
@@ -255,7 +256,7 @@ export default function CustomerProfile({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             {/* Full Name */}
                             <div>
-                                <label htmlFor="cp-name" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                <label htmlFor="cp-name" className="block text-[10px] font-black tracking-widest text-slate-400 mb-1.5 uppercase">
                                     Full Name *
                                 </label>
                                 <input
@@ -263,7 +264,7 @@ export default function CustomerProfile({
                                     type="text"
                                     value={profileForm.data.name}
                                     onChange={(e) => profileForm.setData('name', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.name ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.name ? 'border-rose-300 focus:border-rose-400' : 'border-slate-200 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.name && (
                                     <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.name}</p>
@@ -272,7 +273,7 @@ export default function CustomerProfile({
 
                             {/* Email */}
                             <div>
-                                <label htmlFor="cp-email" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                <label htmlFor="cp-email" className="block text-[10px] font-black tracking-widest text-slate-400 mb-1.5 uppercase">
                                     Email Address *
                                 </label>
                                 <input
@@ -280,7 +281,7 @@ export default function CustomerProfile({
                                     type="email"
                                     value={profileForm.data.email}
                                     onChange={(e) => profileForm.setData('email', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.email ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.email ? 'border-rose-300 focus:border-rose-400' : 'border-slate-200 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.email && (
                                     <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.email}</p>
@@ -289,7 +290,7 @@ export default function CustomerProfile({
 
                             {/* Mobile */}
                             <div>
-                                <label htmlFor="cp-mobile" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                <label htmlFor="cp-mobile" className="block text-[10px] font-black tracking-widest text-slate-400 mb-1.5 uppercase">
                                     Mobile Number *
                                 </label>
                                 <input
@@ -298,7 +299,7 @@ export default function CustomerProfile({
                                     value={profileForm.data.mobile}
                                     onChange={(e) => profileForm.setData('mobile', e.target.value)}
                                     placeholder="e.g. 9876543210"
-                                    className={`w-full rounded-lg border ${profileForm.errors.mobile ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.mobile ? 'border-rose-300 focus:border-rose-400' : 'border-slate-200 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.mobile && (
                                     <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.mobile}</p>
@@ -307,7 +308,7 @@ export default function CustomerProfile({
 
                             {/* Date of Birth */}
                             <div>
-                                <label htmlFor="cp-dob" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                <label htmlFor="cp-dob" className="block text-[10px] font-black tracking-widest text-slate-400 mb-1.5 uppercase">
                                     Date of Birth
                                 </label>
                                 <input
@@ -315,7 +316,7 @@ export default function CustomerProfile({
                                     type="date"
                                     value={profileForm.data.dob}
                                     onChange={(e) => profileForm.setData('dob', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.dob ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-750 transition focus:outline-none`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.dob ? 'border-rose-300 focus:border-rose-400' : 'border-slate-200 focus:border-indigo-500'} bg-white py-2 px-3 text-xs text-slate-700 transition focus:outline-none`}
                                 />
                                 {profileForm.errors.dob && (
                                     <p className="mt-1 text-[11px] font-semibold text-rose-500">{profileForm.errors.dob}</p>
@@ -324,14 +325,14 @@ export default function CustomerProfile({
 
                             {/* Gender */}
                             <div>
-                                <label htmlFor="cp-gender" className="block text-[10px] font-black tracking-widest text-slate-450 mb-1.5 uppercase">
+                                <label htmlFor="cp-gender" className="block text-[10px] font-black tracking-widest text-slate-400 mb-1.5 uppercase">
                                     Gender
                                 </label>
                                 <select
                                     id="cp-gender"
                                     value={profileForm.data.gender}
                                     onChange={(e) => profileForm.setData('gender', e.target.value)}
-                                    className={`w-full rounded-lg border ${profileForm.errors.gender ? 'border-rose-300 focus:border-rose-400' : 'border-slate-205 focus:border-indigo-500'} bg-white py-2 px-3 text-xs font-semibold text-slate-700 transition focus:outline-none cursor-pointer`}
+                                    className={`w-full rounded-lg border ${profileForm.errors.gender ? 'border-rose-300 focus:border-rose-400' : 'border-slate-200 focus:border-indigo-500'} bg-white py-2 px-3 text-xs font-semibold text-slate-700 transition focus:outline-none cursor-pointer`}
                                 >
                                     <option value="">Select Gender</option>
                                     <option value="male">Male</option>
@@ -372,7 +373,7 @@ export default function CustomerProfile({
 
                 {/* ADDRESS BOOK SECTION */}
                 {canManageAddresses && addressRoutes && (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                    <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
                         {isAddressFormOpen ? (
                             <AddressForm
                                 form={addressForm}
@@ -385,7 +386,7 @@ export default function CustomerProfile({
                                 {/* Header Row */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-5">
                                     <div>
-                                        <h2 className="text-base font-bold text-slate-805 flex items-center gap-2 font-serif">
+                                        <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 font-serif">
                                             Address Book
                                         </h2>
                                         <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Configure your default shipping locations.</p>

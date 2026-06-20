@@ -204,7 +204,7 @@ export default function Checkout({
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-primary/5 py-8 sm:py-12">
+        <div className="min-h-screen bg-[#fcfbf7] paper-grain py-8 sm:py-12">
             <Head title="Checkout - KitabiAdda" />
 
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -212,7 +212,7 @@ export default function Checkout({
                 {/* HEADER */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6 mb-8 gap-4">
                     <div className="space-y-1.5">
-                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5 font-serif">
                             <div className="h-8 w-8 rounded bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white shrink-0">
                                 <ShieldCheck className="h-4.5 w-4.5" />
                             </div>
@@ -280,13 +280,13 @@ export default function Checkout({
                     {/* LEFT COLUMN: STEP CONTENT */}
                     <div className="lg:col-span-2 space-y-6">
                         {/* Dynamic Step Content Card */}
-                        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8">
+                        <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
                             {/* ===== STEP 1: DELIVERY ADDRESS ===== */}
                             {currentStep === 1 && (
                                 <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-serif">
                                                 <MapPinned className="h-5 w-5 text-primary" />
                                                 Select Delivery Address
                                             </h2>
@@ -398,7 +398,7 @@ export default function Checkout({
                             {currentStep === 2 && (
                                 <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
                                     <div>
-                                        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                        <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-serif">
                                             <Package className="h-5 w-5 text-primary" />
                                             Review Your Order
                                         </h2>
@@ -438,7 +438,7 @@ export default function Checkout({
                                             const activeImage = getImageUrl(coverImage);
 
                                             return (
-                                                <div key={item.book.id} className="bg-white rounded border border-slate-200/80 p-4 flex gap-4 items-center">
+                                                <div key={item.book.id} className="bg-white/50 backdrop-blur-xs rounded border border-slate-200 p-4 flex gap-4 items-center">
                                                     {/* Cover */}
                                                     <div className="h-20 w-16 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
                                                         {activeImage ? (
@@ -475,7 +475,7 @@ export default function Checkout({
                             {currentStep === 3 && (
                                 <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
                                     <div>
-                                        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                        <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-serif">
                                             <CreditCard className="h-5 w-5 text-primary" />
                                             Payment Method
                                         </h2>
@@ -489,7 +489,7 @@ export default function Checkout({
                                             onClick={() => setPaymentMethod('cod')}
                                             className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'cod'
                                                     ? 'border-primary bg-primary/[0.03]'
-                                                    : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                                    : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
                                                 }`}
                                         >
                                             <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
@@ -514,7 +514,7 @@ export default function Checkout({
                                             type="button"
                                             className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'online'
                                                     ? 'border-primary bg-primary/[0.03]'
-                                                    : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                                    : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
                                                 }`}
                                         >
                                             <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'online' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
@@ -606,8 +606,8 @@ export default function Checkout({
 
                     {/* ===== RIGHT COLUMN: ORDER SUMMARY (STICKY) ===== */}
                     <div className="lg:col-span-1 space-y-5">
-                        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5 lg:sticky lg:top-6">
-                            <h3 className="font-extrabold text-slate-900 text-base tracking-tight flex items-center gap-2">
+                        <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 space-y-5 lg:sticky lg:top-6 shadow-2xs">
+                            <h3 className="font-bold text-slate-900 text-base tracking-tight flex items-center gap-2 font-serif">
                                 <ShoppingBag className="h-4.5 w-4.5 text-primary" />
                                 Order Summary
                             </h3>

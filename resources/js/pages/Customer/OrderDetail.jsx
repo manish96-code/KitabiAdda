@@ -173,7 +173,7 @@ export default function OrderDetail({ order }) {
                                                 <Icon className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <p className={`text-xs font-extrabold ${step.done ? 'text-slate-805' : 'text-slate-400'}`}>
+                                                <p className={`text-xs font-extrabold ${step.done ? 'text-slate-800' : 'text-slate-400'}`}>
                                                     {step.name}
                                                 </p>
                                                 <p className="text-[10px] text-slate-400 font-semibold leading-none mt-0.5">
@@ -214,7 +214,7 @@ export default function OrderDetail({ order }) {
                                 <MapPin className="h-4.5 w-4.5 text-indigo-600" />
                                 <span>Delivery Address</span>
                             </div>
-                            <span className="text-[9px] font-black text-indigo-755 bg-indigo-50 px-2 py-0.5 rounded uppercase tracking-wider">
+                            <span className="text-[9px] font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded uppercase tracking-wider">
                                 Type: {address.type || 'home'}
                             </span>
                         </div>
@@ -277,7 +277,7 @@ export default function OrderDetail({ order }) {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     {/* LEFT COLUMN: ITEMS ORDERED */}
                     <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-2xs">
-                        <h3 className="text-sm font-extrabold text-slate-805 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 font-serif">
                             <ShoppingBag className="h-4.5 w-4.5 text-indigo-600" />
                             Items Ordered ({order.items?.length || 0})
                         </h3>
@@ -303,7 +303,7 @@ export default function OrderDetail({ order }) {
                                                 )}
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-750 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider mb-1">
+                                                <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider mb-1">
                                                     {details.category_name || 'Book'}
                                                 </span>
                                                 <p className="text-xs font-bold text-slate-800 truncate font-serif">{item.title}</p>
@@ -315,7 +315,7 @@ export default function OrderDetail({ order }) {
                                                         <span className="text-[10px] text-slate-400 line-through">{formatCurrency(item.mrp)}</span>
                                                     )}
                                                     {itemDiscountPercent > 0 && (
-                                                        <span className="text-[9px] font-extrabold text-orange-655 bg-indigo-50/50 px-1.5 py-0.5 rounded">
+                                                        <span className="text-[9px] font-extrabold text-orange-600 bg-indigo-50/50 px-1.5 py-0.5 rounded">
                                                             {itemDiscountPercent}% off
                                                         </span>
                                                     )}
@@ -328,23 +328,23 @@ export default function OrderDetail({ order }) {
 
                                         {/* Details row inside a light blue strip */}
                                         {Object.keys(details).length > 0 && (
-                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-indigo-50/15 border border-indigo-100/40 p-4 rounded-xl text-[10px] font-semibold text-slate-550 leading-relaxed shadow-3xs">
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-indigo-50/15 border border-indigo-100/40 p-4 rounded-xl text-[10px] font-semibold text-slate-500 leading-relaxed shadow-3xs">
                                                 {details.publisher && (
                                                     <div>
                                                         <p className="text-slate-400 uppercase text-[8px] font-extrabold tracking-wider">Publisher</p>
-                                                        <p className="text-slate-705 font-bold truncate mt-0.5">{details.publisher} {details.publication_year && `(${details.publication_year})`}</p>
+                                                        <p className="text-slate-700 font-bold truncate mt-0.5">{details.publisher} {details.publication_year && `(${details.publication_year})`}</p>
                                                     </div>
                                                 )}
                                                 {details.isbn_13 && (
                                                     <div>
                                                         <p className="text-slate-400 uppercase text-[8px] font-extrabold tracking-wider">ISBN-13</p>
-                                                        <p className="text-slate-705 font-mono font-bold mt-0.5">{details.isbn_13}</p>
+                                                        <p className="text-slate-700 font-mono font-bold mt-0.5">{details.isbn_13}</p>
                                                     </div>
                                                 )}
                                                 {details.language && (
                                                     <div>
                                                         <p className="text-slate-400 uppercase text-[8px] font-extrabold tracking-wider">Language & Pages</p>
-                                                        <p className="text-slate-705 font-bold capitalize mt-0.5">{details.language} {details.pages && `· ${details.pages}p`}</p>
+                                                        <p className="text-slate-700 font-bold capitalize mt-0.5">{details.language} {details.pages && `· ${details.pages}p`}</p>
                                                     </div>
                                                 )}
                                                 {details.condition && (
@@ -379,7 +379,7 @@ export default function OrderDetail({ order }) {
 
                     {/* RIGHT COLUMN: BILLING SUMMARY */}
                     <div className="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-2xs">
-                        <h3 className="text-sm font-extrabold text-slate-805 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2 font-serif">
                             <Banknote className="h-4.5 w-4.5 text-indigo-600" />
                             Billing Details
                         </h3>

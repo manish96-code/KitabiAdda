@@ -20,7 +20,7 @@ export default function About({ about }) {
         : [];
 
     return (
-        <div className="min-h-screen bg-slate-50/50 pb-20">
+        <div className="min-h-screen bg-[#fcfbf7] pb-20 paper-grain">
             <Head title={`${about?.title || 'About Us'} - KitabiAdda`} />
 
             {/* ─── PREMIUM HERO HEADER WITH DECORATIVE ACCENTS ─── */}
@@ -67,7 +67,7 @@ export default function About({ about }) {
                         </div>
 
                         {/* Story Paragraphs */}
-                        <div className="prose prose-slate max-w-none text-slate-650 text-sm sm:text-base space-y-6">
+                        <div className="prose prose-slate max-w-none text-slate-600 text-sm sm:text-base space-y-6">
                             {paragraphs.length > 0 ? (
                                 paragraphs.map((para, index) => {
                                     // Highlight the first paragraph with a larger font and left primary accent
@@ -164,7 +164,7 @@ export default function About({ about }) {
                         >
                             Our Core Pillars
                         </h2>
-                        <p className="text-xs text-slate-450 font-medium">Why thousands of sellers and customers trust KitabiAdda</p>
+                        <p className="text-xs text-slate-500 font-medium">Why thousands of sellers and customers trust KitabiAdda</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -175,7 +175,7 @@ export default function About({ about }) {
                                 <Award className="h-5 w-5" />
                             </div>
                             <h3 className="font-extrabold text-slate-800 text-sm">Quality Curation</h3>
-                            <p className="text-xs text-slate-450 leading-relaxed">
+                            <p className="text-xs text-slate-500 leading-relaxed">
                                 We select and verify each partner book listing to ensure proper print condition and reliable reading quality.
                             </p>
                         </div>
@@ -186,7 +186,7 @@ export default function About({ about }) {
                                 <Compass className="h-5 w-5" />
                             </div>
                             <h3 className="font-extrabold text-slate-800 text-sm">Community Mission</h3>
-                            <p className="text-xs text-slate-450 leading-relaxed">
+                            <p className="text-xs text-slate-500 leading-relaxed">
                                 Providing students, scholars, and casual readers access to books at highly pocket-friendly budgets.
                             </p>
                         </div>
@@ -197,7 +197,7 @@ export default function About({ about }) {
                                 <Heart className="h-5 w-5" />
                             </div>
                             <h3 className="font-extrabold text-slate-800 text-sm">Customer First</h3>
-                            <p className="text-xs text-slate-450 leading-relaxed">
+                            <p className="text-xs text-slate-500 leading-relaxed">
                                 Fast verification support, seamless payment options, and friendly delivery services across regions.
                             </p>
                         </div>

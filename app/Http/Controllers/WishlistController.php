@@ -35,7 +35,12 @@ class WishlistController extends Controller
         }
 
         return Inertia::render('Customer/Wishlist', [
-            'wishlist' => $wishlist
+            'wishlist' => $wishlist,
+            'recommendedBooks' => Book::forCustomer()
+                ->with(['category', 'images'])
+                ->inRandomOrder()
+                ->take(10)
+                ->get(),
         ]);
     }
 

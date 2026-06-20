@@ -4,7 +4,7 @@ import BookDetailView from '@/components/BookDetailView';
 
 export default function BookDetail({ book, relatedBooks = [] }) {
     return (
-        <div className="max-w-7xl mx-auto px-4 py-8 bg-slate-50/30">
+        <div className="max-w-7xl mx-auto px-4 py-8 bg-transparent">
             <BookDetailView
                 id={book.id}
                 title={book.title}

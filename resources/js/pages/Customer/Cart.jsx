@@ -211,7 +211,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     <span className="text-[10px] text-slate-400 line-through">
                                                         {formatCurrency(item.book.mrp)}
                                                     </span>
-                                                    <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-750 text-[9px] font-extrabold px-1.5 py-0.5 rounded mt-1">
+                                                    <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded mt-1">
                                                         {itemDiscountPercent}% OFF
                                                     </span>
                                                 </div>
@@ -312,13 +312,13 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                 ) : (
                     /* EMPTY STATE */
                     <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-2xl border border-slate-200 space-y-6 max-w-2xl mx-auto shadow-2xs">
-                        <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-350 border border-slate-100 shadow-3xs">
+                        <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 shadow-3xs">
                             <ShoppingBag className="h-8 w-8" />
                         </div>
 
                         <div className="space-y-1.5 max-w-sm">
                             <h3 className="text-lg font-bold text-slate-800 font-serif">Your Cart is Empty</h3>
-                            <p className="text-xs text-slate-405 leading-relaxed font-semibold">
+                            <p className="text-xs text-slate-400 leading-relaxed font-semibold">
                                 Look like you haven't added anything to your cart yet. Explore our library catalog to find your next adventure.
                             </p>
                         </div>

@@ -427,10 +427,10 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                 )}
                                 {activeTab === 'Specifications' && (
                                     <div className="space-y-1.5 font-medium">
-                                        <p><span className="font-bold text-slate-450">Publisher:</span> {publisher || 'N/A'}</p>
-                                        <p><span className="font-bold text-slate-450">Pages:</span> {pages || 'N/A'}</p>
-                                        <p><span className="font-bold text-slate-450">ISBN-13:</span> {isbn_13 || 'N/A'}</p>
-                                        <p><span className="font-bold text-slate-450">Language:</span> {language || 'English'}</p>
+                                        <p><span className="font-bold text-slate-400">Publisher:</span> {publisher || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-400">Pages:</span> {pages || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-400">ISBN-13:</span> {isbn_13 || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-400">Language:</span> {language || 'English'}</p>
                                     </div>
                                 )}
                                 {activeTab === 'Reviews' && (
@@ -445,7 +445,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                             <div className="space-y-6">
                                 {/* Book Details Card */}
                                 <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs">
-                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-450 mb-4">Book Details</h3>
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Book Details</h3>
                                     <div className="space-y-3 text-xs text-slate-600">
                                         {[
                                             ['Format/Edition', edition ? formatEdition(edition) : 'Paperback'],
@@ -461,7 +461,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                         ].map(([k, v]) => (
                                             <div key={k} className="flex justify-between border-b border-slate-100 pb-2">
                                                 <span className="font-bold text-slate-400">{k}</span>
-                                                <span className="font-bold text-slate-850 truncate max-w-[150px]">{v}</span>
+                                                <span className="font-bold text-slate-800 truncate max-w-[150px]">{v}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -522,7 +522,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                 {/* Seller Card */}
                                 {seller && (
                                     <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs space-y-4">
-                                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-450">Seller Information</h3>
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Seller Information</h3>
                                         <div className="flex gap-4">
                                             {seller.profile_image ? (
                                                 <img

@@ -33,7 +33,7 @@ export default function OrderSuccess({ order }) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-emerald-50/40 via-white to-primary/5 py-10 sm:py-16">
+        <div className="min-h-screen bg-[#fcfbf7] paper-grain py-10 sm:py-16">
             <Head title={`Order Confirmed #${order.order_number} - KitabiAdda`} />
 
             <div className="mx-auto max-w-3xl px-4 sm:px-6">
@@ -48,7 +48,7 @@ export default function OrderSuccess({ order }) {
                         </div>
                     </div>
 
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight font-serif">
                         Order Confirmed! 🎉
                     </h1>
                     <p className="text-sm text-slate-500 font-medium mt-2 max-w-md mx-auto">
@@ -64,7 +64,7 @@ export default function OrderSuccess({ order }) {
                 </div>
 
                 {/* ===== ORDER DETAILS CARD ===== */}
-                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-[fadeIn_0.5s_ease-out]">
+                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 overflow-hidden shadow-2xs animate-[fadeIn_0.5s_ease-out]">
 
                     {/* Status Timeline */}
                     <div className="bg-gradient-to-r from-primary/5 to-primary/5 px-6 py-4 border-b border-slate-100">
@@ -109,12 +109,12 @@ export default function OrderSuccess({ order }) {
 
                         {/* Delivery & Payment Info */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {/* Delivery Address */}
-                            <div className="bg-slate-50 rounded p-4 space-y-2">
-                                <div className="flex items-center gap-2">
-                                    <MapPin className="h-4 w-4 text-primary" />
-                                    <span className="text-xs font-extrabold text-slate-800">Delivery Address</span>
-                                </div>
+                             {/* Delivery Address */}
+                             <div className="bg-[#fcfbf7]/80 border border-slate-200/80 rounded-xl p-4 space-y-2">
+                                 <div className="flex items-center gap-2">
+                                     <MapPin className="h-4 w-4 text-primary" />
+                                     <span className="text-xs font-bold text-slate-800 font-serif">Delivery Address</span>
+                                 </div>
                                 <div className="text-[11px] text-slate-600 font-semibold leading-relaxed">
                                     <p className="font-extrabold text-slate-800 capitalize">{(order.shipping_address || {}).receiver_name}</p>
                                     <p>{(order.shipping_address || {}).receiver_phone}</p>
@@ -127,23 +127,23 @@ export default function OrderSuccess({ order }) {
                                 </div>
                             </div>
 
-                            {/* Payment & Delivery */}
-                            <div className="bg-slate-50 rounded p-4 space-y-3">
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2">
-                                        <Banknote className="h-4 w-4 text-primary" />
-                                        <span className="text-xs font-extrabold text-slate-800">Payment</span>
-                                    </div>
+                             {/* Payment & Delivery */}
+                             <div className="bg-[#fcfbf7]/80 border border-slate-200/80 rounded-xl p-4 space-y-3">
+                                 <div className="space-y-2">
+                                     <div className="flex items-center gap-2">
+                                         <Banknote className="h-4 w-4 text-primary" />
+                                         <span className="text-xs font-bold text-slate-800 font-serif">Payment</span>
+                                     </div>
                                     <p className="text-[11px] text-slate-600 font-semibold">
                                         {(order.payment || {}).payment_method === 'online' ? 'Online Payment' : 'Cash on Delivery'}
                                     </p>
                                 </div>
                                 <div className="h-px bg-slate-200" />
                                 <div className="space-y-1.5">
-                                    <div className="flex items-center gap-2">
-                                        <Clock className="h-4 w-4 text-primary" />
-                                        <span className="text-xs font-extrabold text-slate-800">Expected Delivery</span>
-                                    </div>
+                                     <div className="flex items-center gap-2">
+                                         <Clock className="h-4 w-4 text-primary" />
+                                         <span className="text-xs font-bold text-slate-800 font-serif">Expected Delivery</span>
+                                     </div>
                                     <p className="text-[11px] text-emerald-600 font-bold">{estimatedDelivery()}</p>
                                 </div>
                             </div>
@@ -151,18 +151,18 @@ export default function OrderSuccess({ order }) {
 
                         {/* Items Ordered */}
                         <div>
-                            <h4 className="text-xs font-extrabold text-slate-800 mb-3 flex items-center gap-2">
-                                <Package className="h-4 w-4 text-primary" />
-                                Items Ordered ({order.items?.length || 0})
-                            </h4>
+                             <h4 className="text-xs font-bold text-slate-800 mb-3 flex items-center gap-2 font-serif">
+                                 <Package className="h-4 w-4 text-primary" />
+                                 Items Ordered ({order.items?.length || 0})
+                             </h4>
                             <div className="space-y-2.5">
                                 {order.items?.map((item) => {
                                     const coverImage = item.book_details?.cover_image || item.book?.images?.find(img => img.is_cover) || item.book?.images?.[0];
                                     const imageUrl = getImageUrl(coverImage);
 
                                     return (
-                                        <div key={item.id} className="flex items-center gap-3 bg-white rounded border border-slate-100 p-3">
-                                            <div className="h-14 w-11 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1">
+                                         <div key={item.id} className="flex items-center gap-3 bg-white/50 border border-slate-200 rounded-xl p-3">
+                                             <div className="h-14 w-11 shrink-0 rounded bg-[#fcfbf7] border border-slate-200 flex items-center justify-center overflow-hidden p-1">
                                                 {imageUrl ? (
                                                     <img src={imageUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
                                                 ) : (
@@ -182,9 +182,9 @@ export default function OrderSuccess({ order }) {
                             </div>
                         </div>
 
-                        {/* Price Summary */}
-                        <div className="bg-gradient-to-r from-primary/5 to-primary/5 rounded p-5 space-y-3">
-                            <div className="flex justify-between text-xs">
+                         {/* Price Summary */}
+                         <div className="bg-indigo-50/40 border border-indigo-100/50 rounded-xl p-5 space-y-3">
+                             <div className="flex justify-between text-xs">
                                 <span className="text-slate-500 font-medium">Subtotal</span>
                                 <span className="text-slate-700 font-bold">{formatCurrency(order.subtotal)}</span>
                             </div>

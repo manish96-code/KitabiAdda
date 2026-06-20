@@ -9,6 +9,7 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.jsx'],
             refresh: true,
+            detectTls: 'kitabiadda.test',
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
@@ -19,6 +20,10 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        host: 'kitabiadda.test',
+        hmr: {
+            host: 'kitabiadda.test',
+        },
         watch: {
             usePolling: true,
             ignored: ['**/storage/framework/views/**'],

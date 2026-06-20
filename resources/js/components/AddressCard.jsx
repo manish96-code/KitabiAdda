@@ -15,13 +15,13 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
             className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all duration-300 ${
                 address.is_default 
                     ? 'border-indigo-200 bg-indigo-50/15 shadow-2xs' 
-                    : 'border-slate-200 bg-white hover:border-slate-350 shadow-3xs'
+                    : 'border-slate-200 bg-white hover:border-slate-300 shadow-3xs'
             }`}
         >
             <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
                     {getAddressTypeIcon(address.type)}
-                    <span className="capitalize text-xs font-bold text-slate-805">
+                    <span className="capitalize text-xs font-bold text-slate-800">
                         {address.type === 'work' ? 'Office Address' : 'Home Address'}
                     </span>
                 </div>
