@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, Head, usePage, router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import WishlistButton from '@/components/WishlistButton';
@@ -8,7 +8,7 @@ import {
     Info, Globe, Award, Truck, Ruler, Scale, FileText,
     CheckCircle2, Store, Phone, Mail, MapPin,
     ThumbsUp, RotateCcw, ShieldCheck, BadgePercent,
-    CreditCard, Zap, Tag, Clock, ShoppingCart
+    CreditCard, Zap, Tag, Clock, ShoppingCart, Plus
 } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
 
@@ -70,8 +70,45 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     const [selectedImage, setSelectedImage] = useState(null);
     const [activeTab, setActiveTab] = useState('Product Description');
     const [prevId, setPrevId] = useState(id);
-    const { auth } = usePage().props;
+    const { auth, settings } = usePage().props;
     const isInCart = auth?.cart_book_ids?.includes(id) || false;
+    const comboDiscountPercent = settings?.combo_discount !== undefined ? Number(settings.combo_discount) : 10;
+
+    // Get combo partners (actual relatedBooks)
+    const getComboBooks = () => {
+        return (relatedBooks || []).slice(0, 2);
+    };
+
+    const comboPartners = getComboBooks();
+    const [selectedComboIds, setSelectedComboIds] = useState([id, ...comboPartners.map(p => p.id)]);
+
+    useEffect(() => {
+        setSelectedComboIds([id, ...comboPartners.map(p => p.id)]);
+    }, [id, relatedBooks]);
+
+    const toggleComboSelection = (bookId) => {
+        if (bookId === id) return;
+        setSelectedComboIds(prev =>
+            prev.includes(bookId)
+                ? prev.filter(x => x !== bookId)
+                : [...prev, bookId]
+        );
+    };
+
+    const allComboBooks = [b, ...comboPartners];
+    const selectedComboBooks = allComboBooks.filter(book => selectedComboIds.includes(book.id));
+    const totalSellingPrice = selectedComboBooks.reduce((sum, book) => sum + Number(book.selling_price || 0), 0);
+    const totalMrp = selectedComboBooks.reduce((sum, book) => sum + Number(book.mrp || book.selling_price || 0), 0);
+    const discountFactor = selectedComboBooks.length > 1 ? (1 - comboDiscountPercent / 100) : 1.0;
+    const finalComboPrice = Math.round(totalSellingPrice * discountFactor);
+    const comboDiscountAmount = totalSellingPrice - finalComboPrice;
+    const totalSavings = (totalMrp - totalSellingPrice) + comboDiscountAmount;
+
+    const handleBuyCombo = () => {
+        router.post(route('customer.cart.addMultiple'), {
+            book_ids: selectedComboIds
+        });
+    };
     const isLocalDelivery = auth?.default_address?.pincode && seller?.seller?.pincode &&
         String(auth.default_address.pincode).trim() === String(seller.seller.pincode).trim();
 
@@ -572,6 +609,150 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                     </div>
                 </div>
             </div>
+
+            {/* ───── FREQUENTLY BOUGHT TOGETHER COMBO SECTION ───── */}
+            {comboPartners.length > 0 && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+                    <div className="bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
+                        <div className="mb-6">
+                            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight font-serif flex items-center gap-2">
+                                <Tag className="h-5 w-5 text-indigo-600" />
+                                Frequently Bought Together
+                            </h2>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                                Get a <span className="font-extrabold text-indigo-600">{comboDiscountPercent}% bundle discount</span> when you purchase these books together.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col lg:flex-row items-center lg:items-stretch gap-8">
+                            {/* Books inside the bundle */}
+                            <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+                                {allComboBooks.map((book, idx) => {
+                                    const isMain = book.id === id;
+                                    const isSelected = selectedComboIds.includes(book.id);
+                                    const resolvedImages = book.images?.length > 0
+                                        ? book.images
+                                        : (book.image_path ? [{ image_path: book.image_path, is_cover: true }] : []);
+                                    const cover = resolvedImages.find(img => img.is_cover) || resolvedImages[0];
+                                    const activeImg = getImageUrl(cover);
+
+                                    return (
+                                        <React.Fragment key={book.id}>
+                                            {idx > 0 && (
+                                                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-slate-100 border border-slate-200 shadow-3xs shrink-0 select-none">
+                                                    <Plus className="h-4 w-4 text-slate-400" />
+                                                </div>
+                                            )}
+                                            <div 
+                                                onClick={() => toggleComboSelection(book.id)}
+                                                className={`w-[160px] flex-shrink-0 flex flex-col p-4 rounded-xl border-2 transition-all duration-300 relative select-none ${
+                                                    isMain
+                                                        ? 'border-indigo-150 bg-indigo-50/5 cursor-default'
+                                                        : isSelected
+                                                            ? 'border-indigo-500 bg-indigo-50/15 cursor-pointer shadow-3xs hover:border-indigo-600'
+                                                            : 'border-slate-100 bg-slate-50/40 opacity-60 cursor-pointer hover:opacity-90 hover:border-slate-200'
+                                                }`}
+                                            >
+                                                {/* Checkbox overlay */}
+                                                {!isMain && (
+                                                    <div className="absolute top-2.5 left-2.5 z-10">
+                                                        <input 
+                                                            type="checkbox"
+                                                            checked={isSelected}
+                                                            onChange={() => {}} // handled by onClick
+                                                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20 h-4 w-4 cursor-pointer"
+                                                        />
+                                                    </div>
+                                                )}
+                                                {isMain && (
+                                                    <span className="absolute top-2.5 left-2.5 z-10 text-[8px] font-black text-indigo-700 bg-indigo-150/50 border border-indigo-200/50 px-1.5 py-0.5 rounded uppercase tracking-wider">
+                                                        THIS ITEM
+                                                    </span>
+                                                )}
+
+                                                {/* Cover */}
+                                                <div className="h-28 w-20 mx-auto bg-slate-50 rounded border border-slate-100 flex items-center justify-center overflow-hidden p-1 shadow-3xs">
+                                                    {activeImg ? (
+                                                        <img src={activeImg} alt={book.title} className="max-h-full max-w-full object-contain" />
+                                                    ) : (
+                                                        <BookOpen className="h-8 w-8 text-slate-300" />
+                                                    )}
+                                                </div>
+
+                                                {/* Info */}
+                                                <div className="mt-3 text-center space-y-1">
+                                                    <h4 className="text-xs font-bold text-slate-800 line-clamp-1 capitalize">
+                                                        {book.title}
+                                                    </h4>
+                                                    <p className="text-[10px] text-slate-400 font-semibold line-clamp-1 capitalize">
+                                                        {book.author}
+                                                    </p>
+                                                    <div className="flex items-center justify-center gap-1.5 pt-1">
+                                                        <span className="text-xs font-black text-slate-900">
+                                                            {formatCurrency(book.selling_price)}
+                                                        </span>
+                                                        {book.mrp > book.selling_price && (
+                                                            <span className="text-[10px] text-slate-400 line-through">
+                                                                {formatCurrency(book.mrp)}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </React.Fragment>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Summary Block */}
+                            <div className="w-full lg:w-[280px] bg-slate-50 border border-slate-200/80 rounded-xl p-5 sm:p-6 flex flex-col justify-between shadow-3xs shrink-0">
+                                <div className="space-y-4">
+                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-200/80">
+                                        Combo Summary
+                                    </h3>
+                                    <div className="space-y-2 text-xs font-semibold text-slate-600">
+                                        <div className="flex justify-between">
+                                            <span>Total Books:</span>
+                                            <span className="font-extrabold text-slate-800">{selectedComboBooks.length}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Subtotal Price:</span>
+                                            <span className="font-bold text-slate-800">{formatCurrency(totalSellingPrice)}</span>
+                                        </div>
+                                        {selectedComboBooks.length > 1 && (
+                                            <>
+                                                <div className="flex justify-between text-indigo-600">
+                                                    <span>Combo Discount ({comboDiscountPercent}%):</span>
+                                                    <span>-{formatCurrency(comboDiscountAmount)}</span>
+                                                </div>
+                                                <div className="flex justify-between text-emerald-600 bg-emerald-50 border border-emerald-100/50 p-2 rounded-lg mt-1">
+                                                    <span>Total Savings:</span>
+                                                    <span className="font-extrabold">{formatCurrency(totalSavings)}</span>
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3 mt-6">
+                                    <div className="text-center sm:text-left">
+                                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Final Combo Price</p>
+                                        <h3 className="text-2xl font-black text-slate-900 mt-0.5">{formatCurrency(finalComboPrice)}</h3>
+                                    </div>
+                                    <button
+                                        onClick={handleBuyCombo}
+                                        disabled={selectedComboIds.length === 0}
+                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-100 text-white disabled:text-slate-400 font-bold text-xs transition duration-200 cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                                    >
+                                        <Zap className="h-4 w-4 fill-white/10" />
+                                        <span>Buy Combo Bundle</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* ───── RELATED BOOKS CAROUSEL ───── */}
             {relatedBooks.length > 0 && (

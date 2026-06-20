@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -74,6 +75,46 @@ class CartController extends Controller
             session()->put('guest_cart', $guestCart);
         }
 
+        // Get all book IDs currently in the cart
+        $cartBookIds = [];
+        if ($user) {
+            foreach ($cart->items as $item) {
+                if ($item->book) {
+                    $cartBookIds[] = (int) $item->book_id;
+                }
+            }
+        } else {
+            foreach ($cartItems as $item) {
+                $cartBookIds[] = (int) $item['book']->id;
+            }
+        }
+
+        // Calculate Frequently Bought Together Combo Discount
+        $comboDiscount = 0;
+        if (session()->has('combo_book_ids')) {
+            $comboBookIds = array_map('intval', session()->get('combo_book_ids', []));
+            $diff = array_diff($comboBookIds, $cartBookIds);
+            if (empty($diff) && count($comboBookIds) > 1) {
+                $comboSum = 0;
+                if ($user) {
+                    foreach ($cart->items as $item) {
+                        if ($item->book && in_array($item->book_id, $comboBookIds)) {
+                            $comboSum += $item->book->selling_price;
+                        }
+                    }
+                } else {
+                    $books = Book::forCustomer()->whereIn('id', $comboBookIds)->get();
+                    foreach ($books as $book) {
+                        $comboSum += $book->selling_price;
+                    }
+                }
+                $comboDiscountPercent = (float) Setting::get('combo_discount', 10.00);
+                $comboDiscount = (float) round($comboSum * ($comboDiscountPercent / 100));
+            } else if (!empty($diff)) {
+                session()->forget('combo_book_ids');
+            }
+        }
+
         // Validate applied coupon and calculate discount on backend
         $coupon = session()->get('coupon');
         $couponDiscount = 0;
@@ -88,7 +129,7 @@ class CartController extends Controller
         }
 
         $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
-        $finalTotal = max(0, $subtotal - $couponDiscount + $shipping);
+        $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         if ($user) {
             $wishlist = $user->wishlistedBooks()
@@ -111,6 +152,7 @@ class CartController extends Controller
                 'mrpTotal' => $mrpTotal,
                 'discount' => $mrpTotal - $subtotal,
                 'couponDiscount' => $couponDiscount,
+                'comboDiscount' => $comboDiscount,
                 'shipping' => $shipping,
                 'total' => $finalTotal,
             ],
@@ -300,5 +342,50 @@ class CartController extends Controller
         $this->checkRole();
         session()->forget('coupon');
         return redirect()->back()->with('success', 'Coupon removed successfully');
+    }
+
+    // add multiple books to cart (combo buy)
+    public function addMultiple(Request $request)
+    {
+        $this->checkRole();
+        $request->validate([
+            'book_ids' => 'required|array',
+            'book_ids.*' => 'required|integer|exists:books,id',
+        ]);
+
+        $bookIds = $request->input('book_ids');
+        $user = auth()->user();
+
+        foreach ($bookIds as $bookId) {
+            $book = Book::forCustomer()->find($bookId);
+            if (!$book || $book->stock < 1) {
+                continue;
+            }
+
+            if ($user) {
+                $cart = $user->cart ?: $user->cart()->create();
+                $cartItem = $cart->items()->where('book_id', $book->id)->first();
+                $currentQuantity = $cartItem ? $cartItem->quantity : 0;
+
+                if ($currentQuantity < 5 && $currentQuantity < $book->stock) {
+                    $cart->items()->updateOrCreate(
+                        ['book_id' => $book->id],
+                        ['quantity' => $currentQuantity + 1]
+                    );
+                }
+            } else {
+                $guestCart = session()->get('guest_cart', []);
+                $currentQuantity = $guestCart[$book->id] ?? 0;
+
+                if ($currentQuantity < 5 && $currentQuantity < $book->stock) {
+                    $guestCart[$book->id] = $currentQuantity + 1;
+                    session()->put('guest_cart', $guestCart);
+                }
+            }
+        }
+
+        session()->put('combo_book_ids', $bookIds);
+
+        return redirect()->route('customer.checkout')->with('success', 'Combo added to cart!');
     }
 }

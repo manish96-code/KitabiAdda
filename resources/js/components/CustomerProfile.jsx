@@ -7,7 +7,6 @@ import {
 import AddressCard from '@/components/AddressCard';
 import AddressForm from '@/components/AddressForm';
 import ConfirmModal from '@/components/ConfirmModal';
-import toast from 'react-hot-toast';
 
 export default function CustomerProfile({
     customer,
@@ -47,7 +46,6 @@ export default function CustomerProfile({
                     profileForm.reset('profile_image');
                     setImagePreview(null);
                 }
-                toast.success('Profile updated successfully');
             },
         });
     };
@@ -115,14 +113,12 @@ export default function CustomerProfile({
             addressForm.put(addressRoutes.update(editingAddress.id), {
                 onSuccess: () => {
                     setIsAddressFormOpen(false);
-                    toast.success('Address updated successfully');
                 },
             });
         } else {
             addressForm.post(addressRoutes.store, {
                 onSuccess: () => {
                     setIsAddressFormOpen(false);
-                    toast.success('New address added');
                 },
             });
         }
@@ -138,7 +134,6 @@ export default function CustomerProfile({
                 preserveScroll: true,
                 onSuccess: () => {
                     setAddressToDelete(null);
-                    toast.success('Address deleted');
                 },
             });
         }
@@ -147,9 +142,6 @@ export default function CustomerProfile({
     const handleSetDefault = (id) => {
         router.post(addressRoutes.setDefault(id), {}, {
             preserveScroll: true,
-            onSuccess: () => {
-                toast.success('Default address updated');
-            }
         });
     };
 
@@ -157,7 +149,7 @@ export default function CustomerProfile({
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* LEFT COLUMN: Sidebar Menu */}
             <div className="lg:col-span-1 space-y-6">
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+                <div className="bg-white/80 backdrop-blur-sm rounded-lg border border-slate-200 overflow-hidden shadow-2xs">
                     <nav className="flex flex-col p-2 space-y-1">
                         <Link
                             href={route('customer.profile')}
@@ -191,7 +183,7 @@ export default function CustomerProfile({
                 </div>
 
                 {/* Membership Status Box */}
-                <div className="bg-indigo-50/40 border border-indigo-100 rounded-2xl p-5 space-y-4 shadow-3xs">
+                <div className="bg-indigo-50/40 border border-indigo-100 rounded-lg p-5 space-y-4 shadow-3xs">
                     <div className="space-y-1">
                         <p className="text-[9px] font-black tracking-widest text-indigo-700 uppercase">Membership Status</p>
                         <h4 className="text-sm font-bold text-slate-800">Literary Club Gold</h4>
@@ -208,7 +200,7 @@ export default function CustomerProfile({
             {/* RIGHT COLUMN: Profile Content & Address Book */}
             <div className="lg:col-span-3 space-y-8">
                 {/* Profile Card */}
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                <div className="bg-white/80 backdrop-blur-sm rounded-lg border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
                     {/* User profile photo top part */}
                     <div className="flex flex-col items-center text-center pb-6 border-b border-slate-100 relative">
                         <div className="relative group">
@@ -373,7 +365,7 @@ export default function CustomerProfile({
 
                 {/* ADDRESS BOOK SECTION */}
                 {canManageAddresses && addressRoutes && (
-                    <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                    <div className="bg-white/80 backdrop-blur-sm rounded-lg border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
                         {isAddressFormOpen ? (
                             <AddressForm
                                 form={addressForm}

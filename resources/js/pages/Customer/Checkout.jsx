@@ -33,7 +33,8 @@ export default function Checkout({
     const [paymentMethod, setPaymentMethod] = useState('cod');
     const [showAddressForm, setShowAddressForm] = useState(false);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-    const { auth } = usePage().props;
+    const { auth, settings } = usePage().props;
+    const comboDiscountPercent = settings?.combo_discount !== undefined ? Number(settings.combo_discount) : 10;
 
     useEffect(() => {
         // Load Razorpay Standard Checkout SDK dynamically
@@ -65,6 +66,7 @@ export default function Checkout({
         mrpTotal = 0,
         discount = 0,
         couponDiscount = 0,
+        comboDiscount = 0,
         shipping = 0,
         total = 0,
     } = summary;
@@ -255,10 +257,10 @@ export default function Checkout({
                                         }}
                                         disabled={!isCompleted}
                                         className={`h-9 w-9 rounded-full flex items-center justify-center border-2 transition-all duration-300 focus:outline-none ${isActive
-                                                ? 'bg-primary border-primary text-white scale-110'
-                                                : isCompleted
-                                                    ? 'bg-emerald-500 border-emerald-500 text-white cursor-pointer hover:bg-emerald-600 hover:border-emerald-600'
-                                                    : 'bg-white border-slate-200 text-slate-400 cursor-default'
+                                            ? 'bg-primary border-primary text-white scale-110'
+                                            : isCompleted
+                                                ? 'bg-emerald-500 border-emerald-500 text-white cursor-pointer hover:bg-emerald-600 hover:border-emerald-600'
+                                                : 'bg-white border-slate-200 text-slate-400 cursor-default'
                                             }`}
                                     >
                                         {isCompleted ? <Check className="h-4 w-4" /> : <Icon className="h-3.5 w-3.5" />}
@@ -324,14 +326,14 @@ export default function Checkout({
                                                         key={address.id}
                                                         onClick={() => setSelectedAddressId(address.id)}
                                                         className={`text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${isSelected
-                                                                ? 'border-primary bg-primary/[0.03]'
-                                                                : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                                            ? 'border-primary bg-primary/[0.03]'
+                                                            : 'border-slate-200/80 bg-white hover:border-slate-300'
                                                             }`}
                                                     >
                                                         {/* Selection indicator */}
                                                         <div className={`absolute top-3.5 right-3.5 h-6 w-6 rounded-full flex items-center justify-center transition-all ${isSelected
-                                                                ? 'bg-primary text-white scale-100'
-                                                                : 'bg-slate-50 text-slate-300 border border-slate-200 scale-90 group-hover:scale-100'
+                                                            ? 'bg-primary text-white scale-100'
+                                                            : 'bg-slate-50 text-slate-300 border border-slate-200 scale-90 group-hover:scale-100'
                                                             }`}>
                                                             {isSelected ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
                                                         </div>
@@ -488,8 +490,8 @@ export default function Checkout({
                                         <button
                                             onClick={() => setPaymentMethod('cod')}
                                             className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'cod'
-                                                    ? 'border-primary bg-primary/[0.03]'
-                                                    : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
+                                                ? 'border-primary bg-primary/[0.03]'
+                                                : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
                                                 }`}
                                         >
                                             <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
@@ -513,8 +515,8 @@ export default function Checkout({
                                             onClick={() => setPaymentMethod('online')}
                                             type="button"
                                             className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'online'
-                                                    ? 'border-primary bg-primary/[0.03]'
-                                                    : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
+                                                ? 'border-primary bg-primary/[0.03]'
+                                                : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
                                                 }`}
                                         >
                                             <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'online' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
@@ -644,6 +646,15 @@ export default function Checkout({
                                             Coupon ({coupon?.code})
                                         </span>
                                         <span className="text-emerald-600 font-bold">-{formatCurrency(couponDiscount)}</span>
+                                    </div>
+                                )}
+                                {comboDiscount > 0 && (
+                                    <div className="flex justify-between text-xs">
+                                        <span className="text-slate-400 font-medium flex items-center gap-1">
+                                            <Percent className="h-3.5 w-3.5 text-emerald-600" />
+                                            Combo Discount ({comboDiscountPercent}%)
+                                        </span>
+                                        <span className="text-emerald-600 font-bold">-{formatCurrency(comboDiscount)}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between text-xs">

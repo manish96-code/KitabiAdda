@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\NewOrderNotification;
 use Illuminate\Http\Request;
@@ -34,12 +35,34 @@ class CheckoutController extends Controller
         $subtotal = $cart->getSubtotal();
         $mrpTotal = $cart->getMrpTotal();
 
+        $cartBookIds = [];
         foreach ($cart->items as $item) {
             if ($item->book) {
                 $cartItems[] = [
                     'book' => $item->book,
                     'quantity' => $item->quantity,
                 ];
+                $cartBookIds[] = (int) $item->book_id;
+            }
+        }
+
+        // Calculate Frequently Bought Together Combo Discount
+        $comboDiscount = 0;
+        if (session()->has('combo_book_ids')) {
+            $comboBookIds = array_map('intval', session()->get('combo_book_ids', []));
+            $diff = array_diff($comboBookIds, $cartBookIds);
+            if (empty($diff) && count($comboBookIds) > 1) {
+                $comboSum = 0;
+                foreach ($cart->items as $item) {
+                    if ($item->book && in_array($item->book_id, $comboBookIds)) {
+                        $comboSum += $item->book->selling_price;
+                    }
+                }
+                $comboDiscountPercent = (float) Setting::get('combo_discount', 10.00);
+                $comboDiscount = (float) round($comboSum * ($comboDiscountPercent / 100));
+            } else if (!empty($diff)) {
+                // Combo broken
+                session()->forget('combo_book_ids');
             }
         }
 
@@ -61,7 +84,7 @@ class CheckoutController extends Controller
         }
 
         $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
-        $finalTotal = max(0, $subtotal - $couponDiscount + $shipping);
+        $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         // Get user addresses
         $addresses = $user->addresses()->latest()->get();
@@ -76,6 +99,7 @@ class CheckoutController extends Controller
                 'mrpTotal' => $mrpTotal,
                 'discount' => $mrpTotal - $subtotal,
                 'couponDiscount' => $couponDiscount,
+                'comboDiscount' => $comboDiscount,
                 'shipping' => $shipping,
                 'total' => $finalTotal,
             ],
@@ -110,6 +134,33 @@ class CheckoutController extends Controller
         $subtotal = $cart->getSubtotal();
         $mrpTotal = $cart->getMrpTotal();
 
+        // Get all book IDs currently in the cart
+        $cartBookIds = [];
+        foreach ($cart->items as $item) {
+            if ($item->book) {
+                $cartBookIds[] = (int) $item->book_id;
+            }
+        }
+
+        // Calculate combo discount
+        $comboDiscount = 0;
+        if (session()->has('combo_book_ids')) {
+            $comboBookIds = array_map('intval', session()->get('combo_book_ids', []));
+            $diff = array_diff($comboBookIds, $cartBookIds);
+            if (empty($diff) && count($comboBookIds) > 1) {
+                $comboSum = 0;
+                foreach ($cart->items as $item) {
+                    if ($item->book && in_array($item->book_id, $comboBookIds)) {
+                        $comboSum += $item->book->selling_price;
+                    }
+                }
+                $comboDiscountPercent = (float) \App\Models\Setting::get('combo_discount', 10.00);
+                $comboDiscount = (float) round($comboSum * ($comboDiscountPercent / 100));
+            } else if (!empty($diff)) {
+                session()->forget('combo_book_ids');
+            }
+        }
+
         $coupon = session()->get('coupon');
         $couponDiscount = 0;
         $couponCode = null;
@@ -130,7 +181,7 @@ class CheckoutController extends Controller
         }
 
         $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
-        $total = max(0, $subtotal - $couponDiscount + $shipping);
+        $total = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         // Check stock for all items
         foreach ($cart->items as $item) {
@@ -153,7 +204,7 @@ class CheckoutController extends Controller
         }
 
         // Create order in a transaction
-        $order = DB::transaction(function () use ($user, $cart, $address, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $shipping, $total, $request) {
+        $order = DB::transaction(function () use ($user, $cart, $address, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request) {
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
@@ -168,7 +219,7 @@ class CheckoutController extends Controller
                     'type' => $address->type,
                 ],
                 'subtotal' => $subtotal,
-                'discount' => $mrpTotal - $subtotal,
+                'discount' => ($mrpTotal - $subtotal) + $comboDiscount,
                 'coupon_discount' => $couponDiscount,
                 'coupon_code' => $couponCode,
                 'shipping' => $shipping,
@@ -249,6 +300,7 @@ class CheckoutController extends Controller
             // Clear cart and coupon immediately for simple flow
             $cart->items()->delete();
             session()->forget('coupon');
+            session()->forget('combo_book_ids');
 
             return $order;
         });

@@ -33,6 +33,7 @@ export default function SettingsPage({ settings }) {
 
     const { data, setData, post, processing, errors } = useForm({
         admin_commission: settings?.admin_commission !== undefined ? settings.admin_commission : 30.00,
+        combo_discount: settings?.combo_discount !== undefined ? settings.combo_discount : 10.00,
         about_title: settings?.about_title !== undefined ? settings.about_title : 'About KitabiAdda',
         about_content: settings?.about_content !== undefined ? settings.about_content : '',
         banners: (settings?.banners || []).map((b, i) => ({
@@ -191,39 +192,76 @@ export default function SettingsPage({ settings }) {
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-                            <div>
-                                <label htmlFor="admin_commission" className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1">
-                                    <span>Admin Commission Rate</span>
-                                    <span className="text-rose-500">*</span>
-                                </label>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label htmlFor="admin_commission" className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1">
+                                        <span>Admin Commission Rate</span>
+                                        <span className="text-rose-500">*</span>
+                                    </label>
 
-                                <div className="relative max-w-xs rounded-lg shadow-sm">
-                                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                                        <Percent className="h-4 w-4" />
+                                    <div className="relative w-full rounded-lg shadow-sm">
+                                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                            <Percent className="h-4 w-4" />
+                                        </div>
+                                        <input
+                                            id="admin_commission"
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            max="100"
+                                            value={data.admin_commission}
+                                            onChange={(e) => setData('admin_commission', e.target.value)}
+                                            placeholder="30.00"
+                                            className={`w-full rounded-lg border ${errors.admin_commission
+                                                    ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
+                                                    : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
+                                                } bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                        />
                                     </div>
-                                    <input
-                                        id="admin_commission"
-                                        type="number"
-                                        step="0.01"
-                                        min="0"
-                                        max="100"
-                                        value={data.admin_commission}
-                                        onChange={(e) => setData('admin_commission', e.target.value)}
-                                        placeholder="30.00"
-                                        className={`w-full rounded-lg border ${errors.admin_commission
-                                                ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
-                                                : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
-                                            } bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
-                                    />
+
+                                    {errors.admin_commission && (
+                                        <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.admin_commission}</p>
+                                    )}
+
+                                    <p className="mt-2 text-[11px] text-slate-400 leading-normal">
+                                        The platform cut of each sold book. For example, setting this to 30.00% will divide sales so the platform receives 30% and the seller receives 70%.
+                                    </p>
                                 </div>
 
-                                {errors.admin_commission && (
-                                    <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.admin_commission}</p>
-                                )}
+                                <div>
+                                    <label htmlFor="combo_discount" className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1">
+                                        <span>Combo Discount Rate (Bundle)</span>
+                                        <span className="text-rose-500">*</span>
+                                    </label>
 
-                                <p className="mt-2 text-xs text-slate-400 leading-normal">
-                                    This percentage defines the platform cut of each sold book. For example, setting this to 30.00% will divide sales so the platform receives 30% and the seller receives 70%.
-                                </p>
+                                    <div className="relative w-full rounded-lg shadow-sm">
+                                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                            <Percent className="h-4 w-4" />
+                                        </div>
+                                        <input
+                                            id="combo_discount"
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            max="100"
+                                            value={data.combo_discount}
+                                            onChange={(e) => setData('combo_discount', e.target.value)}
+                                            placeholder="10.00"
+                                            className={`w-full rounded-lg border ${errors.combo_discount
+                                                    ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
+                                                    : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
+                                                } bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                        />
+                                    </div>
+
+                                    {errors.combo_discount && (
+                                        <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.combo_discount}</p>
+                                    )}
+
+                                    <p className="mt-2 text-[11px] text-slate-400 leading-normal">
+                                        The discount rate applied to Frequently Bought Together (Combo) bundles when purchasing two or more books together.
+                                    </p>
+                                </div>
                             </div>
 
                             <div className="rounded-lg bg-amber-50/50 border border-amber-250 p-4">

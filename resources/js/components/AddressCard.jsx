@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Briefcase, Globe, Home as HouseIcon, Briefcase as OfficeIcon } from 'lucide-react';
+import { Home, Briefcase, Globe, Home as HouseIcon, Briefcase as OfficeIcon, Pencil, Trash2 } from 'lucide-react';
 
 export default function AddressCard({ address, onEdit, onDelete, onSetDefault }) {
     const getAddressTypeIcon = (type) => {
@@ -11,18 +11,21 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
     };
 
     return (
-        <div 
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all duration-300 ${
-                address.is_default 
-                    ? 'border-indigo-200 bg-indigo-50/15 shadow-2xs' 
+        <div
+            className={`rounded-lg border p-5 flex flex-col justify-between gap-4 transition-all duration-300 ${address.is_default
+                    ? 'border-indigo-200 bg-indigo-50/15 shadow-2xs'
                     : 'border-slate-200 bg-white hover:border-slate-300 shadow-3xs'
-            }`}
+                }`}
         >
             <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
                     {getAddressTypeIcon(address.type)}
                     <span className="capitalize text-xs font-bold text-slate-800">
-                        {address.type === 'work' ? 'Office Address' : 'Home Address'}
+                        {address.type === 'work'
+                            ? 'Office Address'
+                            : address.type === 'other'
+                                ? 'Other Address'
+                                : 'Home Address'}
                     </span>
                 </div>
                 {address.is_default ? (
@@ -30,7 +33,7 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
                         PRIMARY
                     </span>
                 ) : (
-                    <button 
+                    <button
                         onClick={() => onSetDefault(address.id)}
                         className="text-[9px] font-extrabold text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
                     >
@@ -53,18 +56,22 @@ export default function AddressCard({ address, onEdit, onDelete, onSetDefault })
             </div>
 
             {/* Links at the bottom */}
-            <div className="flex gap-4 text-[11px] font-bold mt-2 pt-2 border-t border-slate-100">
+            <div className="flex gap-3 mt-2 pt-2 border-t border-slate-100">
                 <button
                     onClick={() => onEdit(address)}
-                    className="text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50/60 rounded-md transition duration-200 cursor-pointer"
+                    title="Edit Address"
+                    aria-label="Edit Address"
                 >
-                    Edit
+                    <Pencil className="h-4 w-4" />
                 </button>
                 <button
                     onClick={() => onDelete(address.id)}
-                    className="text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50/60 rounded-md transition duration-200 cursor-pointer"
+                    title="Remove Address"
+                    aria-label="Remove Address"
                 >
-                    Remove
+                    <Trash2 className="h-4 w-4" />
                 </button>
             </div>
         </div>

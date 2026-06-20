@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -73,6 +74,9 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name', 'KitabiAdda'),
+            'settings' => [
+                'combo_discount' => (float) Setting::get('combo_discount', 10.00),
+            ],
             'auth' => [
                 'user' => $user,
                 'rider' => $rider,

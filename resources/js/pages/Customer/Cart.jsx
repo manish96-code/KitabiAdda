@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { 
     Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, 
     ShieldCheck, Truck, Percent, Bookmark, Heart, 
@@ -11,11 +11,15 @@ import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import CouponCard from '@/components/CouponCard';
 
 export default function Cart({ cart = [], coupon = null, summary = {}, errors = {}, wishlist = [] }) {
+    const { settings } = usePage().props;
+    const comboDiscountPercent = settings?.combo_discount !== undefined ? Number(settings.combo_discount) : 10;
+
     const {
         subtotal = 0,
         mrpTotal = 0,
         discount = 0,
         couponDiscount = 0,
+        comboDiscount = 0,
         shipping = 0,
         total = 0
     } = summary;
@@ -253,6 +257,15 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                 Coupon Discount ({coupon.code})
                                             </span>
                                             <span>-{formatCurrency(couponDiscount)}</span>
+                                        </div>
+                                    )}
+                                    {comboDiscount > 0 && (
+                                        <div className="flex justify-between text-sm text-emerald-600 font-bold">
+                                            <span className="flex items-center gap-1">
+                                                <Percent className="h-3.5 w-3.5 text-emerald-600 animate-pulse" />
+                                                Combo Discount ({comboDiscountPercent}%)
+                                            </span>
+                                            <span>-{formatCurrency(comboDiscount)}</span>
                                         </div>
                                     )}
                                     <div className="flex justify-between text-sm">

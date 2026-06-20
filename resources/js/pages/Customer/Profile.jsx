@@ -8,7 +8,7 @@ export default function Profile({ auth_user, addresses = [] }) {
         <div className="min-h-screen bg-[#fcfbf7] paper-grain py-10 sm:py-16">
             <Head title="My Account - KitabiAdda" />
 
-            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                 {/* Page Title & Welcome */}
                 <div className="flex flex-col gap-1 mb-8">
                     <h1 className="text-2xl sm:text-3xl font-bold text-slate-905 tracking-tight font-serif">

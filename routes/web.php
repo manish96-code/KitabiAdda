@@ -160,6 +160,7 @@ Route::group([], function () {
     Route::post('/wishlist/{book}/toggle', [WishlistController::class, 'toggle'])->name('customer.wishlist.toggle');
     // Cart routes
     Route::get('/cart', [CartController::class, 'index'])->name('customer.cart.index');
+    Route::post('/cart/add-multiple', [CartController::class, 'addMultiple'])->name('customer.cart.addMultiple');
     Route::post('/cart/coupon/apply', [CartController::class, 'applyCoupon'])->name('customer.cart.coupon.apply');
     Route::post('/cart/coupon/remove', [CartController::class, 'removeCoupon'])->name('customer.cart.coupon.remove');
     Route::post('/cart/{book}/add', [CartController::class, 'add'])->name('customer.cart.add');
