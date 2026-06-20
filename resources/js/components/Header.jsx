@@ -93,7 +93,7 @@ const Header = () => {
                         >
                             <Heart className="h-4.5 w-4.5" />
                             {(auth?.wishlist_count ?? 0) > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-650 text-[9px] font-bold text-white shadow-xs">
+                                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white shadow-xs">
                                     {auth.wishlist_count}
                                 </span>
                             )}

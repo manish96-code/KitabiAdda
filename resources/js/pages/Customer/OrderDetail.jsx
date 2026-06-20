@@ -23,7 +23,6 @@ export default function OrderDetail({ order }) {
         router.post(route('customer.orders.cancel', order.id), {}, {
             onSuccess: () => {
                 setShowCancelModal(false);
-                toast.success('Order cancelled successfully');
             },
             onFinish: () => setCancelling(false),
         });
@@ -128,7 +127,7 @@ export default function OrderDetail({ order }) {
                     <div className="space-y-1">
                         <div className="flex items-center gap-2">
                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Order ID:</span>
-                            <span className="text-[10px] font-mono font-extrabold text-indigo-650 tracking-wide">#{order.order_number}</span>
+                            <span className="text-[10px] font-mono font-extrabold text-indigo-600 tracking-wide">#{order.order_number}</span>
                         </div>
                         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight font-serif">
                             Order Details
@@ -138,7 +137,7 @@ export default function OrderDetail({ order }) {
                     <div className="flex items-center gap-3 flex-wrap">
                         {order.status !== 'delivered' && order.status !== 'cancelled' && (
                             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold">
-                                <Clock className="h-4 w-4 shrink-0 text-emerald-650" />
+                                <Clock className="h-4 w-4 shrink-0 text-emerald-600" />
                                 Expected: <span className="font-extrabold">{estimatedDelivery()}</span>
                             </div>
                         )}
@@ -168,7 +167,7 @@ export default function OrderDetail({ order }) {
                                     <React.Fragment key={idx}>
                                         <div className="flex items-center gap-3.5 shrink-0">
                                             <div className={`h-10 w-10 rounded-full flex items-center justify-center transition-all ${step.done
-                                                    ? 'bg-indigo-650 text-white shadow-sm ring-4 ring-indigo-50'
+                                                    ? 'bg-indigo-600 text-white shadow-sm ring-4 ring-indigo-50'
                                                     : 'bg-slate-100 text-slate-400 border border-slate-200'
                                                 }`}>
                                                 <Icon className="h-5 w-5" />
@@ -236,7 +235,7 @@ export default function OrderDetail({ order }) {
                     {/* Payment Info */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
                         <div className="flex items-center gap-2 text-slate-800 font-extrabold text-sm border-b border-slate-100 pb-3">
-                            <CreditCard className="h-4.5 w-4.5 text-indigo-650" />
+                            <CreditCard className="h-4.5 w-4.5 text-indigo-600" />
                             <span>Payment & Invoicing</span>
                         </div>
                         <div className="space-y-3.5">
@@ -252,7 +251,7 @@ export default function OrderDetail({ order }) {
                                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[9px] font-black capitalize ${payment.payment_status === 'success'
                                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                                             : payment.payment_status === 'refunded'
-                                                ? 'bg-rose-50 text-rose-650 border border-rose-100'
+                                                ? 'bg-rose-50 text-rose-600 border border-rose-100'
                                                 : 'bg-amber-50 text-amber-600 border border-amber-100'
                                         }`}>
                                         <span className={`h-1.5 w-1.5 rounded-full ${payment.payment_status === 'success'
@@ -268,7 +267,7 @@ export default function OrderDetail({ order }) {
 
                             <div className="space-y-0.5 text-xs font-semibold">
                                 <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Order Placed On</p>
-                                <p className="text-slate-650 font-bold">{formatDate(order.created_at)}</p>
+                                <p className="text-slate-600 font-bold">{formatDate(order.created_at)}</p>
                             </div>
                         </div>
                     </div>
@@ -279,7 +278,7 @@ export default function OrderDetail({ order }) {
                     {/* LEFT COLUMN: ITEMS ORDERED */}
                     <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-2xs">
                         <h3 className="text-sm font-extrabold text-slate-805 flex items-center gap-2 border-b border-slate-100 pb-3">
-                            <ShoppingBag className="h-4.5 w-4.5 text-indigo-650" />
+                            <ShoppingBag className="h-4.5 w-4.5 text-indigo-600" />
                             Items Ordered ({order.items?.length || 0})
                         </h3>
 
@@ -381,7 +380,7 @@ export default function OrderDetail({ order }) {
                     {/* RIGHT COLUMN: BILLING SUMMARY */}
                     <div className="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-2xs">
                         <h3 className="text-sm font-extrabold text-slate-805 border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <Banknote className="h-4.5 w-4.5 text-indigo-650" />
+                            <Banknote className="h-4.5 w-4.5 text-indigo-600" />
                             Billing Details
                         </h3>
                         <div className="space-y-4 text-xs font-medium">
@@ -410,7 +409,7 @@ export default function OrderDetail({ order }) {
                             
                             <div className="flex justify-between items-baseline pt-1">
                                 <span className="text-sm font-bold text-slate-905">Grand Total</span>
-                                <span className="text-3xl font-black text-indigo-650 tracking-tight font-serif">
+                                <span className="text-3xl font-black text-indigo-600 tracking-tight font-serif">
                                     {formatCurrency(order.total)}
                                 </span>
                             </div>
@@ -458,7 +457,7 @@ export default function OrderDetail({ order }) {
                             <button
                                 onClick={() => setShowCancelModal(false)}
                                 disabled={cancelling}
-                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-650 hover:bg-slate-50 transition cursor-pointer"
+                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
                             >
                                 Keep Order
                             </button>

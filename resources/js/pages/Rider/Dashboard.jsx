@@ -358,7 +358,7 @@ function Dashboard() {
                                                     <div className="min-w-0">
                                                         <span className="font-bold text-slate-700 capitalize">{address.receiver_name || 'Customer'}</span>
                                                         <span className="text-slate-400 ml-1.5">
-                                                            (<a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-650 hover:underline font-bold">
+                                                            (<a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-600 hover:underline font-bold">
                                                                 {address.receiver_phone || 'N/A'}
                                                             </a>)
                                                         </span>
@@ -430,7 +430,7 @@ function Dashboard() {
                                                                         </p>
                                                                         <p className="text-[9px] text-slate-450 font-semibold flex items-center gap-1">
                                                                             <Phone className="h-2.5 w-2.5" />
-                                                                            <a href={`tel:${group.seller?.mobile}`} className="hover:underline text-indigo-650 font-bold">
+                                                                            <a href={`tel:${group.seller?.mobile}`} className="hover:underline text-indigo-600 font-bold">
                                                                                 {group.seller?.mobile || 'N/A'}
                                                                             </a>
                                                                         </p>
@@ -441,13 +441,13 @@ function Dashboard() {
                                                                                 href={sellerMapUrl}
                                                                                 target="_blank"
                                                                                 rel="noopener noreferrer"
-                                                                                className="shrink-0 text-[8px] font-bold text-purple-650 bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2 py-0.5 rounded transition-all cursor-pointer"
+                                                                                className="shrink-0 text-[8px] font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2 py-0.5 rounded transition-all cursor-pointer"
                                                                             >
                                                                                 Navigate
                                                                             </a>
                                                                         )}
                                                                         {allGroupPicked && (
-                                                                            <span className="text-[8px] font-black text-emerald-650 bg-emerald-100 px-2 py-0.5 rounded-full capitalize">
+                                                                            <span className="text-[8px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full capitalize">
                                                                                 Collected
                                                                             </span>
                                                                         )}

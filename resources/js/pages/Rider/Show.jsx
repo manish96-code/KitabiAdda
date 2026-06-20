@@ -149,18 +149,18 @@ function Show({ rider, order }) {
                             Customer Information & Drop-off Location
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="space-y-1 text-slate-650 text-xs">
+                            <div className="space-y-1 text-slate-600 text-xs">
                                 <p className="font-bold text-slate-800 text-sm capitalize">
                                     {address.receiver_name || address.name || 'Recipient'}
                                 </p>
                                 <p className="font-semibold flex items-center gap-1">
                                     <Phone className="h-3.5 w-3.5 text-slate-400" />
-                                    <a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-650 hover:underline font-bold">
+                                    <a href={`tel:${address.receiver_phone || address.phone}`} className="text-indigo-600 hover:underline font-bold">
                                         {address.receiver_phone || address.phone || 'N/A'}
                                     </a>
                                 </p>
                             </div>
-                            <div className="space-y-1 text-slate-650 text-xs sm:border-l sm:border-slate-100 sm:pl-4">
+                            <div className="space-y-1 text-slate-600 text-xs sm:border-l sm:border-slate-100 sm:pl-4">
                                 <p className="text-slate-450 capitalize text-[9px] font-black tracking-wider">Drop-off Address</p>
                                 <p className="capitalize font-semibold text-slate-700">
                                     {address.address_line_1 || address.address || '—'}
@@ -232,7 +232,7 @@ function Show({ rider, order }) {
                                                 </p>
                                                 <p className="text-[10px] text-slate-450 font-semibold flex items-center gap-1 mt-0.5">
                                                     <Phone className="h-3 w-3" />
-                                                    <a href={`tel:${group.seller?.mobile}`} className="hover:underline text-indigo-650 font-bold">
+                                                    <a href={`tel:${group.seller?.mobile}`} className="hover:underline text-indigo-600 font-bold">
                                                         {group.seller?.mobile || 'N/A'}
                                                     </a>
                                                 </p>
@@ -243,7 +243,7 @@ function Show({ rider, order }) {
                                                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.sellerProfile.address || ''} ${group.sellerProfile.city || ''} ${group.sellerProfile.pincode || ''}`)}`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="shrink-0 text-[10px] font-bold text-purple-650 bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded transition-all cursor-pointer"
+                                                        className="shrink-0 text-[10px] font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded transition-all cursor-pointer"
                                                     >
                                                         Navigate
                                                     </a>

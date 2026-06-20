@@ -260,7 +260,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                             <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold capitalize ${payment.payment_status === 'success'
                                     ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
                                     : payment.payment_status === 'refunded'
-                                        ? 'bg-rose-50 text-rose-650 border border-rose-100'
+                                        ? 'bg-rose-50 text-rose-600 border border-rose-100'
                                         : 'bg-amber-50 text-amber-600 border border-amber-100'
                                 }`}>
                                 {payment.payment_status || 'pending'}
@@ -276,7 +276,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                             <div className="border-t border-slate-100 pt-2.5 space-y-2">
                                 <div className="flex justify-between items-center">
                                     <span className="text-slate-400 font-bold">Refund:</span>
-                                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold capitalize ${payment.payment_status === 'refunded' ? 'bg-emerald-50 text-emerald-650 border border-emerald-100' : 'bg-orange-50 text-orange-600 border border-orange-100'
+                                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold capitalize ${payment.payment_status === 'refunded' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-orange-50 text-orange-600 border border-orange-100'
                                         }`}>
                                         {payment.payment_status === 'refunded' ? 'Refunded' : 'Refund Pending'}
                                     </span>
@@ -343,7 +343,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                             <span>Total: <span className="text-primary font-extrabold">{formatCurrency(item.selling_price * item.quantity)}</span></span>
                                                         </div>
                                                         <div className="text-[9px] text-slate-400 font-medium pt-0.5">
-                                                            Payout: <span className="text-slate-650 font-semibold">{formatCurrency(item.seller_earning)}</span> &bull; Comm. ({item.admin_commission_percent}%): <span className="text-slate-650 font-semibold">{formatCurrency(item.admin_commission_amount)}</span>
+                                                            Payout: <span className="text-slate-600 font-semibold">{formatCurrency(item.seller_earning)}</span> &bull; Comm. ({item.admin_commission_percent}%): <span className="text-slate-600 font-semibold">{formatCurrency(item.admin_commission_amount)}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -372,7 +372,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
 
                                         {/* Seller's registered Bank Details */}
                                         {sellerProfile.bank_account ? (
-                                            <div className="bg-white border border-slate-200 p-2.5 rounded-lg text-[9px] text-slate-650 leading-tight space-y-1">
+                                            <div className="bg-white border border-slate-200 p-2.5 rounded-lg text-[9px] text-slate-600 leading-tight space-y-1">
                                                 <p className="font-extrabold text-slate-700 capitalize tracking-wider text-[8px] border-b border-slate-100 pb-0.5">Bank Payout Info</p>
                                                 <p><span className="text-slate-400 font-semibold">Bank Name:</span> <span className="font-bold text-slate-800">{sellerProfile.bank_name}</span></p>
                                                 <p><span className="text-slate-400 font-semibold">A/C Holder:</span> <span className="font-bold text-slate-800 capitalize">{sellerProfile.account_holder_name || sellerUser.name}</span></p>
@@ -473,7 +473,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             setSelectedRiderId(order.rider_id || '');
                                             setIsEditingRider(true);
                                         }}
-                                        className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 hover:text-slate-805 hover:border-slate-350 transition-all cursor-pointer"
+                                        className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-805 hover:border-slate-350 transition-all cursor-pointer"
                                     >
                                         <RefreshCw className="h-3.5 w-3.5 text-slate-500" />
                                         <span>Reassign / Change Rider</span>
@@ -769,7 +769,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsEditingRider(false)}
-                                                    className="flex h-9 px-3 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 transition-all cursor-pointer"
+                                                    className="flex h-9 px-3 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                                                 >
                                                     Cancel
                                                 </button>
@@ -848,7 +848,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             <button
                                                 type="button"
                                                 onClick={() => setIsEditingRider(false)}
-                                                className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-650 hover:bg-slate-50 transition-all cursor-pointer shadow-sm"
+                                                className="w-full flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer shadow-sm"
                                             >
                                                 <ArrowLeft className="h-3.5 w-3.5 text-slate-500" />
                                                 <span>Cancel Reassignment</span>

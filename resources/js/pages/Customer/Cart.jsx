@@ -148,7 +148,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                         {/* Product Details & Actions */}
                                         <div className="flex-1 min-w-0 flex flex-col justify-between h-28 sm:h-32">
                                             <div>
-                                                <span className="text-[9px] font-black text-indigo-650 tracking-wider uppercase">
+                                                <span className="text-[9px] font-black text-indigo-600 tracking-wider uppercase">
                                                     {item.book.category?.name || 'Book'}
                                                 </span>
                                                 <Link
@@ -185,7 +185,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                 <div className="flex items-center gap-4 text-xs font-bold">
                                                     <button
                                                         onClick={() => handleSaveForLater(item.book.id)}
-                                                        className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-650 transition cursor-pointer"
+                                                        className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-600 transition cursor-pointer"
                                                     >
                                                         <Bookmark className="h-3.5 w-3.5" />
                                                         <span className="text-[10px] tracking-wide uppercase font-bold">Save for later</span>
@@ -280,7 +280,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                         </span>
                                     </div>
                                     <div className="flex justify-end">
-                                        <span className="text-[10px] font-bold text-indigo-650 bg-indigo-50 px-2 py-0.5 rounded uppercase tracking-wider">
+                                        <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded uppercase tracking-wider">
                                             Save {formatCurrency(mrpTotal - total)} Total
                                         </span>
                                     </div>
@@ -300,8 +300,8 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
                                 {/* CLUB FREE SHIPPING PROMO */}
                                 <div className="border border-indigo-100 bg-indigo-50/20 rounded-xl p-4 flex gap-3 items-start">
-                                    <Truck className="h-5 w-5 text-indigo-650 shrink-0 mt-0.5" />
-                                    <div className="space-y-1 text-[11px] font-semibold text-slate-650 leading-tight">
+                                    <Truck className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
+                                    <div className="space-y-1 text-[11px] font-semibold text-slate-600 leading-tight">
                                         <p className="text-slate-800 font-bold">Free Express Shipping for Club Members</p>
                                         <p className="text-[10px] text-slate-400">Join KitabiAdda Literary Club</p>
                                     </div>
@@ -337,10 +337,10 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                     <div className="border-t border-slate-200/80 pt-12 mt-16 space-y-6">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Bookmark className="h-5 w-5 text-indigo-650 fill-indigo-650/15" />
+                                <Bookmark className="h-5 w-5 text-indigo-600 fill-indigo-600/15" />
                                 <h2 className="text-xl font-bold text-slate-900 font-serif">Saved for Later</h2>
                             </div>
-                            <Link href="/wishlist" className="text-xs font-bold text-indigo-650 hover:underline">
+                            <Link href="/wishlist" className="text-xs font-bold text-indigo-600 hover:underline">
                                 VIEW ALL SAVED
                             </Link>
                         </div>
@@ -372,7 +372,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
                                         {/* Details */}
                                         <div className="flex-1 min-w-0 space-y-1">
-                                            <span className="text-[8px] uppercase tracking-widest font-black text-indigo-650 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                                            <span className="text-[8px] uppercase tracking-widest font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
                                                 {book.category?.name || 'Book'}
                                             </span>
                                             <h4 className="font-bold text-slate-800 text-sm truncate font-serif">

@@ -303,7 +303,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                         <div>
                             <div className="flex items-center gap-2 mb-3">
                                 {categoryName && (
-                                    <span className="text-[10px] font-black text-indigo-650 tracking-wider uppercase">
+                                    <span className="text-[10px] font-black text-indigo-600 tracking-wider uppercase">
                                         {categoryName}
                                     </span>
                                 )}
@@ -396,8 +396,8 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                 { icon: CreditCard, label: 'Secure Payment' }
                             ].map((badge, idx) => (
                                 <div key={idx} className="flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-500">
-                                    <badge.icon className="h-4 w-4 text-indigo-650 shrink-0" />
-                                    <span className="text-[10px] font-bold text-slate-650 tracking-tight leading-none text-center sm:text-left">{badge.label}</span>
+                                    <badge.icon className="h-4 w-4 text-indigo-600 shrink-0" />
+                                    <span className="text-[10px] font-bold text-slate-600 tracking-tight leading-none text-center sm:text-left">{badge.label}</span>
                                 </div>
                             ))}
                         </div>
@@ -410,12 +410,12 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                         key={tab}
                                         onClick={() => setActiveTab(tab)}
                                         className={`pb-3 relative transition-all font-bold cursor-pointer focus:outline-none ${
-                                            activeTab === tab ? 'text-indigo-650 font-bold' : 'text-slate-400 hover:text-slate-600'
+                                            activeTab === tab ? 'text-indigo-600 font-bold' : 'text-slate-400 hover:text-slate-600'
                                         }`}
                                     >
                                         {tab}
                                         {activeTab === tab && (
-                                            <span className="absolute bottom-0 inset-x-0 h-0.5 bg-indigo-650" />
+                                            <span className="absolute bottom-0 inset-x-0 h-0.5 bg-indigo-600" />
                                         )}
                                     </button>
                                 ))}
@@ -475,7 +475,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                         className="h-14 w-14 rounded-full object-cover border border-slate-200 shrink-0"
                                     />
                                     <div className="space-y-1">
-                                        <span className="text-[8px] uppercase tracking-widest font-black text-indigo-650 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                                        <span className="text-[8px] uppercase tracking-widest font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
                                             Featured Author
                                         </span>
                                         <h4 className="text-xs font-bold text-slate-900">{author}</h4>
@@ -490,7 +490,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                             <div className="space-y-6">
                                 {/* Limited Collector's Edition Promo */}
                                 <div className="bg-[#0c142c] border border-slate-950 rounded-xl p-6 text-white space-y-4 shadow-xs relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-indigo-650/15 blur-2xl -mr-10 -mt-10" />
+                                    <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-indigo-600/15 blur-2xl -mr-10 -mt-10" />
                                     <div className="space-y-1 relative z-10">
                                         <span className="text-[8px] tracking-widest font-black uppercase text-amber-400">Collector Choice</span>
                                         <h3 className="text-base font-bold font-serif leading-tight">Limited Collector's Edition</h3>
@@ -506,7 +506,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                 {/* Available Offers Card */}
                                 <div className="border border-indigo-100 bg-indigo-50/20 rounded-xl p-5 space-y-4">
                                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Available Offers</h3>
-                                    <div className="space-y-3 text-xs font-semibold text-slate-650">
+                                    <div className="space-y-3 text-xs font-semibold text-slate-600">
                                         {[
                                             '10% Off on HDFC Credit Cards',
                                             'Buy 2 Get 1 Free on Penguin Classics'
@@ -546,7 +546,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                                     </span>
                                                 </div>
                                                 <p className="text-[10px] text-slate-400 font-semibold flex items-center gap-1">
-                                                    <MapPin className="h-3 w-3 text-indigo-650" />
+                                                    <MapPin className="h-3 w-3 text-indigo-600" />
                                                     {seller.seller?.city && seller.seller?.state 
                                                         ? `${seller.seller.city}, ${seller.seller.state} (${seller.seller.pincode})` 
                                                         : 'Unknown Location'}
