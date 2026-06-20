@@ -629,7 +629,6 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                             <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
                                 {allComboBooks.map((book, idx) => {
                                     const isMain = book.id === id;
-                                    const isSelected = selectedComboIds.includes(book.id);
                                     const resolvedImages = book.images?.length > 0
                                         ? book.images
                                         : (book.image_path ? [{ image_path: book.image_path, is_cover: true }] : []);
@@ -644,31 +643,8 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                                 </div>
                                             )}
                                             <div 
-                                                onClick={() => toggleComboSelection(book.id)}
-                                                className={`w-[160px] flex-shrink-0 flex flex-col p-4 rounded-xl border-2 transition-all duration-300 relative select-none ${
-                                                    isMain
-                                                        ? 'border-indigo-150 bg-indigo-50/5 cursor-default'
-                                                        : isSelected
-                                                            ? 'border-indigo-500 bg-indigo-50/15 cursor-pointer shadow-3xs hover:border-indigo-600'
-                                                            : 'border-slate-100 bg-slate-50/40 opacity-60 cursor-pointer hover:opacity-90 hover:border-slate-200'
-                                                }`}
+                                                className="w-[160px] flex-shrink-0 flex flex-col p-4 rounded-xl border border-indigo-100 bg-indigo-50/10 relative select-none cursor-default"
                                             >
-                                                {/* Checkbox overlay */}
-                                                {!isMain && (
-                                                    <div className="absolute top-2.5 left-2.5 z-10">
-                                                        <input 
-                                                            type="checkbox"
-                                                            checked={isSelected}
-                                                            onChange={() => {}} // handled by onClick
-                                                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20 h-4 w-4 cursor-pointer"
-                                                        />
-                                                    </div>
-                                                )}
-                                                {isMain && (
-                                                    <span className="absolute top-2.5 left-2.5 z-10 text-[8px] font-black text-indigo-700 bg-indigo-150/50 border border-indigo-200/50 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                                                        THIS ITEM
-                                                    </span>
-                                                )}
 
                                                 {/* Cover */}
                                                 <div className="h-28 w-20 mx-auto bg-slate-50 rounded border border-slate-100 flex items-center justify-center overflow-hidden p-1 shadow-3xs">

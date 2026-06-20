@@ -47,24 +47,7 @@ class CheckoutController extends Controller
         }
 
         // Calculate Frequently Bought Together Combo Discount
-        $comboDiscount = 0;
-        if (session()->has('combo_book_ids')) {
-            $comboBookIds = array_map('intval', session()->get('combo_book_ids', []));
-            $diff = array_diff($comboBookIds, $cartBookIds);
-            if (empty($diff) && count($comboBookIds) > 1) {
-                $comboSum = 0;
-                foreach ($cart->items as $item) {
-                    if ($item->book && in_array($item->book_id, $comboBookIds)) {
-                        $comboSum += $item->book->selling_price;
-                    }
-                }
-                $comboDiscountPercent = (float) Setting::get('combo_discount', 10.00);
-                $comboDiscount = (float) round($comboSum * ($comboDiscountPercent / 100));
-            } else if (!empty($diff)) {
-                // Combo broken
-                session()->forget('combo_book_ids');
-            }
-        }
+        $comboDiscount = $this->getComboDiscount($cart, $cartBookIds);
 
         // Validate applied coupon
         $coupon = session()->get('coupon');
@@ -143,23 +126,7 @@ class CheckoutController extends Controller
         }
 
         // Calculate combo discount
-        $comboDiscount = 0;
-        if (session()->has('combo_book_ids')) {
-            $comboBookIds = array_map('intval', session()->get('combo_book_ids', []));
-            $diff = array_diff($comboBookIds, $cartBookIds);
-            if (empty($diff) && count($comboBookIds) > 1) {
-                $comboSum = 0;
-                foreach ($cart->items as $item) {
-                    if ($item->book && in_array($item->book_id, $comboBookIds)) {
-                        $comboSum += $item->book->selling_price;
-                    }
-                }
-                $comboDiscountPercent = (float) \App\Models\Setting::get('combo_discount', 10.00);
-                $comboDiscount = (float) round($comboSum * ($comboDiscountPercent / 100));
-            } else if (!empty($diff)) {
-                session()->forget('combo_book_ids');
-            }
-        }
+        $comboDiscount = $this->getComboDiscount($cart, $cartBookIds);
 
         $coupon = session()->get('coupon');
         $couponDiscount = 0;
@@ -224,7 +191,7 @@ class CheckoutController extends Controller
                 'coupon_code' => $couponCode,
                 'shipping' => $shipping,
                 'total' => $total,
-                'status' => 'confirmed', // Confirmed immediately for both!
+                'status' => 'confirmed',
             ]);
 
             // Create Payment record
@@ -330,5 +297,28 @@ class CheckoutController extends Controller
         return Inertia::render('Customer/OrderSuccess', [
             'order' => $order,
         ]);
+    }
+
+    // Calculate Combo Discount
+    private function getComboDiscount(Cart $cart, array $cartBookIds): float
+    {
+        $comboDiscount = 0;
+        if (session()->has('combo_book_ids')) {
+            $comboBookIds = array_map('intval', session()->get('combo_book_ids', []));
+            $diff = array_diff($comboBookIds, $cartBookIds);
+            if (empty($diff) && count($comboBookIds) > 1) {
+                $comboSum = 0;
+                foreach ($cart->items as $item) {
+                    if ($item->book && in_array($item->book_id, $comboBookIds)) {
+                        $comboSum += $item->book->selling_price;
+                    }
+                }
+                $comboDiscountPercent = (float) Setting::get('combo_discount', 10.00);
+                $comboDiscount = (float) round($comboSum * ($comboDiscountPercent / 100));
+            } else if (!empty($diff)) {
+                session()->forget('combo_book_ids');
+            }
+        }
+        return $comboDiscount;
     }
 }

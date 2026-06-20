@@ -9,6 +9,7 @@ import AppLayout from '../../layouts/AppLayout';
 import toast from 'react-hot-toast';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import CouponCard from '@/components/CouponCard';
+import OrderSummary from '@/components/OrderSummary';
 
 export default function Cart({ cart = [], coupon = null, summary = {}, errors = {}, wishlist = [] }) {
     const { settings } = usePage().props;
@@ -236,90 +237,21 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                             />
 
                             {/* ORDER SUMMARY CARD */}
-                            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-2xs">
-                                <h3 className="font-bold text-slate-900 text-base font-serif">Order Summary</h3>
-
-                                <div className="space-y-4 text-xs font-semibold">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-slate-400 font-medium">Price ({cart.length} {cart.length === 1 ? 'item' : 'items'})</span>
-                                        <span className="text-slate-800 font-bold">{formatCurrency(mrpTotal)}</span>
-                                    </div>
-                                    {mrpTotal > subtotal && (
-                                        <div className="flex justify-between text-sm text-emerald-600 font-bold">
-                                            <span>Discount</span>
-                                            <span>-{formatCurrency(mrpTotal - subtotal)}</span>
-                                        </div>
-                                    )}
-                                    {couponDiscount > 0 && (
-                                        <div className="flex justify-between text-sm text-emerald-600 font-bold">
-                                            <span className="flex items-center gap-1">
-                                                <Percent className="h-3.5 w-3.5 text-emerald-600 animate-pulse" />
-                                                Coupon Discount ({coupon.code})
-                                            </span>
-                                            <span>-{formatCurrency(couponDiscount)}</span>
-                                        </div>
-                                    )}
-                                    {comboDiscount > 0 && (
-                                        <div className="flex justify-between text-sm text-emerald-600 font-bold">
-                                            <span className="flex items-center gap-1">
-                                                <Percent className="h-3.5 w-3.5 text-emerald-600 animate-pulse" />
-                                                Combo Discount ({comboDiscountPercent}%)
-                                            </span>
-                                            <span>-{formatCurrency(comboDiscount)}</span>
-                                        </div>
-                                    )}
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-slate-400 font-medium">Shipping Charges</span>
-                                        <span className={`font-bold ${shipping === 0 ? 'text-emerald-605' : 'text-slate-800'}`}>
-                                            {shipping === 0 ? 'FREE' : formatCurrency(shipping)}
-                                        </span>
-                                    </div>
-
-                                    {shipping > 0 && (
-                                        <div className="bg-primary/5 rounded p-3 border border-primary/10 flex items-start gap-2.5">
-                                            <Truck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                                            <p className="text-[11px] text-primary/95 font-medium leading-relaxed">
-                                                Add items worth <span className="font-extrabold">{formatCurrency(499 - subtotal)}</span> more to qualify for <span className="font-extrabold">FREE Shipping</span>!
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="border-t border-slate-100 pt-4">
-                                    <div className="flex justify-between items-baseline mb-1">
-                                        <span className="text-sm font-bold text-slate-909">Total Amount</span>
-                                        <span className="text-3xl font-black text-slate-905 tracking-tight font-serif">
-                                            {formatCurrency(total)}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-end">
-                                        <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded uppercase tracking-wider">
-                                            Save {formatCurrency(mrpTotal - total)} Total
-                                        </span>
-                                    </div>
-                                </div>
-
+                            <OrderSummary
+                                cart={cart}
+                                summary={summary}
+                                coupon={coupon}
+                                comboDiscountPercent={comboDiscountPercent}
+                                showItemsPreview={false}
+                            >
                                 <button
                                     onClick={() => router.visit(route('customer.checkout'))}
-                                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition shadow-xs cursor-pointer"
+                                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition shadow-xs cursor-pointer"
                                 >
                                     <span>PROCEED TO CHECKOUT</span>
                                     <ArrowRight className="h-4 w-4" />
                                 </button>
-                                
-                                <p className="text-[10px] text-center text-slate-400 font-semibold leading-relaxed">
-                                    Secured with 256-bit SSL encryption
-                                </p>
-
-                                {/* CLUB FREE SHIPPING PROMO */}
-                                <div className="border border-indigo-100 bg-indigo-50/20 rounded-xl p-4 flex gap-3 items-start">
-                                    <Truck className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
-                                    <div className="space-y-1 text-[11px] font-semibold text-slate-600 leading-tight">
-                                        <p className="text-slate-800 font-bold">Free Express Shipping for Club Members</p>
-                                        <p className="text-[10px] text-slate-400">Join KitabiAdda Literary Club</p>
-                                    </div>
-                                </div>
-                            </div>
+                            </OrderSummary>
                         </div>
                     </div>
                 ) : (

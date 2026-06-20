@@ -919,7 +919,7 @@ class AdminController extends Controller
             
             // Validate dynamic banners list
             'banners' => 'nullable|array',
-            'banners.*.image' => 'nullable', // Allow both string URL and file upload
+            'banners.*.image' => 'nullable',
             'banners.*.title' => 'nullable|string|max:255',
             'banners.*.subtitle' => 'nullable|string|max:500',
             'banners.*.badge' => 'nullable|string|max:100',
