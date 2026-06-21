@@ -23,8 +23,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
     const [trackingError, setTrackingError] = useState(null);
     const [isShiprocketSubmitting, setIsShiprocketSubmitting] = useState(false);
     const [activeTab, setActiveTab] = useState(
-        order.shiprocket_order_id 
-            ? 'shiprocket' 
+        order.shiprocket_order_id
+            ? 'shiprocket'
             : (order.rider ? 'rider' : (isEligibleForRiderDelivery ? 'rider' : 'shiprocket'))
     );
 
@@ -258,10 +258,10 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                         <div className="flex justify-between items-center">
                             <span className="text-slate-400 font-bold">Status:</span>
                             <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold capitalize ${payment.payment_status === 'success'
-                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                                    : payment.payment_status === 'refunded'
-                                        ? 'bg-rose-50 text-rose-600 border border-rose-100'
-                                        : 'bg-amber-50 text-amber-600 border border-amber-100'
+                                ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                                : payment.payment_status === 'refunded'
+                                    ? 'bg-rose-50 text-rose-600 border border-rose-100'
+                                    : 'bg-amber-50 text-amber-600 border border-amber-100'
                                 }`}>
                                 {payment.payment_status || 'pending'}
                             </span>
@@ -339,6 +339,20 @@ export default function Show({ order, riders = [], customerPincode = null, selle
 
                                                         <div className="flex items-center gap-3 text-[10px] text-slate-500 pt-1">
                                                             <span>Price: <span className="text-slate-850 font-bold">{formatCurrency(item.selling_price)}</span></span>
+                                                            {(() => {
+                                                                const commPercent = parseFloat(item.admin_commission_percent ?? 30.00);
+                                                                const originalPrice = commPercent < 100 
+                                                                    ? parseFloat(item.seller_earning) / (1 - commPercent / 100) 
+                                                                    : parseFloat(item.selling_price);
+                                                                if (originalPrice > parseFloat(item.selling_price) + 0.01) {
+                                                                    return (
+                                                                        <span className="text-[9px] line-through text-slate-400" title={`Original Seller Price: ${formatCurrency(originalPrice)}`}>
+                                                                            {formatCurrency(originalPrice)}
+                                                                        </span>
+                                                                    );
+                                                                }
+                                                                return null;
+                                                            })()}
                                                             <span>Qty: <span className="text-slate-850 font-bold">{item.quantity}</span></span>
                                                             <span>Total: <span className="text-primary font-extrabold">{formatCurrency(item.selling_price * item.quantity)}</span></span>
                                                         </div>
@@ -426,12 +440,12 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                 {order.rider.user?.name || 'Assigned Rider'}
                                             </p>
                                             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-black capitalize tracking-wider shrink-0 ${order.rider_status === 'delivered'
-                                                    ? 'bg-emerald-50 text-emerald-750 border border-emerald-200'
-                                                    : order.rider_status === 'accepted'
-                                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                                                        : order.rider_status === 'rejected'
-                                                            ? 'bg-rose-50 text-rose-700 border border-rose-100'
-                                                            : 'bg-amber-50 text-amber-700 border border-amber-100'
+                                                ? 'bg-emerald-50 text-emerald-750 border border-emerald-200'
+                                                : order.rider_status === 'accepted'
+                                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                                    : order.rider_status === 'rejected'
+                                                        ? 'bg-rose-50 text-rose-700 border border-rose-100'
+                                                        : 'bg-amber-50 text-amber-700 border border-amber-100'
                                                 }`}>
                                                 {order.rider_status || 'pending'}
                                             </span>
@@ -559,7 +573,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             {trackingInfo && (
                                                 <div className="border-t border-slate-100 pt-3.5 space-y-3">
                                                     <h5 className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">Tracking Timeline</h5>
-                                                    
+
                                                     {trackingInfo.shipment_track_activities && trackingInfo.shipment_track_activities.length > 0 ? (
                                                         <div className="relative pl-4 space-y-3 border-l-1.5 border-slate-200/80 text-[10px]">
                                                             {trackingInfo.shipment_track_activities.map((act, i) => (
@@ -606,22 +620,20 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab('rider')}
-                                            className={`flex-1 py-1.5 text-center text-xs font-bold rounded-md transition-all cursor-pointer ${
-                                                activeTab === 'rider'
+                                            className={`flex-1 py-1.5 text-center text-xs font-bold rounded-md transition-all cursor-pointer ${activeTab === 'rider'
                                                     ? 'bg-white text-slate-800 shadow-sm font-extrabold'
                                                     : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
-                                            }`}
+                                                }`}
                                         >
                                             Local Rider
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab('shiprocket')}
-                                            className={`flex-1 py-1.5 text-center text-xs font-bold rounded-md transition-all cursor-pointer ${
-                                                activeTab === 'shiprocket'
+                                            className={`flex-1 py-1.5 text-center text-xs font-bold rounded-md transition-all cursor-pointer ${activeTab === 'shiprocket'
                                                     ? 'bg-white text-slate-800 shadow-sm font-extrabold'
                                                     : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
-                                            }`}
+                                                }`}
                                         >
                                             Shiprocket Courier
                                         </button>
@@ -648,11 +660,10 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                     {sellerPincodes.map((pin, i) => (
                                                         <div key={i} className="flex items-center justify-between">
                                                             <span className="text-[10px] text-slate-500 font-medium">🏪 Seller {sellerPincodes.length > 1 ? i + 1 : ''}</span>
-                                                            <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${
-                                                                pin === customerPincode
+                                                            <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${pin === customerPincode
                                                                     ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                                                                     : 'text-amber-700 bg-amber-50 border-amber-200'
-                                                            }`}>{pin}</span>
+                                                                }`}>{pin}</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -666,11 +677,10 @@ export default function Show({ order, riders = [], customerPincode = null, selle
 
                                             <div className="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">
                                                 {/* None option */}
-                                                <label className={`flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition-all ${
-                                                    selectedRiderId === ''
+                                                <label className={`flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition-all ${selectedRiderId === ''
                                                         ? 'border-slate-300 bg-slate-50'
                                                         : 'border-slate-150 bg-white hover:bg-slate-50/60'
-                                                }`}>
+                                                    }`}>
                                                     <input
                                                         type="radio"
                                                         name="rider_select"
@@ -689,13 +699,12 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                     return (
                                                         <label
                                                             key={r.id}
-                                                            className={`flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-all ${
-                                                                isSelected
+                                                            className={`flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-all ${isSelected
                                                                     ? isMatch
                                                                         ? 'border-emerald-300 bg-emerald-50/60'
                                                                         : 'border-amber-300 bg-amber-50/60'
                                                                     : 'border-slate-150 bg-white hover:bg-slate-50/60'
-                                                            }`}
+                                                                }`}
                                                         >
                                                             <input
                                                                 type="radio"
@@ -805,11 +814,10 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                     {sellerPincodes.map((pin, i) => (
                                                         <div key={i} className="flex items-center justify-between">
                                                             <span className="text-[10px] text-slate-500 font-medium">🏪 Seller {sellerPincodes.length > 1 ? i + 1 : ''}</span>
-                                                            <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${
-                                                                pin === customerPincode
+                                                            <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${pin === customerPincode
                                                                     ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                                                                     : 'text-amber-700 bg-amber-50 border-amber-200'
-                                                            }`}>
+                                                                }`}>
                                                                 {pin}
                                                                 {pin !== customerPincode && <span className="ml-1 text-[8px]">✗</span>}
                                                             </span>
@@ -880,13 +888,13 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                         const isCancelled = event.action === 'cancelled';
                                         return (
                                             <div key={event.id} className={`flex items-center justify-between p-2.5 border rounded-lg ${isCancelled
-                                                    ? 'bg-amber-50/40 border-amber-100/50'
-                                                    : 'bg-rose-50/40 border-rose-100/50'
+                                                ? 'bg-amber-50/40 border-amber-100/50'
+                                                : 'bg-rose-50/40 border-rose-100/50'
                                                 }`}>
                                                 <div className="flex items-center gap-2.5">
                                                     <div className={`h-7 w-7 rounded-lg flex items-center justify-center font-bold text-[10px] shrink-0 ${isCancelled
-                                                            ? 'bg-amber-100 text-amber-600'
-                                                            : 'bg-rose-100 text-rose-600'
+                                                        ? 'bg-amber-100 text-amber-600'
+                                                        : 'bg-rose-100 text-rose-600'
                                                         }`}>
                                                         {initials}
                                                     </div>
@@ -901,8 +909,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                 </div>
                                                 <div className="text-right">
                                                     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-bold capitalize border ${isCancelled
-                                                            ? 'bg-amber-50 text-amber-600 border-amber-100'
-                                                            : 'bg-rose-50 text-rose-600 border-rose-100'
+                                                        ? 'bg-amber-50 text-amber-600 border-amber-100'
+                                                        : 'bg-rose-50 text-rose-600 border-rose-100'
                                                         }`}>
                                                         {isCancelled ? 'Admin Unassigned' : 'Declined'}
                                                     </span>
@@ -933,10 +941,18 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                 <span className="text-slate-450 font-medium">Subtotal</span>
                                 <span className="text-slate-850 font-bold">{formatCurrency(order.subtotal)}</span>
                             </div>
-                            {order.discount > 0 && (
+                            {order.discount - (order.global_offer_discount || 0) > 0 && (
                                 <div className="flex justify-between">
                                     <span className="text-slate-450 font-medium">MRP Discount</span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount)}</span>
+                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount - (order.global_offer_discount || 0))}</span>
+                                </div>
+                            )}
+                            {order.global_offer_discount > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-slate-455 font-medium">
+                                        Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
+                                    </span>
+                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.global_offer_discount)}</span>
                                 </div>
                             )}
                             {order.coupon_discount > 0 && (

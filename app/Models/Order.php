@@ -27,6 +27,8 @@ class Order extends Model
         'shiprocket_shipment_id',
         'awb_code',
         'courier_name',
+        'global_offer_discount',
+        'global_offer_name',
     ];
 
     /**

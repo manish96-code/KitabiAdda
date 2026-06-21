@@ -928,7 +928,7 @@ class AdminController extends Controller
             'global_discount_expires_at' => 'nullable|date|after_or_equal:global_discount_starts_at',
             'about_title' => 'required|string|max:255',
             'about_content' => 'required|string|max:5000',
-            
+
             // Validate dynamic banners list
             'banners' => 'nullable|array',
             'banners.*.image' => 'nullable',
@@ -952,7 +952,7 @@ class AdminController extends Controller
         foreach ($bannersList as $index => &$banner) {
             if ($request->hasFile("banners.{$index}.image")) {
                 $imageFile = $request->file("banners.{$index}.image");
-                
+
                 // Validate mime type and file size
                 if (!in_array($imageFile->getMimeType(), ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/webp'])) {
                     throw ValidationException::withMessages([
@@ -967,7 +967,7 @@ class AdminController extends Controller
 
                 $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                 $fileName = Str::slug($originalName) . '-' . time() . '-banner.' . $imageFile->getClientOriginalExtension();
-                
+
                 $uploadResult = app(ImageKitService::class)->upload($imageFile, $fileName, '/banners');
                 if ($uploadResult && isset($uploadResult->url)) {
                     $banner['image'] = $uploadResult->url;

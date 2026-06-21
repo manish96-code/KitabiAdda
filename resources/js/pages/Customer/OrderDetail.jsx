@@ -167,8 +167,8 @@ export default function OrderDetail({ order }) {
                                     <React.Fragment key={idx}>
                                         <div className="flex items-center gap-3.5 shrink-0">
                                             <div className={`h-10 w-10 rounded-full flex items-center justify-center transition-all ${step.done
-                                                    ? 'bg-indigo-600 text-white shadow-sm ring-4 ring-indigo-50'
-                                                    : 'bg-slate-100 text-slate-400 border border-slate-200'
+                                                ? 'bg-indigo-600 text-white shadow-sm ring-4 ring-indigo-50'
+                                                : 'bg-slate-100 text-slate-400 border border-slate-200'
                                                 }`}>
                                                 <Icon className="h-5 w-5" />
                                             </div>
@@ -192,8 +192,8 @@ export default function OrderDetail({ order }) {
                     </div>
                 ) : (
                     <div className={`rounded-2xl p-5 mb-8 border flex items-center gap-3 shadow-2xs ${order.status === 'cancelled'
-                            ? 'bg-rose-50 border-rose-100 text-rose-700'
-                            : 'bg-amber-50 border-amber-100 text-amber-700'
+                        ? 'bg-rose-50 border-rose-100 text-rose-700'
+                        : 'bg-amber-50 border-amber-100 text-amber-700'
                         }`}>
                         <AlertTriangle className="h-5 w-5 shrink-0" />
                         <div>
@@ -249,16 +249,16 @@ export default function OrderDetail({ order }) {
                                 <div className="space-y-0.5 text-right">
                                     <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Status</p>
                                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[9px] font-black capitalize ${payment.payment_status === 'success'
-                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                                            : payment.payment_status === 'refunded'
-                                                ? 'bg-rose-50 text-rose-600 border border-rose-100'
-                                                : 'bg-amber-50 text-amber-600 border border-amber-100'
+                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                        : payment.payment_status === 'refunded'
+                                            ? 'bg-rose-50 text-rose-600 border border-rose-100'
+                                            : 'bg-amber-50 text-amber-600 border border-amber-100'
                                         }`}>
                                         <span className={`h-1.5 w-1.5 rounded-full ${payment.payment_status === 'success'
-                                                ? 'bg-emerald-500'
-                                                : payment.payment_status === 'refunded'
-                                                    ? 'bg-rose-500'
-                                                    : 'bg-amber-400'
+                                            ? 'bg-emerald-500'
+                                            : payment.payment_status === 'refunded'
+                                                ? 'bg-rose-500'
+                                                : 'bg-amber-400'
                                             }`} />
                                         {payment.payment_status || 'Pending'}
                                     </span>
@@ -319,6 +319,20 @@ export default function OrderDetail({ order }) {
                                                             {itemDiscountPercent}% off
                                                         </span>
                                                     )}
+                                                    {(() => {
+                                                        const commPercent = parseFloat(item.admin_commission_percent ?? 30.00);
+                                                        const originalPrice = commPercent < 100 
+                                                            ? parseFloat(item.seller_earning) / (1 - commPercent / 100) 
+                                                            : parseFloat(item.selling_price);
+                                                        if (originalPrice > parseFloat(item.selling_price) + 0.01) {
+                                                            return (
+                                                                <span className="text-[9px] font-extrabold text-indigo-750 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded" title={`Original Seller Price: ${formatCurrency(originalPrice)}`}>
+                                                                    Offer Discount Applied
+                                                                </span>
+                                                            );
+                                                        }
+                                                        return null;
+                                                    })()}
                                                     <span className="text-[10px] font-bold text-slate-500 shrink-0 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
                                                         Qty: {item.quantity}
                                                     </span>
@@ -388,10 +402,18 @@ export default function OrderDetail({ order }) {
                                 <span className="text-slate-500 font-semibold">Subtotal</span>
                                 <span className="text-slate-800 font-bold">{formatCurrency(order.subtotal)}</span>
                             </div>
-                            {order.discount > 0 && (
+                            {order.discount - (order.global_offer_discount || 0) > 0 && (
                                 <div className="flex justify-between">
                                     <span className="text-slate-500 font-semibold">Discount</span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount)}</span>
+                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount - (order.global_offer_discount || 0))}</span>
+                                </div>
+                            )}
+                            {order.global_offer_discount > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-slate-500 font-semibold">
+                                        Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
+                                    </span>
+                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.global_offer_discount)}</span>
                                 </div>
                             )}
                             {order.coupon_discount > 0 && (
@@ -406,9 +428,9 @@ export default function OrderDetail({ order }) {
                                     {order.shipping > 0 ? formatCurrency(order.shipping) : 'FREE'}
                                 </span>
                             </div>
-                            
+
                             <div className="h-px bg-slate-100" />
-                            
+
                             <div className="flex justify-between items-baseline pt-1">
                                 <span className="text-sm font-bold text-slate-905">Grand Total</span>
                                 <span className="text-3xl font-black text-indigo-600 tracking-tight font-serif">

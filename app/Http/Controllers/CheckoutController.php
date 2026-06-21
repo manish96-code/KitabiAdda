@@ -157,14 +157,21 @@ class CheckoutController extends Controller
         // Calculate totals server-side (for filtered items only)
         $subtotal = 0;
         $mrpTotal = 0;
+        $globalOfferDiscountTotal = 0;
         $cartBookIds = [];
 
         foreach ($orderItems as $item) {
             $subtotal += $item->book->selling_price * $item->quantity;
             $mrp = $item->book->mrp ?? $item->book->selling_price;
             $mrpTotal += $mrp * $item->quantity;
+            
+            $originalSellingPrice = (float) $item->book->getRawOriginal('selling_price');
+            $discountedSellingPrice = $item->book->selling_price;
+            $globalOfferDiscountTotal += max(0.00, $originalSellingPrice - $discountedSellingPrice) * $item->quantity;
+            
             $cartBookIds[] = (int) $item->book_id;
         }
+        $globalOfferName = $globalOfferDiscountTotal > 0 ? Setting::get('global_discount_name') : null;
 
         // Calculate combo discount (not applicable in buy-now mode)
         $comboDiscount = $buyNowBookId ? 0 : $this->getComboDiscount($cart, $cartBookIds);
@@ -212,7 +219,7 @@ class CheckoutController extends Controller
         }
 
         // Create order in a transaction
-        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId) {
+        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $globalOfferDiscountTotal, $globalOfferName) {
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
@@ -233,6 +240,8 @@ class CheckoutController extends Controller
                 'shipping' => $shipping,
                 'total' => $total,
                 'status' => 'confirmed',
+                'global_offer_discount' => $globalOfferDiscountTotal,
+                'global_offer_name' => $globalOfferName,
             ]);
 
             // Create Payment record
@@ -256,11 +265,19 @@ class CheckoutController extends Controller
                     $coverImage = $item->book->image_path;
                 }
 
+                $originalSellingPrice = (float) $item->book->getRawOriginal('selling_price');
+                $originalItemSubtotal = $originalSellingPrice * $item->quantity;
+
                 $itemSubtotal = $item->book->selling_price * $item->quantity;
 
-                $adminCommissionPercent = (float) \App\Models\Setting::get('admin_commission', 30.00);
-                $adminCommissionAmount = $itemSubtotal * ($adminCommissionPercent / 100);
-                $sellerEarning = $itemSubtotal - $adminCommissionAmount;
+                $adminCommissionPercent = (float) Setting::get('admin_commission', 30.00);
+                $originalAdminCommissionAmount = $originalItemSubtotal * ($adminCommissionPercent / 100);
+                
+                // Seller is paid based on their original set price
+                $sellerEarning = $originalItemSubtotal - $originalAdminCommissionAmount;
+                
+                // Admin absorbs the global discount, receiving the remainder
+                $adminCommissionAmount = $itemSubtotal - $sellerEarning;
 
                 OrderItem::create([
                     'order_id' => $order->id,
