@@ -892,8 +892,12 @@ class AdminController extends Controller
         $comboDiscount = (float) Setting::get('combo_discount', 10.00);
         $aboutTitle = Setting::get('about_title', 'About KitabiAdda');
         $aboutContent = Setting::get('about_content', 'Welcome to KitabiAdda - Your ultimate bookstore companion!');
+        $globalDiscountName = Setting::get('global_discount_name');
+        $globalDiscount = (float) Setting::get('global_discount', 0.00);
+        $globalDiscountStartsAt = Setting::get('global_discount_starts_at');
+        $globalDiscountExpiresAt = Setting::get('global_discount_expires_at');
 
-        // Get banners from settings (JSON array, decoding it)
+        // Get banners from settings (JSON array)
         $bannersJson = Setting::get('home_banners');
         $banners = $bannersJson ? json_decode($bannersJson, true) : [];
 
@@ -901,6 +905,10 @@ class AdminController extends Controller
             'settings' => [
                 'admin_commission' => $adminCommission,
                 'combo_discount' => $comboDiscount,
+                'global_discount_name' => $globalDiscountName,
+                'global_discount' => $globalDiscount,
+                'global_discount_starts_at' => $globalDiscountStartsAt,
+                'global_discount_expires_at' => $globalDiscountExpiresAt,
                 'about_title' => $aboutTitle,
                 'about_content' => $aboutContent,
                 'banners' => $banners,
@@ -914,6 +922,10 @@ class AdminController extends Controller
         $data = $request->validate([
             'admin_commission' => 'required|numeric|min:0|max:100',
             'combo_discount' => 'required|numeric|min:0|max:100',
+            'global_discount_name' => 'nullable|string|max:255',
+            'global_discount' => 'required|numeric|min:0|max:100',
+            'global_discount_starts_at' => 'nullable|date',
+            'global_discount_expires_at' => 'nullable|date|after_or_equal:global_discount_starts_at',
             'about_title' => 'required|string|max:255',
             'about_content' => 'required|string|max:5000',
             
@@ -928,6 +940,10 @@ class AdminController extends Controller
 
         Setting::set('admin_commission', $data['admin_commission']);
         Setting::set('combo_discount', $data['combo_discount']);
+        Setting::set('global_discount_name', $data['global_discount_name']);
+        Setting::set('global_discount', $data['global_discount']);
+        Setting::set('global_discount_starts_at', $data['global_discount_starts_at']);
+        Setting::set('global_discount_expires_at', $data['global_discount_expires_at']);
         Setting::set('about_title', $data['about_title']);
         Setting::set('about_content', $data['about_content']);
 

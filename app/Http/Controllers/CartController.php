@@ -128,7 +128,7 @@ class CartController extends Controller
             }
         }
 
-        $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
+        $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
         $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         if ($user) {

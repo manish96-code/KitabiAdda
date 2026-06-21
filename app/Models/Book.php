@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class Book extends Model
@@ -67,6 +68,42 @@ class Book extends Model
             ->whereHas('seller.seller', function ($q) {
                 $q->where('status', 'approved');
             });
+    }
+
+    /**
+     * Get the selling price dynamically applying active global discount.
+     *
+     * @param  mixed  $value
+     * @return float
+     */
+    public function getSellingPriceAttribute($value)
+    {
+        $value = (float) $value;
+
+        // If request is from seller or admin routes, return the raw value
+        if (request()->is('seller/*') || request()->is('seller') || request()->is('admin/*') || request()->is('admin')) {
+            return $value;
+        }
+
+        $globalDiscount = (float) Setting::get('global_discount', 0.00);
+        $startsAt = Setting::get('global_discount_starts_at');
+        $expiresAt = Setting::get('global_discount_expires_at');
+
+        $isDiscountActive = $globalDiscount > 0;
+        
+        if ($isDiscountActive && $startsAt) {
+            $isDiscountActive = now()->gte(Carbon::parse($startsAt));
+        }
+        
+        if ($isDiscountActive && $expiresAt) {
+            $isDiscountActive = now()->lte(Carbon::parse($expiresAt));
+        }
+
+        if ($isDiscountActive) {
+            return (float) round($value * (1 - $globalDiscount / 100), 2);
+        }
+
+        return $value;
     }
 
     public function orderItems()

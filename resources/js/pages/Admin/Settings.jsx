@@ -31,9 +31,26 @@ export default function SettingsPage({ settings }) {
         }
     };
 
+    const formatDateTimeLocal = (dateStr) => {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        const pad = (num) => String(num).padStart(2, '0');
+        const year = d.getFullYear();
+        const month = pad(d.getMonth() + 1);
+        const day = pad(d.getDate());
+        const hours = pad(d.getHours());
+        const minutes = pad(d.getMinutes());
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+    };
+
     const { data, setData, post, processing, errors } = useForm({
         admin_commission: settings?.admin_commission !== undefined ? settings.admin_commission : 30.00,
         combo_discount: settings?.combo_discount !== undefined ? settings.combo_discount : 10.00,
+        global_discount_name: settings?.global_discount_name || '',
+        global_discount: settings?.global_discount !== undefined ? settings.global_discount : 0.00,
+        global_discount_starts_at: formatDateTimeLocal(settings?.global_discount_starts_at),
+        global_discount_expires_at: formatDateTimeLocal(settings?.global_discount_expires_at),
         about_title: settings?.about_title !== undefined ? settings.about_title : 'About KitabiAdda',
         about_content: settings?.about_content !== undefined ? settings.about_content : '',
         banners: (settings?.banners || []).map((b, i) => ({
@@ -261,6 +278,117 @@ export default function SettingsPage({ settings }) {
                                     <p className="mt-2 text-[11px] text-slate-400 leading-normal">
                                         The discount rate applied to Frequently Bought Together (Combo) bundles when purchasing two or more books together.
                                     </p>
+                                </div>
+                            </div>
+
+                            {/* Global Promotional Offer Section */}
+                            <div className="border-t border-slate-100 pt-6">
+                                <h3 className="text-sm font-bold text-slate-800 mb-1">Global Promotional Offer</h3>
+                                <p className="text-xs text-slate-400 mb-4">Set a platform-wide discount that automatically starts and expires based on a scheduled time window.</p>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Offer Name */}
+                                    <div>
+                                        <label htmlFor="global_discount_name" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                            <span>Offer Name</span>
+                                        </label>
+                                        <input
+                                            id="global_discount_name"
+                                            type="text"
+                                            value={data.global_discount_name}
+                                            onChange={(e) => setData('global_discount_name', e.target.value)}
+                                            placeholder="e.g. Monsoon Mega Sale"
+                                            className={`w-full rounded-lg border ${errors.global_discount_name
+                                                    ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
+                                                    : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
+                                                } bg-white py-2.5 px-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                        />
+                                        {errors.global_discount_name && (
+                                            <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.global_discount_name}</p>
+                                        )}
+                                        <p className="mt-2 text-[11px] text-slate-400 leading-normal">
+                                            The name of the campaign displayed to customers on the storefront.
+                                        </p>
+                                    </div>
+
+                                    {/* Global Discount % */}
+                                    <div>
+                                        <label htmlFor="global_discount" className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1">
+                                            <span>Global Discount Rate (%)</span>
+                                            <span className="text-rose-500">*</span>
+                                        </label>
+                                        <div className="relative w-full rounded-lg shadow-sm">
+                                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                                <Percent className="h-4 w-4" />
+                                            </div>
+                                            <input
+                                                id="global_discount"
+                                                type="number"
+                                                step="0.01"
+                                                min="0"
+                                                max="100"
+                                                value={data.global_discount}
+                                                onChange={(e) => setData('global_discount', e.target.value)}
+                                                placeholder="0.00"
+                                                className={`w-full rounded-lg border ${errors.global_discount
+                                                        ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
+                                                        : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
+                                                    } bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                            />
+                                        </div>
+                                        {errors.global_discount && (
+                                            <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.global_discount}</p>
+                                        )}
+                                        <p className="mt-2 text-[11px] text-slate-400 leading-normal">
+                                            The extra percentage discount applied to the seller's listed price. Set to 0.00 to disable.
+                                        </p>
+                                    </div>
+
+                                    {/* Starts At */}
+                                    <div>
+                                        <label htmlFor="global_discount_starts_at" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                            <span>Offer Start Date & Time</span>
+                                        </label>
+                                        <input
+                                            id="global_discount_starts_at"
+                                            type="datetime-local"
+                                            value={data.global_discount_starts_at}
+                                            onChange={(e) => setData('global_discount_starts_at', e.target.value)}
+                                            className={`w-full rounded-lg border ${errors.global_discount_starts_at
+                                                    ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
+                                                    : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
+                                                } bg-white py-2.5 px-4 text-sm text-slate-700 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                        />
+                                        {errors.global_discount_starts_at && (
+                                            <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.global_discount_starts_at}</p>
+                                        )}
+                                        <p className="mt-2 text-[11px] text-slate-400 leading-normal">
+                                            When the offer should become active. Leave blank to start immediately.
+                                        </p>
+                                    </div>
+
+                                    {/* Expires At */}
+                                    <div>
+                                        <label htmlFor="global_discount_expires_at" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                            <span>Offer End Date & Time</span>
+                                        </label>
+                                        <input
+                                            id="global_discount_expires_at"
+                                            type="datetime-local"
+                                            value={data.global_discount_expires_at}
+                                            onChange={(e) => setData('global_discount_expires_at', e.target.value)}
+                                            className={`w-full rounded-lg border ${errors.global_discount_expires_at
+                                                    ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
+                                                    : 'border-slate-200 focus:border-primary/50 focus:ring-primary/10'
+                                                } bg-white py-2.5 px-4 text-sm text-slate-700 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                                        />
+                                        {errors.global_discount_expires_at && (
+                                            <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.global_discount_expires_at}</p>
+                                        )}
+                                        <p className="mt-2 text-[11px] text-slate-400 leading-normal">
+                                            When the offer should automatically expire and turn off. Leave blank for no expiry.
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
 

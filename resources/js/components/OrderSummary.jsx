@@ -62,6 +62,11 @@ export default function OrderSummary({
                     </div>
                 )}
 
+                <div className="flex justify-between text-sm border-t border-slate-100/60 pt-2 pb-1">
+                    <span className="text-slate-550 font-semibold">Subtotal</span>
+                    <span className="text-slate-800 font-extrabold">{formatCurrency(subtotal)}</span>
+                </div>
+
                 {couponDiscount > 0 && (
                     <div className="flex justify-between text-sm text-emerald-600 font-bold">
                         <span className="flex items-center gap-1">
@@ -92,7 +97,7 @@ export default function OrderSummary({
                     <div className="bg-indigo-50/40 rounded-xl p-3 border border-indigo-100/50 flex items-start gap-2.5">
                         <Truck className="h-5 w-5 text-indigo-650 shrink-0 mt-0.5" />
                         <p className="text-[11px] text-indigo-900 font-medium leading-relaxed">
-                            Add items worth <span className="font-extrabold">{formatCurrency(499 - subtotal)}</span> more to qualify for <span className="font-extrabold">FREE Shipping</span>!
+                            Add items worth <span className="font-extrabold">{formatCurrency(499 - Math.round(subtotal))}</span> more to qualify for <span className="font-extrabold">FREE Shipping</span>!
                         </p>
                     </div>
                 )}

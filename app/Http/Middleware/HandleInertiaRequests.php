@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Setting;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -76,6 +77,36 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name', 'KitabiAdda'),
             'settings' => [
                 'combo_discount' => (float) Setting::get('combo_discount', 10.00),
+                'global_discount' => (function () {
+                    $globalDiscount = (float) Setting::get('global_discount', 0.00);
+                    $startsAt = Setting::get('global_discount_starts_at');
+                    $expiresAt = Setting::get('global_discount_expires_at');
+
+                    $isDiscountActive = $globalDiscount > 0;
+                    if ($isDiscountActive && $startsAt) {
+                        $isDiscountActive = now()->gte(Carbon::parse($startsAt));
+                    }
+                    if ($isDiscountActive && $expiresAt) {
+                        $isDiscountActive = now()->lte(Carbon::parse($expiresAt));
+                    }
+
+                    return $isDiscountActive ? $globalDiscount : 0.00;
+                })(),
+                'global_discount_name' => (function () {
+                    $globalDiscount = (float) Setting::get('global_discount', 0.00);
+                    $startsAt = Setting::get('global_discount_starts_at');
+                    $expiresAt = Setting::get('global_discount_expires_at');
+
+                    $isDiscountActive = $globalDiscount > 0;
+                    if ($isDiscountActive && $startsAt) {
+                        $isDiscountActive = now()->gte(Carbon::parse($startsAt));
+                    }
+                    if ($isDiscountActive && $expiresAt) {
+                        $isDiscountActive = now()->lte(Carbon::parse($expiresAt));
+                    }
+
+                    return $isDiscountActive ? Setting::get('global_discount_name') : null;
+                })(),
             ],
             'auth' => [
                 'user' => $user,

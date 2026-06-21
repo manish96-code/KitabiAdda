@@ -90,7 +90,7 @@ class CheckoutController extends Controller
             }
         }
 
-        $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
+        $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
         $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         // Get user addresses
@@ -188,7 +188,7 @@ class CheckoutController extends Controller
             }
         }
 
-        $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
+        $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
         $total = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         // Check stock for order items

@@ -402,7 +402,9 @@ export default function OrderDetail({ order }) {
                             )}
                             <div className="flex justify-between">
                                 <span className="text-slate-500 font-semibold">Shipping Charges</span>
-                                <span className="text-emerald-600 font-bold">FREE</span>
+                                <span className={order.shipping > 0 ? "text-slate-800 font-bold" : "text-emerald-600 font-bold"}>
+                                    {order.shipping > 0 ? formatCurrency(order.shipping) : 'FREE'}
+                                </span>
                             </div>
                             
                             <div className="h-px bg-slate-100" />
