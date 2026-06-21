@@ -26,6 +26,7 @@ export default function Checkout({
     summary = {},
     errors = {},
     razorpay_key = '',
+    isBuyNow = false,
 }) {
     const [currentStep, setCurrentStep] = useState(1);
     const [selectedAddressId, setSelectedAddressId] = useState(

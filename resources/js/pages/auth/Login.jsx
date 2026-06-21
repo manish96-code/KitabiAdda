@@ -53,7 +53,15 @@ export default function Login() {
                         </p>
                     </div>
 
-                    <div className="relative z-10" />
+                    <div className="relative z-10 flex items-center gap-4 text-xs">
+                        <Link href={route('seller.register')} className="text-slate-300/90 hover:text-white transition-colors font-semibold cursor-pointer">
+                            Become a Seller
+                        </Link>
+                        <span className="text-slate-500">|</span>
+                        <Link href={route('rider.register')} className="text-slate-300/90 hover:text-white transition-colors font-semibold cursor-pointer">
+                            Join as a Rider
+                        </Link>
+                    </div>
 
                 </div>
 
@@ -233,23 +241,14 @@ export default function Login() {
                         </div>
 
                         {/* Sign up links */}
-                        <div className="mt-8 text-center text-xs text-secondary space-y-3">
+                        <div className="mt-8 text-center text-xs text-secondary">
                             <div>
-                                New to {appName}?{' '}
+                                New to {appName}{' '}
                                 <Link
                                     href={route('customer.register')}
                                     className="font-semibold text-primary hover:underline cursor-pointer text-xs"
                                 >
                                     Create a customer account
-                                </Link>
-                            </div>
-                            <div className="flex justify-center gap-4 text-[11px] border-t border-slate-100 pt-3">
-                                <Link href={route('seller.register')} className="hover:text-primary transition-colors font-semibold cursor-pointer">
-                                    Become a Seller
-                                </Link>
-                                <span className="text-slate-300">|</span>
-                                <Link href={route('rider.register')} className="hover:text-primary transition-colors font-semibold cursor-pointer">
-                                    Join as a Rider
                                 </Link>
                             </div>
                         </div>

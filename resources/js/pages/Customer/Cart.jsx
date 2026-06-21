@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { 
-    Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, 
-    ShieldCheck, Truck, Percent, Bookmark, Heart, 
+import {
+    Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag,
+    ShieldCheck, Truck, Percent, Bookmark, Heart,
     ShoppingCart
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
@@ -135,10 +135,10 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                 return (
                                     <div
                                         key={item.book.id}
-                                        className="bg-white rounded-2xl border border-slate-200 p-5 flex gap-5 items-start shadow-2xs hover:shadow-xs transition-all duration-300"
+                                        className="bg-white rounded-xl border border-slate-200 p-5 flex gap-5 items-start shadow-2xs hover:shadow-xs transition-all duration-300"
                                     >
                                         {/* Cover Image Container */}
-                                        <div className="h-28 w-20 sm:h-32 sm:w-24 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-2 shadow-sm">
+                                        <div className="h-28 w-20 sm:h-32 sm:w-24 shrink-0 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-2 shadow-sm">
                                             {activeImage ? (
                                                 <img
                                                     src={activeImage}
@@ -165,8 +165,8 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                 <p className="text-[11px] text-slate-400 font-semibold">by <span className="capitalize">{item.book.author}</span></p>
                                             </div>
 
-                                            {/* Quantity and Actions */}
-                                            <div className="flex items-center justify-between mt-auto">
+                                            {/* Quantity Controls */}
+                                            <div className="flex items-center mt-auto">
                                                 <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg p-1">
                                                     <button
                                                         onClick={() => handleUpdateQuantity(item.book.id, item.quantity, -1, item.book.stock)}
@@ -186,41 +186,43 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                         <Plus className="h-3 w-3" />
                                                     </button>
                                                 </div>
-
-                                                <div className="flex items-center gap-4 text-xs font-bold">
-                                                    <button
-                                                        onClick={() => handleSaveForLater(item.book.id)}
-                                                        className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-600 transition cursor-pointer"
-                                                    >
-                                                        <Bookmark className="h-3.5 w-3.5" />
-                                                        <span className="text-[10px] tracking-wide uppercase font-bold">Save for later</span>
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleRemove(item.book.id)}
-                                                        className="inline-flex items-center gap-1 text-slate-405 hover:text-rose-600 transition cursor-pointer"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                        <span className="text-[10px] tracking-wide uppercase font-bold">Remove</span>
-                                                    </button>
-                                                </div>
                                             </div>
                                         </div>
 
-                                        {/* Price block on top right */}
-                                        <div className="text-right shrink-0">
-                                            <span className="text-sm sm:text-base font-bold text-slate-900 font-serif">
-                                                {formatCurrency(item.book.selling_price)}
-                                            </span>
-                                            {item.book.mrp > item.book.selling_price && (
-                                                <div className="flex flex-col items-end mt-0.5">
-                                                    <span className="text-[10px] text-slate-400 line-through">
-                                                        {formatCurrency(item.book.mrp)}
-                                                    </span>
-                                                    <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded mt-1">
-                                                        {itemDiscountPercent}% OFF
-                                                    </span>
-                                                </div>
-                                            )}
+                                        {/* Price & Actions on right */}
+                                        <div className="shrink-0 flex flex-col items-end justify-between h-28 sm:h-32">
+                                            <div className="text-right">
+                                                <span className="text-sm sm:text-base font-bold text-slate-900 font-serif">
+                                                    {formatCurrency(item.book.selling_price)}
+                                                </span>
+                                                {item.book.mrp > item.book.selling_price && (
+                                                    <div className="flex flex-col items-end mt-0.5">
+                                                        <span className="text-[10px] text-slate-400 line-through">
+                                                            {formatCurrency(item.book.mrp)}
+                                                        </span>
+                                                        <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded mt-1">
+                                                            {itemDiscountPercent}% OFF
+                                                        </span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="flex items-center gap-4 text-xs font-bold">
+                                                <button
+                                                    onClick={() => handleSaveForLater(item.book.id)}
+                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-600 transition cursor-pointer"
+                                                >
+                                                    <Bookmark className="h-3.5 w-3.5" />
+                                                    <span className="text-[10px] tracking-wide uppercase font-bold">Save for later</span>
+                                                </button>
+                                                <button
+                                                    onClick={() => handleRemove(item.book.id)}
+                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-rose-600 transition cursor-pointer"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                    <span className="text-[10px] tracking-wide uppercase font-bold">Remove</span>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 );
@@ -256,7 +258,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                     </div>
                 ) : (
                     /* EMPTY STATE */
-                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-2xl border border-slate-200 space-y-6 max-w-2xl mx-auto shadow-2xs">
+                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-xl border border-slate-200 space-y-6 max-w-2xl mx-auto shadow-2xs">
                         <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 shadow-3xs">
                             <ShoppingBag className="h-8 w-8" />
                         </div>
@@ -304,7 +306,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                 return (
                                     <div
                                         key={book.id}
-                                        className="bg-white rounded-2xl border border-slate-200 p-5 flex gap-5 items-center shadow-2xs hover:shadow-xs transition-all duration-300"
+                                        className="bg-white rounded-xl border border-slate-200 p-5 flex gap-5 items-center shadow-2xs hover:shadow-xs transition-all duration-300"
                                     >
                                         {/* Cover Image */}
                                         <div className="h-24 w-16 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5 shadow-sm">
@@ -337,7 +339,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                         </div>
 
                                         {/* Actions on right */}
-                                        <div className="flex flex-col items-end gap-3 shrink-0">
+                                        <div className="flex flex-col items-end gap-3 shrink-0  ">
                                             <button
                                                 onClick={() => handleMoveToCart(book.id)}
                                                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black hover:bg-slate-800 text-white text-[10px] font-bold transition cursor-pointer"

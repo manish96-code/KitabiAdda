@@ -179,13 +179,14 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     };
 
     const handleBuyNow = () => {
+        const checkoutUrl = route('customer.checkout') + '?buy_now_book_id=' + id;
         if (isInCart) {
-            router.get(route('customer.checkout'));
+            router.get(checkoutUrl);
         } else {
             router.post(route('customer.cart.add', { book: id }), {}, {
                 preserveScroll: true,
                 onSuccess: () => {
-                    router.get(route('customer.checkout'));
+                    router.get(checkoutUrl);
                 }
             });
         }

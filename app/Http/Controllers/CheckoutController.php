@@ -19,7 +19,7 @@ use App\Services\PaymentService;
 
 class CheckoutController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = auth()->user();
 
@@ -31,23 +31,47 @@ class CheckoutController extends Controller
 
         $cart->load(['items.book.category', 'items.book.images']);
 
-        $cartItems = [];
-        $subtotal = $cart->getSubtotal();
-        $mrpTotal = $cart->getMrpTotal();
+        // Detect "Buy Now" flow: only checkout a single book
+        $buyNowBookId = $request->query('buy_now_book_id');
+        if ($buyNowBookId) {
+            session()->put('buy_now_book_id', (int) $buyNowBookId);
+        } else {
+            session()->forget('buy_now_book_id');
+        }
 
+        $activeBuyNowBookId = session()->get('buy_now_book_id');
+
+        $cartItems = [];
+        $subtotal = 0;
+        $mrpTotal = 0;
         $cartBookIds = [];
+
         foreach ($cart->items as $item) {
             if ($item->book) {
+                // If buy-now mode, only include that specific book
+                if ($activeBuyNowBookId && (int) $item->book_id !== $activeBuyNowBookId) {
+                    continue;
+                }
+
                 $cartItems[] = [
                     'book' => $item->book,
                     'quantity' => $item->quantity,
                 ];
+                $subtotal += $item->book->selling_price * $item->quantity;
+                $mrp = $item->book->mrp ?? $item->book->selling_price;
+                $mrpTotal += $mrp * $item->quantity;
                 $cartBookIds[] = (int) $item->book_id;
             }
         }
 
+        // If buy-now book was not found in cart, fall back to full cart
+        if ($activeBuyNowBookId && empty($cartItems)) {
+            session()->forget('buy_now_book_id');
+            return redirect()->route('customer.checkout');
+        }
+
         // Calculate Frequently Bought Together Combo Discount
-        $comboDiscount = $this->getComboDiscount($cart, $cartBookIds);
+        $comboDiscount = $activeBuyNowBookId ? 0 : $this->getComboDiscount($cart, $cartBookIds);
 
         // Validate applied coupon
         $coupon = session()->get('coupon');
@@ -77,6 +101,7 @@ class CheckoutController extends Controller
             'coupon' => $coupon,
             'addresses' => $addresses,
             'razorpay_key' => config('services.razorpay.key'),
+            'isBuyNow' => (bool) $activeBuyNowBookId,
             'summary' => [
                 'subtotal' => $subtotal,
                 'mrpTotal' => $mrpTotal,
@@ -89,9 +114,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    /**
-     * Place order from checkout.
-     */
+    // Place order from checkout.
     public function placeOrder(Request $request)
     {
         $request->validate([
@@ -113,20 +136,38 @@ class CheckoutController extends Controller
         // Verify the address belongs to this user
         $address = $user->addresses()->findOrFail($request->address_id);
 
-        // Calculate totals server-side
-        $subtotal = $cart->getSubtotal();
-        $mrpTotal = $cart->getMrpTotal();
+        // Detect "Buy Now" flow
+        $buyNowBookId = session()->get('buy_now_book_id');
 
-        // Get all book IDs currently in the cart
-        $cartBookIds = [];
+        // Filter cart items based on mode
+        $orderItems = collect();
         foreach ($cart->items as $item) {
             if ($item->book) {
-                $cartBookIds[] = (int) $item->book_id;
+                if ($buyNowBookId && (int) $item->book_id !== $buyNowBookId) {
+                    continue;
+                }
+                $orderItems->push($item);
             }
         }
 
-        // Calculate combo discount
-        $comboDiscount = $this->getComboDiscount($cart, $cartBookIds);
+        if ($orderItems->isEmpty()) {
+            return redirect()->back()->with('error', 'No valid items found for this order.');
+        }
+
+        // Calculate totals server-side (for filtered items only)
+        $subtotal = 0;
+        $mrpTotal = 0;
+        $cartBookIds = [];
+
+        foreach ($orderItems as $item) {
+            $subtotal += $item->book->selling_price * $item->quantity;
+            $mrp = $item->book->mrp ?? $item->book->selling_price;
+            $mrpTotal += $mrp * $item->quantity;
+            $cartBookIds[] = (int) $item->book_id;
+        }
+
+        // Calculate combo discount (not applicable in buy-now mode)
+        $comboDiscount = $buyNowBookId ? 0 : $this->getComboDiscount($cart, $cartBookIds);
 
         $coupon = session()->get('coupon');
         $couponDiscount = 0;
@@ -150,10 +191,10 @@ class CheckoutController extends Controller
         $shipping = ($subtotal >= 499 || $subtotal === 0) ? 0 : 50;
         $total = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
-        // Check stock for all items
-        foreach ($cart->items as $item) {
+        // Check stock for order items
+        foreach ($orderItems as $item) {
             if (!$item->book) {
-                return redirect()->back()->with('error', 'One or more books in your cart are no longer available.');
+                return redirect()->back()->with('error', 'One or more books in your order are no longer available.');
             }
             if ($item->book->stock < $item->quantity) {
                 return redirect()->back()->with('error', "Insufficient stock for \"{$item->book->title}\". Please update your cart.");
@@ -171,7 +212,7 @@ class CheckoutController extends Controller
         }
 
         // Create order in a transaction
-        $order = DB::transaction(function () use ($user, $cart, $address, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request) {
+        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId) {
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
@@ -205,7 +246,7 @@ class CheckoutController extends Controller
             ]);
 
             // Create order items and decrease stock
-            foreach ($cart->items as $item) {
+            foreach ($orderItems as $item) {
                 // Get cover image or first image path
                 $coverImage = null;
                 if ($item->book->images && $item->book->images->count() > 0) {
@@ -264,10 +305,16 @@ class CheckoutController extends Controller
                 }
             }
 
-            // Clear cart and coupon immediately for simple flow
-            $cart->items()->delete();
+            // Clear cart: in buy-now mode, only remove the ordered book; otherwise clear all
+            if ($buyNowBookId) {
+                $cart->items()->where('book_id', $buyNowBookId)->delete();
+            } else {
+                $cart->items()->delete();
+            }
+
             session()->forget('coupon');
             session()->forget('combo_book_ids');
+            session()->forget('buy_now_book_id');
 
             return $order;
         });
