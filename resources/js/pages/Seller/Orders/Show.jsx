@@ -51,7 +51,7 @@ export default function Show({ orderItem, orderItems = [] }) {
 
         if (channel) {
             channel.listen('.order.status.updated', (data) => {
-                toast.success(data.message || 'Order status updated!', {
+                toast.success(data.seller_message || data.message || 'Order status updated!', {
                     duration: 5000,
                     style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
                 });

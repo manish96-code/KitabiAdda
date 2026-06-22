@@ -90,7 +90,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
 
             channel.listen('.order.status.updated', (data) => {
                 if (data.order_id === order.id) {
-                    toast.success(data.message || `Order #${data.order_number} status updated!`, {
+                    toast.success(data.admin_message || data.message || `Order #${data.order_number} status updated!`, {
                         duration: 5000,
                     });
                     router.reload();

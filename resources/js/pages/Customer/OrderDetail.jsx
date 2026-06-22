@@ -78,7 +78,10 @@ export default function OrderDetail({ order }) {
                     'on_the_way': '🚴 Your order is on the way!',
                     'delivered': '✅ Your order has been delivered!',
                 };
-                toast.success(data.message || messages[data.rider_status] || 'Order status updated!');
+                // Avoid duplicate toast for 'delivered' status since database notification handles it
+                if (data.rider_status !== 'delivered') {
+                    toast.success(data.customer_message || data.message || messages[data.rider_status] || 'Order status updated!');
+                }
                 router.reload();
             });
 
@@ -100,14 +103,6 @@ export default function OrderDetail({ order }) {
     const riderUser = rider?.user;
     const hasRider = !!rider;
     const riderStatus = order.rider_status;
-
-    // Determine status steps progress
-    const steps = [
-        { name: 'Confirmed', icon: CheckCircle2, done: true },
-        { name: 'Processing', icon: Package, done: ['processing', 'shipped', 'delivered'].includes(order.status) },
-        { name: 'Shipped', icon: Truck, done: ['shipped', 'delivered'].includes(order.status) },
-        { name: 'Delivered', icon: Home, done: order.status === 'delivered' },
-    ];
 
     return (
         <div className="min-h-screen bg-[#fcfbf7] py-10 sm:py-16 paper-grain">
@@ -159,38 +154,12 @@ export default function OrderDetail({ order }) {
                 {/* ===== ORDER STATUS PROGRESS ===== */}
                 {order.status !== 'cancelled' && order.status !== 'returned' ? (
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-2xs">
-                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 flex items-center gap-2">
+                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 flex items-center gap-2 border-b border-slate-100 pb-3">
                             <Truck className="h-4 w-4 text-indigo-600" />
-                            Order Tracking
+                            Live Delivery Timeline
                         </h3>
-                        <div className="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar flex-nowrap pb-2 sm:pb-0 sm:flex-wrap">
-                            {steps.map((step, idx) => {
-                                const Icon = step.icon;
-                                return (
-                                    <React.Fragment key={idx}>
-                                        <div className="flex items-center gap-3.5 shrink-0">
-                                            <div className={`h-10 w-10 rounded-full flex items-center justify-center transition-all ${step.done
-                                                ? 'bg-indigo-600 text-white shadow-sm ring-4 ring-indigo-50'
-                                                : 'bg-slate-100 text-slate-400 border border-slate-200'
-                                                }`}>
-                                                <Icon className="h-5 w-5" />
-                                            </div>
-                                            <div>
-                                                <p className={`text-xs font-extrabold ${step.done ? 'text-slate-800' : 'text-slate-400'}`}>
-                                                    {step.name}
-                                                </p>
-                                                <p className="text-[10px] text-slate-400 font-semibold leading-none mt-0.5">
-                                                    {step.done ? 'Completed' : 'Pending'}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        {idx < steps.length - 1 && (
-                                            <div className={`h-0.5 w-12 sm:w-20 rounded shrink-0 hidden sm:block ${steps[idx + 1].done ? 'bg-indigo-400' : 'bg-slate-100'
-                                                }`} />
-                                        )}
-                                    </React.Fragment>
-                                );
-                            })}
+                        <div className="pt-2">
+                            <DeliveryTimeline order={order} compact={false} />
                         </div>
                     </div>
                 ) : (
@@ -274,6 +243,87 @@ export default function OrderDetail({ order }) {
                             </div>
                         </div>
                     </div>
+
+                    {/* Delivery Partner & OTP */}
+                    {hasRider && (
+                        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs md:col-span-2">
+                            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div className="flex items-center gap-2 text-slate-800 font-extrabold text-sm">
+                                    <Truck className="h-4.5 w-4.5 text-indigo-600" />
+                                    <span>Delivery Partner Status</span>
+                                </div>
+                                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${
+                                    riderStatus === 'delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                                    riderStatus === 'on_the_way' ? 'bg-blue-50 text-blue-700 border border-blue-100 animate-pulse' :
+                                    riderStatus === 'picking_up' ? 'bg-purple-50 text-purple-700 border border-purple-100' :
+                                    'bg-amber-50 text-amber-700 border border-amber-100'
+                                }`}>
+                                    {riderStatus === 'delivered' ? 'Delivered' :
+                                     riderStatus === 'on_the_way' ? 'On The Way' :
+                                     riderStatus === 'picking_up' ? 'Picking Up Items' :
+                                     riderStatus === 'accepted' ? 'Accepted' :
+                                     'Pending'}
+                                </span>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
+                                {/* Partner details */}
+                                <div className="space-y-2.5 text-xs">
+                                    <div className="space-y-1">
+                                        <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Delivery Partner</p>
+                                        <p className="font-extrabold text-slate-800 capitalize text-sm">{riderUser?.name || 'Assigned Partner'}</p>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Contact Number</p>
+                                        <a href={`tel:${riderUser?.mobile}`} className="font-extrabold text-indigo-650 hover:underline">
+                                            {riderUser?.mobile || 'N/A'}
+                                        </a>
+                                    </div>
+                                    {(rider.vehicle_type || rider.vehicle_number) && (
+                                        <div className="space-y-1">
+                                            <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Vehicle Info</p>
+                                            <p className="font-bold text-slate-650 capitalize">
+                                                {rider.vehicle_type} {rider.vehicle_number && `· ${rider.vehicle_number}`}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* OTP Section */}
+                                <div className="flex flex-col justify-center items-center p-4 bg-indigo-50/20 border border-indigo-100/50 rounded-2xl text-center space-y-2">
+                                    {riderStatus === 'delivered' ? (
+                                        <>
+                                            <span className="text-2xl">🎉</span>
+                                            <p className="text-xs font-extrabold text-emerald-600">Delivery Confirmed</p>
+                                            <p className="text-[10px] text-slate-400 font-semibold leading-normal max-w-[200px]">
+                                                OTP verification successfully completed.
+                                            </p>
+                                        </>
+                                    ) : order.delivery_otp ? (
+                                        <>
+                                            <p className="text-slate-400 font-black uppercase tracking-wider text-[9px]">Delivery Verification OTP</p>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-2xl font-black font-mono tracking-widest text-indigo-650 bg-white border border-indigo-150 px-4 py-1.5 rounded-xl shadow-xs">
+                                                    {order.delivery_otp}
+                                                </span>
+                                            </div>
+                                            <p className="text-[10px] text-slate-450 font-bold leading-normal max-w-[220px] pt-1">
+                                                Please share this 6-digit OTP with the delivery partner upon receiving your package.
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className="text-xl">⏳</span>
+                                            <p className="text-xs font-extrabold text-slate-500">OTP Pending</p>
+                                            <p className="text-[10px] text-slate-400 font-semibold leading-normal max-w-[200px]">
+                                                OTP will be generated once the rider accepts the order.
+                                            </p>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* ===== GRID FOR ITEMS & BILLING SUMMARY ===== */}

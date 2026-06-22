@@ -2,7 +2,16 @@ import './echo';
 import '../css/app.css';
 
 import { createRoot } from 'react-dom/client';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
+
+router.on('before', (event) => {
+    if (window.Echo) {
+        const socketId = window.Echo.socketId();
+        if (socketId) {
+            event.detail.visit.headers['X-Socket-ID'] = socketId;
+        }
+    }
+});
 
 createInertiaApp({
     resolve: name => {

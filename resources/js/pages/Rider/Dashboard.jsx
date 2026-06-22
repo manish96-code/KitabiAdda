@@ -47,8 +47,9 @@ function Dashboard() {
             });
 
             channel.listen('.order.status.updated', (data) => {
-                if (data?.message) {
-                    toast.success(data.message, {
+                const msg = data?.rider_message || data?.message;
+                if (msg) {
+                    toast.success(msg, {
                         duration: 6000,
                         icon: 'ℹ️',
                         style: { borderRadius: '12px', background: '#1e293b', color: '#f1f5f9', fontSize: '13px', padding: '12px 16px' },
