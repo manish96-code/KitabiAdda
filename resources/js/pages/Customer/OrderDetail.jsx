@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import DeliveryTimeline from '../../components/DeliveryTimeline';
+import OrderBillingSummary from '../../components/OrderBillingSummary';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
@@ -394,84 +395,24 @@ export default function OrderDetail({ order }) {
                     </div>
 
                     {/* RIGHT COLUMN: BILLING SUMMARY */}
-                    <div className="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-2xs">
-                        <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2 font-serif">
-                            <Banknote className="h-4.5 w-4.5 text-indigo-600" />
-                            Billing Details
-                        </h3>
-                        <div className="space-y-4 text-xs font-medium">
-                            <div className="flex justify-between">
-                                <span className="text-slate-550 font-semibold">
-                                    Price ({totalItems} {totalItems === 1 ? 'item' : 'items'})
-                                </span>
-                                <span className="text-slate-800 font-bold">{formatCurrency(mrpTotal)}</span>
-                            </div>
-                            {(() => {
-                                const baseDiscount = parseFloat(order.discount || 0);
-                                const globalOfferDiscount = parseFloat(order.global_offer_discount || 0);
-                                const subtotalVal = parseFloat(order.subtotal || 0);
-                                const comboDiscount = Math.max(0, Math.round((baseDiscount - (mrpTotal - subtotalVal)) * 100) / 100);
-                                const mrpDiscount = Math.max(0, Math.round((mrpTotal - subtotalVal - globalOfferDiscount) * 100) / 100);
-
-                                return (
-                                    <>
-                                        {mrpDiscount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-550 font-semibold">MRP Discount</span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(mrpDiscount)}</span>
-                                            </div>
-                                        )}
-                                        {globalOfferDiscount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-550 font-semibold">
-                                                    Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
-                                                </span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(globalOfferDiscount)}</span>
-                                            </div>
-                                        )}
-                                        <div className="flex justify-between border-t border-slate-100 pt-2 pb-1">
-                                            <span className="text-slate-550 font-semibold">Subtotal</span>
-                                            <span className="text-slate-800 font-bold">{formatCurrency(order.subtotal)}</span>
-                                        </div>
-                                        {order.coupon_discount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-550 font-semibold">Coupon Discount ({order.coupon_code})</span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
-                                            </div>
-                                        )}
-                                        {comboDiscount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-550 font-semibold">Combo Discount</span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(comboDiscount)}</span>
-                                            </div>
-                                        )}
-                                    </>
-                                );
-                            })()}
-                            <div className="flex justify-between">
-                                <span className="text-slate-550 font-semibold">Shipping Charges</span>
-                                <span className={order.shipping > 0 ? "text-slate-800 font-bold" : "text-emerald-600 font-bold"}>
-                                    {order.shipping > 0 ? formatCurrency(order.shipping) : 'FREE'}
-                                </span>
-                            </div>
-
-                            <div className="h-px bg-slate-100" />
-
-                            <div className="flex justify-between items-baseline pt-1">
-                                <span className="text-sm font-bold text-slate-905">Grand Total</span>
-                                <span className="text-3xl font-black text-indigo-600 tracking-tight font-serif">
-                                    {formatCurrency(order.total)}
-                                </span>
-                            </div>
-
-                            <button
-                                onClick={() => window.print()}
-                                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition duration-200 cursor-pointer shadow-xs"
+                    <div className="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+                        <OrderBillingSummary
+                            order={order}
+                            mrpTotal={mrpTotal}
+                            totalItems={totalItems}
+                            title="Billing Details"
+                            icon={<Banknote className="h-4.5 w-4.5 text-indigo-600" />}
+                        >
+                            <a
+                                href={route('customer.orders.invoice', order.id)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-750 text-white text-xs font-bold transition duration-200 cursor-pointer shadow-xs no-underline"
                             >
                                 <Download className="h-4 w-4" />
                                 <span>Download Invoice</span>
-                            </button>
-                        </div>
+                            </a>
+                        </OrderBillingSummary>
                     </div>
                 </div>
             </div>

@@ -56,6 +56,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/sellers/{id}/status', [AdminController::class, 'updateSellerStatus'])->name('admin.sellers.status');
     Route::get('/admin/orders', [AdminController::class, 'ordersIndex'])->name('admin.orders');
     Route::get('/admin/orders/{id}', [AdminController::class, 'ordersShow'])->name('admin.orders.show');
+    Route::get('/admin/orders/{id}/invoice', [AdminController::class, 'orderInvoice'])->name('admin.orders.invoice');
     Route::post('/admin/orders/{id}/assign-rider', [AdminController::class, 'assignRider'])->name('admin.orders.assignRider');
     Route::post('/admin/orders/{id}/refund', [AdminController::class, 'refundOrder'])->name('admin.orders.refund');
     Route::post('/admin/orders/{id}/shiprocket-create', [AdminController::class, 'createShiprocketOrder'])->name('admin.orders.shiprocketCreate');
@@ -150,6 +151,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     // Customer Orders
     Route::get('/orders', [CustomerController::class, 'orders'])->name('customer.orders');
     Route::get('/orders/{id}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');
+    Route::get('/orders/{id}/invoice', [CustomerController::class, 'orderInvoice'])->name('customer.orders.invoice');
     Route::post('/orders/{id}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.orders.cancel');
 });
 

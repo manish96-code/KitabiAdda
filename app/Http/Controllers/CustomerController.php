@@ -223,6 +223,17 @@ class CustomerController extends Controller
         ]);
     }
 
+    // get customer order invoice
+    public function orderInvoice($id)
+    {
+        $user = Auth::user();
+        $order = $user->orders()->with(['items.book.images', 'payment'])->findOrFail($id);
+
+        return inertia('Customer/OrderInvoicePage', [
+            'order' => $order,
+        ]);
+    }
+
     // cancel an order
     public function cancelOrder($id)
     {

@@ -496,6 +496,20 @@ class AdminController extends Controller
         ]);
     }
 
+    // Admin order invoice
+    public function orderInvoice($id)
+    {
+        $order = Order::with([
+            'user',
+            'payment',
+            'items.book.images',
+        ])->findOrFail($id);
+
+        return inertia('Admin/OrderInvoicePage', [
+            'order' => $order,
+        ]);
+    }
+
     // assign rider to order
     public function assignRider(Request $request, $id)
     {

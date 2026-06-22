@@ -5,6 +5,7 @@ import { formatCurrency, getImageUrl } from '../../../utils/helpers';
 import { ArrowLeft, User, MapPin, CreditCard, ShoppingBag, Store, Info, Clock, Bike, RefreshCw, XCircle, AlertTriangle, CheckCircle2, Pin, Truck, FileText, Download, Navigation } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DeliveryTimeline from '../../../components/DeliveryTimeline';
+import OrderBillingSummary from '../../../components/OrderBillingSummary';
 
 
 export default function Show({ order, riders = [], customerPincode = null, sellerPincodes = [], isEligibleForRiderDelivery = true }) {
@@ -205,7 +206,16 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                     </h2>
                 </div>
                 <div className="flex items-center gap-2.5">
-                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold capitalize ${getStatusClass(order.status)}`}>
+                    <a
+                        href={route('admin.orders.invoice', order.id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white text-slate-650 hover:bg-slate-50 transition shadow-sm no-underline"
+                    >
+                        <FileText className="h-3.5 w-3.5 text-slate-500" />
+                        <span>View Invoice</span>
+                    </a>
+                    <span className={`inline-block px-3 py-1.5 rounded-full text-xs font-bold capitalize ${getStatusClass(order.status)}`}>
                         {order.status}
                     </span>
                     <span className="text-xs text-slate-400 font-semibold">{formatDate(order.created_at)}</span>
@@ -343,8 +353,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                             <span>Price: <span className="text-slate-850 font-bold">{formatCurrency(item.selling_price)}</span></span>
                                                             {(() => {
                                                                 const commPercent = parseFloat(item.admin_commission_percent ?? 30.00);
-                                                                const originalPrice = commPercent < 100 
-                                                                    ? parseFloat(item.seller_earning) / (1 - commPercent / 100) 
+                                                                const originalPrice = commPercent < 100
+                                                                    ? parseFloat(item.seller_earning) / (1 - commPercent / 100)
                                                                     : parseFloat(item.selling_price);
                                                                 if (originalPrice > parseFloat(item.selling_price) + 0.01) {
                                                                     return (
@@ -623,8 +633,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             type="button"
                                             onClick={() => setActiveTab('rider')}
                                             className={`flex-1 py-1.5 text-center text-xs font-bold rounded-md transition-all cursor-pointer ${activeTab === 'rider'
-                                                    ? 'bg-white text-slate-800 shadow-sm font-extrabold'
-                                                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
+                                                ? 'bg-white text-slate-800 shadow-sm font-extrabold'
+                                                : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
                                                 }`}
                                         >
                                             Local Rider
@@ -633,8 +643,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             type="button"
                                             onClick={() => setActiveTab('shiprocket')}
                                             className={`flex-1 py-1.5 text-center text-xs font-bold rounded-md transition-all cursor-pointer ${activeTab === 'shiprocket'
-                                                    ? 'bg-white text-slate-800 shadow-sm font-extrabold'
-                                                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
+                                                ? 'bg-white text-slate-800 shadow-sm font-extrabold'
+                                                : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
                                                 }`}
                                         >
                                             Shiprocket Courier
@@ -663,8 +673,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                         <div key={i} className="flex items-center justify-between">
                                                             <span className="text-[10px] text-slate-500 font-medium">🏪 Seller {sellerPincodes.length > 1 ? i + 1 : ''}</span>
                                                             <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${pin === customerPincode
-                                                                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                                                                    : 'text-amber-700 bg-amber-50 border-amber-200'
+                                                                ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                                                : 'text-amber-700 bg-amber-50 border-amber-200'
                                                                 }`}>{pin}</span>
                                                         </div>
                                                     ))}
@@ -680,8 +690,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                             <div className="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">
                                                 {/* None option */}
                                                 <label className={`flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition-all ${selectedRiderId === ''
-                                                        ? 'border-slate-300 bg-slate-50'
-                                                        : 'border-slate-150 bg-white hover:bg-slate-50/60'
+                                                    ? 'border-slate-300 bg-slate-50'
+                                                    : 'border-slate-150 bg-white hover:bg-slate-50/60'
                                                     }`}>
                                                     <input
                                                         type="radio"
@@ -702,10 +712,10 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                         <label
                                                             key={r.id}
                                                             className={`flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-all ${isSelected
-                                                                    ? isMatch
-                                                                        ? 'border-emerald-300 bg-emerald-50/60'
-                                                                        : 'border-amber-300 bg-amber-50/60'
-                                                                    : 'border-slate-150 bg-white hover:bg-slate-50/60'
+                                                                ? isMatch
+                                                                    ? 'border-emerald-300 bg-emerald-50/60'
+                                                                    : 'border-amber-300 bg-amber-50/60'
+                                                                : 'border-slate-150 bg-white hover:bg-slate-50/60'
                                                                 }`}
                                                         >
                                                             <input
@@ -817,8 +827,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                         <div key={i} className="flex items-center justify-between">
                                                             <span className="text-[10px] text-slate-500 font-medium">🏪 Seller {sellerPincodes.length > 1 ? i + 1 : ''}</span>
                                                             <span className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded border ${pin === customerPincode
-                                                                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                                                                    : 'text-amber-700 bg-amber-50 border-amber-200'
+                                                                ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                                                : 'text-amber-700 bg-amber-50 border-amber-200'
                                                                 }`}>
                                                                 {pin}
                                                                 {pin !== customerPincode && <span className="ml-1 text-[8px]">✗</span>}
@@ -931,75 +941,21 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                         );
                     })()}
 
-                                 <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">
-                        <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                            <Info className="h-4 w-4 text-primary" />
-                            Billing Breakdown summary
-                        </h3>
-
-                        <div className="text-xs space-y-3 leading-relaxed">
-                            <div className="flex justify-between">
-                                <span className="text-slate-450 font-medium">
-                                    Price ({totalItems} {totalItems === 1 ? 'item' : 'items'})
-                                </span>
-                                <span className="text-slate-855 font-bold">{formatCurrency(mrpTotal)}</span>
-                            </div>
-                            {(() => {
-                                const baseDiscount = parseFloat(order.discount || 0);
-                                const globalOfferDiscount = parseFloat(order.global_offer_discount || 0);
-                                const subtotalVal = parseFloat(order.subtotal || 0);
-                                const comboDiscount = Math.max(0, Math.round((baseDiscount - (mrpTotal - subtotalVal)) * 100) / 100);
-                                const mrpDiscount = Math.max(0, Math.round((mrpTotal - subtotalVal - globalOfferDiscount) * 100) / 100);
-
-                                return (
-                                    <>
-                                        {mrpDiscount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-455 font-medium">MRP Discount</span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(mrpDiscount)}</span>
-                                            </div>
-                                        )}
-                                        {globalOfferDiscount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-455 font-medium">
-                                                    Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
-                                                </span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(globalOfferDiscount)}</span>
-                                            </div>
-                                        )}
-                                        <div className="flex justify-between border-t border-slate-100 pt-2 pb-1">
-                                            <span className="text-slate-450 font-medium">Subtotal</span>
-                                            <span className="text-slate-855 font-bold">{formatCurrency(order.subtotal)}</span>
-                                        </div>
-                                        {order.coupon_discount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-450 font-medium">Coupon Discount ({order.coupon_code})</span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
-                                            </div>
-                                        )}
-                                        {comboDiscount > 0 && (
-                                            <div className="flex justify-between">
-                                                <span className="text-slate-450 font-medium">Combo Discount</span>
-                                                <span className="text-emerald-600 font-bold">-{formatCurrency(comboDiscount)}</span>
-                                            </div>
-                                        )}
-                                    </>
-                                );
-                            })()}
-                            <div className="flex justify-between">
-                                <span className="text-slate-455 font-medium">Shipping Charges</span>
-                                <span className={`font-bold ${order.shipping == 0 ? 'text-emerald-600' : 'text-slate-855'}`}>
-                                    {order.shipping == 0 ? 'FREE' : formatCurrency(order.shipping)}
-                                </span>
-                            </div>
-
-                            <div className="h-px bg-slate-100" />
-
-                            <div className="flex justify-between items-baseline pt-1">
-                                <span className="text-sm font-extrabold text-slate-900">Grand Total</span>
-                                <span className="text-lg font-black text-primary tracking-tight">{formatCurrency(order.total)}</span>
-                            </div>
-
+                    <div className="border border-slate-200 rounded-lg bg-white p-5">
+                        <OrderBillingSummary
+                            order={order}
+                            mrpTotal={mrpTotal}
+                            totalItems={totalItems}
+                            title="Billing Breakdown summary"
+                            icon={<Info className="h-4 w-4 text-primary animate-pulse" />}
+                            titleClassName="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2"
+                            textClassName="text-xs space-y-3 leading-relaxed"
+                            labelClassName="text-slate-450 font-medium"
+                            priceValueClassName="text-slate-855 font-bold"
+                            subtotalValueClassName="text-slate-855 font-bold"
+                            grandTotalLabelClassName="text-sm font-extrabold text-slate-900"
+                            grandTotalValueClassName="text-lg font-black text-primary tracking-tight"
+                        >
                             <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-[10px]">
                                 <p className="font-extrabold text-slate-455 capitalize tracking-wider text-[9px] mb-1">
                                     Commission Split ({items.length > 0 ? parseFloat(items[0].admin_commission_percent) : 30}% / {items.length > 0 ? 100 - parseFloat(items[0].admin_commission_percent) : 70}%)
@@ -1013,7 +969,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                     <span className="font-bold text-slate-800">{formatCurrency(sellerPayoutsTotal)}</span>
                                 </div>
                             </div>
-                        </div>
+                        </OrderBillingSummary>
                     </div>
                 </div>
 
