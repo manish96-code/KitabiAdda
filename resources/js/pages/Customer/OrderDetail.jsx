@@ -11,6 +11,8 @@ import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
 export default function OrderDetail({ order }) {
+    const mrpTotal = order.items?.reduce((sum, item) => sum + parseFloat(item.mrp || item.selling_price) * item.quantity, 0) || 0;
+    const totalItems = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
     const [otpCopied, setOtpCopied] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [cancelling, setCancelling] = useState(false);
@@ -58,7 +60,7 @@ export default function OrderDetail({ order }) {
         }
     };
 
-    // ──── REAL-TIME ECHO LISTENER ────
+    // REAL-TIME ECHO LISTENER
     useEffect(() => {
         if (!order?.id) return;
 
@@ -399,31 +401,55 @@ export default function OrderDetail({ order }) {
                         </h3>
                         <div className="space-y-4 text-xs font-medium">
                             <div className="flex justify-between">
-                                <span className="text-slate-500 font-semibold">Subtotal</span>
-                                <span className="text-slate-800 font-bold">{formatCurrency(order.subtotal)}</span>
+                                <span className="text-slate-550 font-semibold">
+                                    Price ({totalItems} {totalItems === 1 ? 'item' : 'items'})
+                                </span>
+                                <span className="text-slate-800 font-bold">{formatCurrency(mrpTotal)}</span>
                             </div>
-                            {order.discount - (order.global_offer_discount || 0) > 0 && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-500 font-semibold">Discount</span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount - (order.global_offer_discount || 0))}</span>
-                                </div>
-                            )}
-                            {order.global_offer_discount > 0 && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-500 font-semibold">
-                                        Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
-                                    </span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.global_offer_discount)}</span>
-                                </div>
-                            )}
-                            {order.coupon_discount > 0 && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-500 font-semibold">Coupon Discount ({order.coupon_code})</span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
-                                </div>
-                            )}
+                            {(() => {
+                                const baseDiscount = parseFloat(order.discount || 0);
+                                const globalOfferDiscount = parseFloat(order.global_offer_discount || 0);
+                                const subtotalVal = parseFloat(order.subtotal || 0);
+                                const comboDiscount = Math.max(0, Math.round((baseDiscount - (mrpTotal - subtotalVal)) * 100) / 100);
+                                const mrpDiscount = Math.max(0, Math.round((mrpTotal - subtotalVal - globalOfferDiscount) * 100) / 100);
+
+                                return (
+                                    <>
+                                        {mrpDiscount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-550 font-semibold">MRP Discount</span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(mrpDiscount)}</span>
+                                            </div>
+                                        )}
+                                        {globalOfferDiscount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-550 font-semibold">
+                                                    Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
+                                                </span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(globalOfferDiscount)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between border-t border-slate-100 pt-2 pb-1">
+                                            <span className="text-slate-550 font-semibold">Subtotal</span>
+                                            <span className="text-slate-800 font-bold">{formatCurrency(order.subtotal)}</span>
+                                        </div>
+                                        {order.coupon_discount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-550 font-semibold">Coupon Discount ({order.coupon_code})</span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
+                                            </div>
+                                        )}
+                                        {comboDiscount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-550 font-semibold">Combo Discount</span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(comboDiscount)}</span>
+                                            </div>
+                                        )}
+                                    </>
+                                );
+                            })()}
                             <div className="flex justify-between">
-                                <span className="text-slate-500 font-semibold">Shipping Charges</span>
+                                <span className="text-slate-550 font-semibold">Shipping Charges</span>
                                 <span className={order.shipping > 0 ? "text-slate-800 font-bold" : "text-emerald-600 font-bold"}>
                                     {order.shipping > 0 ? formatCurrency(order.shipping) : 'FREE'}
                                 </span>

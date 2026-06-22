@@ -17,6 +17,8 @@ export default function OrderSummary({
         discount = 0,
         couponDiscount = 0,
         comboDiscount = 0,
+        globalOfferDiscount = 0,
+        globalOfferName = null,
         shipping = 0,
         total = 0
     } = summary;
@@ -55,10 +57,19 @@ export default function OrderSummary({
                     <span className="text-slate-800 font-bold">{formatCurrency(mrpTotal)}</span>
                 </div>
 
-                {mrpTotal > subtotal && (
+                {discount - (globalOfferDiscount || 0) > 0 && (
                     <div className="flex justify-between text-sm text-emerald-600 font-bold">
-                        <span>Discount</span>
-                        <span>-{formatCurrency(mrpTotal - subtotal)}</span>
+                        <span>MRP Discount</span>
+                        <span>-{formatCurrency(discount - (globalOfferDiscount || 0))}</span>
+                    </div>
+                )}
+
+                {globalOfferDiscount > 0 && (
+                    <div className="flex justify-between text-sm text-emerald-600 font-bold">
+                        <span>
+                            Offer Discount {globalOfferName ? `(${globalOfferName})` : ''}
+                        </span>
+                        <span>-{formatCurrency(globalOfferDiscount)}</span>
                     </div>
                 )}
 

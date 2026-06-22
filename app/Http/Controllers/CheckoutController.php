@@ -44,6 +44,7 @@ class CheckoutController extends Controller
         $cartItems = [];
         $subtotal = 0;
         $mrpTotal = 0;
+        $globalOfferDiscountTotal = 0;
         $cartBookIds = [];
 
         foreach ($cart->items as $item) {
@@ -60,9 +61,15 @@ class CheckoutController extends Controller
                 $subtotal += $item->book->selling_price * $item->quantity;
                 $mrp = $item->book->mrp ?? $item->book->selling_price;
                 $mrpTotal += $mrp * $item->quantity;
+                
+                $originalSellingPrice = (float) $item->book->getRawOriginal('selling_price');
+                $discountedSellingPrice = $item->book->selling_price;
+                $globalOfferDiscountTotal += max(0.00, $originalSellingPrice - $discountedSellingPrice) * $item->quantity;
+                
                 $cartBookIds[] = (int) $item->book_id;
             }
         }
+        $globalOfferName = $globalOfferDiscountTotal > 0 ? Setting::get('global_discount_name') : null;
 
         // If buy-now book was not found in cart, fall back to full cart
         if ($activeBuyNowBookId && empty($cartItems)) {
@@ -108,6 +115,8 @@ class CheckoutController extends Controller
                 'discount' => $mrpTotal - $subtotal,
                 'couponDiscount' => $couponDiscount,
                 'comboDiscount' => $comboDiscount,
+                'globalOfferDiscount' => $globalOfferDiscountTotal,
+                'globalOfferName' => $globalOfferName,
                 'shipping' => $shipping,
                 'total' => $finalTotal,
             ],

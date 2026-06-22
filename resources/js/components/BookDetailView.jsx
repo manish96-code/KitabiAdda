@@ -392,7 +392,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                             <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100/50 px-3 py-1.5 rounded-lg shrink-0">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 <span className="text-[9px] font-black text-emerald-700 uppercase tracking-wider">
-                                    In Stock ({stock} Units)
+                                    In Stock {stock <= 5 ? `(${stock} Units)` : ''}
                                 </span>
                             </div>
                         </div>

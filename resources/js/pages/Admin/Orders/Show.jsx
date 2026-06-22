@@ -158,6 +158,8 @@ export default function Show({ order, riders = [], customerPincode = null, selle
     const address = order.shipping_address || {};
     const payment = order.payment || {};
     const items = order.items || [];
+    const mrpTotal = items.reduce((sum, item) => sum + parseFloat(item.mrp || item.selling_price) * item.quantity, 0) || 0;
+    const totalItems = items.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
     // Calculate commission splits from database values
     const adminCommissionTotal = items.reduce((sum, item) => sum + parseFloat(item.admin_commission_amount || 0), 0);
@@ -929,8 +931,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                         );
                     })()}
 
-                    {/* Billing Summary */}
-                    <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">
+                                 <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">
                         <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
                             <Info className="h-4 w-4 text-primary" />
                             Billing Breakdown summary
@@ -938,32 +939,56 @@ export default function Show({ order, riders = [], customerPincode = null, selle
 
                         <div className="text-xs space-y-3 leading-relaxed">
                             <div className="flex justify-between">
-                                <span className="text-slate-450 font-medium">Subtotal</span>
-                                <span className="text-slate-850 font-bold">{formatCurrency(order.subtotal)}</span>
+                                <span className="text-slate-450 font-medium">
+                                    Price ({totalItems} {totalItems === 1 ? 'item' : 'items'})
+                                </span>
+                                <span className="text-slate-855 font-bold">{formatCurrency(mrpTotal)}</span>
                             </div>
-                            {order.discount - (order.global_offer_discount || 0) > 0 && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-450 font-medium">MRP Discount</span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.discount - (order.global_offer_discount || 0))}</span>
-                                </div>
-                            )}
-                            {order.global_offer_discount > 0 && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-455 font-medium">
-                                        Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
-                                    </span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.global_offer_discount)}</span>
-                                </div>
-                            )}
-                            {order.coupon_discount > 0 && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-450 font-medium">Coupon Discount ({order.coupon_code})</span>
-                                    <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
-                                </div>
-                            )}
+                            {(() => {
+                                const baseDiscount = parseFloat(order.discount || 0);
+                                const globalOfferDiscount = parseFloat(order.global_offer_discount || 0);
+                                const subtotalVal = parseFloat(order.subtotal || 0);
+                                const comboDiscount = Math.max(0, Math.round((baseDiscount - (mrpTotal - subtotalVal)) * 100) / 100);
+                                const mrpDiscount = Math.max(0, Math.round((mrpTotal - subtotalVal - globalOfferDiscount) * 100) / 100);
+
+                                return (
+                                    <>
+                                        {mrpDiscount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-455 font-medium">MRP Discount</span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(mrpDiscount)}</span>
+                                            </div>
+                                        )}
+                                        {globalOfferDiscount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-455 font-medium">
+                                                    Offer Discount {order.global_offer_name ? `(${order.global_offer_name})` : ''}
+                                                </span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(globalOfferDiscount)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between border-t border-slate-100 pt-2 pb-1">
+                                            <span className="text-slate-450 font-medium">Subtotal</span>
+                                            <span className="text-slate-855 font-bold">{formatCurrency(order.subtotal)}</span>
+                                        </div>
+                                        {order.coupon_discount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-450 font-medium">Coupon Discount ({order.coupon_code})</span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(order.coupon_discount)}</span>
+                                            </div>
+                                        )}
+                                        {comboDiscount > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-450 font-medium">Combo Discount</span>
+                                                <span className="text-emerald-600 font-bold">-{formatCurrency(comboDiscount)}</span>
+                                            </div>
+                                        )}
+                                    </>
+                                );
+                            })()}
                             <div className="flex justify-between">
-                                <span className="text-slate-450 font-medium">Shipping Charges</span>
-                                <span className={`font-bold ${order.shipping == 0 ? 'text-emerald-600' : 'text-slate-800'}`}>
+                                <span className="text-slate-455 font-medium">Shipping Charges</span>
+                                <span className={`font-bold ${order.shipping == 0 ? 'text-emerald-600' : 'text-slate-855'}`}>
                                     {order.shipping == 0 ? 'FREE' : formatCurrency(order.shipping)}
                                 </span>
                             </div>

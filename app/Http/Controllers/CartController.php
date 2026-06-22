@@ -128,6 +128,16 @@ class CartController extends Controller
             }
         }
 
+        $globalOfferDiscountTotal = 0;
+        foreach ($cartItems as $item) {
+            $book = $item['book'];
+            $qty = $item['quantity'];
+            $originalSellingPrice = (float) $book->getRawOriginal('selling_price');
+            $discountedSellingPrice = $book->selling_price;
+            $globalOfferDiscountTotal += max(0.00, $originalSellingPrice - $discountedSellingPrice) * $qty;
+        }
+        $globalOfferName = $globalOfferDiscountTotal > 0 ? Setting::get('global_discount_name') : null;
+
         $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
         $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
@@ -153,6 +163,8 @@ class CartController extends Controller
                 'discount' => $mrpTotal - $subtotal,
                 'couponDiscount' => $couponDiscount,
                 'comboDiscount' => $comboDiscount,
+                'globalOfferDiscount' => $globalOfferDiscountTotal,
+                'globalOfferName' => $globalOfferName,
                 'shipping' => $shipping,
                 'total' => $finalTotal,
             ],
