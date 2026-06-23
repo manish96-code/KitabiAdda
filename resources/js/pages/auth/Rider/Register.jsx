@@ -15,6 +15,7 @@ export default function Register({ step = 1, user = null, rider = null }) {
         email: user?.email || '',
         phone: user?.mobile || '',
         password: '',
+        password_confirmation: '',
         vehicle_type: rider?.vehicle_type || '',
         vehicle_number: rider?.vehicle_number || '',
         driving_license_no: rider?.driving_license_no || '',
@@ -487,38 +488,73 @@ export default function Register({ step = 1, user = null, rider = null }) {
 
                                     {/* Password */}
                                     {!user && (
-                                        <div className="space-y-1.5">
-                                            <label htmlFor="rider-password" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                                Password
-                                            </label>
-                                            <div className="relative group">
-                                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
-                                                    <Lock className="h-4.5 w-4.5" />
-                                                </span>
-                                                <input
-                                                    id="rider-password"
-                                                    type={showPassword ? 'text' : 'password'}
-                                                    value={data.password}
-                                                    onChange={(e) => setData('password', e.target.value)}
-                                                    placeholder="Min. 6 characters"
-                                                    className={`w-full rounded-lg border py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
-                                                        errors.password ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
-                                                    }`}
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowPassword(!showPassword)}
-                                                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
-                                                    tabIndex={-1}
-                                                    aria-label="Toggle password visibility"
-                                                >
-                                                    {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-                                                </button>
+                                        <>
+                                            <div className="space-y-1.5">
+                                                <label htmlFor="rider-password" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                                    Password
+                                                </label>
+                                                <div className="relative group">
+                                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
+                                                        <Lock className="h-4.5 w-4.5" />
+                                                    </span>
+                                                    <input
+                                                        id="rider-password"
+                                                        type={showPassword ? 'text' : 'password'}
+                                                        value={data.password}
+                                                        onChange={(e) => setData('password', e.target.value)}
+                                                        placeholder="Min. 6 characters"
+                                                        className={`w-full rounded-lg border py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                            errors.password ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
+                                                        }`}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowPassword(!showPassword)}
+                                                        className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
+                                                        tabIndex={-1}
+                                                        aria-label="Toggle password visibility"
+                                                    >
+                                                        {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                                                    </button>
+                                                </div>
+                                                {errors.password && (
+                                                    <p className="text-xs text-red-600 font-semibold">{errors.password}</p>
+                                                )}
                                             </div>
-                                            {errors.password && (
-                                                <p className="text-xs text-red-600 font-semibold">{errors.password}</p>
-                                            )}
-                                        </div>
+
+                                            <div className="space-y-1.5">
+                                                <label htmlFor="rider-password-confirmation" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                                    Confirm Password
+                                                </label>
+                                                <div className="relative group">
+                                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
+                                                        <Lock className="h-4.5 w-4.5" />
+                                                    </span>
+                                                    <input
+                                                        id="rider-password-confirmation"
+                                                        type={showPassword ? 'text' : 'password'}
+                                                        value={data.password_confirmation}
+                                                        onChange={(e) => setData('password_confirmation', e.target.value)}
+                                                        placeholder="Confirm your password"
+                                                        className={`w-full rounded-lg border py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                            errors.password_confirmation ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
+                                                        }`}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowPassword(!showPassword)}
+                                                        className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
+                                                        tabIndex={-1}
+                                                        aria-label="Toggle password visibility"
+                                                    >
+                                                        {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                                                    </button>
+                                                </div>
+                                                {errors.password_confirmation && (
+                                                    <p className="text-xs text-red-600 font-semibold">{errors.password_confirmation}</p>
+                                                )}
+                                            </div>
+                                        </>
                                     )}
 
                                     {/* Next Button */}

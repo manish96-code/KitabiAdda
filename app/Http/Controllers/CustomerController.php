@@ -29,6 +29,10 @@ class CustomerController extends Controller
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|numeric|unique:users,mobile|regex:/^[6-9][0-9]{9}$/',
             'password' => 'required|min:6|max:16',
+            'password_confirmation' => 'required|same:password',
+        ], [
+            'password_confirmation.same' => 'Passwords do not match.',
+            'password_confirmation.required' => 'Confirm password is required.',
         ]);
 
         $user = User::create([

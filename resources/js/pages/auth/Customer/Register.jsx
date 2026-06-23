@@ -11,6 +11,7 @@ export default function Register() {
         email: '',
         phone: '',
         password: '',
+        password_confirmation: '',
     });
 
     const handleSubmit = (e) => {
@@ -208,6 +209,39 @@ export default function Register() {
                                 </div>
                                 {errors.password && (
                                     <p className="text-xs text-red-600 font-semibold">{errors.password}</p>
+                                )}
+                            </div>
+
+                            {/* Confirm Password */}
+                            <div className="space-y-1.5">
+                                <label htmlFor="password_confirmation" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                    Confirm Password
+                                </label>
+                                <div className="relative group">
+                                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
+                                        <Lock className="h-4.5 w-4.5" />
+                                    </span>
+                                    <input
+                                        id="password_confirmation"
+                                        type={showPassword ? 'text' : 'password'}
+                                        value={data.password_confirmation}
+                                        onChange={(e) => setData('password_confirmation', e.target.value)}
+                                        placeholder="Confirm your password"
+                                        
+                                        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
+                                        tabIndex={-1}
+                                        aria-label="Toggle password visibility"
+                                    >
+                                        {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                                    </button>
+                                </div>
+                                {errors.password_confirmation && (
+                                    <p className="text-xs text-red-600 font-semibold">{errors.password_confirmation}</p>
                                 )}
                             </div>
 

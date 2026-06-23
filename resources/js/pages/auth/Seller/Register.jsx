@@ -15,6 +15,7 @@ export default function Register() {
         email: '',
         phone: '',
         password: '',
+        password_confirmation: '',
         shop_name: '',
         gst_number: '',
         gst_photo: null,
@@ -52,6 +53,13 @@ export default function Register() {
 
         if (!data.password)                  errs.password = 'Password is required.';
         else if (data.password.length < 6)   errs.password = 'Password must be at least 6 characters.';
+        else if (data.password.length > 16)  errs.password = 'Password cannot exceed 16 characters.';
+
+        if (!data.password_confirmation) {
+            errs.password_confirmation = 'Confirm password is required.';
+        } else if (data.password !== data.password_confirmation) {
+            errs.password_confirmation = 'Passwords do not match.';
+        }
 
         if (Object.keys(errs).length > 0) {
             setLocalErrors(errs);
@@ -421,6 +429,40 @@ export default function Register() {
                                         </div>
                                         {(localErrors.password || errors.password) && (
                                             <p className="text-xs text-red-600 font-semibold">{localErrors.password || errors.password}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Confirm Password */}
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="password_confirmation" className="text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Confirm Password
+                                        </label>
+                                        <div className="relative group">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
+                                                <Lock className="h-4.5 w-4.5" />
+                                            </span>
+                                            <input
+                                                id="password_confirmation"
+                                                type={showPassword ? 'text' : 'password'}
+                                                value={data.password_confirmation}
+                                                onChange={(e) => { setData('password_confirmation', e.target.value); clearLocalError('password_confirmation'); }}
+                                                placeholder="Confirm your password"
+                                                className={`w-full rounded-lg border py-2.5 pr-11 pl-10 text-sm text-foreground placeholder-slate-400 transition-all focus:ring-4 focus:outline-none bg-white ${
+                                                    (localErrors.password_confirmation || errors.password_confirmation) ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10'
+                                                }`}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                                className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-secondary transition-colors cursor-pointer"
+                                                tabIndex={-1}
+                                                aria-label="Toggle password visibility"
+                                            >
+                                                {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                                            </button>
+                                        </div>
+                                        {(localErrors.password_confirmation || errors.password_confirmation) && (
+                                            <p className="text-xs text-red-600 font-semibold">{localErrors.password_confirmation || errors.password_confirmation}</p>
                                         )}
                                     </div>
 

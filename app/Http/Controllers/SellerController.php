@@ -254,6 +254,7 @@ class SellerController extends Controller
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|numeric|unique:users,mobile|regex:/^[6-9][0-9]{9}$/',
             'password' => 'required|min:6|max:16',
+            'password_confirmation' => 'required|same:password',
             'shop_name' => 'required|string|min:3|max:50',
             'gst_number' => 'required|string|size:15|unique:sellers,gst_number',
             'gst_photo' => 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
@@ -261,6 +262,9 @@ class SellerController extends Controller
             'city' => 'required|string|min:2|max:100',
             'state' => 'required|string|min:2|max:100',
             'pincode' => 'required|string|size:6|regex:/^[1-9][0-9]{5}$/',
+        ], [
+            'password_confirmation.same' => 'Passwords do not match.',
+            'password_confirmation.required' => 'Confirm password is required.',
         ]);
 
         $gstPhotoPath = null;
