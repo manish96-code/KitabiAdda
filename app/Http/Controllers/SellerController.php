@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Seller;
-use App\Models\Category;
 use App\Models\Book;
 use App\Models\BookImage;
+use App\Models\Category;
 use App\Models\OrderItem;
+use App\Models\Seller;
+use App\Models\User;
 use App\Notifications\UserRegisteredNotification;
-use App\Services\SellerProfileService;
+use App\Notifications\WelcomeNotification;
 use App\Services\ImageKitService;
+use App\Services\SellerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class SellerController extends Controller
 {
@@ -27,7 +27,7 @@ class SellerController extends Controller
         $seller = $user ? $user->seller : null;
         $sellerId = $user ? $user->id : null;
 
-        if (!$sellerId) {
+        if (! $sellerId) {
             return redirect()->route('login')->with('error', 'Please log in first.');
         }
 
@@ -56,7 +56,7 @@ class SellerController extends Controller
         $revenueChange = 0;
         if ($revenueLastMonth > 0) {
             $revenueChange = round((($revenueThisMonth - $revenueLastMonth) / $revenueLastMonth) * 100, 1);
-        } else if ($revenueThisMonth > 0) {
+        } elseif ($revenueThisMonth > 0) {
             $revenueChange = 100.0;
         }
 
@@ -82,7 +82,7 @@ class SellerController extends Controller
         if ($booksTotal > $booksThisMonth) {
             $prevBooks = $booksTotal - $booksThisMonth;
             $booksChange = round(($booksThisMonth / $prevBooks) * 100, 1);
-        } else if ($booksTotal > 0) {
+        } elseif ($booksTotal > 0) {
             $booksChange = 100.0;
         }
 
@@ -103,7 +103,7 @@ class SellerController extends Controller
         $ordersChange = 0;
         if ($ordersLastMonth > 0) {
             $ordersChange = round((($ordersThisMonth - $ordersLastMonth) / $ordersLastMonth) * 100, 1);
-        } else if ($ordersThisMonth > 0) {
+        } elseif ($ordersThisMonth > 0) {
             $ordersChange = 100.0;
         }
 
@@ -132,22 +132,22 @@ class SellerController extends Controller
             'total_revenue' => [
                 'value' => (float) $totalRevenue,
                 'change' => abs($revenueChange),
-                'positive' => $revenueChange >= 0
+                'positive' => $revenueChange >= 0,
             ],
             'books_listed' => [
                 'value' => $booksTotal,
                 'change' => abs($booksChange),
-                'positive' => $booksChange >= 0
+                'positive' => $booksChange >= 0,
             ],
             'orders_received' => [
                 'value' => $totalOrders,
                 'change' => abs($ordersChange),
-                'positive' => $ordersChange >= 0
+                'positive' => $ordersChange >= 0,
             ],
             'shop_rating' => [
                 'value' => 4.9,
-                'count' => $deliveredOrdersCount ?: 5
-            ]
+                'count' => $deliveredOrdersCount ?: 5,
+            ],
         ];
 
         // --- 2. RECENT ORDERS (LATEST 5) ---
@@ -195,6 +195,7 @@ class SellerController extends Controller
                 } elseif ($book->stock <= 5) {
                     $status = 'Low Stock';
                 }
+
                 return [
                     'id' => $book->id,
                     'title' => $book->title,
@@ -222,7 +223,7 @@ class SellerController extends Controller
 
             $salesChart[] = [
                 'day' => $dayName,
-                'sales' => (float) $earnings
+                'sales' => (float) $earnings,
             ];
         }
 
@@ -232,7 +233,7 @@ class SellerController extends Controller
             'recent_orders' => $recentOrders,
             'active_books' => $activeBooks,
             'sales_chart' => $salesChart,
-            'pending_orders_count' => $pendingOrdersCount
+            'pending_orders_count' => $pendingOrdersCount,
         ]);
     }
 
@@ -240,7 +241,6 @@ class SellerController extends Controller
     {
         return inertia('Seller/Product/AddProduct');
     }
-
 
     public function register()
     {
@@ -271,7 +271,7 @@ class SellerController extends Controller
         if ($request->hasFile('gst_photo')) {
             $gstPhoto = $request->file('gst_photo');
             $originalName = pathinfo($gstPhoto->getClientOriginalName(), PATHINFO_FILENAME);
-            $fileName = Str::slug($originalName) . '-' . time() . '-gst.' . $gstPhoto->getClientOriginalExtension();
+            $fileName = Str::slug($originalName).'-'.time().'-gst.'.$gstPhoto->getClientOriginalExtension();
             $uploadResult = app(ImageKitService::class)->upload($gstPhoto, $fileName, '/sellers/gst');
             if ($uploadResult && isset($uploadResult->url)) {
                 $gstPhotoPath = $uploadResult->url;
@@ -298,6 +298,9 @@ class SellerController extends Controller
             'status' => 'pending',
         ]);
 
+        // Send welcome email
+        $user->notify(new WelcomeNotification('seller'));
+
         // Notify admins
         $admins = User::where('role', 'admin')->get();
         Notification::send($admins, new UserRegisteredNotification($user, 'seller'));
@@ -310,6 +313,7 @@ class SellerController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 
@@ -344,8 +348,9 @@ class SellerController extends Controller
     public function createBook()
     {
         $categories = Category::all(['id', 'name', 'slug']);
+
         return inertia('Seller/Books/Create', [
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
@@ -360,7 +365,7 @@ class SellerController extends Controller
 
         return inertia('Seller/Books/Edit', [
             'book' => $book,
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
@@ -372,7 +377,7 @@ class SellerController extends Controller
             ->firstOrFail();
 
         return inertia('Seller/Books/Show', [
-            'book' => $book
+            'book' => $book,
         ]);
     }
 
@@ -401,7 +406,7 @@ class SellerController extends Controller
                 'isbn_10' => 'nullable|integer|digits:10',
                 'isbn_13' => 'nullable|integer|digits:13',
                 'pages' => 'nullable|integer|min:1',
-                'publication_year' => 'nullable|integer|min:1900|max:' . date('Y'),
+                'publication_year' => 'nullable|integer|min:1900|max:'.date('Y'),
             ];
         } elseif ($step == 3) {
             $rules = [
@@ -424,7 +429,7 @@ class SellerController extends Controller
             }
 
             $rules = [
-                'images' => ($hasExistingImages ? 'nullable' : 'required') . '|array|max:5',
+                'images' => ($hasExistingImages ? 'nullable' : 'required').'|array|max:5',
                 'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
             ];
         }
@@ -447,6 +452,7 @@ class SellerController extends Controller
                     'condition' => $data['condition'],
                     'description' => $data['description'] ?? null,
                 ]);
+
                 return back()->with(['book_id' => $book->id]);
             } else {
                 // Generate unique slug
@@ -454,7 +460,7 @@ class SellerController extends Controller
                 $originalSlug = $slug;
                 $counter = 1;
                 while (Book::where('slug', $slug)->exists()) {
-                    $slug = $originalSlug . '-' . $counter++;
+                    $slug = $originalSlug.'-'.$counter++;
                 }
 
                 $book = Book::create([
@@ -483,6 +489,7 @@ class SellerController extends Controller
                     'pages' => $data['pages'] ?? null,
                     'publication_year' => $data['publication_year'] ?? null,
                 ]);
+
                 return back();
             } elseif ($step == 3) {
                 $book->update([
@@ -494,6 +501,7 @@ class SellerController extends Controller
                     'breadth' => $data['breadth'] ?? null,
                     'height' => $data['height'] ?? null,
                 ]);
+
                 return back();
             } elseif ($step == 4) {
                 // Handle deleted images (local storage/ImageKit)
@@ -533,13 +541,13 @@ class SellerController extends Controller
 
                     foreach ($request->file('images') as $key => $imageFile) {
                         $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-                        $fileName = Str::slug($originalName) . '-' . time() . '-' . $key . '.' . $imageFile->getClientOriginalExtension();
+                        $fileName = Str::slug($originalName).'-'.time().'-'.$key.'.'.$imageFile->getClientOriginalExtension();
 
                         $isCover = false;
                         if ($coverImageIndex !== null && $coverImageIndex >= 0) {
                             $isCover = ($key == $coverImageIndex);
                         } else {
-                            $isCover = !$hasCover && $key === 0;
+                            $isCover = ! $hasCover && $key === 0;
                             if ($isCover) {
                                 $hasCover = true;
                             }
@@ -555,14 +563,14 @@ class SellerController extends Controller
                                 'is_cover' => $isCover,
                             ]);
                         } else {
-                            \Illuminate\Support\Facades\Log::error("Failed to upload image to ImageKit: " . $fileName);
+                            Log::error('Failed to upload image to ImageKit: '.$fileName);
                         }
                     }
                 }
 
                 // If there is no cover image, make the first available image the cover
                 $firstImage = BookImage::where('book_id', $book->id)->first();
-                if ($firstImage && !BookImage::where('book_id', $book->id)->where('is_cover', true)->exists()) {
+                if ($firstImage && ! BookImage::where('book_id', $book->id)->where('is_cover', true)->exists()) {
                     $firstImage->update(['is_cover' => true]);
                 }
 
@@ -577,7 +585,6 @@ class SellerController extends Controller
         }
     }
 
-
     // shop profile
     public function shopProfile()
     {
@@ -591,7 +598,6 @@ class SellerController extends Controller
             'bookCount' => $bookCount,
         ]);
     }
-
 
     // update shop profile
     public function updateShopProfile(Request $request)
@@ -654,7 +660,7 @@ class SellerController extends Controller
                         'images' => $item->book->images ?? [],
                         'payout_status' => $item->payout_status,
                     ];
-                })->values()
+                })->values(),
             ];
         })->values();
 

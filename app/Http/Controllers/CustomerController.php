@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Book;
-use App\Models\User;
+use App\Events\OrderRemovedFromRider;
 use App\Models\Address;
+use App\Models\Book;
+use App\Models\Coupon;
+use App\Models\Rider;
+use App\Models\RiderAssignment;
+use App\Models\User;
+use App\Notifications\RiderOrderReassignedNotification;
 use App\Notifications\UserRegisteredNotification;
+use App\Notifications\WelcomeNotification;
 use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
@@ -42,6 +44,9 @@ class CustomerController extends Controller
             'password' => $data['password'],
         ]);
 
+        // Send welcome email
+        $user->notify(new WelcomeNotification('customer'));
+
         // Notify admins
         $admins = User::where('role', 'admin')->get();
         Notification::send($admins, new UserRegisteredNotification($user, 'customer'));
@@ -53,13 +58,12 @@ class CustomerController extends Controller
         return redirect()->intended(route('home'));
     }
 
-
-
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('home');
     }
 
@@ -246,7 +250,7 @@ class CustomerController extends Controller
 
         $cancellableStatuses = ['pending', 'confirmed'];
 
-        if (!in_array($order->status, $cancellableStatuses)) {
+        if (! in_array($order->status, $cancellableStatuses)) {
             return back()->with('error', 'This order cannot be cancelled anymore. It is already being processed or shipped.');
         }
 
@@ -262,7 +266,7 @@ class CustomerController extends Controller
 
         // If order has a coupon code, decrement the coupon's used_count
         if ($order->coupon_code) {
-            $couponModel = \App\Models\Coupon::where('coupon_code', $order->coupon_code)->first();
+            $couponModel = Coupon::where('coupon_code', $order->coupon_code)->first();
             if ($couponModel) {
                 $couponModel->decrement('used_count');
             }
@@ -273,7 +277,7 @@ class CustomerController extends Controller
 
         // Log the cancellation event in assignments if a rider was assigned
         if ($oldRiderId) {
-            \App\Models\RiderAssignment::create([
+            RiderAssignment::create([
                 'rider_id' => $oldRiderId,
                 'order_id' => $order->id,
                 'action' => 'cancelled',
@@ -281,13 +285,13 @@ class CustomerController extends Controller
             ]);
 
             // Notify and broadcast to the rider
-            $rider = \App\Models\Rider::with('user')->find($oldRiderId);
+            $rider = Rider::with('user')->find($oldRiderId);
             if ($rider) {
                 $msgText = "Order #{$order->order_number} has been cancelled by the customer.";
                 if ($rider->user) {
-                    $rider->user->notify(new \App\Notifications\RiderOrderReassignedNotification($order, $msgText));
+                    $rider->user->notify(new RiderOrderReassignedNotification($order, $msgText));
                 }
-                broadcast(new \App\Events\OrderRemovedFromRider($order, $oldRiderId, $msgText))->toOthers();
+                broadcast(new OrderRemovedFromRider($order, $oldRiderId, $msgText))->toOthers();
             }
         }
 
@@ -298,14 +302,14 @@ class CustomerController extends Controller
     {
         // 1. Wishlist merge
         $guestWishlist = session()->get('guest_wishlist', []);
-        if (!empty($guestWishlist)) {
+        if (! empty($guestWishlist)) {
             $user->wishlistedBooks()->syncWithoutDetaching($guestWishlist);
             session()->forget('guest_wishlist');
         }
 
         // 2. Cart merge
         $guestCart = session()->get('guest_cart', []);
-        if (!empty($guestCart)) {
+        if (! empty($guestCart)) {
             $cart = $user->cart ?: $user->cart()->create();
             foreach ($guestCart as $bookId => $qty) {
                 $book = Book::find($bookId);
@@ -318,7 +322,7 @@ class CustomerController extends Controller
                         $newQty = min($book->stock, $qty);
                         $cart->items()->create([
                             'book_id' => $bookId,
-                            'quantity' => $newQty
+                            'quantity' => $newQty,
                         ]);
                     }
                 }
