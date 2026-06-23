@@ -3,7 +3,7 @@ import { Link, useForm, Head, usePage } from '@inertiajs/react';
 import { BookOpen, Mail, Lock, Key, Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
-export default function ResetPassword({ email }) {
+export default function ResetPassword({ email, otp }) {
     const { flash, appName } = usePage().props;
     const [showPassword, setShowPassword] = useState(false);
 
@@ -18,7 +18,7 @@ export default function ResetPassword({ email }) {
 
     const { data, setData, post, processing, errors } = useForm({
         email: email || '',
-        otp: '',
+        otp: otp || '',
         password: '',
         password_confirmation: '',
     });

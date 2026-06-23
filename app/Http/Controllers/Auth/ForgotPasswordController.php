@@ -8,7 +8,6 @@ use App\Notifications\PasswordResetOtpNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Response;
@@ -68,6 +67,7 @@ class ForgotPasswordController extends Controller
     {
         return inertia('auth/ResetPassword', [
             'email' => $request->query('email', ''),
+            'otp' => $request->query('otp', ''),
         ]);
     }
 
@@ -97,7 +97,7 @@ class ForgotPasswordController extends Controller
             ->where('email', $request->email)
             ->first();
 
-        if (!$tokenRecord) {
+        if (! $tokenRecord) {
             throw ValidationException::withMessages([
                 'otp' => 'Invalid OTP or password reset session expired.',
             ]);
