@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('category_id')->nullable()->constrained('categories')->onDelete('cascade');
             $table->string('title');
             $table->string('slug')->unique();
-            $table->string('author');
+            $table->foreignId('author_id')->constrained('authors')->onDelete('cascade');
             $table->string('isbn_10', 10)->nullable();
             $table->string('isbn_13', 13)->nullable();
             $table->string('publisher')->nullable();

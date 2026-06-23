@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookImage;
 use App\Models\Category;
@@ -185,6 +186,7 @@ class SellerController extends Controller
         // --- 3. ACTIVE BOOKS (LATEST 5 HIGHLIGHTS) ---
         $activeBooks = Book::where('seller_id', $sellerId)
             ->where('status', 'active')
+            ->with('author')
             ->latest()
             ->take(5)
             ->get()
@@ -199,7 +201,7 @@ class SellerController extends Controller
                 return [
                     'id' => $book->id,
                     'title' => $book->title,
-                    'author' => $book->author,
+                    'author' => $book->author->name ?? 'Unknown',
                     'price' => (float) $book->selling_price,
                     'stock' => $book->stock,
                     'status' => $status,
@@ -319,14 +321,16 @@ class SellerController extends Controller
 
     public function booksIndex(Request $request)
     {
-        $query = Book::where('seller_id', Auth::id())->with('category', 'images');
+        $query = Book::where('seller_id', Auth::id())->with('category', 'images', 'author');
 
         // Search filter
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhereHas('author', function ($aq) use ($search) {
+                        $aq->where('name', 'like', "%{$search}%");
+                    })
                     ->orWhere('isbn_10', 'like', "%{$search}%")
                     ->orWhere('isbn_13', 'like', "%{$search}%");
             });
@@ -441,12 +445,18 @@ class SellerController extends Controller
         ]);
 
         if ($step == 1) {
+            $authorName = ucwords(strtolower(trim($data['author'])));
+            $author = Author::firstOrCreate(
+                ['name' => $authorName],
+                ['slug' => Str::slug($authorName)]
+            );
+
             if ($bookId) {
                 // If they go back and edit step 1
                 $book = Book::where('id', $bookId)->where('seller_id', $sellerId)->firstOrFail();
                 $book->update([
                     'title' => $data['title'],
-                    'author' => $data['author'],
+                    'author_id' => $author->id,
                     'category_id' => $data['category_id'],
                     'language' => $data['language'],
                     'condition' => $data['condition'],
@@ -468,7 +478,7 @@ class SellerController extends Controller
                     'category_id' => $data['category_id'],
                     'title' => $data['title'],
                     'slug' => $slug,
-                    'author' => $data['author'],
+                    'author_id' => $author->id,
                     'language' => $data['language'],
                     'condition' => $data['condition'],
                     'description' => $data['description'] ?? null,

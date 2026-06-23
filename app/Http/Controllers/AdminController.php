@@ -79,7 +79,7 @@ class AdminController extends Controller
         $bookCount = Book::where('seller_id', $seller->user_id)->count();
 
         $books = Book::where('seller_id', $seller->user_id)
-            ->with(['category', 'images'])
+            ->with(['category', 'images', 'author'])
             ->latest()
             ->paginate(5);
 
@@ -143,18 +143,22 @@ class AdminController extends Controller
     // books catalog
     public function books(Request $request)
     {
-        $query = Book::with(['seller', 'category']);
+        $query = Book::with(['seller', 'category', 'author']);
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where('title', 'like', "%{$search}%")
-                ->orWhere('author', 'like', "%{$search}%")
-                ->orWhere('isbn_10', 'like', "%{$search}%")
-                ->orWhere('isbn_13', 'like', "%{$search}%")
-                ->orWhereHas('seller', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('author', function ($aq) use ($search) {
+                        $aq->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhere('isbn_10', 'like', "%{$search}%")
+                    ->orWhere('isbn_13', 'like', "%{$search}%")
+                    ->orWhereHas('seller', function ($sq) use ($search) {
+                        $sq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
         }
 
         $books = $query->latest()->paginate(15)->withQueryString();
@@ -168,7 +172,7 @@ class AdminController extends Controller
     // view book details
     public function showBook($id)
     {
-        $book = Book::with(['seller', 'category', 'images'])->findOrFail($id);
+        $book = Book::with(['seller', 'category', 'images', 'author'])->findOrFail($id);
 
         return inertia('Admin/BookShow', [
             'book' => $book
@@ -1013,8 +1017,11 @@ class AdminController extends Controller
             ]);
         }
 
-        $books = Book::where('title', 'like', "%{$q}%")
-            ->orWhere('author', 'like', "%{$q}%")
+        $books = Book::with('author')
+            ->where('title', 'like', "%{$q}%")
+            ->orWhereHas('author', function ($aq) use ($q) {
+                $aq->where('name', 'like', "%{$q}%");
+            })
             ->orWhere('isbn_10', 'like', "%{$q}%")
             ->orWhere('isbn_13', 'like', "%{$q}%")
             ->take(5)
@@ -1023,7 +1030,7 @@ class AdminController extends Controller
                 return [
                     'id' => $book->id,
                     'title' => $book->title,
-                    'author' => $book->author,
+                    'author' => $book->author->name ?? 'Unknown',
                     'price' => (float) $book->selling_price,
                     'url' => route('admin.books.show', $book->id),
                 ];

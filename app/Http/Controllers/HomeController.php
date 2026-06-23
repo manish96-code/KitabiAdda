@@ -30,13 +30,15 @@ class HomeController extends Controller
         }
 
         $query = Book::forCustomer()
-            ->with(['images', 'category'])
+            ->with(['images', 'category', 'author'])
             ->latest();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhereHas('author', function ($aq) use ($search) {
+                        $aq->where('name', 'like', "%{$search}%");
+                    })
                     ->orWhere('isbn_10', 'like', "%{$search}%")
                     ->orWhere('isbn_13', 'like', "%{$search}%")
                     ->orWhere('publisher', 'like', "%{$search}%")
@@ -54,14 +56,14 @@ class HomeController extends Controller
 
         // New Arrivals: Recently added books
         $newArrivals = Book::forCustomer()
-            ->with(['images', 'category'])
+            ->with(['images', 'category', 'author'])
             ->latest()
             ->take(10)
             ->get();
 
         // Trending Books: Most sold (high sales) books
         $trendingBooks = Book::forCustomer()
-            ->with(['images', 'category'])
+            ->with(['images', 'category', 'author'])
             ->withSum('orderItems', 'quantity')
             ->orderByRaw('COALESCE(order_items_sum_quantity, 0) DESC')
             ->latest()

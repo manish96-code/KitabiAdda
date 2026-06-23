@@ -29,7 +29,7 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book.category', 'items.book.images']);
+        $cart->load(['items.book.category', 'items.book.images', 'items.book.author']);
 
         // Detect "Buy Now" flow: only checkout a single book
         $buyNowBookId = $request->query('buy_now_book_id');
@@ -140,7 +140,7 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book.images', 'items.book.category']);
+        $cart->load(['items.book.images', 'items.book.category', 'items.book.author']);
 
         // Verify the address belongs to this user
         $address = $user->addresses()->findOrFail($request->address_id);
@@ -292,7 +292,7 @@ class CheckoutController extends Controller
                     'order_id' => $order->id,
                     'book_id' => $item->book->id,
                     'title' => $item->book->title,
-                    'author' => $item->book->author,
+                    'author' => $item->book->author->name ?? 'Unknown',
                     'mrp' => $item->book->mrp ?? $item->book->selling_price,
                     'selling_price' => $item->book->selling_price,
                     'quantity' => $item->quantity,

@@ -12,7 +12,7 @@ class Book extends Model
         'category_id',
         'title',
         'slug',
-        'author',
+        'author_id',
         'isbn_10',
         'isbn_13',
         'publisher',
@@ -36,6 +36,11 @@ class Book extends Model
     public function seller()
     {
         return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    public function author()
+    {
+        return $this->belongsTo(Author::class);
     }
 
     public function category()
