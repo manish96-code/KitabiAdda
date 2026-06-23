@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useForm, Head, usePage } from '@inertiajs/react';
 import { BookOpen, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import toast, { Toaster } from 'react-hot-toast';
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
@@ -11,6 +12,15 @@ export default function Login() {
         password: '',
         remember: false,
     });
+
+    useEffect(() => {
+        if (flash?.success) {
+            toast.success(flash.success);
+        }
+        if (flash?.error) {
+            toast.error(flash.error);
+        }
+    }, [flash]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -96,20 +106,20 @@ export default function Login() {
                             </p>
                         </div>
 
-                        {/* Flash Session Error / Success */}
-                        {flash?.error && (
-                            <div className="mb-6 rounded-lg bg-red-50 p-4 border border-red-200/80 flex gap-2">
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 text-[10px] font-bold">!</span>
-                                <p className="text-xs font-semibold text-red-700 leading-relaxed">{flash.error}</p>
-                            </div>
-                        )}
-
-                        {flash?.success && (
-                            <div className="mb-6 rounded-lg bg-emerald-50 p-4 border border-emerald-200/80 flex gap-2">
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-bold">✓</span>
-                                <p className="text-xs font-semibold text-emerald-700 leading-relaxed">{flash.success}</p>
-                            </div>
-                        )}
+                        {/* Toaster for notifications */}
+                        <Toaster
+                            position="bottom-right"
+                            toastOptions={{
+                                style: {
+                                    fontSize: '12px',
+                                    fontWeight: '500',
+                                    borderRadius: '6px',
+                                    border: '1px solid #e2e8f0',
+                                    background: '#fff',
+                                    color: '#0f172a',
+                                },
+                            }}
+                        />
 
                         {/* Main Login Form */}
                         <form onSubmit={handleSubmit} className="space-y-5">
@@ -243,7 +253,7 @@ export default function Login() {
                         {/* Sign up links */}
                         <div className="mt-8 text-center text-xs text-secondary">
                             <div>
-                                New to {appName}{' '}
+                                New to {appName}?{' '}
                                 <Link
                                     href={route('customer.register')}
                                     className="font-semibold text-primary hover:underline cursor-pointer text-xs"
