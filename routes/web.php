@@ -104,6 +104,7 @@ Route::middleware(['auth', 'role:seller'])->group(function () {
     Route::get('/seller/dashboard', [SellerController::class, 'dashboard'])->name('seller.dashboard');
     Route::get('/seller/books', [SellerController::class, 'booksIndex'])->name('seller.books.index');
     Route::get('/seller/books/create', [SellerController::class, 'createBook'])->name('seller.books.create');
+    Route::get('/seller/authors/search', [SellerController::class, 'searchAuthors'])->name('seller.authors.search');
     Route::get('/seller/books/{id}', [SellerController::class, 'showBook'])->name('seller.books.show');
     Route::get('/seller/books/{id}/edit', [SellerController::class, 'editBook'])->name('seller.books.edit');
     Route::post('/seller/books', [SellerController::class, 'storeBook'])->name('seller.books.store');

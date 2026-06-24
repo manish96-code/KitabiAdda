@@ -66,6 +66,8 @@ export default function BookForm({
     const [existingImages, setExistingImages] = useState(book.images || []);
     const [previews, setPreviews] = useState([]);
     const [imgErr, setImgErr] = useState('');
+    const [authorSuggestions, setAuthorSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
 
     const initialCoverImg = book.images?.find(img => img.is_cover);
 
@@ -73,6 +75,7 @@ export default function BookForm({
         book_id: book.id || '',
         title: book.title || '',
         author: book.author?.name || book.author || '',
+        author_about: book.author?.about || '',
         category_id: book.category_id || '',
         isbn_10: book.isbn_10 || '',
         isbn_13: book.isbn_13 || '',
@@ -97,6 +100,31 @@ export default function BookForm({
     });
 
     const set = (key) => (e) => setData(key, e.target.value);
+
+    const handleAuthorChange = async (val) => {
+        setData('author', val);
+        if (val.trim().length >= 1) {
+            try {
+                const res = await fetch(route('seller.authors.search', { query: val }));
+                if (res.ok) {
+                    const list = await res.json();
+                    setAuthorSuggestions(list);
+                    setShowSuggestions(true);
+                }
+            } catch (err) {
+                console.error('Failed to fetch authors', err);
+            }
+        } else {
+            setAuthorSuggestions([]);
+            setShowSuggestions(false);
+        }
+    };
+
+    const handleAuthorBlur = () => {
+        setTimeout(() => {
+            setShowSuggestions(false);
+        }, 200);
+    };
 
     /* ── Select Cover helper ── */
     const selectCover = (type, identifier) => {
@@ -264,7 +292,62 @@ export default function BookForm({
                         <div><h3 className="text-lg font-extrabold text-slate-800">Basic Information</h3></div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <Input id="title" label="Book Title" icon={BookCopy} placeholder="e.g. The Alchemist" value={data.title} onChange={set('title')} error={errors.title} required />
-                            <Input id="author" label="Author" icon={Building2} placeholder="e.g. Paulo Coelho" value={data.author} onChange={set('author')} error={errors.author} required />
+                            <div className="space-y-1.5 relative">
+                                <Label icon={Building2} label="Author" required />
+                                <input
+                                    id="author"
+                                    type="text"
+                                    className={inputCls(errors.author)}
+                                    placeholder="e.g. Paulo Coelho"
+                                    value={data.author}
+                                    onChange={(e) => handleAuthorChange(e.target.value)}
+                                    onBlur={handleAuthorBlur}
+                                    onFocus={() => {
+                                        if (data.author.trim().length >= 1 && authorSuggestions.length > 0) {
+                                            setShowSuggestions(true);
+                                        }
+                                    }}
+                                    autoComplete="off"
+                                />
+                                <Err msg={errors.author} />
+
+                                {showSuggestions && authorSuggestions.length > 0 && (
+                                    <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-50">
+                                        {authorSuggestions.map((author) => (
+                                            <button
+                                                key={author.id}
+                                                type="button"
+                                                className="w-full text-left px-4 py-2.5 text-sm text-slate-750 hover:bg-slate-50 hover:text-primary transition-colors focus:outline-none focus:bg-slate-50 font-medium"
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault();
+                                                    // console.log('Selected Author from Dropdown:', author.name);
+                                                    setData((prevData) => ({
+                                                        ...prevData,
+                                                        author: author.name,
+                                                        author_about: author.about || '',
+                                                    }));
+                                                    setAuthorSuggestions([]);
+                                                    setShowSuggestions(false);
+                                                }}
+                                            >
+                                                {author.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label label="About the Author (Optional)" />
+                                <textarea
+                                    id="author_about"
+                                    value={data.author_about}
+                                    onChange={set('author_about')}
+                                    placeholder="Write a brief biography of the author..."
+                                    rows={2.5}
+                                    className={inputCls(errors.author_about) + ' resize-y'}
+                                />
+                                <Err msg={errors.author_about} />
+                            </div>
                             <Select id="category" label="Category" icon={Tag} value={data.category_id} onChange={set('category_id')} error={errors.category_id} required>
                                 <option value="">Select genre...</option>
                                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

@@ -398,6 +398,7 @@ class SellerController extends Controller
             $rules = [
                 'title' => 'required|string|min:3|max:100',
                 'author' => 'required|string|min:3|max:100',
+                'author_about' => 'nullable|string|max:1000',
                 'category_id' => 'required|exists:categories,id',
                 'language' => 'required|string|max:50',
                 'condition' => 'required|in:new,old',
@@ -450,6 +451,10 @@ class SellerController extends Controller
                 ['name' => $authorName],
                 ['slug' => Str::slug($authorName)]
             );
+
+            if ($request->filled('author_about')) {
+                $author->update(['about' => $request->author_about]);
+            }
 
             if ($bookId) {
                 // If they go back and edit step 1
@@ -825,5 +830,20 @@ class SellerController extends Controller
         ]);
 
         return back()->with('success', 'Payout requested successfully! Admin will verify and transfer soon.');
+    }
+
+    public function searchAuthors(Request $request)
+    {
+        $search = $request->query('query', '');
+
+        if (strlen($search) < 1) {
+            return response()->json([]);
+        }
+
+        $authors = Author::where('name', 'like', "%{$search}%")
+            ->limit(10)
+            ->get(['id', 'name', 'about']);
+
+        return response()->json($authors);
     }
 }
