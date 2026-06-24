@@ -51,6 +51,8 @@ export default function BookDetailASCard({
         weight, length, breadth, height, description, seller
     } = book || {};
 
+    const authorName = typeof author === 'object' && author !== null ? (author.name || 'Unknown Author') : (author || 'Unknown Author');
+
     const categoryName = category_name || book?.category?.name;
 
     const getImageUrl = (img) => {
@@ -343,7 +345,7 @@ export default function BookDetailASCard({
                                 </span>
                             </h2>
                             <p className="text-xs text-slate-500 mt-1">
-                                by <span className="text-indigo-600 font-semibold capitalize">{author}</span>
+                                by <span className="text-indigo-600 font-semibold capitalize">{authorName}</span>
                                 {publisher && <span className="text-slate-400 capitalize"> · {publisher}</span>}
                                 {publication_year && <span className="text-slate-400"> · {publication_year}</span>}
                             </p>

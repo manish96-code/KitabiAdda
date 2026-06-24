@@ -70,13 +70,13 @@ class CustomerController extends Controller
     public function showBook($id)
     {
         $book = Book::forCustomer()
-            ->with(['images', 'category', 'seller.seller'])
+            ->with(['images', 'category', 'seller.seller', 'author'])
             ->findOrFail($id);
 
         $relatedBooks = collect();
         if ($book->category_id) {
             $relatedBooks = Book::forCustomer()
-                ->with(['images'])
+                ->with(['images', 'author'])
                 ->where('category_id', $book->category_id)
                 ->where('id', '!=', $book->id)
                 ->inRandomOrder()

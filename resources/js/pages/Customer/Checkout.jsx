@@ -454,7 +454,7 @@ export default function Checkout({
                                                     {/* Info */}
                                                     <div className="flex-1 min-w-0">
                                                         <p className="text-xs font-bold text-slate-800 truncate">{item.book.title}</p>
-                                                        <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{item.book.author}</span></p>
+                                                        <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{item.book.author?.name || item.book.author}</span></p>
                                                         <div className="flex items-center gap-2 mt-1.5">
                                                             <span className="text-sm font-extrabold text-slate-900">{formatCurrency(item.book.selling_price)}</span>
                                                             {item.book.mrp > item.book.selling_price && (

@@ -72,7 +72,7 @@ export default function BookForm({
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         book_id: book.id || '',
         title: book.title || '',
-        author: book.author || '',
+        author: book.author?.name || book.author || '',
         category_id: book.category_id || '',
         isbn_10: book.isbn_10 || '',
         isbn_13: book.isbn_13 || '',

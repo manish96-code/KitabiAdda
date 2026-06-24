@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Category;
 use App\Models\Seller;
 use App\Models\Book;
+use App\Models\Author;
 use App\Models\BookImage;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -153,13 +154,19 @@ class DatabaseSeeder extends Seeder
             $discountPercent = rand(10, 50);
             $sellingPrice = round($mrp * (1 - ($discountPercent / 100)));
 
+            $authorName = ucwords(strtolower(trim($bookData['author'])));
+            $author = Author::firstOrCreate(
+                ['name' => $authorName],
+                ['slug' => Str::slug($authorName)]
+            );
+
             $book = Book::updateOrCreate(
                 ['slug' => Str::slug($bookData['title'])],
                 [
                     'seller_id' => $randomSeller->id,
                     'category_id' => $category->id,
                     'title' => $bookData['title'],
-                    'author' => $bookData['author'],
+                    'author_id' => $author->id,
                     'isbn_10' => rand(1000000000, 9999999999),
                     'isbn_13' => '978' . rand(1000000000, 9999999999),
                     'publisher' => 'KitabiAdda Publications',
@@ -205,7 +212,7 @@ class DatabaseSeeder extends Seeder
 
         // 4. Seed 50 realistic Orders
         $customers = User::where('role', 'customer')->get();
-        $allBooks = Book::all();
+        $allBooks = Book::with('author')->get();
 
         for ($o = 1; $o <= 50; $o++) {
             $customer = $customers->random();
@@ -227,7 +234,7 @@ class DatabaseSeeder extends Seeder
                 $itemsData[] = [
                     'book_id' => $book->id,
                     'title' => $book->title,
-                    'author' => $book->author,
+                    'author' => $book->author->name ?? 'Unknown Author',
                     'mrp' => $book->mrp,
                     'selling_price' => $book->selling_price,
                     'quantity' => $qty,

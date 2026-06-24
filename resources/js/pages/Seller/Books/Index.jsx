@@ -189,7 +189,7 @@ export default function Index({ books = { data: [], links: [], current_page: 1, 
                                                             </div>
                                                         </div>
                                                         <p className="text-[10px] text-slate-400 truncate max-w-[200px] mt-0.5 capitalize">
-                                                            by {book.author}
+                                                            by {book.author?.name || book.author}
                                                             {book.publisher && <> • {book.publisher}</>}
                                                         </p>
                                                         {(book.isbn_13 || book.isbn_10) && (

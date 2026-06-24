@@ -48,6 +48,8 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
         weight, length, breadth, height, description, seller,
     } = b;
 
+    const authorName = typeof author === 'object' && author !== null ? (author.name || 'Unknown Author') : (author || 'Unknown Author');
+
     const categoryName = category_name || b.category?.name;
 
     const getImageUrl = (img) => {
@@ -353,7 +355,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
 
                             <div className="mt-3 flex items-center gap-4 text-xs font-medium text-slate-500 flex-wrap">
                                 <p>
-                                    By <span className="text-indigo-600 font-bold capitalize">{author}</span>
+                                    By <span className="text-indigo-600 font-bold capitalize">{authorName}</span>
                                 </p>
                                 <span className="text-slate-300">|</span>
                                 <div className="flex items-center gap-1.5">
@@ -509,16 +511,16 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                 <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs flex gap-4">
                                     <img
                                         src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80"
-                                        alt={author}
+                                        alt={authorName}
                                         className="h-14 w-14 rounded-full object-cover border border-slate-200 shrink-0"
                                     />
                                     <div className="space-y-1">
                                         <span className="text-[8px] uppercase tracking-widest font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
                                             Featured Author
                                         </span>
-                                        <h4 className="text-xs font-bold text-slate-900">{author}</h4>
+                                        <h4 className="text-xs font-bold text-slate-900">{authorName}</h4>
                                         <p className="text-[10px] text-slate-400 leading-normal font-semibold">
-                                            {author} is a highly acclaimed writer and literary creator. Explore more books by this author.
+                                            {authorName} is a highly acclaimed writer and literary creator. Explore more books by this author.
                                         </p>
                                     </div>
                                 </div>
@@ -662,7 +664,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                                         {book.title}
                                                     </h4>
                                                     <p className="text-[10px] text-slate-400 font-semibold line-clamp-1 capitalize">
-                                                        {book.author}
+                                                        {typeof book.author === 'object' ? book.author?.name : book.author}
                                                     </p>
                                                     <div className="flex items-center justify-center gap-1.5 pt-1">
                                                         <span className="text-xs font-black text-slate-900">

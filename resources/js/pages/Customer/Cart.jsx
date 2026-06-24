@@ -162,7 +162,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                 >
                                                     {item.book.title}
                                                 </Link>
-                                                <p className="text-[11px] text-slate-400 font-semibold">by <span className="capitalize">{item.book.author}</span></p>
+                                                <p className="text-[11px] text-slate-400 font-semibold">by <span className="capitalize">{item.book.author?.name || item.book.author}</span></p>
                                             </div>
 
                                             {/* Quantity Controls */}
@@ -325,7 +325,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                             <h4 className="font-bold text-slate-800 text-sm truncate font-serif">
                                                 {book.title}
                                             </h4>
-                                            <p className="text-[10px] text-slate-400 font-semibold">by <span className="capitalize">{book.author}</span></p>
+                                            <p className="text-[10px] text-slate-400 font-semibold">by <span className="capitalize">{book.author?.name || book.author}</span></p>
 
                                             <div className="flex items-center gap-2 pt-1">
                                                 <span className="text-xs font-bold text-slate-900">{formatCurrency(book.selling_price)}</span>

@@ -362,7 +362,7 @@ class SellerController extends Controller
     {
         $book = Book::where('id', $id)
             ->where('seller_id', Auth::id())
-            ->with('images')
+            ->with(['images', 'author'])
             ->firstOrFail();
 
         $categories = Category::all(['id', 'name', 'slug']);
@@ -377,7 +377,7 @@ class SellerController extends Controller
     {
         $book = Book::where('id', $id)
             ->where('seller_id', Auth::id())
-            ->with(['images', 'category'])
+            ->with(['images', 'category', 'author'])
             ->firstOrFail();
 
         return inertia('Seller/Books/Show', [

@@ -12,6 +12,8 @@ export default function BookCard({ book, ...individualProps }) {
         category_name
     } = b;
 
+    const authorName = typeof author === 'object' && author !== null ? (author.name || 'Unknown Author') : (author || 'Unknown Author');
+
     const categoryName = category_name || b.category?.name;
 
     const getImageUrl = (img) => {
@@ -82,7 +84,7 @@ export default function BookCard({ book, ...individualProps }) {
                 </h3>
 
                 <p className="text-[11px] text-slate-400 mt-0.5 mb-3 italic capitalize">
-                    by {author}
+                    by {authorName}
                 </p>
 
                 <div className="mt-auto flex items-baseline justify-center gap-1.5">

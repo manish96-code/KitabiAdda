@@ -36,7 +36,7 @@ class CartController extends Controller
             $cart = $user->cart ?: $user->cart()->create();
 
             // Load items with books, category, and images relationships
-            $cart->load(['items.book.category', 'items.book.images']);
+            $cart->load(['items.book.category', 'items.book.images', 'items.book.author']);
 
             $subtotal = $cart->getSubtotal();
             $mrpTotal = $cart->getMrpTotal();
@@ -54,7 +54,7 @@ class CartController extends Controller
             $guestCart = session()->get('guest_cart', []);
             $books = Book::forCustomer()
                 ->whereIn('id', array_keys($guestCart))
-                ->with(['category', 'images'])
+                ->with(['category', 'images', 'author'])
                 ->get();
 
             foreach ($books as $book) {
@@ -144,13 +144,13 @@ class CartController extends Controller
         if ($user) {
             $wishlist = $user->wishlistedBooks()
                 ->forCustomer()
-                ->with(['category', 'images'])
+                ->with(['category', 'images', 'author'])
                 ->get();
         } else {
             $guestWishlist = session()->get('guest_wishlist', []);
             $wishlist = Book::forCustomer()
                 ->whereIn('id', $guestWishlist)
-                ->with(['category', 'images'])
+                ->with(['category', 'images', 'author'])
                 ->get();
         }
 

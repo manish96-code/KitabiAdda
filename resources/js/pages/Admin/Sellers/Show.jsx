@@ -113,7 +113,7 @@ const SellerShow = ({ seller, user, bookCount = 0, books = { data: [], links: []
                                                                     {book.title}
                                                                 </p>
                                                                 <p className="text-[10px] text-slate-400 capitalize mt-0.5">
-                                                                    by {book.author}
+                                                                    by {book.author?.name || book.author}
                                                                 </p>
                                                             </div>
                                                         </div>
