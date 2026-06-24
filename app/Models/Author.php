@@ -11,6 +11,7 @@ class Author extends Model
         'name',
         'slug',
         'about',
+        'photo',
     ];
 
     /**

@@ -49,6 +49,8 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     } = b;
 
     const authorName = typeof author === 'object' && author !== null ? (author.name || 'Unknown Author') : (author || 'Unknown Author');
+    const authorAbout = typeof author === 'object' && author !== null ? (author.about || 'Detail not available') : 'Detail not available';
+    const authorPhoto = typeof author === 'object' && author !== null && author.photo ? author.photo : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80';
 
     const categoryName = category_name || b.category?.name;
 
@@ -509,18 +511,18 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
 
                                 {/* Author Card */}
                                 <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs flex gap-4">
-                                    <img
-                                        src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80"
-                                        alt={authorName}
-                                        className="h-14 w-14 rounded-full object-cover border border-slate-200 shrink-0"
-                                    />
+                                     <img
+                                         src={authorPhoto}
+                                         alt={authorName}
+                                         className="h-14 w-14 rounded-full object-cover border border-slate-200 shrink-0"
+                                     />
                                     <div className="space-y-1">
                                         <span className="text-[8px] uppercase tracking-widest font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
                                             Featured Author
                                         </span>
                                         <h4 className="text-xs font-bold text-slate-900">{authorName}</h4>
                                         <p className="text-[10px] text-slate-400 leading-normal font-semibold">
-                                            {authorName} is a highly acclaimed writer and literary creator. Explore more books by this author.
+                                            {authorAbout}
                                         </p>
                                     </div>
                                 </div>

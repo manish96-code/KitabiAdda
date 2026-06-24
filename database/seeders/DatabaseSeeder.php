@@ -145,6 +145,68 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Orbital Mechanics for Engineering Students', 'category' => 'aeronautical-engineering', 'author' => 'Howard D. Curtis']
         ];
 
+        $authorBios = [
+            'F. Scott Fitzgerald' => 'Francis Scott Key Fitzgerald was an American novelist, essayist, and short story writer. He is best known for his novel The Great Gatsby.',
+            'Harper Lee' => 'Nelle Harper Lee was an American novelist best known for her 1960 novel To Kill a Mockingbird, which won the 1961 Pulitzer Prize.',
+            'George Orwell' => 'Eric Arthur Blair, better known by his pen name George Orwell, was an English novelist, essayist, journalist, and critic, best known for 1984.',
+            'J.d. Salinger' => 'Jerome David Salinger was an American writer best known for his 1951 novel The Catcher in the Rye.',
+            'Jane Austen' => 'Jane Austen was an English novelist known primarily for her six major novels, including Pride and Prejudice.',
+            'James Clear' => 'James Clear is an American author and entrepreneur, best known for his book Atomic Habits.',
+            'Eckhart Tolle' => 'Eckhart Tolle is a spiritual teacher and best-selling author, best known for The Power of Now.',
+            'Daniel Kahneman' => 'Daniel Kahneman was an Israeli-American psychologist and economist notable for his work on the psychology of judgment and decision-making.',
+            'Stephen R. Covey' => 'Stephen Richards Covey was an American educator, author, businessman, and keynote speaker, best known for The 7 Habits of Highly Effective People.',
+            'Carol S. Dweck' => 'Carol Susan Dweck is an American psychologist known for her work on the mindset psychological trait.',
+            'Stephen Hawking' => 'Stephen William Hawking was an English theoretical physicist, cosmologist, and author who was director of research at the Centre for Theoretical Cosmology.',
+            'Richard Dawkins' => 'Clinton Richard Dawkins is a British evolutionary biologist, ethologist, and popular science author.',
+            'Carl Sagan' => 'Carl Edward Sagan was an American astronomer, planetary scientist, cosmologist, astrophysicist, astrobiologist, author, and science communicator.',
+            'Yuval Noah Harari' => 'Yuval Noah Harari is an Israeli public intellectual, historian, and a professor in the Department of History at the Hebrew University of Jerusalem.',
+            'Brian Greene' => 'Brian Randolph Greene is an American theoretical physicist, mathematician, and string theorist.',
+            'Walter Isaacson' => 'Walter Isaacson is an American author, journalist, and professor, best known for his biographies of Steve Jobs, Albert Einstein, and Elon Musk.',
+            'Michelle Obama' => 'Michelle LaVaughn Robinson Obama is an American attorney and author who served as the first lady of the United States from 2009 to 2017.',
+            'Anne Frank' => 'Annelies Marie Anne Frank was a German-Dutch diarist of Jewish heritage, best known for The Diary of a Young Girl.',
+            'Nelson Mandela' => 'Nelson Rolihlahla Mandela was a South African anti-apartheid activist and politician who served as the first president of South Africa.',
+            'Robert T. Kiyosaki' => 'Robert Toru Kiyosaki is an American businessman and author, best known for his Rich Dad Poor Dad book series.',
+            'Benjamin Graham' => 'Benjamin Graham was a British-born American economist, professor and investor, widely known as the father of value investing.',
+            'Peter Thiel' => 'Peter Andreas Thiel is an American billionaire entrepreneur, venture capitalist, and writer, co-founder of PayPal and Palantir.',
+            'Eric Ries' => 'Eric Ries is an American entrepreneur, blogger, and author of The Lean Startup.',
+            'Jim Collins' => 'James C. Collins is an American researcher, author, speaker and consultant focused on business management and company growth.',
+            'John D. Anderson' => 'John David Anderson Jr. is Curator of Aerodynamics at the Smithsonian Institution and Professor Emeritus in Aerospace Engineering.',
+            'George P. Sutton' => 'George Paul Sutton was an American engineer and author, best known for his textbook Rocket Propulsion Elements.',
+            'Daniel P. Raymer' => 'Daniel P Raymer is an aircraft design engineer and author, best known for his textbook Aircraft Design: A Conceptual Approach.',
+            'Howard D. Curtis' => 'Howard D. Curtis is a Professor of Aerospace Engineering at Embry-Riddle Aeronautical University and author of Orbital Mechanics.'
+        ];
+
+        $authorPhotos = [
+            'F. Scott Fitzgerald' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Harper Lee' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80',
+            'George Orwell' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
+            'J.d. Salinger' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Jane Austen' => 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=150&h=150&q=80',
+            'James Clear' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&h=150&q=80',
+            'Eckhart Tolle' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&h=150&q=80',
+            'Daniel Kahneman' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Stephen R. Covey' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
+            'Carol S. Dweck' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80',
+            'Stephen Hawking' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Richard Dawkins' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&h=150&q=80',
+            'Carl Sagan' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&h=150&q=80',
+            'Yuval Noah Harari' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Brian Greene' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
+            'Walter Isaacson' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Michelle Obama' => 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=150&h=150&q=80',
+            'Anne Frank' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80',
+            'Nelson Mandela' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Robert T. Kiyosaki' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
+            'Benjamin Graham' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Peter Thiel' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&h=150&q=80',
+            'Eric Ries' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&h=150&q=80',
+            'Jim Collins' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
+            'John D. Anderson' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
+            'George P. Sutton' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80',
+            'Daniel P. Raymer' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80',
+            'Howard D. Curtis' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&h=150&q=80'
+        ];
+
         foreach ($bookTitles as $index => $bookData) {
             $catSlug = $bookData['category'];
             $category = Category::where('slug', $catSlug)->first() ?? $categoryModels[0];
@@ -157,7 +219,11 @@ class DatabaseSeeder extends Seeder
             $authorName = ucwords(strtolower(trim($bookData['author'])));
             $author = Author::firstOrCreate(
                 ['name' => $authorName],
-                ['slug' => Str::slug($authorName)]
+                [
+                    'slug' => Str::slug($authorName),
+                    'about' => $authorBios[$authorName] ?? "A highly acclaimed writer and literary creator.",
+                    'photo' => $authorPhotos[$authorName] ?? 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
+                ]
             );
 
             $book = Book::updateOrCreate(

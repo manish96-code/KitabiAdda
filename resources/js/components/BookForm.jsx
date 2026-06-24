@@ -68,6 +68,8 @@ export default function BookForm({
     const [imgErr, setImgErr] = useState('');
     const [authorSuggestions, setAuthorSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const [authorPhotoPreview, setAuthorPhotoPreview] = useState(book.author?.photo || null);
+    const [isNewAuthor, setIsNewAuthor] = useState(false);
 
     const initialCoverImg = book.images?.find(img => img.is_cover);
 
@@ -76,6 +78,7 @@ export default function BookForm({
         title: book.title || '',
         author: book.author?.name || book.author || '',
         author_about: book.author?.about || '',
+        author_photo: null,
         category_id: book.category_id || '',
         isbn_10: book.isbn_10 || '',
         isbn_13: book.isbn_13 || '',
@@ -103,20 +106,36 @@ export default function BookForm({
 
     const handleAuthorChange = async (val) => {
         setData('author', val);
-        if (val.trim().length >= 1) {
-            try {
-                const res = await fetch(route('seller.authors.search', { query: val }));
-                if (res.ok) {
-                    const list = await res.json();
-                    setAuthorSuggestions(list);
-                    setShowSuggestions(true);
-                }
-            } catch (err) {
-                console.error('Failed to fetch authors', err);
-            }
-        } else {
+        if (val.trim() === '') {
+            setIsNewAuthor(false);
             setAuthorSuggestions([]);
             setShowSuggestions(false);
+            return;
+        }
+
+        // Assume it's a new author first, then check if we find an exact match below
+        setIsNewAuthor(true);
+
+        try {
+            const res = await fetch(route('seller.authors.search', { query: val }));
+            if (res.ok) {
+                const list = await res.json();
+                setAuthorSuggestions(list);
+                setShowSuggestions(true);
+
+                // If typed text matches an existing author exactly
+                const exactMatch = list.find(a => a.name.toLowerCase().trim() === val.toLowerCase().trim());
+                if (exactMatch) {
+                    setIsNewAuthor(false);
+                    setData(prev => ({
+                        ...prev,
+                        author_about: exactMatch.about || '',
+                    }));
+                    setAuthorPhotoPreview(exactMatch.photo || null);
+                }
+            }
+        } catch (err) {
+            console.error('Failed to fetch authors', err);
         }
     };
 
@@ -222,6 +241,7 @@ export default function BookForm({
         post(route('seller.books.store', { step }), {
             preserveState: true,
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: (page) => {
                 if (page.props.flash?.book_id && !data.book_id) setData('book_id', page.props.flash.book_id);
                 setStep(s => Math.min(s + 1, 4));
@@ -325,7 +345,10 @@ export default function BookForm({
                                                         ...prevData,
                                                         author: author.name,
                                                         author_about: author.about || '',
+                                                        author_photo: null,
                                                     }));
+                                                    setAuthorPhotoPreview(author.photo || null);
+                                                    setIsNewAuthor(false);
                                                     setAuthorSuggestions([]);
                                                     setShowSuggestions(false);
                                                 }}
@@ -336,18 +359,64 @@ export default function BookForm({
                                     </div>
                                 )}
                             </div>
-                            <div className="space-y-1.5">
-                                <Label label="About the Author (Optional)" />
-                                <textarea
-                                    id="author_about"
-                                    value={data.author_about}
-                                    onChange={set('author_about')}
-                                    placeholder="Write a brief biography of the author..."
-                                    rows={2.5}
-                                    className={inputCls(errors.author_about) + ' resize-y'}
-                                />
-                                <Err msg={errors.author_about} />
-                            </div>
+                            {isNewAuthor && (
+                                <>
+                                    <div className="space-y-1.5">
+                                        <Label label="About the Author (Optional)" />
+                                        <textarea
+                                            id="author_about"
+                                            value={data.author_about}
+                                            onChange={set('author_about')}
+                                            placeholder="Write a brief biography of the author..."
+                                            rows={2.5}
+                                            className={inputCls(errors.author_about) + ' resize-y'}
+                                        />
+                                        <Err msg={errors.author_about} />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label label="Author's Photo (Optional)" />
+                                        <div className="flex items-center gap-4 py-1.5 px-3 border border-slate-200 rounded-lg bg-slate-50/30">
+                                            <input
+                                                type="file"
+                                                id="author_photo"
+                                                accept="image/*"
+                                                onChange={(e) => {
+                                                    const file = e.target.files[0];
+                                                    if (file) {
+                                                        if (file.size > 2 * 1024 * 1024) {
+                                                            toast.error("Author's photo exceeds 2MB.");
+                                                            return;
+                                                        }
+                                                        setData('author_photo', file);
+                                                        const reader = new FileReader();
+                                                        reader.onloadend = () => {
+                                                            setAuthorPhotoPreview(reader.result);
+                                                        };
+                                                        reader.readAsDataURL(file);
+                                                    }
+                                                }}
+                                                className="hidden"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => document.getElementById('author_photo').click()}
+                                                className="h-12 w-12 rounded-full border border-dashed border-slate-300 flex items-center justify-center bg-white hover:bg-slate-50 transition overflow-hidden shrink-0 cursor-pointer shadow-2xs"
+                                            >
+                                                {authorPhotoPreview ? (
+                                                    <img src={authorPhotoPreview} className="h-full w-full object-cover" alt="Author preview" />
+                                                ) : (
+                                                    <Upload className="h-4 w-4 text-slate-400" />
+                                                )}
+                                            </button>
+                                            <div className="text-[11px] text-slate-400">
+                                                <p className="font-bold text-slate-500">Upload photo</p>
+                                                <p>PNG, JPG, WEBP up to 2MB</p>
+                                            </div>
+                                        </div>
+                                        <Err msg={errors.author_photo} />
+                                    </div>
+                                </>
+                            )}
                             <Select id="category" label="Category" icon={Tag} value={data.category_id} onChange={set('category_id')} error={errors.category_id} required>
                                 <option value="">Select genre...</option>
                                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

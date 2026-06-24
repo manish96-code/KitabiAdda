@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->string('slug')->unique()->nullable();
             $table->text('about')->nullable();
+            $table->string('photo')->nullable();
             $table->timestamps();
         });
     }

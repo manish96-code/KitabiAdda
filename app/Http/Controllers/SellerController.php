@@ -399,6 +399,7 @@ class SellerController extends Controller
                 'title' => 'required|string|min:3|max:100',
                 'author' => 'required|string|min:3|max:100',
                 'author_about' => 'nullable|string|max:1000',
+                'author_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
                 'category_id' => 'required|exists:categories,id',
                 'language' => 'required|string|max:50',
                 'condition' => 'required|in:new,old',
@@ -454,6 +455,16 @@ class SellerController extends Controller
 
             if ($request->filled('author_about')) {
                 $author->update(['about' => $request->author_about]);
+            }
+
+            if ($request->hasFile('author_photo')) {
+                $photoFile = $request->file('author_photo');
+                $originalName = pathinfo($photoFile->getClientOriginalName(), PATHINFO_FILENAME);
+                $fileName = Str::slug($originalName).'-'.time().'.'.$photoFile->getClientOriginalExtension();
+                $uploadResult = app(ImageKitService::class)->upload($photoFile, $fileName, '/authors/photos');
+                if ($uploadResult && isset($uploadResult->url)) {
+                    $author->update(['photo' => $uploadResult->url]);
+                }
             }
 
             if ($bookId) {
