@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Events\OrderRemovedFromRider;
 use App\Models\Address;
 use App\Models\Book;
+use App\Models\BookVariant;
+use App\Models\OrderItem;
 use App\Models\Coupon;
 use App\Models\Rider;
 use App\Models\RiderAssignment;
@@ -311,23 +313,69 @@ class CustomerController extends Controller
         $guestCart = session()->get('guest_cart', []);
         if (! empty($guestCart)) {
             $cart = $user->cart ?: $user->cart()->create();
-            foreach ($guestCart as $bookId => $qty) {
-                $book = Book::find($bookId);
-                if ($book && $book->stock > 0) {
-                    $cartItem = $cart->items()->where('book_id', $bookId)->first();
-                    if ($cartItem) {
-                        $newQty = min($book->stock, $cartItem->quantity + $qty);
-                        $cartItem->update(['quantity' => $newQty]);
-                    } else {
-                        $newQty = min($book->stock, $qty);
-                        $cart->items()->create([
-                            'book_id' => $bookId,
-                            'quantity' => $newQty,
-                        ]);
+            foreach ($guestCart as $variantId => $qty) {
+                $variant = BookVariant::find($variantId);
+                if ($variant) {
+                    $maxStock = $variant->isDigital() ? 5 : $variant->stock;
+                    if ($variant->isDigital() || $variant->stock > 0) {
+                        $cartItem = $cart->items()->where('book_variant_id', $variantId)->first();
+                        if ($cartItem) {
+                            $newQty = min(5, $variant->isDigital() ? ($cartItem->quantity + $qty) : min($maxStock, $cartItem->quantity + $qty));
+                            $cartItem->update(['quantity' => $newQty]);
+                        } else {
+                            $newQty = min(5, $variant->isDigital() ? $qty : min($maxStock, $qty));
+                            $cart->items()->create([
+                                'book_id' => $variant->book_id,
+                                'book_variant_id' => $variantId,
+                                'quantity' => $newQty,
+                            ]);
+                        }
                     }
                 }
             }
             session()->forget('guest_cart');
         }
+    }
+
+    // securely download a purchased digital book.
+    public function downloadDigitalBook($orderItemId)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            abort(401, 'Please log in first.');
+        }
+
+        $orderItem = OrderItem::where('id', $orderItemId)
+            ->whereHas('order', function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })
+            ->firstOrFail();
+
+        $variant = $orderItem->variant;
+        if (!$variant || !$variant->isDigital()) {
+            abort(400, 'This item is not a digital book.');
+        }
+
+        $order = $orderItem->order;
+        $payment = $order->payment;
+        $isPaid = false;
+
+        if ($payment) {
+            if ($payment->payment_method === 'online' && $payment->payment_status === 'success') {
+                $isPaid = true;
+            } elseif ($payment->payment_method === 'cod' && $order->status === 'delivered') {
+                $isPaid = true;
+            }
+        }
+
+        if (!$isPaid) {
+            abort(403, 'This digital book is not paid for yet.');
+        }
+
+        if (!$variant->file_path) {
+            abort(404, 'Digital file not found for this book format.');
+        }
+
+        return redirect()->away($variant->file_path);
     }
 }

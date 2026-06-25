@@ -161,6 +161,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/orders/{id}', [CustomerController::class, 'orderDetails'])->name('customer.orders.show');
     Route::get('/orders/{id}/invoice', [CustomerController::class, 'orderInvoice'])->name('customer.orders.invoice');
     Route::post('/orders/{id}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.orders.cancel');
+    Route::get('/orders/items/{itemId}/download', [CustomerController::class, 'downloadDigitalBook'])->name('customer.orders.download');
 });
 
 // Guest-friendly Cart & Wishlist routes

@@ -75,7 +75,25 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     const [activeTab, setActiveTab] = useState('Product Description');
     const [prevId, setPrevId] = useState(id);
     const { auth, settings } = usePage().props;
-    const isInCart = auth?.cart_book_ids?.includes(id) || false;
+
+    const activeVariants = b.variants ? b.variants.filter(v => v.status === 'active') : [];
+    const [selectedVariant, setSelectedVariant] = useState(activeVariants[0] || null);
+
+    const currentSellingPrice = selectedVariant ? Number(selectedVariant.selling_price) : Number(selling_price);
+    const currentMrp = selectedVariant ? Number(selectedVariant.mrp) : Number(mrp);
+    const currentStock = selectedVariant ? (selectedVariant.stock ?? 9999) : Number(stock);
+    const currentPages = selectedVariant ? selectedVariant.pages : pages;
+    const currentIsbn10 = selectedVariant ? selectedVariant.isbn_10 : isbn_10;
+    const currentIsbn13 = selectedVariant ? selectedVariant.isbn_13 : isbn_13;
+    const currentWeight = selectedVariant ? selectedVariant.weight : weight;
+    const currentLength = selectedVariant ? selectedVariant.length : length;
+    const currentBreadth = selectedVariant ? selectedVariant.breadth : breadth;
+    const currentHeight = selectedVariant ? selectedVariant.height : height;
+    const currentIsDigital = selectedVariant ? ['ebook', 'audiobook'].includes(selectedVariant.format) : false;
+
+    const isInCart = selectedVariant 
+        ? auth?.cart_book_variant_ids?.includes(selectedVariant.id)
+        : (auth?.cart_book_ids?.includes(id) || false);
     const comboDiscountPercent = settings?.combo_discount !== undefined ? Number(settings.combo_discount) : 10;
 
     // Get combo partners (actual relatedBooks)
@@ -88,6 +106,8 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
 
     useEffect(() => {
         setSelectedComboIds([id, ...comboPartners.map(p => p.id)]);
+        const newActiveVariants = b.variants ? b.variants.filter(v => v.status === 'active') : [];
+        setSelectedVariant(newActiveVariants[0] || null);
     }, [id, relatedBooks]);
 
     const toggleComboSelection = (bookId) => {
@@ -175,7 +195,9 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
         if (isInCart) {
             router.get(route('customer.cart.index'));
         } else {
-            router.post(route('customer.cart.add', { book: id }), {}, {
+            router.post(route('customer.cart.add', { book: id }), {
+                variant_id: selectedVariant?.id
+            }, {
                 preserveScroll: true,
                 preserveState: false,
             });
@@ -183,11 +205,13 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     };
 
     const handleBuyNow = () => {
-        const checkoutUrl = route('customer.checkout') + '?buy_now_book_id=' + id;
+        const checkoutUrl = route('customer.checkout') + '?buy_now_book_id=' + id + '&buy_now_variant_id=' + (selectedVariant?.id || '');
         if (isInCart) {
             router.get(checkoutUrl);
         } else {
-            router.post(route('customer.cart.add', { book: id }), {}, {
+            router.post(route('customer.cart.add', { book: id }), {
+                variant_id: selectedVariant?.id
+            }, {
                 preserveScroll: true,
                 onSuccess: () => {
                     router.get(checkoutUrl);
@@ -231,10 +255,10 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
         }).format(value);
 
     const discountPercent =
-        mrp && selling_price && mrp > selling_price
-            ? Math.round(((mrp - selling_price) / mrp) * 100)
+        currentMrp && currentSellingPrice && currentMrp > currentSellingPrice
+            ? Math.round(((currentMrp - currentSellingPrice) / currentMrp) * 100)
             : 0;
-    const savedAmount = mrp - selling_price;
+    const savedAmount = currentMrp - currentSellingPrice;
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
@@ -369,41 +393,72 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                     <span className="text-slate-400 font-bold text-[11px]">(4.8 / 2,430 Reviews)</span>
                                 </div>
                             </div>
-                        </div>
+                        </div>                        
+                        
+                        {/* Format Selection (Variants) */}
+                        {activeVariants.length > 0 && (
+                            <div className="space-y-3">
+                                <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">Select Book Format</h3>
+                                <div className="flex flex-wrap gap-3">
+                                    {activeVariants.map((v) => {
+                                        const isSelected = selectedVariant?.id === v.id;
+                                        return (
+                                            <button
+                                                key={v.id}
+                                                type="button"
+                                                onClick={() => setSelectedVariant(v)}
+                                                className={`flex-1 sm:flex-none inline-flex flex-col items-start gap-1 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                                    isSelected
+                                                        ? 'bg-white border-primary shadow-xs ring-2 ring-primary/10'
+                                                        : 'bg-white border-slate-200 hover:border-slate-350'
+                                                }`}
+                                            >
+                                                <span className={`text-xs font-black capitalize ${isSelected ? 'text-primary' : 'text-slate-800'}`}>
+                                                    {v.format === 'ebook' ? 'E-Book (Digital)' : v.format === 'audiobook' ? 'Audiobook (Digital)' : v.format}
+                                                </span>
+                                                <span className="text-[11px] text-slate-500 font-bold">
+                                                    {formatCurrency(v.selling_price)}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Price Area Card */}
                         <div className="border border-slate-200 bg-slate-50/50 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="space-y-1">
                                 <div className="flex items-baseline gap-2.5">
                                     <span className="text-3xl font-black text-slate-900">
-                                        {formatCurrency(selling_price)}
+                                        {formatCurrency(currentSellingPrice)}
                                     </span>
-                                    {mrp > selling_price && (
+                                    {currentMrp > currentSellingPrice && (
                                         <span className="text-xs text-slate-400 line-through">
-                                            {formatCurrency(mrp)}
+                                            {formatCurrency(currentMrp)}
                                         </span>
                                     )}
-                                    {mrp > selling_price && (
+                                    {currentMrp > currentSellingPrice && (
                                         <span className="text-xs font-bold text-orange-600">
-                                            SAVE {formatCurrency(mrp - selling_price)}
+                                            SAVE {formatCurrency(currentMrp - currentSellingPrice)}
                                         </span>
                                     )}
                                 </div>
                                 <p className="text-[10px] text-slate-400 font-semibold leading-none">
-                                    Inclusive of all taxes. Free shipping on orders above ₹499.
+                                    {currentIsDigital ? 'Digital Format. Instant access after purchase.' : 'Inclusive of all taxes. Free shipping on orders above ₹499.'}
                                 </p>
                             </div>
                             <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100/50 px-3 py-1.5 rounded-lg shrink-0">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 <span className="text-[9px] font-black text-emerald-700 uppercase tracking-wider">
-                                    In Stock {stock <= 5 ? `(${stock} Units)` : ''}
+                                    {currentIsDigital ? 'Available Online' : `In Stock ${currentStock <= 5 ? `(${currentStock} Units)` : ''}`}
                                 </span>
                             </div>
                         </div>
 
                         {/* Buttons Row */}
                         <div className="flex items-center gap-4 flex-wrap">
-                            {stock > 0 ? (
+                            {currentStock > 0 || currentIsDigital ? (
                                 <>
                                     <button
                                         onClick={handleAddToCart}
@@ -470,8 +525,8 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                 {activeTab === 'Specifications' && (
                                     <div className="space-y-1.5 font-medium">
                                         <p><span className="font-bold text-slate-400">Publisher:</span> {publisher || 'N/A'}</p>
-                                        <p><span className="font-bold text-slate-400">Pages:</span> {pages || 'N/A'}</p>
-                                        <p><span className="font-bold text-slate-400">ISBN-13:</span> {isbn_13 || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-400">Pages:</span> {currentPages || 'N/A'}</p>
+                                        <p><span className="font-bold text-slate-400">ISBN-13:</span> {currentIsbn13 || 'N/A'}</p>
                                         <p><span className="font-bold text-slate-400">Language:</span> {language || 'English'}</p>
                                     </div>
                                 )}
@@ -490,16 +545,16 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Book Details</h3>
                                     <div className="space-y-3 text-xs text-slate-600">
                                         {[
-                                            ['Format/Edition', edition ? formatEdition(edition) : 'Paperback'],
+                                            ['Format/Edition', selectedVariant ? (selectedVariant.format === 'ebook' ? 'E-Book' : selectedVariant.format.charAt(0).toUpperCase() + selectedVariant.format.slice(1)) : (edition ? formatEdition(edition) : 'Paperback')],
                                             ['Condition', condition ? condition.charAt(0).toUpperCase() + condition.slice(1) : 'N/A'],
-                                            ['Pages', pages ? `${pages} pages` : 'N/A'],
+                                            ['Pages', currentPages ? `${currentPages} pages` : 'N/A'],
                                             ['Publisher', publisher || 'N/A'],
                                             ['Publication Year', publication_year || 'N/A'],
                                             ['Language', language || 'English'],
-                                            ['ISBN-10', isbn_10 || 'N/A'],
-                                            ['ISBN-13', isbn_13 || 'N/A'],
-                                            ['Weight', weight ? `${weight} g` : 'N/A'],
-                                            ['Dimensions', (length || breadth || height) ? `${length || 0} × ${breadth || 0} × ${height || 0} cm` : 'N/A']
+                                            ['ISBN-10', currentIsbn10 || 'N/A'],
+                                            ['ISBN-13', currentIsbn13 || 'N/A'],
+                                            ['Weight', currentIsDigital ? 'N/A (Digital)' : (currentWeight ? `${currentWeight} g` : 'N/A')],
+                                            ['Dimensions', currentIsDigital ? 'N/A (Digital)' : ((currentLength || currentBreadth || currentHeight) ? `${currentLength || 0} × ${currentBreadth || 0} × ${currentHeight || 0} cm` : 'N/A')]
                                         ].map(([k, v]) => (
                                             <div key={k} className="flex justify-between border-b border-slate-100 pb-2">
                                                 <span className="font-bold text-slate-400">{k}</span>
@@ -615,7 +670,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
                 </div>
             </div>
 
-            {/* ───── FREQUENTLY BOUGHT TOGETHER COMBO SECTION ───── */}
+            {/* FREQUENTLY BOUGHT TOGETHER COMBO SECTION */}
             {comboPartners.length > 0 && (
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
                     <div className="bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">

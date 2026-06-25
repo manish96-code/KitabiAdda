@@ -29,41 +29,57 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book.category', 'items.book.images', 'items.book.author']);
+        $cart->load(['items.book.category', 'items.book.images', 'items.book.author', 'items.variant']);
 
-        // Detect "Buy Now" flow: only checkout a single book
-        $buyNowBookId = $request->query('buy_now_book_id');
-        if ($buyNowBookId) {
+        // Detect "Buy Now" flow: only checkout a single book variant
+        if ($request->has('buy_now_book_id')) {
+            $buyNowBookId = $request->query('buy_now_book_id');
+            $buyNowVariantId = $request->query('buy_now_variant_id');
             session()->put('buy_now_book_id', (int) $buyNowBookId);
+            if ($buyNowVariantId) {
+                session()->put('buy_now_variant_id', (int) $buyNowVariantId);
+            } else {
+                session()->forget('buy_now_variant_id');
+            }
         } else {
             session()->forget('buy_now_book_id');
+            session()->forget('buy_now_variant_id');
         }
 
         $activeBuyNowBookId = session()->get('buy_now_book_id');
+        $activeBuyNowVariantId = session()->get('buy_now_variant_id');
 
         $cartItems = [];
         $subtotal = 0;
         $mrpTotal = 0;
         $globalOfferDiscountTotal = 0;
         $cartBookIds = [];
+        $hasPhysicalItem = false;
 
         foreach ($cart->items as $item) {
-            if ($item->book) {
-                // If buy-now mode, only include that specific book
-                if ($activeBuyNowBookId && (int) $item->book_id !== $activeBuyNowBookId) {
+            if ($item->book && $item->variant) {
+                // If buy-now mode, only include that specific variant
+                if ($activeBuyNowVariantId && (int) $item->book_variant_id !== $activeBuyNowVariantId) {
                     continue;
+                } elseif (!$activeBuyNowVariantId && $activeBuyNowBookId && (int) $item->book_id !== $activeBuyNowBookId) {
+                    continue;
+                }
+
+                if (!$item->variant->isDigital()) {
+                    $hasPhysicalItem = true;
                 }
 
                 $cartItems[] = [
                     'book' => $item->book,
+                    'variant' => $item->variant,
                     'quantity' => $item->quantity,
                 ];
-                $subtotal += $item->book->selling_price * $item->quantity;
-                $mrp = $item->book->mrp ?? $item->book->selling_price;
+                $subtotal += $item->variant->selling_price * $item->quantity;
+                $mrp = $item->variant->mrp ?? $item->variant->selling_price;
                 $mrpTotal += $mrp * $item->quantity;
                 
-                $originalSellingPrice = (float) $item->book->getRawOriginal('selling_price');
-                $discountedSellingPrice = $item->book->selling_price;
+                $originalSellingPrice = (float) $item->variant->getRawOriginal('selling_price');
+                $discountedSellingPrice = $item->variant->selling_price;
                 $globalOfferDiscountTotal += max(0.00, $originalSellingPrice - $discountedSellingPrice) * $item->quantity;
                 
                 $cartBookIds[] = (int) $item->book_id;
@@ -71,9 +87,10 @@ class CheckoutController extends Controller
         }
         $globalOfferName = $globalOfferDiscountTotal > 0 ? Setting::get('global_discount_name') : null;
 
-        // If buy-now book was not found in cart, fall back to full cart
+        // If buy-now book/variant was not found in cart, fall back to full cart
         if ($activeBuyNowBookId && empty($cartItems)) {
             session()->forget('buy_now_book_id');
+            session()->forget('buy_now_variant_id');
             return redirect()->route('customer.checkout');
         }
 
@@ -97,7 +114,7 @@ class CheckoutController extends Controller
             }
         }
 
-        $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
+        $shipping = (round($subtotal) >= 499 || $subtotal === 0 || !$hasPhysicalItem) ? 0 : 50;
         $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         // Get user addresses
@@ -140,19 +157,22 @@ class CheckoutController extends Controller
             return redirect()->route('customer.cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $cart->load(['items.book.images', 'items.book.category', 'items.book.author']);
+        $cart->load(['items.book.images', 'items.book.category', 'items.book.author', 'items.variant']);
 
         // Verify the address belongs to this user
         $address = $user->addresses()->findOrFail($request->address_id);
 
         // Detect "Buy Now" flow
         $buyNowBookId = session()->get('buy_now_book_id');
+        $buyNowVariantId = session()->get('buy_now_variant_id');
 
         // Filter cart items based on mode
         $orderItems = collect();
         foreach ($cart->items as $item) {
-            if ($item->book) {
-                if ($buyNowBookId && (int) $item->book_id !== $buyNowBookId) {
+            if ($item->book && $item->variant) {
+                if ($buyNowVariantId && (int) $item->book_variant_id !== $buyNowVariantId) {
+                    continue;
+                } elseif (!$buyNowVariantId && $buyNowBookId && (int) $item->book_id !== $buyNowBookId) {
                     continue;
                 }
                 $orderItems->push($item);
@@ -168,14 +188,18 @@ class CheckoutController extends Controller
         $mrpTotal = 0;
         $globalOfferDiscountTotal = 0;
         $cartBookIds = [];
+        $hasPhysicalItem = false;
 
         foreach ($orderItems as $item) {
-            $subtotal += $item->book->selling_price * $item->quantity;
-            $mrp = $item->book->mrp ?? $item->book->selling_price;
+            if (!$item->variant->isDigital()) {
+                $hasPhysicalItem = true;
+            }
+            $subtotal += $item->variant->selling_price * $item->quantity;
+            $mrp = $item->variant->mrp ?? $item->variant->selling_price;
             $mrpTotal += $mrp * $item->quantity;
             
-            $originalSellingPrice = (float) $item->book->getRawOriginal('selling_price');
-            $discountedSellingPrice = $item->book->selling_price;
+            $originalSellingPrice = (float) $item->variant->getRawOriginal('selling_price');
+            $discountedSellingPrice = $item->variant->selling_price;
             $globalOfferDiscountTotal += max(0.00, $originalSellingPrice - $discountedSellingPrice) * $item->quantity;
             
             $cartBookIds[] = (int) $item->book_id;
@@ -204,16 +228,16 @@ class CheckoutController extends Controller
             }
         }
 
-        $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
+        $shipping = (round($subtotal) >= 499 || $subtotal === 0 || !$hasPhysicalItem) ? 0 : 50;
         $total = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         // Check stock for order items
         foreach ($orderItems as $item) {
-            if (!$item->book) {
-                return redirect()->back()->with('error', 'One or more books in your order are no longer available.');
+            if (!$item->variant) {
+                return redirect()->back()->with('error', 'One or more book formats in your order are no longer available.');
             }
-            if ($item->book->stock < $item->quantity) {
-                return redirect()->back()->with('error', "Insufficient stock for \"{$item->book->title}\". Please update your cart.");
+            if (!$item->variant->isDigital() && $item->variant->stock < $item->quantity) {
+                return redirect()->back()->with('error', "Insufficient stock for \"{$item->book->title} ({$item->variant->format})\". Please update your cart.");
             }
         }
 
@@ -228,7 +252,7 @@ class CheckoutController extends Controller
         }
 
         // Create order in a transaction
-        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $globalOfferDiscountTotal, $globalOfferName) {
+        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $buyNowVariantId, $globalOfferDiscountTotal, $globalOfferName) {
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
@@ -274,10 +298,10 @@ class CheckoutController extends Controller
                     $coverImage = $item->book->image_path;
                 }
 
-                $originalSellingPrice = (float) $item->book->getRawOriginal('selling_price');
+                $originalSellingPrice = (float) $item->variant->getRawOriginal('selling_price');
                 $originalItemSubtotal = $originalSellingPrice * $item->quantity;
 
-                $itemSubtotal = $item->book->selling_price * $item->quantity;
+                $itemSubtotal = $item->variant->selling_price * $item->quantity;
 
                 $adminCommissionPercent = (float) Setting::get('admin_commission', 30.00);
                 $originalAdminCommissionAmount = $originalItemSubtotal * ($adminCommissionPercent / 100);
@@ -291,36 +315,40 @@ class CheckoutController extends Controller
                 OrderItem::create([
                     'order_id' => $order->id,
                     'book_id' => $item->book->id,
+                    'book_variant_id' => $item->book_variant_id,
                     'title' => $item->book->title,
                     'author' => $item->book->author->name ?? 'Unknown',
-                    'mrp' => $item->book->mrp ?? $item->book->selling_price,
-                    'selling_price' => $item->book->selling_price,
+                    'mrp' => $item->variant->mrp ?? $item->variant->selling_price,
+                    'selling_price' => $item->variant->selling_price,
                     'quantity' => $item->quantity,
                     'total_price' => $itemSubtotal,
                     'admin_commission_percent' => $adminCommissionPercent,
                     'admin_commission_amount' => $adminCommissionAmount,
                     'seller_earning' => $sellerEarning,
                     'book_details' => [
-                        'isbn_10' => $item->book->isbn_10,
-                        'isbn_13' => $item->book->isbn_13,
+                        'isbn_10' => $item->variant->isbn_10,
+                        'isbn_13' => $item->variant->isbn_13,
                         'publisher' => $item->book->publisher,
                         'edition' => $item->book->edition,
                         'language' => $item->book->language,
                         'condition' => $item->book->condition,
-                        'pages' => $item->book->pages,
+                        'pages' => $item->variant->pages,
                         'publication_year' => $item->book->publication_year,
                         'description' => $item->book->description,
-                        'weight' => $item->book->weight,
-                        'length' => $item->book->length,
-                        'breadth' => $item->book->breadth,
-                        'height' => $item->book->height,
+                        'weight' => $item->variant->weight,
+                        'length' => $item->variant->length,
+                        'breadth' => $item->variant->breadth,
+                        'height' => $item->variant->height,
                         'category_name' => $item->book->category?->name,
                         'cover_image' => $coverImage,
+                        'format' => $item->variant->format,
                     ],
                 ]);
 
                 // Decrease stock
-                $item->book->decrement('stock', $item->quantity);
+                if (!$item->variant->isDigital()) {
+                    $item->variant->decrement('stock', $item->quantity);
+                }
             }
 
             // If order has a coupon code, increment the coupon's used_count
@@ -331,8 +359,10 @@ class CheckoutController extends Controller
                 }
             }
 
-            // Clear cart: in buy-now mode, only remove the ordered book; otherwise clear all
-            if ($buyNowBookId) {
+            // Clear cart: in buy-now mode, only remove the ordered book variant; otherwise clear all
+            if ($buyNowVariantId) {
+                $cart->items()->where('book_variant_id', $buyNowVariantId)->delete();
+            } elseif ($buyNowBookId) {
                 $cart->items()->where('book_id', $buyNowBookId)->delete();
             } else {
                 $cart->items()->delete();
@@ -341,6 +371,7 @@ class CheckoutController extends Controller
             session()->forget('coupon');
             session()->forget('combo_book_ids');
             session()->forget('buy_now_book_id');
+            session()->forget('buy_now_variant_id');
 
             return $order;
         });
@@ -359,9 +390,7 @@ class CheckoutController extends Controller
         return redirect()->route('customer.order.success', $order->id)->with('success', 'Order placed successfully!');
     }
 
-    /**
-     * Order success/confirmation page.
-     */
+    // Order success page
     public function orderSuccess($id)
     {
         $user = auth()->user();
@@ -382,8 +411,8 @@ class CheckoutController extends Controller
             if (empty($diff) && count($comboBookIds) > 1) {
                 $comboSum = 0;
                 foreach ($cart->items as $item) {
-                    if ($item->book && in_array($item->book_id, $comboBookIds)) {
-                        $comboSum += $item->book->selling_price;
+                    if ($item->book && in_array($item->book_id, $comboBookIds) && $item->variant) {
+                        $comboSum += $item->variant->selling_price;
                     }
                 }
                 $comboDiscountPercent = (float) Setting::get('combo_discount', 10.00);

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-/* ─── Small Helpers ─── */
+//  Small Helpers
 const inputCls = (err) =>
     `w-full rounded-lg border-1.5 py-2.5 px-3.5 text-sm text-slate-700 placeholder-slate-400 transition-all focus:ring-4 focus:ring-primary/10 focus:border-primary focus:outline-none bg-slate-50/50 hover:bg-white focus:bg-white ${err ? 'border-red-400' : 'border-slate-200'}`;
 
@@ -38,7 +38,7 @@ const Select = ({ id, label, icon, error, required, children, ...rest }) => (
     </div>
 );
 
-/* ─── Constants ─── */
+//  Constants
 const LANGUAGES = ['Hindi', 'English', 'Urdu', 'Bengali', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Kannada', 'Punjabi', 'Other'];
 const CONDITIONS = [
     { value: 'new', label: 'Brand New', emoji: '✨' },
@@ -80,27 +80,111 @@ export default function BookForm({
         author_about: book.author?.about || '',
         author_photo: null,
         category_id: book.category_id || '',
-        isbn_10: book.isbn_10 || '',
-        isbn_13: book.isbn_13 || '',
         publisher: book.publisher || '',
         edition: book.edition || '',
         language: book.language || 'Hindi',
         condition: book.condition || 'new',
-        pages: book.pages || '',
         publication_year: book.publication_year || '',
-        mrp: book.mrp || '',
-        selling_price: book.selling_price || '',
-        stock: book.stock ?? 0,
         description: book.description || '',
-        weight: book.weight || '',
-        length: book.length || '',
-        breadth: book.breadth || '',
-        height: book.height || '',
         images: [],
         deleted_images: [],
         cover_image_id: initialCoverImg ? initialCoverImg.id : '',
         cover_image_index: initialCoverImg ? -1 : 0,
+        variants: book.variants && book.variants.length > 0
+            ? book.variants.map(v => ({
+                id: v.id || '',
+                format: v.format || 'paperback',
+                mrp: v.mrp || '',
+                selling_price: v.selling_price || '',
+                stock: v.stock ?? '',
+                isbn_10: v.isbn_10 || '',
+                isbn_13: v.isbn_13 || '',
+                pages: v.pages || '',
+                weight: v.weight || '',
+                length: v.length || '',
+                breadth: v.breadth || '',
+                height: v.height || '',
+                file_path: v.file_path || null,
+                file_id: v.file_id || null,
+                file: null
+            }))
+            : [
+                {
+                    id: '',
+                    format: 'paperback',
+                    mrp: '',
+                    selling_price: '',
+                    stock: 0,
+                    isbn_10: '',
+                    isbn_13: '',
+                    pages: '',
+                    weight: '',
+                    length: '',
+                    breadth: '',
+                    height: '',
+                    file_path: null,
+                    file_id: null,
+                    file: null
+                }
+            ]
     });
+
+    const handleVariantChange = (index, field, value) => {
+        setData(prevData => {
+            const newVariants = [...prevData.variants];
+            newVariants[index] = {
+                ...newVariants[index],
+                [field]: value
+            };
+            return {
+                ...prevData,
+                variants: newVariants
+            };
+        });
+    };
+
+    const addVariant = () => {
+        setData(prevData => ({
+            ...prevData,
+            variants: [
+                ...prevData.variants,
+                {
+                    id: '',
+                    format: 'paperback',
+                    mrp: '',
+                    selling_price: '',
+                    stock: 0,
+                    isbn_10: '',
+                    isbn_13: '',
+                    pages: '',
+                    weight: '',
+                    length: '',
+                    breadth: '',
+                    height: '',
+                    file_path: null,
+                    file_id: null,
+                    file: null
+                }
+            ]
+        }));
+    };
+
+    const removeVariant = (index) => {
+        setData(prevData => ({
+            ...prevData,
+            variants: prevData.variants.filter((_, i) => i !== index)
+        }));
+    };
+
+    const handleVariantFileChange = (index, file) => {
+        if (file) {
+            if (file.size > 20 * 1024 * 1024) {
+                toast.error("Digital file must be under 20MB.");
+                return;
+            }
+            handleVariantChange(index, 'file', file);
+        }
+    };
 
     const set = (key) => (e) => setData(key, e.target.value);
 
@@ -451,59 +535,237 @@ export default function BookForm({
                         <div><h3 className="text-lg font-extrabold text-slate-800">Publication Details</h3></div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <Input id="publisher" label="Publisher" icon={Building2} placeholder="e.g. HarperCollins" value={data.publisher} onChange={set('publisher')} error={errors.publisher} required />
-                            <Input id="edition" label="Edition (Number)" type="number" icon={BookCopy} placeholder="e.g. 3" value={data.edition} onChange={set('edition')} error={errors.edition} min={1} required />
-                            <Input id="isbn_10" label="ISBN-10" icon={Hash} placeholder="0062315005" value={data.isbn_10} onChange={set('isbn_10')} error={errors.isbn_10} maxLength={10} pattern="[0-9]*" inputMode="numeric" />
-                            <Input id="isbn_13" label="ISBN-13" icon={Hash} placeholder="9780062315007" value={data.isbn_13} onChange={set('isbn_13')} error={errors.isbn_13} maxLength={13} pattern="[0-9]*" inputMode="numeric" />
-                            <Input id="pages" label="Total Pages" icon={FileText} type="number" placeholder="320" value={data.pages} onChange={set('pages')} error={errors.pages} min={1} />
+                            <Input id="edition" label="Edition" icon={BookCopy} placeholder="e.g. 3rd Edition" value={data.edition} onChange={set('edition')} error={errors.edition} required />
                             <Input id="publication_year" label="Publication Year" icon={Calendar} type="number" placeholder={`${new Date().getFullYear()}`} value={data.publication_year} onChange={set('publication_year')} error={errors.publication_year} min={1900} max={new Date().getFullYear()} />
                         </div>
                     </div>
                 )}
 
-                {/* Step 3 — Pricing & Stock */}
+                {/* Step 3 — Variants, Pricing & Stock */}
                 {step === 3 && (
                     <div className="animate-fade-in-up space-y-6">
-                        <div><h3 className="text-lg font-extrabold text-slate-800">Pricing & Stock</h3></div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-1.5">
-                                <Label label="MRP (₹)" required />
-                                <div className="relative">
-                                    <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 font-semibold text-sm">₹</span>
-                                    <input id="mrp" type="number" value={data.mrp} onChange={set('mrp')} placeholder="500" min="1" className={`${inputCls(errors.mrp)} pl-8 font-bold`} />
-                                </div>
-                                <Err msg={errors.mrp} />
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <h3 className="text-lg font-extrabold text-slate-800">Book Formats & Pricing</h3>
+                                <p className="text-xs text-slate-500 mt-0.5 font-semibold">Define different formats for your book (Paperback, Hardcover, E-Book, Audiobook).</p>
                             </div>
-                            <div className="space-y-1.5">
-                                <Label label="Selling Price (₹)" required />
-                                <div className="relative">
-                                    <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 font-semibold text-sm">₹</span>
-                                    <input id="selling_price" type="number" value={data.selling_price} onChange={set('selling_price')} placeholder="399" min="1" className={`${inputCls(errors.selling_price)} pl-8 font-bold`} />
-                                </div>
-                                <Err msg={errors.selling_price} />
+                            <button
+                                type="button"
+                                onClick={addVariant}
+                                className="inline-flex h-9 px-4 items-center gap-2 rounded-lg bg-primary text-white text-xs font-bold hover:bg-primary/95 transition-all shadow-md shrink-0 cursor-pointer"
+                            >
+                                <Plus className="h-4 w-4" /> Add Format
+                            </button>
+                        </div>
+
+                        {errors.variants && (
+                            <div className="bg-red-55 border border-red-100 text-red-650 px-4 py-2.5 rounded-lg text-sm font-semibold">
+                                {errors.variants}
                             </div>
-                            {discount > 0 && (
-                                <div className="md:col-span-2 flex items-center justify-center gap-2 text-sm font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-4 py-3 rounded-lg">
-                                    <CheckCircle2 className="h-4 w-4" /> Offering {discount}% Off
-                                </div>
-                            )}
-                            <div className="space-y-2">
-                                <Label icon={Package} label="Stock" required />
-                                <div className="flex items-center gap-3">
-                                    <button type="button" onClick={() => setData('stock', Math.max(0, +data.stock - 1))} className="h-10 w-10 rounded-lg border-1.5 border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all">−</button>
-                                    <input id="stock" type="number" value={data.stock} onChange={e => setData('stock', Math.max(0, +e.target.value || 0))} className="h-10 w-20 rounded-lg border-1.5 border-slate-200 text-center text-lg font-bold focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none" />
-                                    <button type="button" onClick={() => setData('stock', +data.stock + 1)} className="h-10 w-10 rounded-lg border-1.5 border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all">+</button>
-                                </div>
-                                <Err msg={errors.stock} />
-                            </div>
-                            <div className="space-y-4">
-                                <Label icon={Ruler} label="Dimensions (optional)" />
-                                <div className="grid grid-cols-2 gap-4">
-                                    <Input id="weight" label="Weight (g)" type="number" placeholder="350" value={data.weight} onChange={set('weight')} error={errors.weight} min={0} step="0.01" />
-                                    <Input id="length" label="Length (cm)" type="number" placeholder="22" value={data.length} onChange={set('length')} error={errors.length} min={0} step="0.01" />
-                                    <Input id="breadth" label="Breadth (cm)" type="number" placeholder="14" value={data.breadth} onChange={set('breadth')} error={errors.breadth} min={0} step="0.01" />
-                                    <Input id="height" label="Height (cm)" type="number" placeholder="2.5" value={data.height} onChange={set('height')} error={errors.height} min={0} step="0.01" />
-                                </div>
-                            </div>
+                        )}
+
+                        <div className="space-y-6">
+                            {data.variants.map((variant, index) => {
+                                const isDigital = ['ebook', 'audiobook'].includes(variant.format);
+                                const vMrp = parseFloat(variant.mrp), vSp = parseFloat(variant.selling_price);
+                                const discount = vMrp > 0 && vSp > 0 && vSp <= vMrp ? Math.round(((vMrp - vSp) / vMrp) * 100) : 0;
+
+                                return (
+                                    <div key={index} className="border border-slate-200 rounded-xl p-5 sm:p-6 bg-slate-50/20 relative space-y-4 shadow-2xs">
+                                        <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                                            <div className="flex items-center gap-2.5">
+                                                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Format #{index + 1}</span>
+                                                <select
+                                                    value={variant.format}
+                                                    onChange={(e) => handleVariantChange(index, 'format', e.target.value)}
+                                                    className="rounded-lg border-slate-200 text-sm font-bold text-slate-700 py-1 px-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                                                >
+                                                    <option value="paperback">Paperback (Softcover)</option>
+                                                    <option value="hardcover">Hardcover</option>
+                                                    <option value="ebook">E-Book (Digital PDF/EPUB)</option>
+                                                    <option value="audiobook">Audiobook (Digital Audio)</option>
+                                                </select>
+                                            </div>
+                                            {data.variants.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeVariant(index)}
+                                                    className="inline-flex h-8 px-2.5 items-center gap-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-bold bg-white hover:bg-red-50 transition-colors cursor-pointer"
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                            {/* MRP */}
+                                            <div className="space-y-1.5">
+                                                <Label label="MRP (₹)" required />
+                                                <div className="relative">
+                                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-semibold text-xs">₹</span>
+                                                    <input
+                                                        type="number"
+                                                        value={variant.mrp}
+                                                        onChange={(e) => handleVariantChange(index, 'mrp', e.target.value)}
+                                                        placeholder="500"
+                                                        min="1"
+                                                        className={`${inputCls(errors[`variants.${index}.mrp`])} pl-7.5 font-bold`}
+                                                    />
+                                                </div>
+                                                <Err msg={errors[`variants.${index}.mrp`]} />
+                                            </div>
+
+                                            {/* Selling Price */}
+                                            <div className="space-y-1.5">
+                                                <Label label="Selling Price (₹)" required />
+                                                <div className="relative">
+                                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-semibold text-xs">₹</span>
+                                                    <input
+                                                        type="number"
+                                                        value={variant.selling_price}
+                                                        onChange={(e) => handleVariantChange(index, 'selling_price', e.target.value)}
+                                                        placeholder="399"
+                                                        min="1"
+                                                        className={`${inputCls(errors[`variants.${index}.selling_price`])} pl-7.5 font-bold`}
+                                                    />
+                                                </div>
+                                                {discount > 0 && (
+                                                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md mt-1 inline-block">Offering {discount}% Off</span>
+                                                )}
+                                                <Err msg={errors[`variants.${index}.selling_price`]} />
+                                            </div>
+
+                                            {/* Stock / File path */}
+                                            {!isDigital ? (
+                                                <div className="space-y-1.5">
+                                                    <Label icon={Package} label="Stock Quantity" required />
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleVariantChange(index, 'stock', Math.max(0, +variant.stock - 1))}
+                                                            className="h-10 w-10 rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer shadow-3xs"
+                                                        >
+                                                            −
+                                                        </button>
+                                                        <input
+                                                            type="number"
+                                                            value={variant.stock}
+                                                            onChange={(e) => handleVariantChange(index, 'stock', Math.max(0, +e.target.value || 0))}
+                                                            className="h-10 w-20 rounded-lg border border-slate-205 text-center text-sm font-bold focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleVariantChange(index, 'stock', +variant.stock + 1)}
+                                                            className="h-10 w-10 rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer shadow-3xs"
+                                                        >
+                                                            +
+                                                        </button>
+                                                    </div>
+                                                    <Err msg={errors[`variants.${index}.stock`]} />
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-1.5">
+                                                    <Label label="Digital File Upload" required />
+                                                    <div className="relative">
+                                                        <input
+                                                            type="file"
+                                                            id={`file_${index}`}
+                                                            accept={variant.format === 'ebook' ? '.pdf,.epub' : '.mp3'}
+                                                            onChange={(e) => handleVariantFileChange(index, e.target.files[0])}
+                                                            className="hidden"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => document.getElementById(`file_${index}`).click()}
+                                                            className="w-full text-left rounded-lg border border-dashed border-slate-300 p-2.5 bg-white hover:bg-slate-50 transition text-slate-650 text-xs font-bold flex items-center gap-2 cursor-pointer shadow-4xs"
+                                                        >
+                                                            <Upload className="h-4 w-4 text-slate-400 shrink-0" />
+                                                            <span className="truncate">
+                                                                {variant.file ? variant.file.name : (variant.file_path ? 'Replace existing file' : `Upload ${variant.format === 'ebook' ? 'PDF/EPUB' : 'MP3'}`)}
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                    {variant.file_path && !variant.file && (
+                                                        <div className="text-[10px] text-slate-400 truncate mt-1">
+                                                            Current: <a href={variant.file_path} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-bold">Download Link</a>
+                                                        </div>
+                                                    )}
+                                                    <Err msg={errors[`variants.${index}.file`]} />
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                            {/* ISBN-10 */}
+                                            <div className="space-y-1.5">
+                                                <Label icon={Hash} label="ISBN-10" />
+                                                <input
+                                                    type="text"
+                                                    value={variant.isbn_10}
+                                                    onChange={(e) => handleVariantChange(index, 'isbn_10', e.target.value)}
+                                                    placeholder="0062315005"
+                                                    maxLength={10}
+                                                    className={inputCls(errors[`variants.${index}.isbn_10`])}
+                                                />
+                                                <Err msg={errors[`variants.${index}.isbn_10`]} />
+                                            </div>
+
+                                            {/* ISBN-13 */}
+                                            <div className="space-y-1.5">
+                                                <Label icon={Hash} label="ISBN-13" />
+                                                <input
+                                                    type="text"
+                                                    value={variant.isbn_13}
+                                                    onChange={(e) => handleVariantChange(index, 'isbn_13', e.target.value)}
+                                                    placeholder="9780062315007"
+                                                    maxLength={13}
+                                                    className={inputCls(errors[`variants.${index}.isbn_13`])}
+                                                />
+                                                <Err msg={errors[`variants.${index}.isbn_13`]} />
+                                            </div>
+
+                                            {/* Pages */}
+                                            <div className="space-y-1.5">
+                                                <Label icon={FileText} label="Total Pages" />
+                                                <input
+                                                    type="number"
+                                                    value={variant.pages}
+                                                    onChange={(e) => handleVariantChange(index, 'pages', e.target.value)}
+                                                    placeholder="320"
+                                                    min="1"
+                                                    className={inputCls(errors[`variants.${index}.pages`])}
+                                                />
+                                                <Err msg={errors[`variants.${index}.pages`]} />
+                                            </div>
+                                        </div>
+
+                                        {/* Dimensions for Physical formats only */}
+                                        {!isDigital && (
+                                            <div className="space-y-2 border-t border-slate-100 pt-3 mt-3">
+                                                <Label icon={Ruler} label="Dimensions & Weight (Optional)" />
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                                    <div>
+                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Weight (g)</label>
+                                                        <input type="number" value={variant.weight} onChange={(e) => handleVariantChange(index, 'weight', e.target.value)} placeholder="350" min="0" step="0.01" className={inputCls(errors[`variants.${index}.weight`]) + ' mt-1'} />
+                                                    </div>
+                                                    <div>
+                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Length (cm)</label>
+                                                        <input type="number" value={variant.length} onChange={(e) => handleVariantChange(index, 'length', e.target.value)} placeholder="22" min="0" step="0.01" className={inputCls(errors[`variants.${index}.length`]) + ' mt-1'} />
+                                                    </div>
+                                                    <div>
+                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Breadth (cm)</label>
+                                                        <input type="number" value={variant.breadth} onChange={(e) => handleVariantChange(index, 'breadth', e.target.value)} placeholder="14" min="0" step="0.01" className={inputCls(errors[`variants.${index}.breadth`]) + ' mt-1'} />
+                                                    </div>
+                                                    <div>
+                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Height (cm)</label>
+                                                        <input type="number" value={variant.height} onChange={(e) => handleVariantChange(index, 'height', e.target.value)} placeholder="2.5" min="0" step="0.01" className={inputCls(errors[`variants.${index}.height`]) + ' mt-1'} />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
                 )}

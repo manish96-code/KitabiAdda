@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CartItem extends Model
 {
-    protected $fillable = ['cart_id', 'book_id', 'quantity'];
+    protected $fillable = ['cart_id', 'book_id', 'book_variant_id', 'quantity'];
 
     // get cart that owns item
     public function cart()
@@ -18,5 +18,11 @@ class CartItem extends Model
     public function book()
     {
         return $this->belongsTo(Book::class)->forCustomer();
+    }
+
+    // get variant associated with item
+    public function variant()
+    {
+        return $this->belongsTo(BookVariant::class, 'book_variant_id');
     }
 }

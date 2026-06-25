@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SellerController extends Controller
 {
@@ -331,8 +332,10 @@ class SellerController extends Controller
                     ->orWhereHas('author', function ($aq) use ($search) {
                         $aq->where('name', 'like', "%{$search}%");
                     })
-                    ->orWhere('isbn_10', 'like', "%{$search}%")
-                    ->orWhere('isbn_13', 'like', "%{$search}%");
+                    ->orWhereHas('variants', function ($vq) use ($search) {
+                        $vq->where('isbn_10', 'like', "%{$search}%")
+                           ->orWhere('isbn_13', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -408,21 +411,24 @@ class SellerController extends Controller
         } elseif ($step == 2) {
             $rules = [
                 'publisher' => 'required|string|min:2|max:100',
-                'edition' => 'required|integer|min:1|max:100',
-                'isbn_10' => 'nullable|integer|digits:10',
-                'isbn_13' => 'nullable|integer|digits:13',
-                'pages' => 'nullable|integer|min:1',
+                'edition' => 'required|string|min:1|max:100',
                 'publication_year' => 'nullable|integer|min:1900|max:'.date('Y'),
             ];
         } elseif ($step == 3) {
             $rules = [
-                'mrp' => 'required|numeric|min:1',
-                'selling_price' => 'required|numeric|min:1|lte:mrp',
-                'stock' => 'required|integer|min:0',
-                'weight' => 'nullable|numeric|min:0',
-                'length' => 'nullable|numeric|min:0',
-                'breadth' => 'nullable|numeric|min:0',
-                'height' => 'nullable|numeric|min:0',
+                'variants' => 'required|array|min:1',
+                'variants.*.id' => 'nullable',
+                'variants.*.format' => 'required|string|in:paperback,hardcover,ebook,audiobook',
+                'variants.*.mrp' => 'required|numeric|min:1',
+                'variants.*.selling_price' => 'required|numeric|min:1',
+                'variants.*.stock' => 'nullable|integer|min:0',
+                'variants.*.isbn_10' => 'nullable|string|size:10',
+                'variants.*.isbn_13' => 'nullable|string|size:13',
+                'variants.*.pages' => 'nullable|integer|min:1',
+                'variants.*.weight' => 'nullable|numeric|min:0',
+                'variants.*.length' => 'nullable|numeric|min:0',
+                'variants.*.breadth' => 'nullable|numeric|min:0',
+                'variants.*.height' => 'nullable|numeric|min:0',
             ];
         } elseif ($step == 4) {
             $hasExistingImages = false;
@@ -445,6 +451,32 @@ class SellerController extends Controller
             'images.required' => 'You must upload at least one book cover image.',
             'images.*.max' => 'Each cover image must not exceed 2MB in size.',
         ]);
+
+        if ($step == 3) {
+            // Additional manual validation for variants
+            foreach ($request->input('variants', []) as $index => $vData) {
+                if (isset($vData['selling_price']) && isset($vData['mrp']) && (float)$vData['selling_price'] > (float)$vData['mrp']) {
+                    throw ValidationException::withMessages([
+                        "variants.{$index}.selling_price" => "The selling price must be less than or equal to the MRP.",
+                    ]);
+                }
+                if (in_array($vData['format'], ['ebook', 'audiobook'])) {
+                    $hasFile = $request->hasFile("variants.{$index}.file");
+                    $existingPath = $vData['file_path'] ?? null;
+                    if (!$hasFile && !$existingPath) {
+                        throw ValidationException::withMessages([
+                            "variants.{$index}.file" => "You must upload a digital file for E-Book or Audiobook.",
+                        ]);
+                    }
+                } else {
+                    if (!isset($vData['stock']) || $vData['stock'] === null || $vData['stock'] === '') {
+                        throw ValidationException::withMessages([
+                            "variants.{$index}.stock" => "Stock is required for physical formats.",
+                        ]);
+                    }
+                }
+            }
+        }
 
         if ($step == 1) {
             $authorName = ucwords(strtolower(trim($data['author'])));
@@ -510,27 +542,72 @@ class SellerController extends Controller
                 $book->update([
                     'publisher' => $data['publisher'],
                     'edition' => $data['edition'],
-                    'isbn_10' => $data['isbn_10'] ?? null,
-                    'isbn_13' => $data['isbn_13'] ?? null,
-                    'pages' => $data['pages'] ?? null,
                     'publication_year' => $data['publication_year'] ?? null,
                 ]);
 
                 return back();
             } elseif ($step == 3) {
-                $book->update([
-                    'mrp' => $data['mrp'],
-                    'selling_price' => $data['selling_price'],
-                    'stock' => $data['stock'],
-                    'weight' => $data['weight'] ?? null,
-                    'length' => $data['length'] ?? null,
-                    'breadth' => $data['breadth'] ?? null,
-                    'height' => $data['height'] ?? null,
-                ]);
+                $submittedVariantIds = [];
+
+                foreach ($request->input('variants', []) as $index => $vData) {
+                    $variantId = $vData['id'] ?? null;
+                    $filePath = $vData['file_path'] ?? null;
+                    $fileId = $vData['file_id'] ?? null;
+
+                    if ($request->hasFile("variants.{$index}.file")) {
+                        $uploadedFile = $request->file("variants.{$index}.file");
+                        $originalName = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+                        $fileName = Str::slug($originalName).'-'.time().'.'.$uploadedFile->getClientOriginalExtension();
+                        
+                        $uploadResult = app(ImageKitService::class)->upload($uploadedFile, $fileName, '/books/files');
+                        if ($uploadResult && isset($uploadResult->url)) {
+                            if ($fileId) {
+                                app(ImageKitService::class)->delete($fileId);
+                            }
+                            $filePath = $uploadResult->url;
+                            $fileId = $uploadResult->fileId;
+                        } else {
+                            throw ValidationException::withMessages([
+                                "variants.{$index}.file" => "Failed to upload digital file to ImageKit.",
+                            ]);
+                        }
+                    }
+
+                    $variant = $book->variants()->updateOrCreate(
+                        ['id' => $variantId],
+                        [
+                            'format' => $vData['format'],
+                            'mrp' => $vData['mrp'],
+                            'selling_price' => $vData['selling_price'],
+                            'stock' => in_array($vData['format'], ['ebook', 'audiobook']) ? null : $vData['stock'],
+                            'isbn_10' => $vData['isbn_10'] ?? null,
+                            'isbn_13' => $vData['isbn_13'] ?? null,
+                            'pages' => $vData['pages'] ?? null,
+                            'weight' => in_array($vData['format'], ['ebook', 'audiobook']) ? null : ($vData['weight'] ?? null),
+                            'length' => in_array($vData['format'], ['ebook', 'audiobook']) ? null : ($vData['length'] ?? null),
+                            'breadth' => in_array($vData['format'], ['ebook', 'audiobook']) ? null : ($vData['breadth'] ?? null),
+                            'height' => in_array($vData['format'], ['ebook', 'audiobook']) ? null : ($vData['height'] ?? null),
+                            'file_path' => $filePath,
+                            'file_id' => $fileId,
+                            'status' => 'active',
+                        ]
+                    );
+
+                    $submittedVariantIds[] = $variant->id;
+                }
+
+                // Delete variants that were removed in the frontend form
+                $deletedVariants = $book->variants()->whereNotIn('id', $submittedVariantIds)->get();
+                foreach ($deletedVariants as $deletedV) {
+                    if ($deletedV->file_id) {
+                        app(ImageKitService::class)->delete($deletedV->file_id);
+                    }
+                    $deletedV->delete();
+                }
 
                 return back();
             } elseif ($step == 4) {
-                // Handle deleted images (local storage/ImageKit)
+                // Handle deleted images
                 if ($request->has('deleted_images') && is_array($request->input('deleted_images'))) {
                     $deletedIds = $request->input('deleted_images');
                     $imagesToDelete = BookImage::where('book_id', $book->id)
@@ -538,7 +615,6 @@ class SellerController extends Controller
                         ->get();
 
                     foreach ($imagesToDelete as $img) {
-                        // Delete from ImageKit
                         if ($img->imagekit_id) {
                             app(ImageKitService::class)->delete($img->imagekit_id);
                         }

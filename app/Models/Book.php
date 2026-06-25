@@ -7,28 +7,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class Book extends Model
 {
+    protected $with = ['variants'];
+
+    protected $appends = ['selling_price', 'mrp', 'stock'];
+
     protected $fillable = [
         'seller_id',
         'category_id',
         'title',
         'slug',
         'author_id',
-        'isbn_10',
-        'isbn_13',
         'publisher',
         'edition',
         'language',
         'condition',
-        'pages',
-        'publication_year',
-        'mrp',
-        'selling_price',
-        'stock',
         'description',
-        'weight',
-        'length',
-        'breadth',
-        'height',
+        'publication_year',
         'status',
         'is_featured',
     ];
@@ -48,10 +42,50 @@ class Book extends Model
         return $this->belongsTo(Category::class);
     }
 
-
     public function images()
     {
         return $this->hasMany(BookImage::class);
+    }
+
+    public function variants()
+    {
+        return $this->hasMany(BookVariant::class);
+    }
+
+    // Get the lowest selling price from active formats
+    public function getSellingPriceAttribute()
+    {
+        $activeVariants = $this->variants->where('status', 'active');
+        if ($activeVariants->isEmpty()) {
+            return 0.0;
+        }
+        return (float) $activeVariants->min('selling_price');
+    }
+
+    // Get MRP of the cheapest variant
+    public function getMrpAttribute()
+    {
+        $activeVariants = $this->variants->where('status', 'active');
+        if ($activeVariants->isEmpty()) {
+            return 0.0;
+        }
+        $cheapest = $activeVariants->sortBy('selling_price')->first();
+        return (float) ($cheapest->mrp ?? $cheapest->selling_price);
+    }
+
+    // Get total stock of all physical variants
+    public function getStockAttribute()
+    {
+        $activeVariants = $this->variants->where('status', 'active');
+        if ($activeVariants->isEmpty()) {
+            return 0;
+        }
+        $physicalVariants = $activeVariants->filter(fn($v) => !$v->isDigital());
+        if ($physicalVariants->isEmpty() && $activeVariants->count() > 0) {
+            // Digital formats have unlimited stock
+            return 9999;
+        }
+        return (int) $physicalVariants->sum('stock');
     }
 
     public function getCoverImagePath()
@@ -73,42 +107,6 @@ class Book extends Model
             ->whereHas('seller.seller', function ($q) {
                 $q->where('status', 'approved');
             });
-    }
-
-    /**
-     * Get the selling price dynamically applying active global discount.
-     *
-     * @param  mixed  $value
-     * @return float
-     */
-    public function getSellingPriceAttribute($value)
-    {
-        $value = (float) $value;
-
-        // If request is from seller or admin routes, return the raw value
-        if (request()->is('seller/*') || request()->is('seller') || request()->is('admin/*') || request()->is('admin')) {
-            return $value;
-        }
-
-        $globalDiscount = (float) Setting::get('global_discount', 0.00);
-        $startsAt = Setting::get('global_discount_starts_at');
-        $expiresAt = Setting::get('global_discount_expires_at');
-
-        $isDiscountActive = $globalDiscount > 0;
-        
-        if ($isDiscountActive && $startsAt) {
-            $isDiscountActive = now()->gte(Carbon::parse($startsAt));
-        }
-        
-        if ($isDiscountActive && $expiresAt) {
-            $isDiscountActive = now()->lte(Carbon::parse($expiresAt));
-        }
-
-        if ($isDiscountActive) {
-            return (float) round($value * (1 - $globalDiscount / 100), 2);
-        }
-
-        return $value;
     }
 
     public function orderItems()

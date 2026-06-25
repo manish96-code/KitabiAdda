@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookVariant;
 use App\Models\Coupon;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -35,16 +36,17 @@ class CartController extends Controller
             // Retrieve cart, or create empty one if not exists
             $cart = $user->cart ?: $user->cart()->create();
 
-            // Load items with books, category, and images relationships
-            $cart->load(['items.book.category', 'items.book.images', 'items.book.author']);
+            // Load items with books, category, variants and images relationships
+            $cart->load(['items.book.category', 'items.book.images', 'items.book.author', 'items.variant']);
 
             $subtotal = $cart->getSubtotal();
             $mrpTotal = $cart->getMrpTotal();
 
             foreach ($cart->items as $item) {
-                if ($item->book) {
+                if ($item->book && $item->variant) {
                     $cartItems[] = [
                         'book' => $item->book,
+                        'variant' => $item->variant,
                         'quantity' => $item->quantity,
                     ];
                 }
@@ -52,24 +54,35 @@ class CartController extends Controller
         } else {
             // Guest session-based cart
             $guestCart = session()->get('guest_cart', []);
-            $books = Book::forCustomer()
-                ->whereIn('id', array_keys($guestCart))
-                ->with(['category', 'images', 'author'])
+            $variants = BookVariant::whereIn('id', array_keys($guestCart))
+                ->with(['book.category', 'book.images', 'book.author'])
                 ->get();
 
-            foreach ($books as $book) {
-                $qty = $guestCart[$book->id];
-                if ($qty > $book->stock) {
-                    $qty = $book->stock;
-                    $guestCart[$book->id] = $qty;
+            foreach ($variants as $variant) {
+                $book = $variant->book;
+                if (!$book) {
+                    continue;
                 }
+
+                $maxStock = $variant->isDigital() ? 5 : $variant->stock;
+                $qty = $guestCart[$variant->id];
+                if (!$variant->isDigital() && $qty > $variant->stock) {
+                    $qty = $variant->stock;
+                    $guestCart[$variant->id] = $qty;
+                }
+                if ($qty > 5) {
+                    $qty = 5;
+                    $guestCart[$variant->id] = 5;
+                }
+
                 if ($qty > 0) {
                     $cartItems[] = [
                         'book' => $book,
+                        'variant' => $variant,
                         'quantity' => $qty,
                     ];
-                    $subtotal += $book->selling_price * $qty;
-                    $mrpTotal += ($book->mrp ?? $book->selling_price) * $qty;
+                    $subtotal += $variant->selling_price * $qty;
+                    $mrpTotal += ($variant->mrp ?? $variant->selling_price) * $qty;
                 }
             }
             session()->put('guest_cart', $guestCart);
@@ -98,8 +111,8 @@ class CartController extends Controller
                 $comboSum = 0;
                 if ($user) {
                     foreach ($cart->items as $item) {
-                        if ($item->book && in_array($item->book_id, $comboBookIds)) {
-                            $comboSum += $item->book->selling_price;
+                        if ($item->book && in_array($item->book_id, $comboBookIds) && $item->variant) {
+                            $comboSum += $item->variant->selling_price;
                         }
                     }
                 } else {
@@ -129,16 +142,22 @@ class CartController extends Controller
         }
 
         $globalOfferDiscountTotal = 0;
+        $hasPhysicalItem = false;
         foreach ($cartItems as $item) {
-            $book = $item['book'];
+            $variant = $item['variant'];
             $qty = $item['quantity'];
-            $originalSellingPrice = (float) $book->getRawOriginal('selling_price');
-            $discountedSellingPrice = $book->selling_price;
+
+            if (!$variant->isDigital()) {
+                $hasPhysicalItem = true;
+            }
+
+            $originalSellingPrice = (float) $variant->getRawOriginal('selling_price');
+            $discountedSellingPrice = $variant->selling_price;
             $globalOfferDiscountTotal += max(0.00, $originalSellingPrice - $discountedSellingPrice) * $qty;
         }
         $globalOfferName = $globalOfferDiscountTotal > 0 ? Setting::get('global_discount_name') : null;
 
-        $shipping = (round($subtotal) >= 499 || $subtotal === 0) ? 0 : 50;
+        $shipping = ($subtotal >= 499 || $subtotal === 0 || !$hasPhysicalItem) ? 0 : 50;
         $finalTotal = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
 
         if ($user) {
@@ -172,36 +191,48 @@ class CartController extends Controller
         ]);
     }
 
-    // add book to cart
+    // add book variant to cart
     public function add(Request $request, $bookId)
     {
         $this->checkRole();
         $book = Book::forCustomer()->findOrFail($bookId);
         $user = auth()->user();
 
+        $variantId = $request->input('variant_id');
+        if (!$variantId) {
+            $variant = $book->variants()->where('status', 'active')->first();
+            if (!$variant) {
+                return redirect()->back()->with('error', 'No active format available for this book.');
+            }
+            $variantId = $variant->id;
+        } else {
+            $variant = $book->variants()->findOrFail($variantId);
+        }
+
         // Determine current quantity in cart
         $currentQuantity = 0;
         if ($user) {
             $cart = $user->cart ?: $user->cart()->create();
-            $cartItem = $cart->items()->where('book_id', $book->id)->first();
+            $cartItem = $cart->items()->where('book_variant_id', $variantId)->first();
             $currentQuantity = $cartItem ? $cartItem->quantity : 0;
         } else {
             $guestCart = session()->get('guest_cart', []);
-            $currentQuantity = $guestCart[$book->id] ?? 0;
+            $currentQuantity = $guestCart[$variantId] ?? 0;
         }
 
         // Validate stock
+        $maxStock = $variant->isDigital() ? 5 : $variant->stock;
         if ($currentQuantity > 0) {
-            if ($book->stock <= $currentQuantity) {
-                return redirect()->back()->with('error', "Cannot add more. Only {$book->stock} copies are in stock.");
+            if (!$variant->isDigital() && $variant->stock <= $currentQuantity) {
+                return redirect()->back()->with('error', "Cannot add more. Only {$variant->stock} copies are in stock.");
             }
             if ($currentQuantity >= 5) {
-                return redirect()->back()->with('error', 'You can only add up to 5 copies of a book.');
+                return redirect()->back()->with('error', 'You can only add up to 5 copies of a book format.');
             }
             $newQuantity = $currentQuantity + 1;
         } else {
-            if ($book->stock < 1) {
-                return redirect()->back()->with('error', 'This book is out of stock.');
+            if (!$variant->isDigital() && $variant->stock < 1) {
+                return redirect()->back()->with('error', 'This book format is out of stock.');
             }
             $newQuantity = 1;
         }
@@ -210,60 +241,72 @@ class CartController extends Controller
         if ($user) {
             $cart = $user->cart ?: $user->cart()->create();
             $cart->items()->updateOrCreate(
-                ['book_id' => $book->id],
-                ['quantity' => $newQuantity]
+                ['book_variant_id' => $variantId],
+                [
+                    'book_id' => $book->id,
+                    'quantity' => $newQuantity
+                ]
             );
         } else {
             $guestCart = session()->get('guest_cart', []);
-            $guestCart[$book->id] = $newQuantity;
+            $guestCart[$variantId] = $newQuantity;
             session()->put('guest_cart', $guestCart);
         }
 
-        return redirect()->back()->with('success', 'Book added to cart');
+        return redirect()->back()->with('success', 'Item added to cart');
     }
 
-    // remove book from cart
+    // remove book variant from cart
     public function remove(Request $request, $bookId)
     {
         $this->checkRole();
         $user = auth()->user();
+        $variantId = $request->input('variant_id');
 
         if ($user) {
             $cart = $user->cart;
             if ($cart) {
-                $cart->items()->where('book_id', $bookId)->delete();
+                $query = $cart->items();
+                if ($variantId) {
+                    $query->where('book_variant_id', $variantId);
+                } else {
+                    $query->where('book_id', $bookId);
+                }
+                $query->delete();
             }
         } else {
-            // Guest session-based cart
             $guestCart = session()->get('guest_cart', []);
-            if (isset($guestCart[$bookId])) {
-                unset($guestCart[$bookId]);
-                session()->put('guest_cart', $guestCart);
+            if ($variantId) {
+                unset($guestCart[$variantId]);
+            } else {
+                // remove all variants of this book
+                $variants = BookVariant::where('book_id', $bookId)->pluck('id')->toArray();
+                foreach ($variants as $vId) {
+                    unset($guestCart[$vId]);
+                }
             }
+            session()->put('guest_cart', $guestCart);
         }
 
-        return redirect()->back()->with('success', 'Book removed from cart');
+        return redirect()->back()->with('success', 'Item removed from cart');
     }
 
-    // update book quantity in cart
+    // update book variant quantity in cart
     public function update(Request $request, $bookId)
     {
         $this->checkRole();
         $request->validate([
             'quantity' => 'required|integer|min:1|max:5',
+            'variant_id' => 'required|exists:book_variants,id'
         ]);
 
-        $book = Book::forCustomer()->findOrFail($bookId);
+        $variantId = $request->input('variant_id');
+        $variant = BookVariant::findOrFail($variantId);
         $quantity = (int) $request->input('quantity');
 
-        // Check max per-item limit
-        if ($quantity > 5) {
-            return redirect()->back()->with('error', 'You can only purchase up to 5 copies of a single book.');
-        }
-
         // Check stock
-        if ($book->stock < $quantity) {
-            return redirect()->back()->with('error', "Only {$book->stock} copies are available.");
+        if (!$variant->isDigital() && $variant->stock < $quantity) {
+            return redirect()->back()->with('error', "Only {$variant->stock} copies are available.");
         }
 
         $user = auth()->user();
@@ -271,14 +314,13 @@ class CartController extends Controller
         if ($user) {
             $cart = $user->cart ?: $user->cart()->create();
 
-            $cartItem = $cart->items()->where('book_id', $bookId)->first();
+            $cartItem = $cart->items()->where('book_variant_id', $variantId)->first();
             if ($cartItem) {
                 $cartItem->update(['quantity' => $quantity]);
             }
         } else {
-            // Guest session-based cart
             $guestCart = session()->get('guest_cart', []);
-            $guestCart[$bookId] = $quantity;
+            $guestCart[$variantId] = $quantity;
             session()->put('guest_cart', $guestCart);
         }
 
@@ -322,10 +364,10 @@ class CartController extends Controller
             $subtotal = $cart->getSubtotal();
         } else {
             $guestCart = session()->get('guest_cart', []);
-            $books = Book::forCustomer()->whereIn('id', array_keys($guestCart))->get();
-            foreach ($books as $book) {
-                $qty = $guestCart[$book->id];
-                $subtotal += $book->selling_price * $qty;
+            $variants = BookVariant::whereIn('id', array_keys($guestCart))->get();
+            foreach ($variants as $variant) {
+                $qty = $guestCart[$variant->id];
+                $subtotal += $variant->selling_price * $qty;
             }
         }
 
@@ -370,27 +412,34 @@ class CartController extends Controller
 
         foreach ($bookIds as $bookId) {
             $book = Book::forCustomer()->find($bookId);
-            if (!$book || $book->stock < 1) {
+            if (!$book) {
+                continue;
+            }
+
+            $variant = $book->variants()->where('status', 'active')->first();
+            if (!$variant) {
                 continue;
             }
 
             if ($user) {
                 $cart = $user->cart ?: $user->cart()->create();
-                $cartItem = $cart->items()->where('book_id', $book->id)->first();
+                $cartItem = $cart->items()->where('book_variant_id', $variant->id)->first();
                 $currentQuantity = $cartItem ? $cartItem->quantity : 0;
 
-                if ($currentQuantity < 5 && $currentQuantity < $book->stock) {
+                $maxStock = $variant->isDigital() ? 5 : $variant->stock;
+                if ($currentQuantity < 5 && $currentQuantity < $maxStock) {
                     $cart->items()->updateOrCreate(
-                        ['book_id' => $book->id],
-                        ['quantity' => $currentQuantity + 1]
+                        ['book_variant_id' => $variant->id],
+                        ['book_id' => $book->id, 'quantity' => $currentQuantity + 1]
                     );
                 }
             } else {
                 $guestCart = session()->get('guest_cart', []);
-                $currentQuantity = $guestCart[$book->id] ?? 0;
+                $currentQuantity = $guestCart[$variant->id] ?? 0;
 
-                if ($currentQuantity < 5 && $currentQuantity < $book->stock) {
-                    $guestCart[$book->id] = $currentQuantity + 1;
+                $maxStock = $variant->isDigital() ? 5 : $variant->stock;
+                if ($currentQuantity < 5 && $currentQuantity < $maxStock) {
+                    $guestCart[$variant->id] = $currentQuantity + 1;
                     session()->put('guest_cart', $guestCart);
                 }
             }

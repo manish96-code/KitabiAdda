@@ -9,6 +9,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'book_id',
+        'book_variant_id',
         'title',
         'author',
         'mrp',
@@ -25,25 +26,25 @@ class OrderItem extends Model
         'payout_paid_at',
     ];
 
-    /**
-     * Get the order that owns this item.
-     */
+    // Get the parent order details
     public function order()
     {
         return $this->belongsTo(Order::class);
     }
 
-    /**
-     * Get the book associated with this item.
-     */
+    // Get the associated book
     public function book()
     {
         return $this->belongsTo(Book::class);
     }
 
-    /**
-     * Cast attributes to native types.
-     */
+    // Get the associated book variant
+    public function variant()
+    {
+        return $this->belongsTo(BookVariant::class, 'book_variant_id');
+    }
+
+    // Cast attributes to native types
     protected function casts(): array
     {
         return [

@@ -25,8 +25,8 @@ class Cart extends Model
     {
         $subtotal = 0;
         foreach ($this->items as $item) {
-            if ($item->book) {
-                $subtotal += $item->book->selling_price * $item->quantity;
+            if ($item->variant) {
+                $subtotal += $item->variant->selling_price * $item->quantity;
             }
         }
         return $subtotal;
@@ -37,8 +37,8 @@ class Cart extends Model
     {
         $mrpTotal = 0;
         foreach ($this->items as $item) {
-            if ($item->book) {
-                $mrp = $item->book->mrp ?? $item->book->selling_price;
+            if ($item->variant) {
+                $mrp = $item->variant->mrp ?? $item->variant->selling_price;
                 $mrpTotal += $mrp * $item->quantity;
             }
         }

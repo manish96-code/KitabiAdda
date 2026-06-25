@@ -28,30 +28,35 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
     const [couponCode, setCouponCode] = useState('');
 
 
-    const handleUpdateQuantity = (bookId, currentQty, delta, maxStock) => {
+    const handleUpdateQuantity = (bookId, variantId, currentQty, delta, maxStock) => {
         const newQty = currentQty + delta;
         if (newQty < 1 || newQty > maxStock || newQty > 5) return;
 
         router.post(route('customer.cart.update', { book: bookId }), {
-            quantity: newQty
+            quantity: newQty,
+            variant_id: variantId
         }, {
             preserveScroll: true,
         });
     };
 
-    const handleRemove = (bookId) => {
-        router.post(route('customer.cart.remove', { book: bookId }), {}, {
+    const handleRemove = (bookId, variantId) => {
+        router.post(route('customer.cart.remove', { book: bookId }), {
+            variant_id: variantId
+        }, {
             preserveScroll: true,
         });
     };
 
-    const handleSaveForLater = (bookId) => {
+    const handleSaveForLater = (bookId, variantId) => {
         // Add to wishlist
         router.post(route('customer.wishlist.toggle', { book: bookId }), {}, {
             preserveScroll: true,
             onSuccess: () => {
                 // Remove from cart
-                router.post(route('customer.cart.remove', { book: bookId }), {}, {
+                router.post(route('customer.cart.remove', { book: bookId }), {
+                    variant_id: variantId
+                }, {
                     preserveScroll: true,
                 });
             }
@@ -108,7 +113,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                         Shopping Cart
                     </h1>
                     {cart.length > 0 ? (
-                        <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                        <p className="text-xs sm:text-sm text-slate-505 font-medium">
                             You have {cart.length} {cart.length === 1 ? 'item' : 'items'} in your collection. Ready for your next adventure?
                         </p>
                     ) : (
@@ -123,18 +128,24 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                         {/* LEFT COLUMN: CART ITEMS */}
                         <div className="lg:col-span-2 space-y-5">
                             {cart.map((item) => {
+                                const variant = item.variant;
                                 const resolvedImages = item.book.images && item.book.images.length > 0
                                     ? item.book.images
                                     : (item.book.image_path ? [{ image_path: item.book.image_path, is_cover: true }] : []);
                                 const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
                                 const activeImage = getImageUrl(coverImage);
-                                const itemDiscountPercent = item.book.mrp && item.book.selling_price && item.book.mrp > item.book.selling_price
-                                    ? Math.round(((item.book.mrp - item.book.selling_price) / item.book.mrp) * 100)
+
+                                const mrp = variant?.mrp || variant?.selling_price || item.book.mrp || item.book.selling_price;
+                                const sellingPrice = variant?.selling_price ?? item.book.selling_price;
+                                const itemDiscountPercent = mrp && sellingPrice && mrp > sellingPrice
+                                    ? Math.round(((mrp - sellingPrice) / mrp) * 100)
                                     : 0;
+                                const isDigital = variant ? ['ebook', 'audiobook'].includes(variant.format.toLowerCase()) : false;
+                                const maxStock = isDigital ? 5 : (variant?.stock ?? item.book.stock);
 
                                 return (
                                     <div
-                                        key={item.book.id}
+                                        key={variant?.id || item.book.id}
                                         className="bg-white rounded-xl border border-slate-200 p-5 flex gap-5 items-start shadow-2xs hover:shadow-xs transition-all duration-300"
                                     >
                                         {/* Cover Image Container */}
@@ -160,16 +171,16 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     href={`/books/${item.book.id}`}
                                                     className="block font-bold text-slate-800 text-sm sm:text-base hover:text-indigo-600 transition-colors truncate font-serif"
                                                 >
-                                                    {item.book.title}
+                                                    {item.book.title} {variant && <span className="text-xs text-indigo-650 font-sans font-semibold">({variant.format})</span>}
                                                 </Link>
-                                                <p className="text-[11px] text-slate-400 font-semibold">by <span className="capitalize">{item.book.author?.name || item.book.author}</span></p>
+                                                <p className="text-[11px] text-slate-405 font-semibold">by <span className="capitalize">{item.book.author?.name || item.book.author}</span></p>
                                             </div>
 
                                             {/* Quantity Controls */}
                                             <div className="flex items-center mt-auto">
                                                 <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg p-1">
                                                     <button
-                                                        onClick={() => handleUpdateQuantity(item.book.id, item.quantity, -1, item.book.stock)}
+                                                        onClick={() => handleUpdateQuantity(item.book.id, variant?.id, item.quantity, -1, maxStock)}
                                                         className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-white text-slate-500 hover:text-slate-900 transition-all cursor-pointer disabled:opacity-40"
                                                         disabled={item.quantity <= 1}
                                                     >
@@ -179,9 +190,9 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                         {item.quantity}
                                                     </span>
                                                     <button
-                                                        onClick={() => handleUpdateQuantity(item.book.id, item.quantity, 1, item.book.stock)}
+                                                        onClick={() => handleUpdateQuantity(item.book.id, variant?.id, item.quantity, 1, maxStock)}
                                                         className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-white text-slate-500 hover:text-slate-900 transition-all cursor-pointer disabled:opacity-40"
-                                                        disabled={item.quantity >= 5 || item.quantity >= item.book.stock}
+                                                        disabled={item.quantity >= 5 || item.quantity >= maxStock}
                                                     >
                                                         <Plus className="h-3 w-3" />
                                                     </button>
@@ -193,12 +204,12 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                         <div className="shrink-0 flex flex-col items-end justify-between h-28 sm:h-32">
                                             <div className="text-right">
                                                 <span className="text-sm sm:text-base font-bold text-slate-900 font-serif">
-                                                    {formatCurrency(item.book.selling_price)}
+                                                    {formatCurrency(sellingPrice)}
                                                 </span>
-                                                {item.book.mrp > item.book.selling_price && (
+                                                {mrp > sellingPrice && (
                                                     <div className="flex flex-col items-end mt-0.5">
                                                         <span className="text-[10px] text-slate-400 line-through">
-                                                            {formatCurrency(item.book.mrp)}
+                                                            {formatCurrency(mrp)}
                                                         </span>
                                                         <span className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded mt-1">
                                                             {itemDiscountPercent}% OFF
@@ -209,15 +220,15 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
 
                                             <div className="flex items-center gap-4 text-xs font-bold">
                                                 <button
-                                                    onClick={() => handleSaveForLater(item.book.id)}
-                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-600 transition cursor-pointer"
+                                                    onClick={() => handleSaveForLater(item.book.id, variant?.id)}
+                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-650 transition cursor-pointer"
                                                 >
                                                     <Bookmark className="h-3.5 w-3.5" />
                                                     <span className="text-[10px] tracking-wide uppercase font-bold">Save for later</span>
                                                 </button>
                                                 <button
-                                                    onClick={() => handleRemove(item.book.id)}
-                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-rose-600 transition cursor-pointer"
+                                                    onClick={() => handleRemove(item.book.id, variant?.id)}
+                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-rose-605 transition cursor-pointer"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                     <span className="text-[10px] tracking-wide uppercase font-bold">Remove</span>

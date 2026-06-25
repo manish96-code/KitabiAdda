@@ -15,10 +15,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('cart_id')->constrained()->onDelete('cascade');
             $table->foreignId('book_id')->constrained()->onDelete('cascade');
+            $table->foreignId('book_variant_id')->constrained('book_variants')->onDelete('cascade');
             $table->unsignedInteger('quantity')->default(1);
             $table->timestamps();
 
-            $table->unique(['cart_id', 'book_id']);
+            $table->unique(['cart_id', 'book_variant_id']);
         });
     }
 

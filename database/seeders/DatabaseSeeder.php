@@ -233,25 +233,70 @@ class DatabaseSeeder extends Seeder
                     'category_id' => $category->id,
                     'title' => $bookData['title'],
                     'author_id' => $author->id,
-                    'isbn_10' => rand(1000000000, 9999999999),
-                    'isbn_13' => '978' . rand(1000000000, 9999999999),
                     'publisher' => 'KitabiAdda Publications',
                     'edition' => rand(1, 10) . 'th',
                     'language' => 'English',
                     'condition' => array_rand(array_flip(['new', 'old'])),
-                    'pages' => rand(150, 600),
                     'publication_year' => rand(2000, 2026),
-                    'mrp' => $mrp,
-                    'selling_price' => $sellingPrice,
-                    'stock' => rand(5, 50),
                     'description' => "This is a premium seeded copy of the classic book '{$bookData['title']}' by {$bookData['author']}. Incredibly well-preserved and curated for the passionate book lovers at KitabiAdda.",
-                    'weight' => rand(200, 800),
-                    'length' => 19.8,
-                    'breadth' => 12.9,
-                    'height' => 2.5,
                     'status' => 'active',
                 ]
             );
+
+            // Create Paperback variant
+            $book->variants()->create([
+                'format' => 'paperback',
+                'mrp' => $mrp,
+                'selling_price' => $sellingPrice,
+                'stock' => rand(5, 50),
+                'isbn_10' => rand(1000000000, 9999999999),
+                'isbn_13' => '978' . rand(1000000000, 9999999999),
+                'pages' => rand(150, 600),
+                'weight' => rand(200, 800),
+                'length' => 19.8,
+                'breadth' => 12.9,
+                'height' => 2.5,
+                'status' => 'active',
+            ]);
+
+            // Add additional variants randomly for some books
+            if ($index % 4 === 0) {
+                // Hardcover variant
+                $book->variants()->create([
+                    'format' => 'hardcover',
+                    'mrp' => $mrp + 200,
+                    'selling_price' => $sellingPrice + 150,
+                    'stock' => rand(2, 15),
+                    'isbn_10' => rand(1000000000, 9999999999),
+                    'isbn_13' => '978' . rand(1000000000, 9999999999),
+                    'pages' => rand(150, 600),
+                    'weight' => rand(400, 1200),
+                    'length' => 21.0,
+                    'breadth' => 14.0,
+                    'height' => 3.2,
+                    'status' => 'active',
+                ]);
+            }
+
+            if ($index % 4 === 1 || $index % 4 === 2) {
+                // E-Book variant
+                $book->variants()->create([
+                    'format' => 'ebook',
+                    'mrp' => round($sellingPrice * 0.5),
+                    'selling_price' => round($sellingPrice * 0.4),
+                    'stock' => null, // Infinite
+                    'isbn_10' => rand(1000000000, 9999999999),
+                    'isbn_13' => '978' . rand(1000000000, 9999999999),
+                    'pages' => rand(150, 600),
+                    'weight' => null,
+                    'length' => null,
+                    'breadth' => null,
+                    'height' => null,
+                    'file_path' => 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+                    'file_id' => 'dummy_pdf_id',
+                    'status' => 'active',
+                ]);
+            }
 
             // Map category slug to beautiful high-quality Unsplash book cover images
             $coverImages = [
@@ -278,7 +323,7 @@ class DatabaseSeeder extends Seeder
 
         // 4. Seed 50 realistic Orders
         $customers = User::where('role', 'customer')->get();
-        $allBooks = Book::with('author')->get();
+        $allBooks = Book::with(['author', 'variants'])->get();
 
         for ($o = 1; $o <= 50; $o++) {
             $customer = $customers->random();
@@ -289,8 +334,13 @@ class DatabaseSeeder extends Seeder
             $itemsData = [];
 
             foreach ($selectedBooks as $book) {
+                $variant = $book->variants->isNotEmpty() ? $book->variants->random() : null;
+                if (!$variant) {
+                    continue;
+                }
+
                 $qty = rand(1, 2);
-                $itemTotal = $book->selling_price * $qty;
+                $itemTotal = $variant->selling_price * $qty;
                 $subtotal += $itemTotal;
 
                 $commissionPercent = 30;
@@ -299,10 +349,11 @@ class DatabaseSeeder extends Seeder
 
                 $itemsData[] = [
                     'book_id' => $book->id,
+                    'book_variant_id' => $variant->id,
                     'title' => $book->title,
                     'author' => $book->author->name ?? 'Unknown Author',
-                    'mrp' => $book->mrp,
-                    'selling_price' => $book->selling_price,
+                    'mrp' => $variant->mrp,
+                    'selling_price' => $variant->selling_price,
                     'quantity' => $qty,
                     'total_price' => $itemTotal,
                     'admin_commission_percent' => $commissionPercent,
@@ -311,6 +362,7 @@ class DatabaseSeeder extends Seeder
                     'book_details' => [
                         'condition' => $book->condition,
                         'language' => $book->language,
+                        'format' => $variant->format,
                     ]
                 ];
             }

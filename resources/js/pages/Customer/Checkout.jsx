@@ -442,7 +442,7 @@ export default function Checkout({
                                             const activeImage = getImageUrl(coverImage);
 
                                             return (
-                                                <div key={item.book.id} className="bg-white/50 backdrop-blur-xs rounded border border-slate-200 p-4 flex gap-4 items-center">
+                                                <div key={item.variant?.id || item.book.id} className="bg-white/50 backdrop-blur-xs rounded border border-slate-200 p-4 flex gap-4 items-center">
                                                     {/* Cover */}
                                                     <div className="h-20 w-16 shrink-0 rounded bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
                                                         {activeImage ? (
@@ -453,12 +453,14 @@ export default function Checkout({
                                                     </div>
                                                     {/* Info */}
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-xs font-bold text-slate-800 truncate">{item.book.title}</p>
-                                                        <p className="text-[10px] text-slate-400 mt-0.5">by <span className="font-semibold text-slate-500">{item.book.author?.name || item.book.author}</span></p>
+                                                        <p className="text-xs font-bold text-slate-800 truncate">
+                                                            {item.book.title} {item.variant && <span className="text-[10px] text-indigo-600 font-sans font-semibold">({item.variant.format})</span>}
+                                                        </p>
+                                                        <p className="text-[10px] text-slate-405 mt-0.5">by <span className="font-semibold text-slate-550">{item.book.author?.name || item.book.author}</span></p>
                                                         <div className="flex items-center gap-2 mt-1.5">
-                                                            <span className="text-sm font-extrabold text-slate-900">{formatCurrency(item.book.selling_price)}</span>
-                                                            {item.book.mrp > item.book.selling_price && (
-                                                                <span className="text-[10px] text-slate-400 line-through">{formatCurrency(item.book.mrp)}</span>
+                                                            <span className="text-sm font-extrabold text-slate-900">{formatCurrency(item.variant?.selling_price ?? item.book.selling_price)}</span>
+                                                            {((item.variant?.mrp ?? item.book.mrp) > (item.variant?.selling_price ?? item.book.selling_price)) && (
+                                                                <span className="text-[10px] text-slate-400 line-through">{formatCurrency(item.variant?.mrp ?? item.book.mrp)}</span>
                                                             )}
                                                         </div>
                                                     </div>

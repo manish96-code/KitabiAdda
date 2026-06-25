@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('order_id')->constrained()->onDelete('cascade');
             $table->foreignId('book_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('book_variant_id')->nullable()->constrained('book_variants')->nullOnDelete();
             $table->string('title');
             $table->string('author')->nullable();
             $table->decimal('mrp', 10, 2);
