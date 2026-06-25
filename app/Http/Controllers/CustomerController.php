@@ -18,6 +18,7 @@ use App\Services\CustomerProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
@@ -376,6 +377,23 @@ class CustomerController extends Controller
             abort(404, 'Digital file not found for this book format.');
         }
 
-        return redirect()->away($variant->file_path);
+        $extension = pathinfo(parse_url($variant->file_path, PHP_URL_PATH), PATHINFO_EXTENSION) ?: 'pdf';
+        $fileName = Str::slug($orderItem->title) . '.' . $extension;
+
+        try {
+            return response()->streamDownload(function () use ($variant) {
+                $context = stream_context_create([
+                    'ssl' => [
+                        'verify_peer' => false,
+                        'verify_peer_name' => false,
+                    ]
+                ]);
+                echo file_get_contents($variant->file_path, false, $context);
+            }, $fileName, [
+                'Content-Type' => 'application/octet-stream',
+            ]);
+        } catch (\Exception $e) {
+            return redirect()->away($variant->file_path);
+        }
     }
 }

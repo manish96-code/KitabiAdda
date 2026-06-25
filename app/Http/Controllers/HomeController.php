@@ -39,8 +39,10 @@ class HomeController extends Controller
                     ->orWhereHas('author', function ($aq) use ($search) {
                         $aq->where('name', 'like', "%{$search}%");
                     })
-                    ->orWhere('isbn_10', 'like', "%{$search}%")
-                    ->orWhere('isbn_13', 'like', "%{$search}%")
+                    ->orWhereHas('variants', function ($vq) use ($search) {
+                        $vq->where('isbn_10', 'like', "%{$search}%")
+                            ->orWhere('isbn_13', 'like', "%{$search}%");
+                    })
                     ->orWhere('publisher', 'like', "%{$search}%")
                     ->orWhere('edition', 'like', "%{$search}%")
                     ->orWhere('language', 'like', "%{$search}%")

@@ -74,7 +74,7 @@ export default function OrderInvoice({ order = {} }) {
                         </div>
                         <div className="text-right space-y-1">
                             <h1 className="text-2xl font-black text-slate-900 tracking-tight font-serif uppercase">Invoice</h1>
-                            <p className="text-xs font-mono font-bold text-indigo-650">#INV-{order.order_number}</p>
+                            <p className="text-xs font-mono font-bold text-indigo-600">#INV-{order.order_number}</p>
                         </div>
                     </div>
 

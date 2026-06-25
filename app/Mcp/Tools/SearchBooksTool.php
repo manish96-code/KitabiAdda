@@ -53,11 +53,15 @@ class SearchBooksTool extends Tool
 
         $bookQuery->where(function ($q) use ($queryStr): void {
             $q->where('title', 'like', "%{$queryStr}%")
-                ->orWhere('author', 'like', "%{$queryStr}%")
+                ->orWhereHas('author', function ($aq) use ($queryStr): void {
+                    $aq->where('name', 'like', "%{$queryStr}%");
+                })
                 ->orWhere('description', 'like', "%{$queryStr}%")
                 ->orWhere('publisher', 'like', "%{$queryStr}%")
-                ->orWhere('isbn_10', 'like', "%{$queryStr}%")
-                ->orWhere('isbn_13', 'like', "%{$queryStr}%");
+                ->orWhereHas('variants', function ($vq) use ($queryStr): void {
+                    $vq->where('isbn_10', 'like', "%{$queryStr}%")
+                        ->orWhere('isbn_13', 'like', "%{$queryStr}%");
+                });
         });
 
         if ($categoryStr) {

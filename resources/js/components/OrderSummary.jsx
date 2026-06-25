@@ -104,9 +104,9 @@ export default function OrderSummary({
                     </span>
                 </div>
 
-                {!showItemsPreview && shipping > 0 && (
+                                {!showItemsPreview && shipping > 0 && (
                     <div className="bg-indigo-50/40 rounded-xl p-3 border border-indigo-100/50 flex items-start gap-2.5">
-                        <Truck className="h-5 w-5 text-indigo-650 shrink-0 mt-0.5" />
+                        <Truck className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
                         <p className="text-[11px] text-indigo-900 font-medium leading-relaxed">
                             Add items worth <span className="font-extrabold">{formatCurrency(499 - Math.round(subtotal))}</span> more to qualify for <span className="font-extrabold">FREE Shipping</span>!
                         </p>
@@ -123,7 +123,7 @@ export default function OrderSummary({
                 </div>
                 {mrpTotal > total && (
                     <div className="flex justify-end">
-                        <span className="text-[10px] font-extrabold text-indigo-650 bg-indigo-50/70 px-2.5 py-0.5 rounded-md uppercase tracking-wider">
+                        <span className="text-[10px] font-extrabold text-indigo-600 bg-indigo-50/70 px-2.5 py-0.5 rounded-md uppercase tracking-wider">
                             SAVE {formatCurrency(mrpTotal - total)} TOTAL
                         </span>
                     </div>
@@ -149,10 +149,10 @@ export default function OrderSummary({
                 </p>
 
                 <div className="border border-indigo-100 bg-indigo-50/20 rounded-xl p-4 flex gap-3 items-start">
-                    <Truck className="h-5 w-5 text-indigo-650 shrink-0 mt-0.5" />
+                    <Truck className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
                     <div className="space-y-1 text-[11px] font-semibold text-slate-600 leading-tight">
                         <p className="text-slate-800 font-bold">Free Express Shipping for Club Members</p>
-                        <p className="text-[10px] text-slate-455">Join KitabiAdda Literary Club</p>
+                        <p className="text-[10px] text-slate-500">Join KitabiAdda Literary Club</p>
                     </div>
                 </div>
             </div>

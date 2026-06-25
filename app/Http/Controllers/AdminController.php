@@ -152,8 +152,10 @@ class AdminController extends Controller
                     ->orWhereHas('author', function ($aq) use ($search) {
                         $aq->where('name', 'like', "%{$search}%");
                     })
-                    ->orWhere('isbn_10', 'like', "%{$search}%")
-                    ->orWhere('isbn_13', 'like', "%{$search}%")
+                    ->orWhereHas('variants', function ($vq) use ($search) {
+                        $vq->where('isbn_10', 'like', "%{$search}%")
+                            ->orWhere('isbn_13', 'like', "%{$search}%");
+                    })
                     ->orWhereHas('seller', function ($sq) use ($search) {
                         $sq->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
@@ -1022,8 +1024,10 @@ class AdminController extends Controller
             ->orWhereHas('author', function ($aq) use ($q) {
                 $aq->where('name', 'like', "%{$q}%");
             })
-            ->orWhere('isbn_10', 'like', "%{$q}%")
-            ->orWhere('isbn_13', 'like', "%{$q}%")
+            ->orWhereHas('variants', function ($vq) use ($q) {
+                $vq->where('isbn_10', 'like', "%{$q}%")
+                    ->orWhere('isbn_13', 'like', "%{$q}%");
+            })
             ->take(5)
             ->get()
             ->map(function ($book) {

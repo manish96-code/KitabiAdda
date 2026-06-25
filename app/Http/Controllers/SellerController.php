@@ -819,15 +819,26 @@ class SellerController extends Controller
     {
         $request->validate([
             'stock' => 'required|integer|min:0',
+            'variant_id' => 'nullable|exists:book_variants,id',
         ]);
 
         $book = Book::where('id', $id)
             ->where('seller_id', Auth::id())
             ->firstOrFail();
 
-        $book->update([
-            'stock' => $request->stock,
-        ]);
+        if ($request->filled('variant_id')) {
+            $variant = $book->variants()->findOrFail($request->variant_id);
+            $variant->update([
+                'stock' => $request->stock,
+            ]);
+        } else {
+            $firstVariant = $book->variants()->first();
+            if ($firstVariant) {
+                $firstVariant->update([
+                    'stock' => $request->stock,
+                ]);
+            }
+        }
 
         return redirect()->back()->with('success', 'Stock updated successfully!');
     }

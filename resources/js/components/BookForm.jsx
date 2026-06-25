@@ -5,6 +5,7 @@ import {
     CheckCircle2, Ruler, Globe, Hash, Building2, Layers,
     Calendar, BookCopy, ChevronRight, ChevronLeft, Check,
     Image as ImageIcon,
+    Plus,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 

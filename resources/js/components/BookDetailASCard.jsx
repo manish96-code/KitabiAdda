@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, Head, router } from '@inertiajs/react';
 import {
     BookOpen, ArrowLeft, Edit3, Info, Globe, Ruler, Scale,
@@ -51,6 +51,26 @@ export default function BookDetailASCard({
         weight, length, breadth, height, description, seller
     } = book || {};
 
+    const activeVariants = book?.variants ? book.variants.filter(v => v.status === 'active') : [];
+    const [selectedVariant, setSelectedVariant] = useState(activeVariants[0] || null);
+
+    useEffect(() => {
+        const newActiveVariants = book?.variants ? book.variants.filter(v => v.status === 'active') : [];
+        setSelectedVariant(newActiveVariants[0] || null);
+    }, [book]);
+
+    const currentSellingPrice = selectedVariant ? Number(selectedVariant.selling_price) : Number(selling_price);
+    const currentMrp = selectedVariant ? Number(selectedVariant.mrp) : Number(mrp);
+    const currentStock = selectedVariant ? (selectedVariant.stock ?? 9999) : Number(stock);
+    const currentPages = selectedVariant ? selectedVariant.pages : pages;
+    const currentIsbn10 = selectedVariant ? selectedVariant.isbn_10 : isbn_10;
+    const currentIsbn13 = selectedVariant ? selectedVariant.isbn_13 : isbn_13;
+    const currentWeight = selectedVariant ? selectedVariant.weight : weight;
+    const currentLength = selectedVariant ? selectedVariant.length : length;
+    const currentBreadth = selectedVariant ? selectedVariant.breadth : breadth;
+    const currentHeight = selectedVariant ? selectedVariant.height : height;
+    const currentIsDigital = selectedVariant ? ['ebook', 'audiobook'].includes(selectedVariant.format) : false;
+
     const authorName = typeof author === 'object' && author !== null ? (author.name || 'Unknown Author') : (author || 'Unknown Author');
 
     const categoryName = category_name || book?.category?.name;
@@ -79,18 +99,19 @@ export default function BookDetailASCard({
     const [isUpdatingStock, setIsUpdatingStock] = useState(false);
     const [showStockInput, setShowStockInput] = useState(false);
 
-    const [tempStock, setTempStock] = useState(stock);
-    const [prevStockProp, setPrevStockProp] = useState(stock);
-    if (stock !== prevStockProp) {
-        setTempStock(stock);
-        setPrevStockProp(stock);
+    const [tempStock, setTempStock] = useState(currentStock);
+    const [prevStockProp, setPrevStockProp] = useState(currentStock);
+    if (currentStock !== prevStockProp) {
+        setTempStock(currentStock);
+        setPrevStockProp(currentStock);
     }
 
     const handleStockUpdate = (newStock) => {
         if (newStock < 0) return;
         setIsUpdatingStock(true);
         router.post(route('seller.books.updateStock', id), {
-            stock: newStock
+            stock: newStock,
+            variant_id: selectedVariant?.id
         }, {
             preserveScroll: true,
             onSuccess: () => {
@@ -126,10 +147,10 @@ export default function BookDetailASCard({
         }).format(value);
 
     const discountPercent =
-        mrp && selling_price && mrp > selling_price
-            ? Math.round(((mrp - selling_price) / mrp) * 100)
+        currentMrp && currentSellingPrice && currentMrp > currentSellingPrice
+            ? Math.round(((currentMrp - currentSellingPrice) / currentMrp) * 100)
             : 0;
-    const marginAmount = mrp - selling_price;
+    const marginAmount = currentMrp - currentSellingPrice;
 
     return (
         <div className="bg-slate-50/50 min-h-screen pb-16 pt-6 px-4 sm:px-6 lg:px-8">
@@ -241,14 +262,14 @@ export default function BookDetailASCard({
                         <div className="flex items-center justify-between">
                             <span className="text-xs text-slate-500 font-semibold">Stock Quantity:</span>
                             <div className="flex items-center gap-2">
-                                <span className={`h-2 w-2 rounded-full ${stock > 0 ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                <span className={`h-2 w-2 rounded-full ${currentIsDigital ? 'bg-indigo-500' : (currentStock > 0 ? 'bg-emerald-500' : 'bg-rose-500')}`} />
                                 <span className="text-sm font-extrabold text-slate-800">
-                                    {stock > 0 ? `${stock} Unit(s) Available` : 'Out of Stock'}
+                                    {currentIsDigital ? 'Unlimited (Digital)' : (currentStock > 0 ? `${currentStock} Unit(s) Available` : 'Out of Stock')}
                                 </span>
                             </div>
                         </div>
 
-                        {theme === 'seller' && (
+                        {theme === 'seller' && !currentIsDigital && (
                             <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
                                 <span className="text-xs text-slate-500 font-semibold">Quick Stock Update:</span>
                                 {!showStockInput ? (
@@ -283,7 +304,7 @@ export default function BookDetailASCard({
                                         />
                                         <button
                                             type="submit"
-                                            disabled={isUpdatingStock || parseInt(tempStock, 10) === stock}
+                                            disabled={isUpdatingStock || parseInt(tempStock, 10) === currentStock}
                                             className="h-7 px-2.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer flex items-center justify-center"
                                         >
                                             Update
@@ -292,7 +313,7 @@ export default function BookDetailASCard({
                                             type="button"
                                             onClick={() => {
                                                 setShowStockInput(false);
-                                                setTempStock(stock);
+                                                setTempStock(currentStock);
                                             }}
                                             disabled={isUpdatingStock}
                                             className="h-7 px-2 rounded bg-slate-50 border border-slate-200 text-slate-500 hover:bg-slate-100 text-[10px] font-semibold transition cursor-pointer flex items-center justify-center"
@@ -307,11 +328,11 @@ export default function BookDetailASCard({
                         <div className="grid grid-cols-2 gap-4 pt-2">
                             <div className="bg-slate-50 border border-slate-100 p-3 rounded-md text-center">
                                 <span className="text-[10px] text-slate-400 uppercase font-extrabold">Price Markup</span>
-                                <p className="text-sm font-extrabold text-slate-800 mt-1">{formatCurrency(selling_price)}</p>
+                                <p className="text-sm font-extrabold text-slate-800 mt-1">{formatCurrency(currentSellingPrice)}</p>
                             </div>
                             <div className="bg-slate-50 border border-slate-100 p-3 rounded-md text-center">
                                 <span className="text-[10px] text-slate-400 uppercase font-extrabold">List Price (MRP)</span>
-                                <p className="text-sm font-bold text-slate-500 line-through mt-1">{formatCurrency(mrp)}</p>
+                                <p className="text-sm font-bold text-slate-500 line-through mt-1">{formatCurrency(currentMrp)}</p>
                             </div>
                         </div>
                     </div>
@@ -341,7 +362,7 @@ export default function BookDetailASCard({
                             <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-tight first-letter:uppercase">
                                 {title}
                                 <span className="text-slate-400 font-normal text-lg ml-2">
-                                    ({formatEdition(edition)})
+                                    ({selectedVariant ? (selectedVariant.format === 'ebook' ? 'E-Book' : selectedVariant.format.charAt(0).toUpperCase() + selectedVariant.format.slice(1)) : formatEdition(edition)})
                                 </span>
                             </h2>
                             <p className="text-xs text-slate-500 mt-1">
@@ -350,6 +371,31 @@ export default function BookDetailASCard({
                                 {publication_year && <span className="text-slate-400"> · {publication_year}</span>}
                             </p>
                         </div>
+
+                        {activeVariants.length > 0 && (
+                            <div className="pt-4 border-t border-slate-100 space-y-2.5">
+                                <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Book Format</h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {activeVariants.map((v) => {
+                                        const isSelected = selectedVariant?.id === v.id;
+                                        return (
+                                            <button
+                                                key={v.id}
+                                                type="button"
+                                                onClick={() => setSelectedVariant(v)}
+                                                className={`px-3 py-1.5 rounded-lg border text-xs font-bold capitalize transition-all cursor-pointer ${
+                                                    isSelected
+                                                        ? 'bg-indigo-50 border-indigo-500 text-indigo-600 shadow-3xs'
+                                                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-350'
+                                                }`}
+                                            >
+                                                {v.format === 'ebook' ? 'E-Book (Digital)' : v.format === 'audiobook' ? 'Audiobook (Digital)' : v.format}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Spec carousel */}
@@ -362,9 +408,9 @@ export default function BookDetailASCard({
                             {[
                                 { icon: Globe, label: 'Language', value: language },
                                 { icon: Store, label: 'Publisher', value: publisher || 'N/A' },
-                                { icon: Scale, label: 'Weight', value: weight ? `${weight} g` : 'N/A' },
-                                { icon: Ruler, label: 'Dimensions', value: (height || breadth || length) ? `${height ? Math.round(height * 10) : 0}×${breadth ? Math.round(breadth * 10) : 0}×${length ? Math.round(length * 10) : 0} mm` : 'N/A' },
-                                { icon: FileText, label: 'Pages', value: pages || 'N/A' },
+                                { icon: Scale, label: 'Weight', value: currentIsDigital ? 'N/A (Digital)' : (currentWeight ? `${currentWeight} g` : 'N/A') },
+                                { icon: Ruler, label: 'Dimensions', value: currentIsDigital ? 'N/A (Digital)' : ((currentHeight || currentBreadth || currentLength) ? `${currentHeight ? Math.round(currentHeight * 10) : 0}×${currentBreadth ? Math.round(currentBreadth * 10) : 0}×${currentLength ? Math.round(currentLength * 10) : 0} mm` : 'N/A') },
+                                { icon: FileText, label: 'Pages', value: currentPages || 'N/A' },
                             ].map((spec, i) => (
                                 <div key={i} className="shrink-0 w-32 rounded-md bg-white border border-slate-200 p-3 text-center">
                                     <spec.icon className="h-4 w-4 text-indigo-500 mx-auto mb-1.5" />
@@ -405,17 +451,17 @@ export default function BookDetailASCard({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-xs">
                             {[
-                                ['ISBN-13', isbn_13],
-                                ['ISBN-10', isbn_10],
+                                ['ISBN-13', currentIsbn13],
+                                ['ISBN-10', currentIsbn10],
                                 ['Publisher', publisher ? <span className="capitalize">{publisher}</span> : null],
                                 ['Published', publication_year],
-                                ['Edition', formatEdition(edition)],
+                                ['Edition', selectedVariant ? (selectedVariant.format === 'ebook' ? 'E-Book' : selectedVariant.format.charAt(0).toUpperCase() + selectedVariant.format.slice(1)) : formatEdition(edition)],
                                 ['Language', language],
-                                ['Pages', pages],
-                                ['Weight', weight ? `${weight} g` : null],
-                                ['Length', length ? `${length} cm` : null],
-                                ['Width', breadth ? `${breadth} cm` : null],
-                                ['Height', height ? `${height} cm` : null],
+                                ['Pages', currentPages],
+                                ['Weight', currentIsDigital ? 'N/A (Digital)' : (currentWeight ? `${currentWeight} g` : null)],
+                                ['Length', currentIsDigital ? 'N/A (Digital)' : (currentLength ? `${currentLength} cm` : null)],
+                                ['Width', currentIsDigital ? 'N/A (Digital)' : (currentBreadth ? `${currentBreadth} cm` : null)],
+                                ['Height', currentIsDigital ? 'N/A (Digital)' : (currentHeight ? `${currentHeight} cm` : null)],
                             ].map(([k, v]) => (
                                 <div key={k} className="flex justify-between py-2 border-b border-slate-50">
                                     <span className="text-slate-400 font-medium">{k}</span>

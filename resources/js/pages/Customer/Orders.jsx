@@ -112,7 +112,7 @@ export default function Orders({ orders = [] }) {
                                                         toast.success('OTP copied to clipboard!');
                                                     }}
                                                     title="Click to copy OTP"
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-extrabold bg-orange-50 text-orange-650 border border-orange-200/80 hover:bg-orange-100 hover:text-orange-700 transition-colors uppercase tracking-wider font-mono cursor-pointer"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-extrabold bg-orange-50 text-orange-600 border border-orange-200/80 hover:bg-orange-100 hover:text-orange-700 transition-colors uppercase tracking-wider font-mono cursor-pointer"
                                                 >
                                                     <Key className="h-3 w-3" />
                                                     OTP: {order.delivery_otp}

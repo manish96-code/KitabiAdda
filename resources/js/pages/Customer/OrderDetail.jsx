@@ -127,7 +127,7 @@ export default function OrderDetail({ order }) {
                     <div className="space-y-1">
                         <div className="flex items-center gap-2">
                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Order ID:</span>
-                            <span className="text-[10px] font-mono font-extrabold text-indigo-650 tracking-wide">#{order.order_number}</span>
+                            <span className="text-[10px] font-mono font-extrabold text-indigo-600 tracking-wide">#{order.order_number}</span>
                         </div>
                         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight font-serif">
                             Order Details
@@ -154,17 +154,7 @@ export default function OrderDetail({ order }) {
                 </div>
 
                 {/* ORDER STATUS PROGRESS */}
-                {order.status !== 'cancelled' && order.status !== 'returned' ? (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-2xs">
-                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 flex items-center gap-2 border-b border-slate-100 pb-3">
-                            <Truck className="h-4 w-4 text-indigo-600" />
-                            Live Delivery Timeline
-                        </h3>
-                        <div className="pt-2">
-                            <DeliveryTimeline order={order} compact={false} />
-                        </div>
-                    </div>
-                ) : (
+                {order.status === 'cancelled' || order.status === 'returned' ? (
                     <div className={`rounded-2xl p-5 mb-8 border flex items-center gap-3 shadow-2xs ${order.status === 'cancelled'
                         ? 'bg-rose-50 border-rose-100 text-rose-700'
                         : 'bg-amber-50 border-amber-100 text-amber-700'
@@ -177,6 +167,18 @@ export default function OrderDetail({ order }) {
                             </p>
                         </div>
                     </div>
+                ) : (
+                    order.rider_id && (
+                        <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-2xs">
+                            <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <Truck className="h-4 w-4 text-indigo-600" />
+                                Live Delivery Timeline
+                            </h3>
+                            <div className="pt-2">
+                                <DeliveryTimeline order={order} compact={false} />
+                            </div>
+                        </div>
+                    )
                 )}
 
                 {/* ===== SHIPPING & PAYMENT INFO ===== */}
@@ -277,14 +279,14 @@ export default function OrderDetail({ order }) {
                                     </div>
                                     <div className="space-y-1">
                                         <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Contact Number</p>
-                                        <a href={`tel:${riderUser?.mobile}`} className="font-extrabold text-indigo-650 hover:underline">
+                                        <a href={`tel:${riderUser?.mobile}`} className="font-extrabold text-indigo-600 hover:underline">
                                             {riderUser?.mobile || 'N/A'}
                                         </a>
                                     </div>
                                     {(rider.vehicle_type || rider.vehicle_number) && (
                                         <div className="space-y-1">
                                             <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Vehicle Info</p>
-                                            <p className="font-bold text-slate-650 capitalize">
+                                            <p className="font-bold text-slate-600 capitalize">
                                                 {rider.vehicle_type} {rider.vehicle_number && `· ${rider.vehicle_number}`}
                                             </p>
                                         </div>
@@ -305,11 +307,11 @@ export default function OrderDetail({ order }) {
                                         <>
                                             <p className="text-slate-400 font-black uppercase tracking-wider text-[9px]">Delivery Verification OTP</p>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-2xl font-black font-mono tracking-widest text-indigo-650 bg-white border border-indigo-150 px-4 py-1.5 rounded-xl shadow-xs">
+                                                <span className="text-2xl font-black font-mono tracking-widest text-indigo-600 bg-white border border-indigo-200 px-4 py-1.5 rounded-xl shadow-xs">
                                                     {order.delivery_otp}
                                                 </span>
                                             </div>
-                                            <p className="text-[10px] text-slate-450 font-bold leading-normal max-w-[220px] pt-1">
+                                            <p className="text-[10px] text-slate-500 font-bold leading-normal max-w-[220px] pt-1">
                                                 Please share this 6-digit OTP with the delivery partner upon receiving your package.
                                             </p>
                                         </>
@@ -362,7 +364,7 @@ export default function OrderDetail({ order }) {
                                                     {details.category_name || 'Book'}
                                                 </span>
                                                 <p className="text-xs font-bold text-slate-800 truncate font-serif">
-                                                    {item.title} {details.format && <span className="text-[10px] text-indigo-650 font-sans font-semibold">({details.format})</span>}
+                                                    {item.title} {details.format && <span className="text-[10px] text-indigo-600 font-sans font-semibold">({details.format})</span>}
                                                 </p>
                                                 <p className="text-[10px] text-slate-400 font-semibold">by <span className="capitalize">{item.author}</span></p>
 
@@ -383,7 +385,7 @@ export default function OrderDetail({ order }) {
                                                             : parseFloat(item.selling_price);
                                                         if (originalPrice > parseFloat(item.selling_price) + 0.01) {
                                                             return (
-                                                                <span className="text-[9px] font-extrabold text-indigo-750 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded" title={`Original Seller Price: ${formatCurrency(originalPrice)}`}>
+                                                                <span className="text-[9px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded" title={`Original Seller Price: ${formatCurrency(originalPrice)}`}>
                                                                     Offer Discount Applied
                                                                 </span>
                                                             );
@@ -457,7 +459,7 @@ export default function OrderDetail({ order }) {
                                                         {isPaid ? (
                                                             <a
                                                                 href={route('customer.orders.download', item.id)}
-                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-650 hover:bg-indigo-750 text-white text-[10px] font-bold transition duration-200 cursor-pointer shadow-xs no-underline"
+                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold transition duration-200 cursor-pointer shadow-xs no-underline"
                                                             >
                                                                 <Download className="h-3.5 w-3.5" />
                                                                 <span>Download {details.format}</span>
@@ -491,7 +493,7 @@ export default function OrderDetail({ order }) {
                                 href={route('customer.orders.invoice', order.id)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-750 text-white text-xs font-bold transition duration-200 cursor-pointer shadow-xs no-underline"
+                                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition duration-200 cursor-pointer shadow-xs no-underline"
                             >
                                 <Download className="h-4 w-4" />
                                 <span>Download Invoice</span>

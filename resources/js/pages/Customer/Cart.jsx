@@ -171,9 +171,9 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     href={`/books/${item.book.id}`}
                                                     className="block font-bold text-slate-800 text-sm sm:text-base hover:text-indigo-600 transition-colors truncate font-serif"
                                                 >
-                                                    {item.book.title} {variant && <span className="text-xs text-indigo-650 font-sans font-semibold">({variant.format})</span>}
+                                                    {item.book.title} {variant && <span className="text-xs text-indigo-600 font-sans font-semibold">({variant.format})</span>}
                                                 </Link>
-                                                <p className="text-[11px] text-slate-405 font-semibold">by <span className="capitalize">{item.book.author?.name || item.book.author}</span></p>
+                                                <p className="text-[11px] text-slate-400 font-semibold">by <span className="capitalize">{item.book.author?.name || item.book.author}</span></p>
                                             </div>
 
                                             {/* Quantity Controls */}
@@ -221,14 +221,14 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                             <div className="flex items-center gap-4 text-xs font-bold">
                                                 <button
                                                     onClick={() => handleSaveForLater(item.book.id, variant?.id)}
-                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-indigo-650 transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-slate-400 hover:text-indigo-600 transition cursor-pointer"
                                                 >
                                                     <Bookmark className="h-3.5 w-3.5" />
                                                     <span className="text-[10px] tracking-wide uppercase font-bold">Save for later</span>
                                                 </button>
                                                 <button
                                                     onClick={() => handleRemove(item.book.id, variant?.id)}
-                                                    className="inline-flex items-center gap-1 text-slate-405 hover:text-rose-605 transition cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                     <span className="text-[10px] tracking-wide uppercase font-bold">Remove</span>
