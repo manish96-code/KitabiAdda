@@ -905,8 +905,8 @@ class AdminController extends Controller
         return back()->with('success', 'Payout marked as paid successfully!');
     }
 
-    // show system settings page
-    public function settingsIndex()
+    // get common settings payload
+    private function getSettingsPayload(): array
     {
         $adminCommission = (float) Setting::get('admin_commission', 30.00);
         $comboDiscount = (float) Setting::get('combo_discount', 10.00);
@@ -921,18 +921,40 @@ class AdminController extends Controller
         $bannersJson = Setting::get('home_banners');
         $banners = $bannersJson ? json_decode($bannersJson, true) : [];
 
-        return inertia('Admin/Settings', [
-            'settings' => [
-                'admin_commission' => $adminCommission,
-                'combo_discount' => $comboDiscount,
-                'global_discount_name' => $globalDiscountName,
-                'global_discount' => $globalDiscount,
-                'global_discount_starts_at' => $globalDiscountStartsAt,
-                'global_discount_expires_at' => $globalDiscountExpiresAt,
-                'about_title' => $aboutTitle,
-                'about_content' => $aboutContent,
-                'banners' => $banners,
-            ]
+        return [
+            'admin_commission' => $adminCommission,
+            'combo_discount' => $comboDiscount,
+            'global_discount_name' => $globalDiscountName,
+            'global_discount' => $globalDiscount,
+            'global_discount_starts_at' => $globalDiscountStartsAt,
+            'global_discount_expires_at' => $globalDiscountExpiresAt,
+            'about_title' => $aboutTitle,
+            'about_content' => $aboutContent,
+            'banners' => $banners,
+        ];
+    }
+
+    // show platform system settings page
+    public function platformSettings()
+    {
+        return inertia('Admin/Settings/Platform', [
+            'settings' => $this->getSettingsPayload()
+        ]);
+    }
+
+    // show about us settings page
+    public function aboutSettings()
+    {
+        return inertia('Admin/Settings/AboutUs', [
+            'settings' => $this->getSettingsPayload()
+        ]);
+    }
+
+    // show storefront banners settings page
+    public function bannersSettings()
+    {
+        return inertia('Admin/Settings/Banners', [
+            'settings' => $this->getSettingsPayload()
         ]);
     }
 

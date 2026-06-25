@@ -75,7 +75,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/riders/{id}', [AdminController::class, 'showRider'])->name('admin.riders.show');
     Route::post('/admin/riders/{id}/status', [AdminController::class, 'updateRiderStatus'])->name('admin.riders.status');
     Route::put('/admin/riders/{id}', [AdminController::class, 'updateRider'])->name('admin.riders.update');
-    Route::get('/admin/settings', [AdminController::class, 'settingsIndex'])->name('admin.settings');
+    Route::get('/admin/settings/platform', [AdminController::class, 'platformSettings'])->name('admin.settings.platform');
+    Route::get('/admin/settings/about', [AdminController::class, 'aboutSettings'])->name('admin.settings.about');
+    Route::get('/admin/settings/banners', [AdminController::class, 'bannersSettings'])->name('admin.settings.banners');
+    Route::get('/admin/settings', function () {
+        return redirect()->route('admin.settings.platform');
+    })->name('admin.settings');
     Route::post('/admin/settings', [AdminController::class, 'settingsSave'])->name('admin.settings.save');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
