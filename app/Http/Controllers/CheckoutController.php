@@ -168,6 +168,7 @@ class CheckoutController extends Controller
 
         // Filter cart items based on mode
         $orderItems = collect();
+        $hasDigital = false;
         foreach ($cart->items as $item) {
             if ($item->book && $item->variant) {
                 if ($buyNowVariantId && (int) $item->book_variant_id !== $buyNowVariantId) {
@@ -176,11 +177,18 @@ class CheckoutController extends Controller
                     continue;
                 }
                 $orderItems->push($item);
+                if ($item->variant->isDigital()) {
+                    $hasDigital = true;
+                }
             }
         }
 
         if ($orderItems->isEmpty()) {
             return redirect()->back()->with('error', 'No valid items found for this order.');
+        }
+
+        if ($hasDigital && $request->payment_method === 'cod') {
+            return redirect()->back()->with('error', 'Cash on Delivery (COD) is not available for orders containing E-Books or digital items.');
         }
 
         // Calculate totals server-side (for filtered items only)
@@ -252,7 +260,7 @@ class CheckoutController extends Controller
         }
 
         // Create order in a transaction
-        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $buyNowVariantId, $globalOfferDiscountTotal, $globalOfferName) {
+        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $buyNowVariantId, $globalOfferDiscountTotal, $globalOfferName, $hasPhysicalItem) {
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
@@ -272,7 +280,8 @@ class CheckoutController extends Controller
                 'coupon_code' => $couponCode,
                 'shipping' => $shipping,
                 'total' => $total,
-                'status' => 'confirmed',
+                'status' => $hasPhysicalItem ? 'confirmed' : 'delivered',
+                'delivered_at' => $hasPhysicalItem ? null : now(),
                 'global_offer_discount' => $globalOfferDiscountTotal,
                 'global_offer_name' => $globalOfferName,
             ]);

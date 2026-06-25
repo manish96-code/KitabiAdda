@@ -32,7 +32,11 @@ export default function Checkout({
     const [selectedAddressId, setSelectedAddressId] = useState(
         () => addresses.find(a => a.is_default)?.id || addresses[0]?.id || null
     );
-    const [paymentMethod, setPaymentMethod] = useState('cod');
+    const hasDigitalItem = cart.some(item => 
+        item.variant && ['ebook', 'audiobook'].includes(item.variant.format?.toLowerCase())
+    );
+
+    const [paymentMethod, setPaymentMethod] = useState(() => hasDigitalItem ? 'online' : 'cod');
     const [showAddressForm, setShowAddressForm] = useState(false);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
     const { auth, settings } = usePage().props;
@@ -490,29 +494,46 @@ export default function Checkout({
 
                                     {/* Payment Options */}
                                     <div className="space-y-3">
+                                        {/* Notice for Digital Items */}
+                                        {hasDigitalItem && (
+                                            <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-5 flex items-start gap-3.5 mb-2">
+                                                <div className="h-9 w-9 rounded bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 mt-0.5">
+                                                    <ShoppingBag className="h-4.5 w-4.5" />
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-xs font-bold text-slate-800">Online Payment Required</p>
+                                                    <p className="text-[11px] text-slate-500 font-semibold leading-relaxed mt-0.5">
+                                                        Your order contains a digital item (E-Book/Audiobook). Since digital items are delivered instantly, Cash on Delivery (COD) is not available.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        )}
+
                                         {/* COD */}
-                                        <button
-                                            onClick={() => setPaymentMethod('cod')}
-                                            className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'cod'
-                                                ? 'border-primary bg-primary/[0.03]'
-                                                : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
-                                                }`}
-                                        >
-                                            <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
-                                                }`}>
-                                                {paymentMethod === 'cod' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
-                                            </div>
-                                            <div className="flex items-center gap-3">
-                                                <div className={`h-12 w-12 rounded flex items-center justify-center ${paymentMethod === 'cod' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
+                                        {!hasDigitalItem && (
+                                            <button
+                                                onClick={() => setPaymentMethod('cod')}
+                                                className={`w-full text-left rounded border-2 p-5 transition-all duration-200 cursor-pointer relative group focus:outline-none focus:ring-2 focus:ring-primary/20 ${paymentMethod === 'cod'
+                                                    ? 'border-primary bg-primary/[0.03]'
+                                                    : 'border-slate-200 bg-white/50 backdrop-blur-xs hover:border-slate-350'
+                                                    }`}
+                                            >
+                                                <div className={`absolute top-4 right-4 h-6 w-6 rounded-full flex items-center justify-center transition-all ${paymentMethod === 'cod' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-300'
                                                     }`}>
-                                                    <Banknote className="h-6 w-6" />
+                                                    {paymentMethod === 'cod' ? <Check className="h-3.5 w-3.5" /> : <CircleDot className="h-3.5 w-3.5" />}
                                                 </div>
-                                                <div>
-                                                    <p className="text-sm font-extrabold text-slate-800">Cash on Delivery</p>
-                                                    <p className="text-[11px] text-slate-400 font-medium mt-0.5">Pay when your books arrive at your doorstep</p>
+                                                <div className="flex items-center gap-3">
+                                                    <div className={`h-12 w-12 rounded flex items-center justify-center ${paymentMethod === 'cod' ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400'
+                                                        }`}>
+                                                        <Banknote className="h-6 w-6" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-extrabold text-slate-800">Cash on Delivery</p>
+                                                        <p className="text-[11px] text-slate-400 font-medium mt-0.5">Pay when your books arrive at your doorstep</p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
+                                            </button>
+                                        )}
 
                                         {/* Online Payment via Razorpay */}
                                         <button
@@ -565,7 +586,7 @@ export default function Checkout({
                             )}
                         </div>
 
-                        {/* ===== STEP NAVIGATION ===== */}
+                        {/* STEP NAVIGATION */}
                         {currentStep > 1 && (
                             <div className="flex items-center justify-start mt-8 pt-6 border-t border-slate-200/60">
                                 <button
@@ -578,7 +599,7 @@ export default function Checkout({
                             </div>
                         )}
                     </div>
-                    {/* ===== RIGHT COLUMN: ORDER SUMMARY (STICKY) ===== */}
+                    {/* RIGHT COLUMN: ORDER SUMMARY (STICKY) */}
                     <div className="lg:col-span-1">
                         <OrderSummary
                             cart={cart}

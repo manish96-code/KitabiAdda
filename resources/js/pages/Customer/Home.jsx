@@ -160,68 +160,6 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                 </div>
             ) : (
                 <>
-                    {/* ─── HERO CAROUSEL SECTION ─── */}
-                    {carouselBanners.length > 0 && (
-                        <section className="relative overflow-hidden bg-[#faf9f5] border-b border-slate-200">
-                            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-                                <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden shadow-sm group">
-                                    {/* Banners slides wrapper */}
-                                    <div className="absolute inset-0 flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
-                                        {carouselBanners.map((banner, index) => (
-                                            <div key={index} className="relative min-w-full h-full flex flex-col justify-end p-6 md:p-12 text-white">
-                                                {/* Background image overlay */}
-                                                <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${banner.image}')` }} />
-                                                {/* Soft Gradient Overlay for text contrast */}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                                                
-                                                {/* Text Content */}
-                                                <div className="relative z-10 max-w-lg space-y-2 md:space-y-4">
-                                                    <span className="inline-block bg-amber-500/90 text-[10px] font-bold tracking-widest text-slate-950 px-2.5 py-1 rounded uppercase">
-                                                        {banner.badge}
-                                                    </span>
-                                                    <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                                        {banner.title}
-                                                    </h2>
-                                                    <p className="text-xs md:text-sm text-slate-200 leading-relaxed font-medium">
-                                                        {banner.subtitle}
-                                                    </p>
-                                                    <button className="inline-flex items-center gap-1.5 bg-white text-slate-900 px-5 py-2.5 rounded text-xs font-bold shadow-xs hover:bg-slate-100 hover:translate-x-0.5 transition-all mt-2 cursor-pointer">
-                                                        {banner.linkText} <ArrowRight className="h-3.5 w-3.5" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    {/* Slide controls */}
-                                    <button 
-                                        onClick={() => setActiveSlide((prev) => (prev - 1 + carouselBanners.length) % carouselBanners.length)}
-                                        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-                                    <button 
-                                        onClick={() => setActiveSlide((prev) => (prev + 1) % carouselBanners.length)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-
-                                    {/* Slide dots indicators */}
-                                    <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
-                                        {carouselBanners.map((_, index) => (
-                                            <button 
-                                                key={index} 
-                                                onClick={() => setActiveSlide(index)}
-                                                className={`h-2 rounded-full transition-all duration-300 ${activeSlide === index ? 'w-6 bg-white' : 'w-2 bg-white/50'}`}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                    )}
-
                     {/* ─── QUICK CATEGORIES BAR ─── */}
                     <section className="bg-white border-b border-slate-200 py-3 sticky top-16 z-30 shadow-xs">
                         <div className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 flex items-center justify-between gap-6 overflow-x-auto no-scrollbar">
@@ -257,6 +195,76 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             </div>
                         </div>
                     </section>
+
+                    {/* ─── HERO CAROUSEL SECTION ─── */}
+                    {carouselBanners.length > 0 && (
+                        <section className="relative overflow-hidden bg-[#faf9f5] border-b border-slate-200">
+                            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+                                <div className="relative aspect-[3/1] w-full rounded-2xl overflow-hidden shadow-sm group">
+                                    {/* Banners slides wrapper */}
+                                    <div className="absolute inset-0 flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
+                                        {carouselBanners.map((banner, index) => (
+                                            <div key={index} className="relative min-w-full h-full flex flex-col justify-end p-6 md:p-12 text-white">
+                                                {/* Background image overlay */}
+                                                <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${banner.image}')` }} />
+                                                {/* Soft Gradient Overlay for text contrast */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                                                
+                                                {/* Text Content */}
+                                                <div className="relative z-10 max-w-lg space-y-2 md:space-y-4">
+                                                    {banner.badge && (
+                                                        <span className="inline-block bg-amber-500/90 text-[10px] font-bold tracking-widest text-slate-950 px-2.5 py-1 rounded uppercase">
+                                                            {banner.badge}
+                                                        </span>
+                                                    )}
+                                                    {banner.title && (
+                                                        <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight" style={{ fontFamily: '"Libre Baskerville", serif' }}>
+                                                            {banner.title}
+                                                        </h2>
+                                                    )}
+                                                    {banner.subtitle && (
+                                                        <p className="text-xs md:text-sm text-slate-200 leading-relaxed font-medium">
+                                                            {banner.subtitle}
+                                                        </p>
+                                                    )}
+                                                    {banner.linkText && (
+                                                        <button className="inline-flex items-center gap-1.5 bg-white text-slate-900 px-5 py-2.5 rounded text-xs font-bold shadow-xs hover:bg-slate-100 hover:translate-x-0.5 transition-all mt-2 cursor-pointer">
+                                                            {banner.linkText} <ArrowRight className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Slide controls */}
+                                    <button 
+                                        onClick={() => setActiveSlide((prev) => (prev - 1 + carouselBanners.length) % carouselBanners.length)}
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button 
+                                        onClick={() => setActiveSlide((prev) => (prev + 1) % carouselBanners.length)}
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+
+                                    {/* Slide dots indicators */}
+                                    <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
+                                        {carouselBanners.map((_, index) => (
+                                            <button 
+                                                key={index} 
+                                                onClick={() => setActiveSlide(index)}
+                                                className={`h-2 rounded-full transition-all duration-300 ${activeSlide === index ? 'w-6 bg-white' : 'w-2 bg-white/50'}`}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    )}
 
                     {/* ─── SECTION: SELECTED CATEGORY FILTER (IF SELECTED) ─── */}
                     {selectedCategoryId && (
