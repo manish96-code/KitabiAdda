@@ -3,7 +3,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import {
     CheckCircle2, Package, Truck, MapPin, CreditCard, ShoppingBag,
     ArrowLeft, Home, Clock, Banknote, Info, Bike, ShieldCheck,
-    Phone, Copy, CheckCheck, XCircle, AlertTriangle, Loader2, Download
+    Phone, Copy, CheckCheck, XCircle, AlertTriangle, Loader2, Download,
+    Check
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import DeliveryTimeline from '../../components/DeliveryTimeline';
@@ -167,21 +168,144 @@ export default function OrderDetail({ order }) {
                             </p>
                         </div>
                     </div>
-                ) : (
-                    order.rider_id && (
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-2xs">
-                            <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 flex items-center gap-2 border-b border-slate-100 pb-3">
-                                <Truck className="h-4 w-4 text-indigo-600" />
-                                Live Delivery Timeline
-                            </h3>
-                            <div className="pt-2">
-                                <DeliveryTimeline order={order} compact={false} />
+                ) : null}
+
+                {/* HORIZONTAL ORDER STATUS PROGRESS BAR */}
+                {order.status !== 'cancelled' && order.status !== 'returned' && (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-2xs">
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 className="text-xs font-black uppercase text-slate-400 tracking-widest flex items-center gap-1.5">
+                                    <Clock className="h-4 w-4 text-indigo-600 animate-pulse" />
+                                    Order Delivery Progress
+                                </h3>
+                            </div>
+                            <div className="text-[10px] text-slate-500 font-bold bg-slate-50 border border-slate-150 rounded-lg px-2.5 py-1 capitalize">
+                                Current Status: <span className="text-indigo-650 font-extrabold">{order.status}</span>
                             </div>
                         </div>
-                    )
+
+                        {/* Stepper container */}
+                        <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center w-full gap-5 md:gap-4 px-2 py-4">
+                            {(() => {
+                                const steps = [
+                                    { label: 'Confirmed', status: 'confirmed', icon: CheckCircle2 },
+                                    { label: 'Shipped', status: 'processing', icon: Package },
+                                    { label: 'Out for Delivery', status: 'shipped', icon: Truck },
+                                    { label: 'Delivered', status: 'delivered', icon: Home },
+                                ];
+
+                                const orderStatusIndex = steps.findIndex(s => s.status === order.status);
+
+                                // A step is done if its index is less than the current status index, OR if the order is delivered
+                                const getIsDone = (index) => {
+                                    if (order.status === 'delivered') return true;
+                                    return index < orderStatusIndex;
+                                };
+
+                                // A line is filled if the next step has started or is completed
+                                const getIsLineFilled = (index) => {
+                                    if (order.status === 'delivered') return true;
+                                    return orderStatusIndex >= index + 1;
+                                };
+
+                                return steps.map((step, idx) => {
+                                    const isDone = getIsDone(idx);
+                                    const isCurrent = order.status === step.status;
+                                    const StepIcon = step.icon;
+                                    
+                                    // Fetch logged date for this status
+                                    const logTime = (() => {
+                                        const logs = order.status_logs || order.statusLogs || [];
+                                        const match = [...logs]
+                                            .reverse()
+                                            .find(l => l.status === step.status);
+                                        return match ? match.created_at : null;
+                                    })();
+
+                                    const formattedTime = logTime ? new Date(logTime).toLocaleDateString('en-IN', {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        hour12: true
+                                    }) : null;
+
+                                    return (
+                                        <React.Fragment key={step.status}>
+                                            {/* Step Item */}
+                                            <div className="flex items-center gap-3 relative z-10 shrink-0">
+                                                <div className="flex flex-col items-center relative">
+                                                    {/* Circle Icon */}
+                                                    <div className={`
+                                                        h-9 w-9 rounded-full flex items-center justify-center transition-all duration-300 shadow-xs shrink-0
+                                                        ${isDone 
+                                                            ? 'bg-emerald-500 text-white shadow-xs' 
+                                                            : isCurrent
+                                                                ? 'bg-indigo-50 text-indigo-600 border border-indigo-400 animate-pulse'
+                                                                : 'bg-slate-100 text-slate-400 border border-slate-200'
+                                                        }
+                                                    `}>
+                                                        {isDone ? <Check className="h-4.5 w-4.5 stroke-[3]" /> : <StepIcon className="h-4.5 w-4.5" />}
+                                                    </div>
+
+                                                    {/* Vertical progress line segment (mobile) */}
+                                                    {idx < steps.length - 1 && (
+                                                        <div className="absolute top-9 left-1/2 -translate-x-1/2 w-0.5 h-5 bg-slate-200 md:hidden z-0 rounded-full overflow-hidden">
+                                                            <div 
+                                                                className="w-full bg-emerald-500 transition-all duration-500 ease-out origin-top" 
+                                                                style={{ height: getIsLineFilled(idx) ? '100%' : '0%' }}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                {/* Step Label & DateTime */}
+                                                <div className="flex flex-col text-left">
+                                                    <span className={`text-xs md:text-sm font-extrabold capitalize ${isDone ? 'text-emerald-600' : isCurrent ? 'text-indigo-650' : 'text-slate-500'}`}>
+                                                        {step.label}
+                                                    </span>
+                                                    {formattedTime && (
+                                                        <span className="text-[10px] text-slate-400 font-bold mt-0.5 whitespace-nowrap">
+                                                            {formattedTime}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* Desktop connecting line (between step items) */}
+                                            {idx < steps.length - 1 && (
+                                                <div className="hidden md:block flex-1 h-0.5 bg-slate-200 mx-4 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full bg-emerald-500 transition-all duration-500 ease-out" 
+                                                        style={{ width: getIsLineFilled(idx) ? '100%' : '0%' }}
+                                                    />
+                                                </div>
+                                            )}
+                                        </React.Fragment>
+                                    );
+                                });
+                            })()}
+                        </div>
+
+
+                    </div>
                 )}
 
-                {/* ===== SHIPPING & PAYMENT INFO ===== */}
+                {/* LIVE RIDER DELIVERY TIMELINE */}
+                {order.status !== 'cancelled' && order.status !== 'returned' && order.rider_id && order.rider_status !== 'pending' && (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-2xs">
+                        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <Truck className="h-4 w-4 text-indigo-600" />
+                            Live Delivery Timeline
+                        </h3>
+                        <div className="pt-2">
+                            <DeliveryTimeline order={order} compact={false} />
+                        </div>
+                    </div>
+                )}
+
+                {/* SHIPPING & PAYMENT INFO */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     {/* Delivery Address */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs relative">
@@ -249,7 +373,7 @@ export default function OrderDetail({ order }) {
                     </div>
 
                     {/* Delivery Partner & OTP */}
-                    {hasRider && (
+                    {hasRider && riderStatus !== 'pending' && (
                         <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs md:col-span-2">
                             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                                 <div className="flex items-center gap-2 text-slate-800 font-extrabold text-sm">

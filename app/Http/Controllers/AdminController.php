@@ -554,10 +554,16 @@ class AdminController extends Controller
             $this->cancelAssignRider($order);
 
             // Assign rider
-            $order->update([
+            $updateData = [
                 'rider_id' => $request->rider_id,
                 'rider_status' => 'pending',
-            ]);
+            ];
+
+            if ($order->status !== 'shipped') {
+                $updateData['status'] = 'shipped';
+            }
+
+            $order->update($updateData);
 
             // Log the assignment event
             RiderAssignment::create([

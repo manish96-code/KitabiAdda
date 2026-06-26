@@ -85,27 +85,29 @@ class Order extends Model
     protected static function booted()
     {
         // Log initial order status on creation
-        static::created(function ($order) {
-            $order->statusLogs()->create([
-                'status' => $order->status,
-                'performed_by' => auth()->id(),
-                'notes' => 'Order created with initial status: ' . $order->status,
-            ]);
-        });
+        static::created(fn ($order) => $order->logStatus("Order created with initial status: {$order->status}"));
 
         // Log order status updates
-        static::updating(function ($order) {
-            if ($order->isDirty('status')) {
+        static::updated(function ($order) {
+            if ($order->wasChanged('status')) {
                 $oldStatus = $order->getOriginal('status');
                 $newStatus = $order->status;
                 
-                $order->statusLogs()->create([
-                    'status' => $newStatus,
-                    'performed_by' => auth()->id(),
-                    'notes' => "Status changed from {$oldStatus} to {$newStatus}.",
-                ]);
+                $order->logStatus("Status changed from {$oldStatus} to {$newStatus}.");
             }
         });
+    }
+
+    /**
+     * Create an order status log entry.
+     */
+    public function logStatus(string $notes): void
+    {
+        $this->statusLogs()->create([
+            'status' => $this->status,
+            'performed_by' => auth()->id(),
+            'notes' => $notes,
+        ]);
     }
 
     /**

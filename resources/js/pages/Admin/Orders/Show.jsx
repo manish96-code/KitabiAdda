@@ -957,6 +957,7 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                 <div className="relative pl-4 space-y-4 border-l border-slate-200/80 text-[10px] my-2">
                                     {statusLogs.map((log) => {
                                         const performerName = log.performer?.name || 'System';
+                                        const performerRole = log.performer?.role || 'system';
                                         const formattedTime = new Date(log.created_at).toLocaleString('en-IN', {
                                             day: 'numeric',
                                             month: 'short',
@@ -986,8 +987,12 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                                                     <p className="text-slate-500 text-[9px] leading-relaxed">
                                                         {log.notes || 'No description tagline.'}
                                                     </p>
-                                                    <p className="text-[8px] text-slate-400 font-semibold">
-                                                        Action by: <span className="text-slate-500 capitalize">{performerName}</span>
+                                                    <p className="text-[8px] text-slate-400 font-semibold flex items-center flex-wrap gap-1">
+                                                        <span>Action by:</span>
+                                                        <span className="text-slate-500 capitalize">{performerName}</span>
+                                                        <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[7px] font-black bg-slate-100 text-slate-550 border border-slate-200 uppercase tracking-wider">
+                                                            {performerRole}
+                                                        </span>
                                                     </p>
                                                 </div>
                                             </div>
