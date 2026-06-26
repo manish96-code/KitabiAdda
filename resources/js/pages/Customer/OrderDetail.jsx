@@ -79,8 +79,8 @@ export default function OrderDetail({ order }) {
                     'on_the_way': '🚴 Your order is on the way!',
                     'delivered': '✅ Your order has been delivered!',
                 };
-                // Avoid duplicate toast for 'delivered' status since database notification handles it
-                if (data.rider_status !== 'delivered') {
+                
+                if (data.rider_status !== 'delivered' && data.status !== 'delivered') {
                     toast.success(data.customer_message || data.message || messages[data.rider_status] || 'Order status updated!');
                 }
                 router.reload();
@@ -419,7 +419,7 @@ export default function OrderDetail({ order }) {
 
                                 {/* OTP Section */}
                                 <div className="flex flex-col justify-center items-center p-4 bg-indigo-50/20 border border-indigo-100/50 rounded-2xl text-center space-y-2">
-                                    {riderStatus === 'delivered' ? (
+                                    {riderStatus === 'delivered' && (
                                         <>
                                             <span className="text-2xl">🎉</span>
                                             <p className="text-xs font-extrabold text-emerald-600">Delivery Confirmed</p>
@@ -427,19 +427,35 @@ export default function OrderDetail({ order }) {
                                                 OTP verification successfully completed.
                                             </p>
                                         </>
-                                    ) : order.delivery_otp ? (
+                                    )}
+                                    
+                                    {riderStatus !== 'delivered' && order.delivery_otp && (
                                         <>
                                             <p className="text-slate-400 font-black uppercase tracking-wider text-[9px]">Delivery Verification OTP</p>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-2xl font-black font-mono tracking-widest text-indigo-600 bg-white border border-indigo-200 px-4 py-1.5 rounded-xl shadow-xs">
+                                            <div className="flex items-center gap-2 mt-1">
+                                                <span className="text-2xl font-black font-mono tracking-widest text-indigo-650 bg-white border border-indigo-200 px-4 py-1.5 rounded-xl shadow-xs">
                                                     {order.delivery_otp}
                                                 </span>
+                                                <button
+                                                    onClick={copyOtp}
+                                                    type="button"
+                                                    className="h-10 w-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-xs cursor-pointer"
+                                                    title="Copy OTP"
+                                                >
+                                                    {otpCopied ? (
+                                                        <CheckCheck className="h-4.5 w-4.5 text-emerald-600" />
+                                                    ) : (
+                                                        <Copy className="h-4.5 w-4.5" />
+                                                    )}
+                                                </button>
                                             </div>
                                             <p className="text-[10px] text-slate-500 font-bold leading-normal max-w-[220px] pt-1">
                                                 Please share this 6-digit OTP with the delivery partner upon receiving your package.
                                             </p>
                                         </>
-                                    ) : (
+                                    )}
+
+                                    {riderStatus !== 'delivered' && !order.delivery_otp && (
                                         <>
                                             <span className="text-xl">⏳</span>
                                             <p className="text-xs font-extrabold text-slate-500">OTP Pending</p>

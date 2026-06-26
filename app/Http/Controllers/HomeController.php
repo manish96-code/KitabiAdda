@@ -54,7 +54,7 @@ class HomeController extends Controller
             });
         }
 
-        $books = $query->get();
+        $books = $query->take(120)->get();
 
         // New Arrivals: Recently added books
         $newArrivals = Book::forCustomer()
@@ -80,7 +80,7 @@ class HomeController extends Controller
             'trendingBooks' => $trendingBooks,
             'categories' => $categories,
             'search' => $search ?? '',
-            
+
             'banners' => json_decode(Setting::get('home_banners'), true) ?: []
         ]);
     }

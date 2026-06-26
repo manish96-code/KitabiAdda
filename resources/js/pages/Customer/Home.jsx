@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Head, Link, usePage, router } from '@inertiajs/react';
-import { 
-    BookOpen, 
-    Flame, 
-    ArrowRight, 
-    ChevronDown, 
-    ChevronLeft, 
-    ChevronRight, 
-    Star, 
-    Sparkles, 
-    Award, 
-    Package, 
-    Bookmark, 
+import {
+    BookOpen,
+    Flame,
+    ArrowRight,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    Star,
+    Sparkles,
+    Award,
+    Package,
+    Bookmark,
     Search,
     BookOpenCheck,
     Mail,
@@ -56,15 +56,15 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
         ? books.filter(book => book.category?.id === selectedCategoryId)
         : books;
 
-    
+
     // Filter categories for Fiction and Academic
-    const fictionBooks = books.filter(book => 
-        book.category?.name?.toLowerCase().includes('fiction') || 
+    const fictionBooks = books.filter(book =>
+        book.category?.name?.toLowerCase().includes('fiction') ||
         book.category_name?.toLowerCase().includes('fiction')
     );
-    const academicBooks = books.filter(book => 
-        book.category?.name?.toLowerCase().includes('academic') || 
-        book.category?.name?.toLowerCase().includes('non-fiction') || 
+    const academicBooks = books.filter(book =>
+        book.category?.name?.toLowerCase().includes('academic') ||
+        book.category?.name?.toLowerCase().includes('non-fiction') ||
         book.category?.name?.toLowerCase().includes('science') ||
         book.category_name?.toLowerCase().includes('academic')
     );
@@ -126,8 +126,8 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                 Results for "{search}"
                             </h1>
                         </div>
-                        <Link 
-                            href="/" 
+                        <Link
+                            href="/"
                             className="inline-flex items-center text-xs font-bold text-slate-600 hover:text-indigo-600 border border-slate-300 rounded px-4 py-2 bg-white transition-all shadow-2xs hover:shadow-xs"
                         >
                             ← Back to Bookstore Home
@@ -149,8 +149,8 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             <p className="text-xs text-slate-500 mt-2 max-w-xs mx-auto">
                                 Double-check your spelling, search for a different author, or explore all genres.
                             </p>
-                            <Link 
-                                href="/" 
+                            <Link
+                                href="/"
                                 className="mt-6 inline-block bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white rounded-md hover:bg-indigo-700 transition-all shadow-xs"
                             >
                                 Clear Search Filter
@@ -167,15 +167,14 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                 <Sparkles className="h-4.5 w-4.5 text-indigo-600" />
                                 <span className="text-xs font-bold text-slate-700 tracking-wider uppercase">Hot Genres:</span>
                             </div>
-                            
+
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                                 <button
                                     onClick={() => setSelectedCategoryId(null)}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                                        selectedCategoryId === null 
-                                            ? 'bg-indigo-600 text-white shadow-xs' 
+                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${selectedCategoryId === null
+                                            ? 'bg-indigo-600 text-white shadow-xs'
                                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                    }`}
+                                        }`}
                                 >
                                     All Genres
                                 </button>
@@ -183,11 +182,10 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     <button
                                         key={cat.id}
                                         onClick={() => setSelectedCategoryId(cat.id)}
-                                        className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                                            selectedCategoryId === cat.id 
-                                                ? 'bg-indigo-600 text-white shadow-xs' 
+                                        className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${selectedCategoryId === cat.id
+                                                ? 'bg-indigo-600 text-white shadow-xs'
                                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900'
-                                        }`}
+                                            }`}
                                     >
                                         {cat.name}
                                     </button>
@@ -209,7 +207,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                                 <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${banner.image}')` }} />
                                                 {/* Soft Gradient Overlay for text contrast */}
                                                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                                                
+
                                                 {/* Text Content */}
                                                 <div className="relative z-10 max-w-lg space-y-2 md:space-y-4">
                                                     {banner.badge && (
@@ -238,13 +236,13 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     </div>
 
                                     {/* Slide controls */}
-                                    <button 
+                                    <button
                                         onClick={() => setActiveSlide((prev) => (prev - 1 + carouselBanners.length) % carouselBanners.length)}
                                         className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                     >
                                         <ChevronLeft className="h-5 w-5" />
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => setActiveSlide((prev) => (prev + 1) % carouselBanners.length)}
                                         className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-900/40 text-white hover:bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                     >
@@ -254,8 +252,8 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     {/* Slide dots indicators */}
                                     <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
                                         {carouselBanners.map((_, index) => (
-                                            <button 
-                                                key={index} 
+                                            <button
+                                                key={index}
                                                 onClick={() => setActiveSlide(index)}
                                                 className={`h-2 rounded-full transition-all duration-300 ${activeSlide === index ? 'w-6 bg-white' : 'w-2 bg-white/50'}`}
                                             />
@@ -276,7 +274,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                         Filtered Category
                                     </h2>
                                 </div>
-                                <button 
+                                <button
                                     onClick={() => setSelectedCategoryId(null)}
                                     className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
                                 >
@@ -315,13 +313,13 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                 </div>
 
                                 <div className="flex items-center gap-1.5">
-                                    <button 
+                                    <button
                                         onClick={() => scrollShelf(trendingRef, 'left')}
                                         className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                     >
                                         <ChevronLeft className="h-4 w-4 text-slate-700" />
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => scrollShelf(trendingRef, 'right')}
                                         className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                     >
@@ -331,7 +329,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             </div>
 
                             {trendingBooks.length > 0 ? (
-                                <div 
+                                <div
                                     ref={trendingRef}
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
@@ -393,13 +391,13 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                 </div>
 
                                 <div className="flex items-center gap-1.5">
-                                    <button 
+                                    <button
                                         onClick={() => scrollShelf(newArrivalsRef, 'left')}
                                         className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                     >
                                         <ChevronLeft className="h-4 w-4 text-slate-700" />
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => scrollShelf(newArrivalsRef, 'right')}
                                         className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                     >
@@ -409,7 +407,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             </div>
 
                             {newArrivals.length > 0 ? (
-                                <div 
+                                <div
                                     ref={newArrivalsRef}
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
@@ -439,13 +437,13 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     </div>
 
                                     <div className="flex items-center gap-1.5">
-                                        <button 
+                                        <button
                                             onClick={() => scrollShelf(fictionRef, 'left')}
                                             className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                         >
                                             <ChevronLeft className="h-4 w-4 text-slate-700" />
                                         </button>
-                                        <button 
+                                        <button
                                             onClick={() => scrollShelf(fictionRef, 'right')}
                                             className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                         >
@@ -454,7 +452,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     </div>
                                 </div>
 
-                                <div 
+                                <div
                                     ref={fictionRef}
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
@@ -480,13 +478,13 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     </div>
 
                                     <div className="flex items-center gap-1.5">
-                                        <button 
+                                        <button
                                             onClick={() => scrollShelf(academicRef, 'left')}
                                             className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                         >
                                             <ChevronLeft className="h-4 w-4 text-slate-700" />
                                         </button>
-                                        <button 
+                                        <button
                                             onClick={() => scrollShelf(academicRef, 'right')}
                                             className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
                                         >
@@ -495,7 +493,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     </div>
                                 </div>
 
-                                <div 
+                                <div
                                     ref={academicRef}
                                     className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
                                 >
@@ -531,8 +529,8 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                             <div className="relative mb-4">
                                                 {/* Animated Circle frame */}
                                                 <div className="absolute inset-0 rounded-full border border-slate-200 group-hover:border-indigo-600 scale-[1.05] group-hover:scale-[1.12] transition-all duration-300" />
-                                                <img 
-                                                    src={author.image} 
+                                                <img
+                                                    src={author.image}
                                                     alt={author.name}
                                                     className="h-24 w-24 rounded-full object-cover shadow-2xs group-hover:scale-105 transition-transform duration-300 filter grayscale-[20%] group-hover:grayscale-0"
                                                 />
@@ -560,11 +558,11 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     <div className="inline-flex p-3 bg-white/10 rounded-full text-indigo-300">
                                         <Mail className="h-6 w-6" />
                                     </div>
-                                    
+
                                     <h3 className="text-2xl sm:text-3xl font-extrabold" style={{ fontFamily: '"Libre Baskerville", serif' }}>
                                         Join the KitabiAdda Literary Club
                                     </h3>
-                                    
+
                                     <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">
                                         Subscribers receive early access to boxset clearances, monthly literature reviews, and coupon rewards of up to ₹250.
                                     </p>
@@ -576,15 +574,15 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                         </div>
                                     ) : (
                                         <form onSubmit={handleSubscribeSubmit} className="flex flex-col sm:flex-row gap-3 pt-4 max-w-md mx-auto">
-                                            <input 
-                                                type="email" 
+                                            <input
+                                                type="email"
                                                 required
                                                 placeholder="Enter your literary club email..."
                                                 value={emailInput}
                                                 onChange={(e) => setEmailInput(e.target.value)}
                                                 className="flex-grow px-5 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:bg-white/15 focus:border-white focus:outline-hidden transition-all duration-200"
                                             />
-                                            <button 
+                                            <button
                                                 type="submit"
                                                 className="bg-indigo-600 hover:bg-indigo-500 px-6 py-3 rounded-lg text-xs font-bold text-white transition-all shadow-xs shrink-0 cursor-pointer"
                                             >
