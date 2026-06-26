@@ -440,6 +440,7 @@ class AdminController extends Controller
             'rider.user',
             'assignments.performer',
             'assignments.rider.user',
+            'statusLogs.performer',
         ])->findOrFail($id);
 
         $customerPincode = $order->shipping_address['pincode'] ?? null;

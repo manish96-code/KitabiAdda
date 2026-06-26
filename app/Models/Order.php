@@ -72,6 +72,43 @@ class Order extends Model
     }
 
     /**
+     * Get all status logs for this order.
+     */
+    public function statusLogs()
+    {
+        return $this->hasMany(OrderStatusLog::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted()
+    {
+        // Log initial order status on creation
+        static::created(function ($order) {
+            $order->statusLogs()->create([
+                'status' => $order->status,
+                'performed_by' => auth()->id(),
+                'notes' => 'Order created with initial status: ' . $order->status,
+            ]);
+        });
+
+        // Log order status updates
+        static::updating(function ($order) {
+            if ($order->isDirty('status')) {
+                $oldStatus = $order->getOriginal('status');
+                $newStatus = $order->status;
+                
+                $order->statusLogs()->create([
+                    'status' => $newStatus,
+                    'performed_by' => auth()->id(),
+                    'notes' => "Status changed from {$oldStatus} to {$newStatus}.",
+                ]);
+            }
+        });
+    }
+
+    /**
      * Check if all order items have been picked up from their sellers.
      */
     public function isPickupComplete(): bool

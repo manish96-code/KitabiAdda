@@ -941,6 +941,63 @@ export default function Show({ order, riders = [], customerPincode = null, selle
                         );
                     })()}
 
+                    {/* Order Status History Timeline */}
+                    <div className="border border-slate-200 rounded-lg bg-white p-5 space-y-4">
+                        <h3 className="text-xs font-bold capitalize text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                            <Clock className="h-4 w-4 text-primary animate-pulse" />
+                            Order Status History Logs
+                        </h3>
+
+                        {(() => {
+                            const statusLogs = order.status_logs || order.statusLogs || [];
+                            if (!statusLogs.length) {
+                                return <p className="text-[10px] text-slate-400 italic">No status log updates available.</p>;
+                            }
+                            return (
+                                <div className="relative pl-4 space-y-4 border-l border-slate-200/80 text-[10px] my-2">
+                                    {statusLogs.map((log) => {
+                                        const performerName = log.performer?.name || 'System';
+                                        const formattedTime = new Date(log.created_at).toLocaleString('en-IN', {
+                                            day: 'numeric',
+                                            month: 'short',
+                                            year: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        });
+
+                                        // Determine circle status color
+                                        let statusDotColor = 'bg-blue-500';
+                                        if (log.status === 'delivered') statusDotColor = 'bg-emerald-500';
+                                        else if (log.status === 'cancelled') statusDotColor = 'bg-rose-500';
+                                        else if (log.status === 'pending') statusDotColor = 'bg-amber-500';
+                                        else if (log.status === 'confirmed') statusDotColor = 'bg-indigo-500';
+
+                                        return (
+                                            <div key={log.id} className="relative">
+                                                {/* Status indicator dot */}
+                                                <span className={`absolute -left-[20.5px] top-1.5 h-2 w-2 rounded-full ${statusDotColor} ring-4 ring-white`} />
+                                                <div className="space-y-0.5">
+                                                    <div className="flex items-center justify-between gap-1.5">
+                                                        <span className="font-extrabold text-slate-800 capitalize">{log.status}</span>
+                                                        <span className="text-[8px] font-bold text-slate-405 shrink-0">
+                                                            {formattedTime}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-slate-500 text-[9px] leading-relaxed">
+                                                        {log.notes || 'No description tagline.'}
+                                                    </p>
+                                                    <p className="text-[8px] text-slate-400 font-semibold">
+                                                        Action by: <span className="text-slate-500 capitalize">{performerName}</span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })()}
+                    </div>
+
                     <div className="border border-slate-200 rounded-lg bg-white p-5">
                         <OrderBillingSummary
                             order={order}
