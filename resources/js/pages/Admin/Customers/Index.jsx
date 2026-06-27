@@ -1,29 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import ViewButton from '@/components/ViewButton';
 import EditButton from '@/components/EditButton';
 import { User, Mail, Phone, Calendar, Edit2 } from 'lucide-react';
+import Pagination from '@/components/Pagination';
 
-const Customers = ({ customers = [] }) => {
-    const [searchQuery, setSearchQuery] = useState('');
-    const [filterStatus, setFilterStatus] = useState('All');
+const Customers = ({ customers = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {}, stats = { totalCount: 0, activeCount: 0 } }) => {
+    const [searchQuery, setSearchQuery] = useState(filters.search || '');
 
     // --- Statistics ---
-    const totalCount = customers.length;
-    const activeCount = customers.length;
+    const totalCount = stats.totalCount || 0;
+    const activeCount = stats.activeCount || 0;
 
-    // --- Filter customer list ---
-    const filteredCustomers = customers.filter(customer => {
-        const term = searchQuery.toLowerCase();
-        return (
-            customer.name?.toLowerCase().includes(term) ||
-            customer.email?.toLowerCase().includes(term) ||
-            customer.mobile?.includes(term)
-        );
-    });
+    // --- Server-side Search ---
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('admin.customers'), {
+                search: searchQuery || undefined,
+            }, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 400);
+        return () => clearTimeout(timeout);
+    }, [searchQuery]);
 
     const formatDate = (dateString) => {
         if (!dateString) return 'N/A';
@@ -65,7 +69,7 @@ const Customers = ({ customers = [] }) => {
                 {/* Status Indicator Tabs */}
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-slate-500">
-                        Total Matches: <span className="text-primary">{filteredCustomers.length}</span>
+                        Total Matches: <span className="text-primary">{customers.total}</span>
                     </span>
                 </div>
 
@@ -91,8 +95,8 @@ const Customers = ({ customers = [] }) => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
-                            {filteredCustomers.length > 0 ? (
-                                filteredCustomers.map((customer) => (
+                            {customers.data.length > 0 ? (
+                                customers.data.map((customer) => (
                                     <tr key={customer.id} className="hover:bg-slate-50/40 transition-colors">
                                         <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-3">
@@ -135,7 +139,7 @@ const Customers = ({ customers = [] }) => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="5" className="px-4 py-8 text-center text-slate-400">
+                                    <td colSpan="4" className="px-4 py-8 text-center text-slate-400">
                                         No customer accounts match your search parameters.
                                     </td>
                                 </tr>
@@ -143,6 +147,8 @@ const Customers = ({ customers = [] }) => {
                         </tbody>
                     </table>
                 </div>
+
+                <Pagination meta={customers} label="customers" />
             </div>
         </div>
     );

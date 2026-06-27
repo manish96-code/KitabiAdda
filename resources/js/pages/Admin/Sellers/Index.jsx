@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { router, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
@@ -7,47 +7,33 @@ import ViewButton from '@/components/ViewButton';
 import EditButton from '@/components/EditButton';
 import { Building } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Pagination from '@/components/Pagination';
 
-const Sellers = ({ sellers = [] }) => {
-    const [searchQuery, setSearchQuery] = useState('');
-    const [activeTab, setActiveTab] = useState('All');
+const Sellers = ({ sellers = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {}, stats = { totalCount: 0, pendingCount: 0, approvedCount: 0, rejectedCount: 0, suspendedCount: 0 } }) => {
+    const [searchQuery, setSearchQuery] = useState(filters.search || '');
+    const [activeTab, setActiveTab] = useState(filters.tab || 'All');
 
     // --- Stats calculations ---
-    const totalCount = sellers.length;
-    const pendingCount = sellers.filter(s => s.status === 'pending').length;
-    const approvedCount = sellers.filter(s => s.status === 'approved' && s.user?.account_status !== 'suspended').length;
-    const rejectedCount = sellers.filter(s => s.status === 'rejected').length;
-    const suspendedCount = sellers.filter(s => s.user?.account_status === 'suspended').length;
+    const totalCount = stats.totalCount || 0;
+    const pendingCount = stats.pendingCount || 0;
+    const approvedCount = stats.approvedCount || 0;
+    const rejectedCount = stats.rejectedCount || 0;
+    const suspendedCount = stats.suspendedCount || 0;
 
-
-    // --- Filter logic ---
-    const filteredSellers = sellers.filter(seller => {
-        if (activeTab === 'Pending' && seller.status !== 'pending') return false;
-        if (activeTab === 'Approved' && (seller.status !== 'approved' || seller.user?.account_status === 'suspended')) return false;
-        if (activeTab === 'Rejected' && seller.status !== 'rejected') return false;
-        if (activeTab === 'Suspended' && seller.user?.account_status !== 'suspended') return false;
-
-        const term = searchQuery.trim().toLowerCase();
-        if (!term) return true;
-
-        const shopName = seller.shop_name ? String(seller.shop_name).toLowerCase() : '';
-        const gstNumber = seller.gst_number ? String(seller.gst_number).toLowerCase() : '';
-        const userName = seller.user?.name ? String(seller.user.name).toLowerCase() : '';
-        const userEmail = seller.user?.email ? String(seller.user.email).toLowerCase() : '';
-        const userMobile = seller.user?.mobile ? String(seller.user.mobile).toLowerCase() : '';
-        const city = seller.city ? String(seller.city).toLowerCase() : '';
-        const state = seller.state ? String(seller.state).toLowerCase() : '';
-
-        return (
-            shopName.includes(term) ||
-            gstNumber.includes(term) ||
-            userName.includes(term) ||
-            userEmail.includes(term) ||
-            userMobile.includes(term) ||
-            city.includes(term) ||
-            state.includes(term)
-        );
-    });
+    // --- Server-side Search & Tab Redirects ---
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('admin.sellers'), {
+                search: searchQuery || undefined,
+                tab: activeTab !== 'All' ? activeTab : undefined,
+            }, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 400);
+        return () => clearTimeout(timeout);
+    }, [searchQuery, activeTab]);
 
     return (
         <div className="space-y-4 animate-fade-in">
@@ -126,8 +112,8 @@ const Sellers = ({ sellers = [] }) => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
-                            {filteredSellers.length > 0 ? (
-                                filteredSellers.map((seller) => (
+                            {sellers.data.length > 0 ? (
+                                sellers.data.map((seller) => (
                                     <tr key={seller.id} className="hover:bg-slate-50/40 transition-colors">
                                         <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-3">
@@ -190,6 +176,8 @@ const Sellers = ({ sellers = [] }) => {
                         </tbody>
                     </table>
                 </div>
+
+                <Pagination meta={sellers} label="sellers" />
             </div>
         </div>
     );

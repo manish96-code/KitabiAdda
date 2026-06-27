@@ -5,22 +5,23 @@ import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
 import {
     Users,
-    ChevronLeft,
-    ChevronRight,
     BookOpen,
     Hash,
     User,
     FileText
 } from 'lucide-react';
+import Pagination from '@/components/Pagination';
 
 export default function Index({ authors = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {} }) {
-    const [search, setSearch] = useState(filters.search || '');
+    const [search, setSearch] = useState(typeof filters.search === 'string' ? filters.search : '');
+    const [filter, setFilter] = useState(typeof filters.filter === 'string' ? filters.filter : 'newest');
 
-    // Debounced search logic
+    // Debounced search & filter logic
     useEffect(() => {
         const timeout = setTimeout(() => {
             router.get(route('admin.authors'), {
                 search: search || undefined,
+                filter: filter !== 'newest' ? filter : undefined,
             }, {
                 preserveState: true,
                 preserveScroll: true,
@@ -28,7 +29,7 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
             });
         }, 400);
         return () => clearTimeout(timeout);
-    }, [search]);
+    }, [search, filter]);
 
     // Generate initials for placeholder avatar
     const getInitials = (name) => {
@@ -69,18 +70,30 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
 
             {/* ─── SEARCH & STATS BAR ─── */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200/60 pb-3">
-                <Searchbar
-                    placeholder="Search authors by name or biography..."
-                    value={search}
-                    onChange={setSearch}
-                    onClear={() => setSearch('')}
-                    size="md"
-                    className="max-w-md w-full"
-                />
+                {/* Left Side: Searchbar */}
+                <div className="flex-1 max-w-md">
+                    <Searchbar
+                        placeholder="Search authors by name or biography..."
+                        value={search}
+                        onChange={setSearch}
+                        onClear={() => setSearch('')}
+                        size="md"
+                        className="w-full"
+                    />
+                </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold px-1">
-                    <Users className="h-4 w-4 text-indigo-500" />
-                    <span>Total Authors: {authors.total}</span>
+                {/* Right Side: Filter Dropdown */}
+                <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
+                    <select
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        className="rounded-lg border border-slate-200 bg-white py-1.5 px-3 text-xs font-bold text-slate-655 transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 shrink-0 cursor-pointer h-[34px]"
+                    >
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="books_high">Most Books</option>
+                        <option value="books_low">Least Books</option>
+                    </select>
                 </div>
             </div>
 
@@ -155,11 +168,10 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                                         <td className="px-5 py-3.5 text-center">
                                             <Link
                                                 href={route('admin.books', { search: author.name })}
-                                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all border ${
-                                                    author.books_count > 0
-                                                        ? 'bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100/70'
-                                                        : 'bg-slate-100 text-slate-400 border-slate-200/50 hover:bg-slate-200/50'
-                                                }`}
+                                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all border ${author.books_count > 0
+                                                    ? 'bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100/70'
+                                                    : 'bg-slate-100 text-slate-400 border-slate-200/50 hover:bg-slate-200/50'
+                                                    }`}
                                             >
                                                 <BookOpen className="h-3 w-3" />
                                                 {author.books_count}
@@ -171,42 +183,7 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                         </table>
                     </div>
 
-                    {/* ─── PAGINATION ─── */}
-                    {authors.last_page > 1 && (
-                        <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 bg-slate-50/30">
-                            <p className="text-[10px] font-semibold text-slate-400">
-                                Page {authors.current_page} of {authors.last_page} • {authors.total} total authors
-                            </p>
-                            <div className="flex items-center gap-1">
-                                {authors.links.map((link, index) => {
-                                    const isPrev = index === 0;
-                                    const isNext = index === authors.links.length - 1;
-                                    const isCurrent = link.active;
-
-                                    return (
-                                        <Link
-                                            key={index}
-                                            href={link.url || '#'}
-                                            preserveState
-                                            preserveScroll
-                                            disabled={!link.url}
-                                            className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${
-                                                !link.url
-                                                    ? 'text-slate-350 bg-slate-50/50 border border-slate-200/50 cursor-not-allowed pointer-events-none'
-                                                    : isCurrent
-                                                    ? 'bg-primary text-white border border-primary'
-                                                    : 'border border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
-                                            }`}
-                                        >
-                                            {isPrev ? <ChevronLeft className="h-3.5 w-3.5" /> :
-                                             isNext ? <ChevronRight className="h-3.5 w-3.5" /> :
-                                             <span dangerouslySetInnerHTML={{ __html: link.label }} />}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    )}
+                    <Pagination meta={authors} label="authors" />
                 </div>
             ) : (
                 <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 border border-slate-200/80 bg-white rounded-lg shadow-2xs">

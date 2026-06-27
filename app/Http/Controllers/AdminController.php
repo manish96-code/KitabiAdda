@@ -64,12 +64,65 @@ class AdminController extends Controller
     }
 
     // seller index
-    public function sellers()
+    public function sellers(Request $request)
     {
-        $sellers = Seller::with('user')->latest()->get();
+        $query = Seller::with('user');
+
+        // Apply search query
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('shop_name', 'like', "%{$search}%")
+                    ->orWhere('gst_number', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('state', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('mobile', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Apply status tabs
+        $tab = $request->input('tab', 'All');
+        if ($tab === 'Pending') {
+            $query->where('status', 'pending');
+        } elseif ($tab === 'Approved') {
+            $query->where('status', 'approved')->whereHas('user', function ($q) {
+                $q->where('account_status', '!=', 'suspended');
+            });
+        } elseif ($tab === 'Rejected') {
+            $query->where('status', 'rejected');
+        } elseif ($tab === 'Suspended') {
+            $query->whereHas('user', function ($q) {
+                $q->where('account_status', 'suspended');
+            });
+        }
+
+        // Precompute statistics counts for status indicators
+        $totalCount = Seller::count();
+        $pendingCount = Seller::where('status', 'pending')->count();
+        $approvedCount = Seller::where('status', 'approved')->whereHas('user', function ($q) {
+            $q->where('account_status', '!=', 'suspended');
+        })->count();
+        $rejectedCount = Seller::where('status', 'rejected')->count();
+        $suspendedCount = Seller::whereHas('user', function ($q) {
+            $q->where('account_status', 'suspended');
+        })->count();
+
+        $sellers = $query->latest()->paginate(15)->withQueryString();
 
         return inertia('Admin/Sellers/Index', [
-            'sellers' => $sellers
+            'sellers' => $sellers,
+            'filters' => (object) $request->only(['search', 'tab']),
+            'stats' => [
+                'totalCount' => $totalCount,
+                'pendingCount' => $pendingCount,
+                'approvedCount' => $approvedCount,
+                'rejectedCount' => $rejectedCount,
+                'suspendedCount' => $suspendedCount,
+            ]
         ]);
     }
 
@@ -104,12 +157,30 @@ class AdminController extends Controller
     }
 
     // customer index
-    public function customers()
+    public function customers(Request $request)
     {
-        $customers = User::where('role', 'customer')->latest()->get();
+        $query = User::where('role', 'customer');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('mobile', 'like', "%{$search}%");
+            });
+        }
+
+        $totalCount = User::where('role', 'customer')->count();
+
+        $customers = $query->latest()->paginate(15)->withQueryString();
 
         return inertia('Admin/Customers/Index', [
-            'customers' => $customers
+            'customers' => $customers,
+            'filters' => (object) $request->only(['search']),
+            'stats' => [
+                'totalCount' => $totalCount,
+                'activeCount' => $totalCount,
+            ]
         ]);
     }
 
@@ -221,12 +292,64 @@ class AdminController extends Controller
     }
 
     // rider index
-    public function riders()
+    public function riders(Request $request)
     {
-        $riders = Rider::with('user')->latest()->get();
+        $query = Rider::with('user');
+
+        // Apply search query
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('vehicle_type', 'like', "%{$search}%")
+                    ->orWhere('vehicle_number', 'like', "%{$search}%")
+                    ->orWhere('driving_license_no', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('mobile', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Apply status tabs
+        $tab = $request->input('tab', 'All');
+        if ($tab === 'Pending') {
+            $query->where('status', 'pending');
+        } elseif ($tab === 'Approved') {
+            $query->where('status', 'approved')->whereHas('user', function ($q) {
+                $q->where('account_status', '!=', 'suspended');
+            });
+        } elseif ($tab === 'Rejected') {
+            $query->where('status', 'rejected');
+        } elseif ($tab === 'Suspended') {
+            $query->whereHas('user', function ($q) {
+                $q->where('account_status', 'suspended');
+            });
+        }
+
+        // Precompute statistics counts for status indicators
+        $totalCount = Rider::count();
+        $pendingCount = Rider::where('status', 'pending')->count();
+        $approvedCount = Rider::where('status', 'approved')->whereHas('user', function ($q) {
+            $q->where('account_status', '!=', 'suspended');
+        })->count();
+        $rejectedCount = Rider::where('status', 'rejected')->count();
+        $suspendedCount = Rider::whereHas('user', function ($q) {
+            $q->where('account_status', 'suspended');
+        })->count();
+
+        $riders = $query->latest()->paginate(15)->withQueryString();
 
         return inertia('Admin/Riders/Index', [
-            'riders' => $riders
+            'riders' => $riders,
+            'filters' => (object) $request->only(['search', 'tab']),
+            'stats' => [
+                'totalCount' => $totalCount,
+                'pendingCount' => $pendingCount,
+                'approvedCount' => $approvedCount,
+                'rejectedCount' => $rejectedCount,
+                'suspendedCount' => $suspendedCount,
+            ]
         ]);
     }
 
@@ -1178,7 +1301,7 @@ class AdminController extends Controller
         ]);
     }
 
-    public function authors(Request $request): \Inertia\Response
+    public function authors(Request $request)
     {
         $query = Author::withCount('books');
 
@@ -1190,11 +1313,29 @@ class AdminController extends Controller
             });
         }
 
-        $authors = $query->latest()->paginate(15)->withQueryString();
+        // Apply sorting / filtering
+        $filter = $request->input('filter', 'newest');
+        switch ($filter) {
+            case 'oldest':
+                $query->oldest();
+                break;
+            case 'books_high':
+                $query->orderBy('books_count', 'desc');
+                break;
+            case 'books_low':
+                $query->orderBy('books_count', 'asc');
+                break;
+            case 'newest':
+            default:
+                $query->latest();
+                break;
+        }
+
+        $authors = $query->paginate(15)->withQueryString();
 
         return inertia('Admin/Authors/Index', [
             'authors' => $authors,
-            'filters' => $request->only(['search']),
+            'filters' => (object) $request->only(['search', 'filter']),
         ]);
     }
 }

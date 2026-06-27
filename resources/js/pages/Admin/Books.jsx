@@ -3,7 +3,7 @@ import { router, Link } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
-import { 
+import {
     Book,
     Filter,
     ChevronDown,
@@ -15,6 +15,7 @@ import {
     Archive,
 } from 'lucide-react';
 import ViewButton from '@/components/ViewButton';
+import Pagination from '@/components/Pagination';
 
 const Books = ({ books, filters }) => {
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
@@ -22,8 +23,8 @@ const Books = ({ books, filters }) => {
     // Live Search
     useEffect(() => {
         const timeout = setTimeout(() => {
-            router.get(route('admin.books'), { 
-                search: searchQuery || undefined 
+            router.get(route('admin.books'), {
+                search: searchQuery || undefined
             }, {
                 preserveState: true,
                 preserveScroll: true,
@@ -129,7 +130,7 @@ const Books = ({ books, filters }) => {
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-2.5 text-right">
-                                                     <ViewButton href={route('admin.books.show', book.id)} />
+                                                    <ViewButton href={route('admin.books.show', book.id)} />
                                                 </td>
                                             </tr>
                                         </React.Fragment>
@@ -148,43 +149,8 @@ const Books = ({ books, filters }) => {
                         </tbody>
                     </table>
                 </div>
+                <Pagination meta={books} label="books" />
             </div>
-
-            {/* ─── PAGINATION ─── */}
-            {books.links && books.links.length > 3 && (
-                <div className="mt-4 flex justify-center">
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden">
-                        {books.links.map((link, i) => {
-                            const isCurrent = link.active;
-                            const isPrevious = link.label.includes('Previous');
-                            const isNext = link.label.includes('Next');
-                            
-                            let label = link.label;
-                            if (isPrevious) label = '«';
-                            if (isNext) label = '»';
-
-                            return link.url ? (
-                                <button
-                                    key={i}
-                                    onClick={() => router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
-                                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                                        isCurrent 
-                                            ? 'bg-primary/10 text-primary border-b-2 border-primary' 
-                                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
-                                    } ${i !== 0 ? 'border-l border-slate-200' : ''}`}
-                                    dangerouslySetInnerHTML={{ __html: label }}
-                                />
-                            ) : (
-                                <span
-                                    key={i}
-                                    className={`px-3 py-1.5 text-xs font-medium text-slate-400 ${i !== 0 ? 'border-l border-slate-200' : ''}`}
-                                    dangerouslySetInnerHTML={{ __html: label }}
-                                />
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

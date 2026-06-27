@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { router, Link, Head } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
@@ -7,36 +7,33 @@ import ViewButton from '@/components/ViewButton';
 import EditButton from '@/components/EditButton';
 import { Bike } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Pagination from '@/components/Pagination';
 
-const Riders = ({ riders = [] }) => {
-    const [searchQuery, setSearchQuery] = useState('');
-    const [activeTab, setActiveTab] = useState('All');
+const Riders = ({ riders = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {}, stats = { totalCount: 0, pendingCount: 0, approvedCount: 0, rejectedCount: 0, suspendedCount: 0 } }) => {
+    const [searchQuery, setSearchQuery] = useState(filters.search || '');
+    const [activeTab, setActiveTab] = useState(filters.tab || 'All');
 
     // --- Stats calculations ---
-    const totalCount = riders.length;
-    const pendingCount = riders.filter(r => r.status === 'pending').length;
-    const approvedCount = riders.filter(r => r.status === 'approved' && r.user?.account_status !== 'suspended').length;
-    const rejectedCount = riders.filter(r => r.status === 'rejected').length;
-    const suspendedCount = riders.filter(r => r.user?.account_status === 'suspended').length;
+    const totalCount = stats.totalCount || 0;
+    const pendingCount = stats.pendingCount || 0;
+    const approvedCount = stats.approvedCount || 0;
+    const rejectedCount = stats.rejectedCount || 0;
+    const suspendedCount = stats.suspendedCount || 0;
 
-
-    // --- Filter logic ---
-    const filteredRiders = riders.filter(rider => {
-        if (activeTab === 'Pending' && rider.status !== 'pending') return false;
-        if (activeTab === 'Approved' && (rider.status !== 'approved' || rider.user?.account_status === 'suspended')) return false;
-        if (activeTab === 'Rejected' && rider.status !== 'rejected') return false;
-        if (activeTab === 'Suspended' && rider.user?.account_status !== 'suspended') return false;
-
-        const term = searchQuery.toLowerCase();
-        return (
-            rider.vehicle_type?.toLowerCase().includes(term) ||
-            rider.vehicle_number?.toLowerCase().includes(term) ||
-            rider.driving_license_no?.toLowerCase().includes(term) ||
-            rider.user?.name?.toLowerCase().includes(term) ||
-            rider.user?.email?.toLowerCase().includes(term) ||
-            rider.user?.mobile?.includes(term)
-        );
-    });
+    // --- Server-side Search & Tab Redirects ---
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            router.get(route('admin.riders'), {
+                search: searchQuery || undefined,
+                tab: activeTab !== 'All' ? activeTab : undefined,
+            }, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 400);
+        return () => clearTimeout(timeout);
+    }, [searchQuery, activeTab]);
 
     return (
         <div className="space-y-4 animate-fade-in">
@@ -118,8 +115,8 @@ const Riders = ({ riders = [] }) => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
-                            {filteredRiders.length > 0 ? (
-                                filteredRiders.map((rider) => (
+                            {riders.data.length > 0 ? (
+                                riders.data.map((rider) => (
                                     <tr key={rider.id} className="hover:bg-slate-50/40 transition-colors">
                                         <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-3">
@@ -192,6 +189,8 @@ const Riders = ({ riders = [] }) => {
                         </tbody>
                     </table>
                 </div>
+
+                <Pagination meta={riders} label="riders" />
             </div>
         </div>
     );

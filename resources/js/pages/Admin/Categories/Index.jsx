@@ -8,12 +8,11 @@ import DeleteButton from '@/components/DeleteButton';
 import {
     Layers,
     Plus,
-    ChevronLeft,
-    ChevronRight,
     BookOpen,
     Hash,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Pagination from '@/components/Pagination';
 
 export default function Index({ categories = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -161,43 +160,7 @@ export default function Index({ categories = { data: [], links: [], current_page
                             </table>
                         </div>
 
-                        {/* ─── PAGINATION ─── */}
-                        {categories.last_page > 1 && (
-                            <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 bg-slate-50/30">
-                                <p className="text-[10px] font-semibold text-slate-400">
-                                    Page {categories.current_page} of {categories.last_page} • {categories.total} total categories
-                                </p>
-                                <div className="flex items-center gap-1">
-                                    {categories.links.map((link, index) => {
-                                        if (!link.url) return null;
-
-                                        const isPrev = index === 0;
-                                        const isNext = index === categories.links.length - 1;
-                                        const isCurrent = link.active;
-
-                                        if (!isPrev && !isNext && !isCurrent) return null;
-
-                                        return (
-                                            <Link
-                                                key={index}
-                                                href={link.url}
-                                                preserveState
-                                                preserveScroll
-                                                className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md text-[10px] font-bold transition-colors ${
-                                                    isCurrent
-                                                        ? 'bg-primary text-white'
-                                                        : 'border border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
-                                                }`}
-                                            >
-                                                {isPrev ? <ChevronLeft className="h-3.5 w-3.5" /> :
-                                                 isNext ? <ChevronRight className="h-3.5 w-3.5" /> :
-                                                 link.label}
-                                            </Link>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
+                        <Pagination meta={categories} label="categories" />
                     </div>
                 </>
             ) : (
