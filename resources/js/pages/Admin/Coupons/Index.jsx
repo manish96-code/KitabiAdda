@@ -54,7 +54,6 @@ export default function Index({
         if (confirm(`Are you sure you want to delete coupon code "${coupon.coupon_code}"?`)) {
             router.delete(route('admin.coupons.destroy', coupon.id), {
                 preserveScroll: true,
-                onSuccess: () => toast.success(`Coupon "${coupon.coupon_code}" deleted!`),
                 onError: () => toast.error('Failed to delete coupon.'),
             });
         }

@@ -39,7 +39,6 @@ export default function Edit({ coupon }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         put(route('admin.coupons.update', coupon.id), {
-            onSuccess: () => toast.success('Coupon updated successfully!'),
             onError: () => toast.error('Please fix the validation errors below.'),
         });
     };

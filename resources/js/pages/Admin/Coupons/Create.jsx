@@ -25,7 +25,6 @@ export default function Create() {
     const handleSubmit = (e) => {
         e.preventDefault();
         post(route('admin.coupons.store'), {
-            onSuccess: () => toast.success('Coupon created successfully!'),
             onError: () => toast.error('Please fix the validation errors below.'),
         });
     };

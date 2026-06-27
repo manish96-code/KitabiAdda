@@ -40,7 +40,6 @@ export default function Index({ categories = { data: [], links: [], current_page
         if (confirm(`Are you sure you want to delete "${category.name}"?`)) {
             router.delete(route('admin.categories.delete', category.id), {
                 preserveScroll: true,
-                onSuccess: () => toast.success(`Category "${category.name}" deleted!`),
                 onError: () => toast.error('Failed to delete category.'),
             });
         }
@@ -98,6 +97,9 @@ export default function Index({ categories = { data: [], links: [], current_page
                                             Slug
                                         </th>
                                         <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
+                                            Type
+                                        </th>
+                                        <th className="px-4 py-2.5 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
                                             <div className="flex items-center gap-1.5">
                                                 <BookOpen className="h-3 w-3" />
                                                 Books
@@ -121,6 +123,17 @@ export default function Index({ categories = { data: [], links: [], current_page
                                                 <span className="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-500 font-mono">
                                                     {category.slug}
                                                 </span>
+                                            </td>
+                                            <td className="px-4 py-2.5">
+                                                {category.parent ? (
+                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 text-[10px] font-medium text-slate-600 border border-slate-200/50">
+                                                        Subcategory of <strong className="text-slate-800 font-bold ml-1">{category.parent.name}</strong>
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex px-2 py-0.5 rounded-md bg-indigo-50 text-[10px] font-bold text-indigo-600 border border-indigo-100">
+                                                        Parent Category
+                                                     </span>
+                                                )}
                                             </td>
                                             <td className="px-4 py-2.5">
                                                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${

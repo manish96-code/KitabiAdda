@@ -8,15 +8,15 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-export default function Edit({ category }) {
+export default function Edit({ category, parentCategories = [] }) {
     const { data, setData, put, processing, errors } = useForm({
         name: category.name || '',
+        parent_id: category.parent_id || '',
     });
 
     const handleSubmit = (e) => {
         e.preventDefault();
         put(route('admin.categories.update', category.id), {
-            onSuccess: () => toast.success('Category updated successfully!'),
             onError: () => toast.error('Please fix the errors below.'),
         });
     };
@@ -71,6 +71,29 @@ export default function Edit({ category }) {
                         )}
                         <p className="mt-1.5 text-[10px] text-slate-400">
                             Current slug: <span className="font-mono font-semibold text-slate-500">{category.slug}</span> — will be updated automatically.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label htmlFor="parent_id" className="block text-xs font-bold text-slate-600 mb-1.5">
+                            Parent Category (Optional)
+                        </label>
+                        <select
+                            id="parent_id"
+                            value={data.parent_id}
+                            onChange={(e) => setData('parent_id', e.target.value)}
+                            className={`w-full rounded-lg border ${errors.parent_id ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-primary focus:ring-primary/10'} bg-white py-2.5 px-4 text-sm text-slate-700 transition-all duration-200 focus:ring-2 focus:outline-none`}
+                        >
+                            <option value="">None</option>
+                            {parentCategories.map((cat) => (
+                                <option key={cat.id} value={cat.id}>{cat.name}</option>
+                            ))}
+                        </select>
+                        {errors.parent_id && (
+                            <p className="mt-1.5 text-[11px] font-semibold text-rose-500">{errors.parent_id}</p>
+                        )}
+                        <p className="mt-1.5 text-[10px] text-slate-400">
+                            Select a parent category if this is a subcategory.
                         </p>
                     </div>
 

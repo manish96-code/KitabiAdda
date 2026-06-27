@@ -315,7 +315,7 @@ class AdminController extends Controller
     // category index
     public function categoriesIndex(Request $request)
     {
-        $query = Category::withCount('books');
+        $query = Category::with('parent')->withCount('books');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -333,7 +333,10 @@ class AdminController extends Controller
     // create category form.
     public function createCategory()
     {
-        return inertia('Admin/Categories/Create');
+        $parentCategories = Category::whereNull('parent_id')->orderBy('name')->get();
+        return inertia('Admin/Categories/Create', [
+            'parentCategories' => $parentCategories,
+        ]);
     }
 
     // store category
@@ -341,6 +344,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|min:2|max:100|unique:categories,name',
+            'parent_id' => 'nullable|exists:categories,id',
         ]);
 
         $slug = Str::slug($data['name']);
@@ -352,6 +356,7 @@ class AdminController extends Controller
 
         Category::create([
             'name' => $data['name'],
+            'parent_id' => $data['parent_id'] ?? null,
             'slug' => $slug,
         ]);
 
@@ -363,9 +368,14 @@ class AdminController extends Controller
     public function editCategory($id)
     {
         $category = Category::findOrFail($id);
+        $parentCategories = Category::whereNull('parent_id')
+            ->where('id', '!=', $id)
+            ->orderBy('name')
+            ->get();
 
         return inertia('Admin/Categories/Edit', [
             'category' => $category,
+            'parentCategories' => $parentCategories,
         ]);
     }
 
@@ -376,6 +386,7 @@ class AdminController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|min:2|max:100|unique:categories,name,' . $category->id,
+            'parent_id' => 'nullable|exists:categories,id',
         ]);
 
         $slug = Str::slug($data['name']);
@@ -387,6 +398,7 @@ class AdminController extends Controller
 
         $category->update([
             'name' => $data['name'],
+            'parent_id' => $data['parent_id'] ?? null,
             'slug' => $slug,
         ]);
 
