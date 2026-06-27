@@ -9,7 +9,7 @@ export default function BookCard({ book, ...individualProps }) {
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
         selling_price = 0, mrp = 0, images = [], image_path,
-        category_name
+        category_name, slug
     } = b;
 
     const authorName = typeof author === 'object' && author !== null ? (author.name || 'Unknown Author') : (author || 'Unknown Author');
@@ -101,7 +101,7 @@ export default function BookCard({ book, ...individualProps }) {
 
             {/* ── Link Overlay ── */}
             <Link
-                href={`/books/${id}`}
+                href={slug ? `/books/${id}-${slug}` : `/books/${id}`}
                 className="absolute inset-0 z-10"
                 aria-label={title}
             />

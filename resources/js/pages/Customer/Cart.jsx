@@ -168,7 +168,7 @@ export default function Cart({ cart = [], coupon = null, summary = {}, errors = 
                                                     {item.book.category?.name || 'Book'}
                                                 </span>
                                                 <Link
-                                                    href={`/books/${item.book.id}`}
+                                                    href={item.book.slug ? `/books/${item.book.id}-${item.book.slug}` : `/books/${item.book.id}`}
                                                     className="block font-bold text-slate-800 text-sm sm:text-base hover:text-indigo-600 transition-colors truncate font-serif"
                                                 >
                                                     {item.book.title} {variant && <span className="text-xs text-indigo-600 font-sans font-semibold">({variant.format})</span>}

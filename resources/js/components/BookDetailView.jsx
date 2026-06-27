@@ -37,7 +37,7 @@ const formatEdition = (val) => {
     return trimmed;
 };
 
-export default function BookDetailView({ book, relatedBooks = [], ...individualProps }) {
+export default function BookDetailView({ book, relatedBooks = [], categoryPath = [], ...individualProps }) {
     const b = book || individualProps;
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
@@ -53,6 +53,7 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
     const authorPhoto = typeof author === 'object' && author !== null && author.photo ? author.photo : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80';
 
     const categoryName = category_name || b.category?.name;
+    const parentCategory = b.category?.parent;
 
     const getImageUrl = (img) => {
         if (!img) return null;
@@ -278,12 +279,32 @@ export default function BookDetailView({ book, relatedBooks = [], ...individualP
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
                 <nav className="flex items-center gap-2 text-xs font-medium text-slate-400">
                     <Link href={route('home')} className="hover:text-primary transition-colors">Home</Link>
-                    <span>&gt;</span>
-                    <Link href={route('home')} className="hover:text-primary transition-colors">Books</Link>
-                    {categoryName && (
+                    {categoryPath && categoryPath.length > 0 ? (
+                        categoryPath.map((cat) => (
+                            <React.Fragment key={cat.id}>
+                                <span>&gt;</span>
+                                <Link
+                                    href={route('home', { search: cat.name })}
+                                    className="hover:text-primary transition-colors capitalize"
+                                >
+                                    {cat.name}
+                                </Link>
+                            </React.Fragment>
+                        ))
+                    ) : (
                         <>
-                            <span>&gt;</span>
-                            <span className="hover:text-primary cursor-pointer">{categoryName}</span>
+                            {parentCategory && (
+                                <>
+                                    <span>&gt;</span>
+                                    <Link href={route('home', { search: parentCategory.name })} className="hover:text-primary transition-colors">{parentCategory.name}</Link>
+                                </>
+                            )}
+                            {categoryName && (
+                                <>
+                                    <span>&gt;</span>
+                                    <Link href={route('home', { search: categoryName })} className="hover:text-primary transition-colors">{categoryName}</Link>
+                                </>
+                            )}
                         </>
                     )}
                     <span>&gt;</span>

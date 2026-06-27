@@ -72,8 +72,12 @@ class CustomerController extends Controller
 
     public function showBook($id)
     {
+        if (str_contains($id, '-')) {
+            $id = explode('-', $id)[0];
+        }
+
         $book = Book::forCustomer()
-            ->with(['images', 'category', 'seller.seller', 'author'])
+            ->with(['images', 'category.parent', 'seller.seller', 'author'])
             ->findOrFail($id);
 
         $relatedBooks = collect();
@@ -87,9 +91,22 @@ class CustomerController extends Controller
                 ->get();
         }
 
+        $categoryPath = [];
+        $currentCategory = $book->category;
+        while ($currentCategory) {
+            $categoryPath[] = [
+                'id' => $currentCategory->id,
+                'name' => $currentCategory->name,
+                'slug' => $currentCategory->slug,
+            ];
+            $currentCategory = $currentCategory->parent;
+        }
+        $categoryPath = array_reverse($categoryPath);
+
         return inertia('Customer/BookDetail', [
             'book' => $book,
             'relatedBooks' => $relatedBooks,
+            'categoryPath' => $categoryPath,
         ]);
     }
 
