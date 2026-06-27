@@ -99,7 +99,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
     ];
 
     const handleAuthorClick = (authorName) => {
-        router.get(route('home'), { search: authorName }, { preserveState: true });
+        router.get(route('books.index'), { search: authorName });
     };
 
     const handleSubscribeSubmit = (e) => {
@@ -165,27 +165,20 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                         <div className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 flex items-center justify-between gap-6 overflow-x-auto no-scrollbar">
                             <div className="flex items-center gap-2 flex-shrink-0">
                                 <Sparkles className="h-4.5 w-4.5 text-indigo-600" />
-                                <span className="text-xs font-bold text-slate-700 tracking-wider uppercase">Hot Genres:</span>
+                                <span className="text-xs font-bold text-slate-700 tracking-wider uppercase">Genres:</span>
                             </div>
-
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                                 <button
-                                    onClick={() => setSelectedCategoryId(null)}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${selectedCategoryId === null
-                                            ? 'bg-indigo-600 text-white shadow-xs'
-                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
+                                    onClick={() => router.get(route('books.index'))}
+                                    className="px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
                                 >
                                     All Genres
                                 </button>
                                 {categories.map((cat) => (
                                     <button
                                         key={cat.id}
-                                        onClick={() => setSelectedCategoryId(cat.id)}
-                                        className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${selectedCategoryId === cat.id
-                                                ? 'bg-indigo-600 text-white shadow-xs'
-                                                : 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900'
-                                            }`}
+                                        onClick={() => router.get(route('books.index'), { category: cat.slug })}
+                                        className="px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900"
                                     >
                                         {cat.name}
                                     </button>
@@ -312,19 +305,27 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     <p className="text-xs text-slate-500 font-medium">The most read and critically acclaimed books this week.</p>
                                 </div>
 
-                                <div className="flex items-center gap-1.5">
-                                    <button
-                                        onClick={() => scrollShelf(trendingRef, 'left')}
-                                        className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
+                                <div className="flex items-center gap-4">
+                                    <Link
+                                        href={route('books.index', { sort: 'popular' })}
+                                        className="hidden sm:inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
                                     >
-                                        <ChevronLeft className="h-4 w-4 text-slate-700" />
-                                    </button>
-                                    <button
-                                        onClick={() => scrollShelf(trendingRef, 'right')}
-                                        className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-4 w-4 text-slate-700" />
-                                    </button>
+                                        View All &rarr;
+                                    </Link>
+                                    <div className="flex items-center gap-1.5">
+                                        <button
+                                            onClick={() => scrollShelf(trendingRef, 'left')}
+                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
+                                        >
+                                            <ChevronLeft className="h-4 w-4 text-slate-700" />
+                                        </button>
+                                        <button
+                                            onClick={() => scrollShelf(trendingRef, 'right')}
+                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
+                                        >
+                                            <ChevronRight className="h-4 w-4 text-slate-700" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -390,19 +391,27 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     <p className="text-xs text-slate-500 font-medium">Fresh additions to our storefront shelves.</p>
                                 </div>
 
-                                <div className="flex items-center gap-1.5">
-                                    <button
-                                        onClick={() => scrollShelf(newArrivalsRef, 'left')}
-                                        className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
+                                <div className="flex items-center gap-4">
+                                    <Link
+                                        href={route('books.index')}
+                                        className="hidden sm:inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
                                     >
-                                        <ChevronLeft className="h-4 w-4 text-slate-700" />
-                                    </button>
-                                    <button
-                                        onClick={() => scrollShelf(newArrivalsRef, 'right')}
-                                        className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-4 w-4 text-slate-700" />
-                                    </button>
+                                        View All &rarr;
+                                    </Link>
+                                    <div className="flex items-center gap-1.5">
+                                        <button
+                                            onClick={() => scrollShelf(newArrivalsRef, 'left')}
+                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
+                                        >
+                                            <ChevronLeft className="h-4 w-4 text-slate-700" />
+                                        </button>
+                                        <button
+                                            onClick={() => scrollShelf(newArrivalsRef, 'right')}
+                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
+                                        >
+                                            <ChevronRight className="h-4 w-4 text-slate-700" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 

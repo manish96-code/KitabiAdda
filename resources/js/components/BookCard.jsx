@@ -4,7 +4,7 @@ import { BookOpen } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
 import WishlistButton from '@/components/WishlistButton';
 
-export default function BookCard({ book, ...individualProps }) {
+export default function BookCard({ book, align = 'center', ...individualProps }) {
     const b = book || individualProps;
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
@@ -33,8 +33,6 @@ export default function BookCard({ book, ...individualProps }) {
     const coverImage = resolvedImages.find((img) => img.is_cover) || resolvedImages[0];
     const activeImage = getImageUrl(coverImage);
 
-
-
     const formatCurrency = (value) =>
         new Intl.NumberFormat('en-IN', {
             style: 'currency', currency: 'INR', maximumFractionDigits: 0,
@@ -49,7 +47,7 @@ export default function BookCard({ book, ...individualProps }) {
                     <DiscountBadge
                         mrp={mrp}
                         sellingPrice={selling_price}
-                        className="px-2 py-0.5 rounded-md text-[10px]"
+                        className="px-2 py-0.5 rounded-md text-[10px] bg-primary text-white"
                     />
                 </div>
 
@@ -68,10 +66,10 @@ export default function BookCard({ book, ...individualProps }) {
                 )}
             </div>
 
-            {/* ── Book Info (Centered text) ── */}
-            <div className="p-4 flex flex-col flex-grow text-center min-w-0">
+            {/* ── Book Info ── */}
+            <div className={`p-4 flex flex-col flex-grow min-w-0 ${align === 'left' ? 'text-left' : 'text-center'}`}>
                 {categoryName && (
-                    <span className="text-[9px] tracking-[0.12em] font-bold text-slate-400 mb-1 uppercase block truncate">
+                    <span className={`text-[9px] tracking-[0.12em] font-bold mb-1 uppercase block truncate ${align === 'left' ? 'text-primary' : 'text-slate-400'}`}>
                         {categoryName}
                     </span>
                 )}
@@ -87,8 +85,8 @@ export default function BookCard({ book, ...individualProps }) {
                     by {authorName}
                 </p>
 
-                <div className="mt-auto flex items-baseline justify-center gap-1.5">
-                    <span className="text-sm font-bold text-indigo-600">
+                <div className={`mt-auto flex items-baseline gap-1.5 ${align === 'left' ? 'justify-start' : 'justify-center'}`}>
+                    <span className="text-sm font-bold text-slate-800">
                         {formatCurrency(selling_price)}
                     </span>
                     {mrp > selling_price && (

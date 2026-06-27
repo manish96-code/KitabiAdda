@@ -44,6 +44,12 @@ const Header = () => {
                             Home
                         </Link>
                         <Link
+                            href={route('books.index')}
+                            className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
+                        >
+                            All Books
+                        </Link>
+                        <Link
                             href="/about"
                             className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
                         >
@@ -70,14 +76,14 @@ const Header = () => {
                             setSearchQuery(value);
                             clearTimeout(window.__searchDebounce);
                             window.__searchDebounce = setTimeout(() => {
-                                router.get(route('home'), value ? { search: value } : {}, { preserveState: true });
+                                router.get(route('books.index'), value ? { search: value } : {}, { preserveState: true });
                             }, 300);
                         }}
                         placeholder="Search books, authors..."
                         onClear={() => {
                             setSearchQuery('');
                             clearTimeout(window.__searchDebounce);
-                            router.get(route('home'), {}, { preserveState: true });
+                            router.get(route('books.index'), {}, { preserveState: true });
                         }}
                         className="mx-4 hidden max-w-sm flex-1 lg:flex"
                         focusClass="focus:border-primary focus:ring-primary/20"
@@ -233,14 +239,14 @@ const Header = () => {
                             setSearchQuery(value);
                             clearTimeout(window.__searchDebounce);
                             window.__searchDebounce = setTimeout(() => {
-                                router.get(route('home'), value ? { search: value } : {}, { preserveState: true });
+                                router.get(route('books.index'), value ? { search: value } : {}, { preserveState: true });
                             }, 300);
                         }}
                         placeholder="Search books, authors..."
                         onClear={() => {
                             setSearchQuery('');
                             clearTimeout(window.__searchDebounce);
-                            router.get(route('home'), {}, { preserveState: true });
+                            router.get(route('books.index'), {}, { preserveState: true });
                         }}
                         className="w-full"
                         focusClass="focus:border-primary focus:ring-primary/20"
@@ -259,6 +265,13 @@ const Header = () => {
                         onClick={() => setIsMobileMenuOpen(false)}
                     >
                         Home
+                    </Link>
+                    <Link
+                        href={route('books.index')}
+                        className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                        All Books
                     </Link>
                     <Link
                             href="/about"

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookVariant;
 use App\Models\Category;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -101,5 +102,99 @@ class HomeController extends Controller
     public function contact()
     {
         return inertia('Customer/Contact');
+    }
+
+    public function allBooks(Request $request)
+    {
+        $query = Book::forCustomer()->with(['images', 'category', 'author']);
+
+        // Search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('author', function ($aq) use ($search) {
+                        $aq->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhere('publisher', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // Category filter (slug or id)
+        if ($request->filled('category')) {
+            $categorySlugOrId = $request->category;
+            $query->whereHas('category', function ($q) use ($categorySlugOrId) {
+                if (is_numeric($categorySlugOrId)) {
+                    $q->where('id', $categorySlugOrId);
+                } else {
+                    $q->where('slug', $categorySlugOrId);
+                }
+            });
+        }
+
+        // Condition filter (new, old)
+        if ($request->filled('condition')) {
+            $conditions = (array) $request->condition;
+            $query->whereIn('condition', $conditions);
+        }
+
+        // Price range filter
+        if ($request->filled('price_min') || $request->filled('price_max')) {
+            $min = (int) $request->input('price_min', 0);
+            $max = (int) $request->input('price_max', 5000);
+            $query->whereHas('variants', function ($q) use ($min, $max) {
+                $q->where('status', 'active')
+                  ->whereBetween('selling_price', [$min, $max]);
+            });
+        }
+
+        // Sorting
+        $sort = $request->input('sort', 'latest');
+        if ($sort === 'price_low') {
+            $query->orderBy(
+                BookVariant::select('selling_price')
+                    ->whereColumn('book_variants.book_id', 'books.id')
+                    ->where('status', 'active')
+                    ->orderBy('selling_price', 'asc')
+                    ->limit(1),
+                'asc'
+            );
+        } elseif ($sort === 'price_high') {
+            $query->orderBy(
+                BookVariant::select('selling_price')
+                    ->whereColumn('book_variants.book_id', 'books.id')
+                    ->where('status', 'active')
+                    ->orderBy('selling_price', 'asc')
+                    ->limit(1),
+                'desc'
+            );
+        } elseif ($sort === 'popular') {
+            $query->withSum('orderItems', 'quantity')
+                ->orderByRaw('COALESCE(order_items_sum_quantity, 0) DESC');
+        } else {
+            $query->latest();
+        }
+
+        $books = $query->paginate(20)->withQueryString();
+
+        $totalActiveBooks = Book::forCustomer()->count();
+
+        $categories = Category::select('id', 'name', 'slug')
+            ->withCount(['books' => function ($q) {
+                $q->where('status', 'active')
+                  ->whereHas('seller.seller', function ($sq) {
+                      $sq->where('status', 'approved');
+                  });
+            }])
+            ->orderBy('name')
+            ->get();
+
+        return inertia('Customer/Books', [
+            'books' => $books,
+            'categories' => $categories,
+            'totalActiveBooks' => $totalActiveBooks,
+            'filters' => (object) $request->only(['search', 'category', 'sort', 'condition', 'price_min', 'price_max']),
+        ]);
     }
 }
