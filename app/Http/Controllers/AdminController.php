@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Author;
 use App\Models\Seller;
 use App\Models\Category;
 use App\Models\Book;
@@ -1162,6 +1163,26 @@ class AdminController extends Controller
             'riders' => $riders,
             'categories' => $categories,
             'coupons' => $coupons,
+        ]);
+    }
+
+    public function authors(Request $request): \Inertia\Response
+    {
+        $query = Author::withCount('books');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('about', 'like', "%{$search}%");
+            });
+        }
+
+        $authors = $query->latest()->paginate(15)->withQueryString();
+
+        return inertia('Admin/Authors/Index', [
+            'authors' => $authors,
+            'filters' => $request->only(['search']),
         ]);
     }
 }

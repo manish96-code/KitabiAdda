@@ -84,6 +84,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/settings', [AdminController::class, 'settingsSave'])->name('admin.settings.save');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
+    // Authors
+    Route::get('/admin/authors', [AdminController::class, 'authors'])->name('admin.authors');
+
     // Category
     Route::get('/admin/categories', [AdminController::class, 'categoriesIndex'])->name('admin.categories.index');
     Route::get('/admin/categories/create', [AdminController::class, 'createCategory'])->name('admin.categories.create');

@@ -122,6 +122,7 @@ export default function AdminLayout({ children, noCard = true }) {
         { name: 'Sellers', icon: Users, href: route('admin.sellers'), pattern: /^\/admin\/sellers/ },
         { name: 'Riders', icon: Bike, href: route('admin.riders'), pattern: /^\/admin\/riders/ },
         { name: 'Books Catalog', icon: BookOpen, href: route('admin.books'), pattern: /^\/admin\/books/ },
+        { name: 'Authors', icon: User, href: route('admin.authors'), pattern: /^\/admin\/authors/ },
         { name: 'Categories', icon: Layers, href: route('admin.categories.index'), pattern: /^\/admin\/categories/ },
         { name: 'Coupons', icon: Ticket, href: route('admin.coupons.index'), pattern: /^\/admin\/coupons/ },
         { name: 'Customers', icon: UserCheck, href: route('admin.customers'), pattern: /^\/admin\/customers/ },
@@ -133,10 +134,7 @@ export default function AdminLayout({ children, noCard = true }) {
 
     const isActive = (item) => {
         return item.pattern.test(url);
-    };
-
-
-
+    }
 
     // --- Handle logout action ---
     const handleLogout = () => {
