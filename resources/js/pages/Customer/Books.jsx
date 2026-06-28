@@ -4,8 +4,22 @@ import { Search, X, SlidersHorizontal, BookOpen, ChevronRight, ArrowUp } from 'l
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
 import Pagination from '@/components/Pagination';
+import useInertiaLoading from '@/hooks/useInertiaLoading';
+
+const BookCardSkeleton = () => (
+    <div className="flex flex-col bg-white rounded-lg border border-slate-200/80 overflow-hidden w-full h-full animate-pulse shadow-2xs">
+        <div className="relative aspect-[3/4] bg-slate-100" />
+        <div className="p-4 flex flex-col flex-grow space-y-3 min-w-0">
+            <div className="h-2 w-1/3 bg-slate-200 rounded" />
+            <div className="h-4 w-3/4 bg-slate-200 rounded" />
+            <div className="h-3 w-1/2 bg-slate-200 rounded" />
+            <div className="mt-auto h-4 w-1/4 bg-slate-200 rounded" />
+        </div>
+    </div>
+);
 
 const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, categories = [], filters = {}, totalActiveBooks = 0 }) => {
+    const loading = useInertiaLoading();
     const [searchQuery, setSearchQuery] = useState(filters.search || '');
     const [selectedCategory, setSelectedCategory] = useState(filters.category || '');
     const [sortBy, setSortBy] = useState(filters.sort || 'latest');
@@ -323,7 +337,13 @@ const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, t
 
                     {/* ─── Books Catalog Grid ─── */}
                     <div className="space-y-6 lg:col-span-3">
-                        {books.data.length > 0 ? (
+                        {loading ? (
+                            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+                                {Array.from({ length: 8 }).map((_, index) => (
+                                    <BookCardSkeleton key={index} />
+                                ))}
+                            </div>
+                        ) : books.data.length > 0 ? (
                             <div className="space-y-8">
                                 <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
                                     {books.data.map((book) => (

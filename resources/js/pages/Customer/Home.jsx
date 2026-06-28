@@ -312,33 +312,37 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     >
                                         View All &rarr;
                                     </Link>
-                                    <div className="flex items-center gap-1.5">
-                                        <button
-                                            onClick={() => scrollShelf(trendingRef, 'left')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronLeft className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                        <button
-                                            onClick={() => scrollShelf(trendingRef, 'right')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronRight className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                    </div>
                                 </div>
                             </div>
 
                             {trendingBooks.length > 0 ? (
-                                <div
-                                    ref={trendingRef}
-                                    className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                >
-                                    {trendingBooks.map((book) => (
-                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                            <BookCard book={book} />
-                                        </div>
-                                    ))}
+                                <div className="relative group/shelf">
+                                    {/* Left Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(trendingRef, 'left')}
+                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+
+                                    {/* Right Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(trendingRef, 'right')}
+                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+
+                                    <div
+                                        ref={trendingRef}
+                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
+                                    >
+                                        {trendingBooks.map((book) => (
+                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
+                                                <BookCard book={book} />
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="bg-white border border-slate-200 rounded p-8 text-center text-xs text-slate-500">
@@ -398,33 +402,37 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     >
                                         View All &rarr;
                                     </Link>
-                                    <div className="flex items-center gap-1.5">
-                                        <button
-                                            onClick={() => scrollShelf(newArrivalsRef, 'left')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronLeft className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                        <button
-                                            onClick={() => scrollShelf(newArrivalsRef, 'right')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronRight className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                    </div>
                                 </div>
                             </div>
 
                             {newArrivals.length > 0 ? (
-                                <div
-                                    ref={newArrivalsRef}
-                                    className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                >
-                                    {newArrivals.map((book) => (
-                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                            <BookCard book={book} />
-                                        </div>
-                                    ))}
+                                <div className="relative group/shelf">
+                                    {/* Left Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(newArrivalsRef, 'left')}
+                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+
+                                    {/* Right Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(newArrivalsRef, 'right')}
+                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+
+                                    <div
+                                        ref={newArrivalsRef}
+                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
+                                    >
+                                        {newArrivals.map((book) => (
+                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
+                                                <BookCard book={book} />
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="bg-white border border-slate-200 rounded p-8 text-center text-xs text-slate-500">
@@ -445,31 +453,35 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                         <p className="text-xs text-slate-500 font-medium">Breathtaking storytelling and narrative journeys.</p>
                                     </div>
 
-                                    <div className="flex items-center gap-1.5">
-                                        <button
-                                            onClick={() => scrollShelf(fictionRef, 'left')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronLeft className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                        <button
-                                            onClick={() => scrollShelf(fictionRef, 'right')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronRight className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                    </div>
                                 </div>
 
-                                <div
-                                    ref={fictionRef}
-                                    className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                >
-                                    {fictionBooks.map((book) => (
-                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                            <BookCard book={book} />
-                                        </div>
-                                    ))}
+                                <div className="relative group/shelf">
+                                    {/* Left Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(fictionRef, 'left')}
+                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+
+                                    {/* Right Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(fictionRef, 'right')}
+                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+
+                                    <div
+                                        ref={fictionRef}
+                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
+                                    >
+                                        {fictionBooks.map((book) => (
+                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
+                                                <BookCard book={book} />
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </section>
                         )}
@@ -486,31 +498,35 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                         <p className="text-xs text-slate-500 font-medium">Expand your intellectual horizons and study collections.</p>
                                     </div>
 
-                                    <div className="flex items-center gap-1.5">
-                                        <button
-                                            onClick={() => scrollShelf(academicRef, 'left')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronLeft className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                        <button
-                                            onClick={() => scrollShelf(academicRef, 'right')}
-                                            className="p-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition-colors shadow-3xs pulse-glow-hover cursor-pointer"
-                                        >
-                                            <ChevronRight className="h-4 w-4 text-slate-700" />
-                                        </button>
-                                    </div>
                                 </div>
 
-                                <div
-                                    ref={academicRef}
-                                    className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                >
-                                    {academicBooks.map((book) => (
-                                        <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                            <BookCard book={book} />
-                                        </div>
-                                    ))}
+                                <div className="relative group/shelf">
+                                    {/* Left Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(academicRef, 'left')}
+                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+
+                                    {/* Right Hover Arrow - Hidden on Mobile */}
+                                    <button
+                                        onClick={() => scrollShelf(academicRef, 'right')}
+                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+
+                                    <div
+                                        ref={academicRef}
+                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
+                                    >
+                                        {academicBooks.map((book) => (
+                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
+                                                <BookCard book={book} />
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </section>
                         )}
