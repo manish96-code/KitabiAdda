@@ -176,7 +176,7 @@ class HomeController extends Controller
             $query->latest();
         }
 
-        $books = $query->paginate(20)->withQueryString();
+        $books = \Inertia\Inertia::scroll(fn () => $query->paginate(12)->withQueryString());
 
         $totalActiveBooks = Book::forCustomer()->count();
 

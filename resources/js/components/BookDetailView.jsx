@@ -284,7 +284,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                             <React.Fragment key={cat.id}>
                                 <span>&gt;</span>
                                 <Link
-                                    href={route('home', { search: cat.name })}
+                                    href={route('books.index', { category: cat.slug })}
                                     className="hover:text-primary transition-colors capitalize"
                                 >
                                     {cat.name}
@@ -296,13 +296,13 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                             {parentCategory && (
                                 <>
                                     <span>&gt;</span>
-                                    <Link href={route('home', { search: parentCategory.name })} className="hover:text-primary transition-colors">{parentCategory.name}</Link>
+                                    <Link href={route('books.index', { category: parentCategory.slug })} className="hover:text-primary transition-colors">{parentCategory.name}</Link>
                                 </>
                             )}
                             {categoryName && (
                                 <>
                                     <span>&gt;</span>
-                                    <Link href={route('home', { search: categoryName })} className="hover:text-primary transition-colors">{categoryName}</Link>
+                                    <Link href={route('books.index', { search: categoryName })} className="hover:text-primary transition-colors">{categoryName}</Link>
                                 </>
                             )}
                         </>

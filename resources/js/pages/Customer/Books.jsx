@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, InfiniteScroll } from '@inertiajs/react';
 import { Search, X, SlidersHorizontal, BookOpen, ChevronRight, ArrowUp } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
@@ -208,7 +208,7 @@ const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, t
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
                     
                     {/* ─── Sidebar Filter Panel ─── */}
-                    <div className="space-y-6 lg:col-span-1">
+                    <div className="space-y-6 lg:col-span-1 lg:sticky lg:top-28 lg:self-start">
                         <div className="space-y-6">
                             
                             {/* Search Filter */}
@@ -345,18 +345,24 @@ const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, t
                             </div>
                         ) : books.data.length > 0 ? (
                             <div className="space-y-8">
-                                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
-                                    {books.data.map((book) => (
-                                        <div key={book.id} className="h-full">
-                                            <BookCard book={book} align="left" />
-                                        </div>
-                                    ))}
-                                </div>
+                                <InfiniteScroll data="books">
+                                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+                                        {books.data.map((book) => (
+                                            <div key={book.id} className="h-full">
+                                                <BookCard book={book} align="left" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </InfiniteScroll>
 
-                                {/* Custom Paginator Footer */}
-                                <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs">
-                                    <Pagination meta={books} label="books" />
-                                </div>
+                                {/* Bottom loading skeletons when scrolling and fetching more */}
+                                {loading && books.current_page < books.last_page && (
+                                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 mt-6">
+                                        {Array.from({ length: 4 }).map((_, index) => (
+                                            <BookCardSkeleton key={index} />
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         ) : (
                             /* Empty State Layout */
