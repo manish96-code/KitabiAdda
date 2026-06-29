@@ -44,12 +44,6 @@ const Header = () => {
                             Home
                         </Link>
                         <Link
-                            href={route('books.index')}
-                            className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
-                        >
-                            All Books
-                        </Link>
-                        <Link
                             href="/about"
                             className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
                         >
@@ -265,13 +259,6 @@ const Header = () => {
                         onClick={() => setIsMobileMenuOpen(false)}
                     >
                         Home
-                    </Link>
-                    <Link
-                        href={route('books.index')}
-                        className="rounded px-2.5 py-1.5 text-xs font-medium text-secondary transition-colors hover:bg-slate-50 hover:text-foreground cursor-pointer"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                        All Books
                     </Link>
                     <Link
                             href="/about"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookVariant;
 use App\Models\Category;
@@ -73,6 +74,41 @@ class HomeController extends Controller
             ->take(10)
             ->get();
 
+        $featuredAuthors = Author::withCount('books')
+            ->orderBy('books_count', 'desc')
+            ->take(5)
+            ->get()
+            ->map(function ($author) {
+                return [
+                    'name' => $author->name,
+                    'image' => $author->photo,
+                    'genre' => $author->books_count . ' Book' . ($author->books_count !== 1 ? 's' : '') . ' Catalog',
+                ];
+            });
+
+        $categoryShelves = Category::whereHas('books', function ($q) {
+                $q->where('status', 'active');
+            })
+            ->withCount(['books' => function ($q) {
+                $q->where('status', 'active');
+            }])
+            ->orderBy('books_count', 'desc')
+            ->take(3)
+            ->get()
+            ->map(function ($cat) {
+                return [
+                    'id' => $cat->id,
+                    'name' => $cat->name,
+                    'slug' => $cat->slug,
+                    'books' => Book::forCustomer()
+                        ->where('category_id', $cat->id)
+                        ->with(['images', 'category', 'author'])
+                        ->latest()
+                        ->take(10)
+                        ->get(),
+                ];
+            });
+
         $categories = Category::select('id', 'name', 'slug')->orderBy('name')->get();
 
         return inertia('Customer/Home', [
@@ -80,6 +116,8 @@ class HomeController extends Controller
             'newArrivals' => $newArrivals,
             'trendingBooks' => $trendingBooks,
             'categories' => $categories,
+            'categoryShelves' => $categoryShelves,
+            'featuredAuthors' => $featuredAuthors,
             'search' => $search ?? '',
 
             'banners' => json_decode(Setting::get('home_banners'), true) ?: []

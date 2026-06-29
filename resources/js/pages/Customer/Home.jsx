@@ -21,12 +21,22 @@ import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
 import BookCarousel from '@/components/BookCarousel';
 
-const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [], search = '', banners = [] }) => {
+const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [], search = '', banners = [], featuredAuthors = [], categoryShelves = [] }) => {
     const { appName } = usePage().props;
     const [selectedCategoryId, setSelectedCategoryId] = useState(null);
     const [activeSlide, setActiveSlide] = useState(0);
     const [emailSubscribed, setEmailSubscribed] = useState(false);
     const [emailInput, setEmailInput] = useState('');
+    const resultsRef = useRef(null);
+
+    // Scroll to results when category is selected
+    useEffect(() => {
+        if (selectedCategoryId) {
+            setTimeout(() => {
+                resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 50);
+        }
+    }, [selectedCategoryId]);
 
     const carouselBanners = banners || [];
 
@@ -39,54 +49,10 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
         return () => clearInterval(timer);
     }, [carouselBanners.length]);
 
-
-
     // Filter books locally by selected category
     const filteredBooks = selectedCategoryId
         ? books.filter(book => book.category?.id === selectedCategoryId)
         : books;
-
-
-    // Filter categories for Fiction and Academic
-    const fictionBooks = books.filter(book =>
-        book.category?.name?.toLowerCase().includes('fiction') ||
-        book.category_name?.toLowerCase().includes('fiction')
-    );
-    const academicBooks = books.filter(book =>
-        book.category?.name?.toLowerCase().includes('academic') ||
-        book.category?.name?.toLowerCase().includes('non-fiction') ||
-        book.category?.name?.toLowerCase().includes('science') ||
-        book.category_name?.toLowerCase().includes('academic')
-    );
-
-    // Interactive Author Spotlight list
-    const featuredAuthors = [
-        {
-            name: 'Haruki Murakami',
-            image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80',
-            genre: 'Magical Realism / Fiction'
-        },
-        {
-            name: 'Jane Austen',
-            image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&h=200&q=80',
-            genre: 'Classic Romance / Satire'
-        },
-        {
-            name: 'George Orwell',
-            image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80',
-            genre: 'Dystopian / Political Fiction'
-        },
-        {
-            name: 'Virginia Woolf',
-            image: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=200&h=200&q=80',
-            genre: 'Modernism / Feminist Prose'
-        },
-        {
-            name: 'Franz Kafka',
-            image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&h=200&q=80',
-            genre: 'Existential / Absurdist Drama'
-        }
-    ];
 
     const handleAuthorClick = (authorName) => {
         router.get(route('books.index'), { search: authorName });
@@ -98,6 +64,33 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
             setEmailSubscribed(true);
             setEmailInput('');
         }
+    };
+
+    const getInitials = (name) => {
+        if (!name) return 'A';
+        const parts = name.trim().split(/\s+/);
+        if (parts.length >= 2) {
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+        return name.substring(0, 2).toUpperCase();
+    };
+
+    const getPlaceholderBg = (name) => {
+        const gradients = [
+            'from-emerald-500 to-teal-600',
+            'from-rose-400 to-red-500',
+            'from-blue-500 to-indigo-600',
+            'from-amber-400 to-orange-500',
+            'from-purple-500 to-indigo-600',
+            'from-pink-500 to-rose-600'
+        ];
+        if (!name) return gradients[0];
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const index = Math.abs(hash) % gradients.length;
+        return gradients[index];
     };
 
     return (
@@ -159,23 +152,33 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             </div>
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                                 <button
-                                    onClick={() => router.get(route('books.index'))}
-                                    className="px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+                                    onClick={() => setSelectedCategoryId(null)}
+                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${!selectedCategoryId
+                                        ? 'bg-indigo-600 text-white'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                                        }`}
                                 >
                                     All Genres
                                 </button>
-                                {categories.map((cat) => (
-                                    <button
-                                        key={cat.id}
-                                        onClick={() => router.get(route('books.index'), { category: cat.slug })}
-                                        className="px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900"
-                                    >
-                                        {cat.name}
-                                    </button>
-                                ))}
+                                {categories.map((cat) => {
+                                    const isActive = selectedCategoryId === cat.id;
+                                    return (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => setSelectedCategoryId(isActive ? null : cat.id)}
+                                            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${isActive
+                                                ? 'bg-indigo-600 text-white font-bold'
+                                                : 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900'
+                                                }`}
+                                        >
+                                            {cat.name}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
                     </section>
+
 
                     {/* ─── HERO CAROUSEL SECTION ─── */}
                     {carouselBanners.length > 0 && (
@@ -248,38 +251,17 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                     )}
 
                     {/* ─── SECTION: SELECTED CATEGORY FILTER (IF SELECTED) ─── */}
-                    {selectedCategoryId && (
-                        <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 mt-8">
-                            <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-                                <div className="space-y-1">
-                                    <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                        <Bookmark className="h-5 w-5 text-indigo-600 fill-indigo-100" />
-                                        Filtered Category
-                                    </h2>
-                                </div>
-                                <button
-                                    onClick={() => setSelectedCategoryId(null)}
-                                    className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
-                                >
-                                    Clear Filter
-                                </button>
-                            </div>
-
-                            {filteredBooks.length > 0 ? (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                                    {filteredBooks.map((book) => (
-                                        <BookCard key={book.id} book={book} />
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-3xs">
-                                    <BookOpen className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-                                    <h4 className="text-sm font-bold text-slate-700">No books found in this genre</h4>
-                                    <p className="text-xs text-slate-500 mt-1">Check back later or browse other hot genres.</p>
-                                </div>
-                            )}
-                        </section>
+                    {selectedCategoryId && filteredBooks.length > 0 && (
+                        <div ref={resultsRef} className="scroll-mt-38">
+                            <BookCarousel
+                                books={filteredBooks}
+                                title={categories.find(c => c.id === selectedCategoryId)?.name || "Filtered Category"}
+                                viewAllLink={route('books.index', { category: categories.find(c => c.id === selectedCategoryId)?.slug })}
+                                className="mt-8 animate-fade-in"
+                            />
+                        </div>
                     )}
+
 
                     {/* ─── HOME SHELVES (Default Curated Homepage Rows) ─── */}
                     <div className="space-y-12 md:space-y-16 mt-10">
@@ -335,27 +317,24 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                             viewAllLink={route('books.index')}
                         />
 
-                        {/* SHELF 3: COZY FICTION READS */}
-                        {fictionBooks.length > 0 && (
-                            <BookCarousel
-                                books={fictionBooks}
-                                title="Cozy Fiction Reads"
-                                subtitle="Breathtaking storytelling and narrative journeys."
-                                icon={<Bookmark className="h-5 w-5 text-amber-500 fill-amber-500/10" />}
-                                viewAllLink={route('books.index', { category: 'fiction-literature' })}
-                            />
-                        )}
-
-                        {/* SHELF 4: ACADEMIC & NON-FICTION */}
-                        {academicBooks.length > 0 && (
-                            <BookCarousel
-                                books={academicBooks}
-                                title="Academic, Science & Non-Fiction"
-                                subtitle="Expand your intellectual horizons and study collections."
-                                icon={<BookOpen className="h-5 w-5 text-teal-600 fill-teal-500/10" />}
-                                viewAllLink={route('books.index', { category: 'academic-science' })}
-                            />
-                        )}
+                        {/* CATEGORY SHELVES */}
+                        {categoryShelves.map((shelf, idx) => {
+                            const icons = [
+                                <Bookmark key="1" className="h-5 w-5 text-amber-500 fill-amber-500/10" />,
+                                <BookOpen key="2" className="h-5 w-5 text-teal-650 fill-teal-550/10" />,
+                                <Sparkles key="3" className="h-5 w-5 text-indigo-500 fill-indigo-500/10" />
+                            ];
+                            return (
+                                <BookCarousel
+                                    key={shelf.id}
+                                    books={shelf.books}
+                                    title={shelf.name}
+                                    subtitle={`Discover the best titles in ${shelf.name}.`}
+                                    icon={icons[idx % icons.length]}
+                                    viewAllLink={route('books.index', { category: shelf.slug })}
+                                />
+                            );
+                        })}
 
                         {/* ─── AUTHOR SPOTLIGHT SECTION ─── */}
                         <section className="bg-white border-y border-slate-200 py-12 md:py-16">
@@ -380,11 +359,17 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                             <div className="relative mb-4">
                                                 {/* Animated Circle frame */}
                                                 <div className="absolute inset-0 rounded-full border border-slate-200 group-hover:border-indigo-600 scale-[1.05] group-hover:scale-[1.12] transition-all duration-300" />
-                                                <img
-                                                    src={author.image}
-                                                    alt={author.name}
-                                                    className="h-24 w-24 rounded-full object-cover shadow-2xs group-hover:scale-105 transition-transform duration-300 filter grayscale-[20%] group-hover:grayscale-0"
-                                                />
+                                                {author.image ? (
+                                                    <img
+                                                        src={author.image}
+                                                        alt={author.name}
+                                                        className="h-24 w-24 rounded-full object-cover shadow-2xs group-hover:scale-105 transition-transform duration-300 filter grayscale-[20%] group-hover:grayscale-0"
+                                                    />
+                                                ) : (
+                                                    <div className={`h-24 w-24 rounded-full bg-gradient-to-br ${getPlaceholderBg(author.name)} flex items-center justify-center text-lg font-bold text-white shadow-2xs group-hover:scale-105 transition-transform duration-300`}>
+                                                        {getInitials(author.name)}
+                                                    </div>
+                                                )}
                                             </div>
                                             <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
                                                 {author.name}
@@ -396,6 +381,16 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                                     ))}
                                 </div>
                             </div>
+                        </section>
+
+                        {/* ─── EXPLORE MORE CALL TO ACTION ─── */}
+                        <section className="text-center py-4">
+                            <Link
+                                href={route('books.index')}
+                                className="inline-flex h-11 px-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white shadow-md hover:bg-indigo-600 transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer hover:shadow-indigo-600/10"
+                            >
+                                Explore More Books
+                            </Link>
                         </section>
 
                         {/* ─── PREMIUM LITERARY NEWSLETTER BANNER ─── */}

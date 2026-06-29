@@ -208,7 +208,7 @@ const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, t
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
                     
                     {/* ─── Sidebar Filter Panel ─── */}
-                    <div className="space-y-6 lg:col-span-1 lg:sticky lg:top-28 lg:self-start">
+                    <div className="space-y-6 lg:col-span-1 lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto pr-2 scrollbar-thin">
                         <div className="space-y-6">
                             
                             {/* Search Filter */}
