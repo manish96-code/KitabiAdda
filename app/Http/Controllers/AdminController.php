@@ -438,7 +438,9 @@ class AdminController extends Controller
     // category index
     public function categoriesIndex(Request $request)
     {
-        $query = Category::with('parent')->withCount('books');
+        $query = Category::with(['parent', 'subcategories' => function ($q) {
+            $q->withCount('books');
+        }])->withCount('books');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -446,9 +448,11 @@ class AdminController extends Controller
         }
 
         $categories = $query->latest()->paginate(15)->withQueryString();
+        $parentCategories = Category::whereNull('parent_id')->orderBy('name')->get();
 
         return inertia('Admin/Categories/Index', [
             'categories' => $categories,
+            'parentCategories' => $parentCategories,
             'filters' => $request->only(['search']),
         ]);
     }
@@ -456,10 +460,7 @@ class AdminController extends Controller
     // create category form.
     public function createCategory()
     {
-        $parentCategories = Category::whereNull('parent_id')->orderBy('name')->get();
-        return inertia('Admin/Categories/Create', [
-            'parentCategories' => $parentCategories,
-        ]);
+        return redirect()->route('admin.categories.index');
     }
 
     // store category
@@ -490,16 +491,7 @@ class AdminController extends Controller
     // edit category form.
     public function editCategory($id)
     {
-        $category = Category::findOrFail($id);
-        $parentCategories = Category::whereNull('parent_id')
-            ->where('id', '!=', $id)
-            ->orderBy('name')
-            ->get();
-
-        return inertia('Admin/Categories/Edit', [
-            'category' => $category,
-            'parentCategories' => $parentCategories,
-        ]);
+        return redirect()->route('admin.categories.index');
     }
 
     // update category
