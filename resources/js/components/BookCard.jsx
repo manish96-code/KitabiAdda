@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from '@inertiajs/react';
 import { BookOpen } from 'lucide-react';
 import DiscountBadge from '@/components/DiscountBadge';
 import WishlistButton from '@/components/WishlistButton';
 
 export default function BookCard({ book, align = 'center', ...individualProps }) {
+    const [startLoading, setStartLoading] = useState(false);
+    const [imageLoaded, setImageLoaded] = useState(false);
+
+    // Defer image loading — text renders first, then image starts downloading after 150ms
+    useEffect(() => {
+        const timer = setTimeout(() => setStartLoading(true), 150);
+        return () => clearTimeout(timer);
+    }, []);
     const b = book || individualProps;
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
@@ -51,13 +59,25 @@ export default function BookCard({ book, align = 'center', ...individualProps })
                     />
                 </div>
 
-                {/* Book Cover */}
+                {/* Book Cover with Progressive Loading */}
                 {activeImage ? (
-                    <img
-                        src={activeImage}
-                        alt={title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <>
+                        {/* Skeleton placeholder while image loads */}
+                        {!imageLoaded && (
+                            <div className="absolute inset-0 animate-pulse bg-slate-100 flex items-center justify-center">
+                                <BookOpen className="h-8 w-8 text-slate-200 stroke-[1.5]" />
+                            </div>
+                        )}
+                        
+                        {startLoading && (
+                            <img
+                                src={activeImage}
+                                alt={title}
+                                onLoad={() => setImageLoaded(true)}
+                                className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                            />
+                        )}
+                    </>
                 ) : (
                     <div className="h-full w-full flex flex-col items-center justify-center bg-slate-100 text-slate-300">
                         <BookOpen className="h-10 w-10 mb-2 stroke-[1.5]" />

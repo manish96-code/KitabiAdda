@@ -337,7 +337,8 @@ const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, t
 
                     {/* ─── Books Catalog Grid ─── */}
                     <div className="space-y-6 lg:col-span-3">
-                        {loading ? (
+                        {loading && books.data.length === 0 ? (
+                            /* Skeleton: only when truly no data yet */
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
                                 {Array.from({ length: 8 }).map((_, index) => (
                                     <BookCardSkeleton key={index} />
@@ -345,15 +346,15 @@ const Books = ({ books = { data: [], links: [], current_page: 1, last_page: 1, t
                             </div>
                         ) : books.data.length > 0 ? (
                             <div className="space-y-8">
-                                <InfiniteScroll data="books">
-                                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
-                                        {books.data.map((book) => (
-                                            <div key={book.id} className="h-full">
-                                                <BookCard book={book} align="left" />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </InfiniteScroll>
+                                    <InfiniteScroll data="books">
+                                        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+                                            {books.data.map((book) => (
+                                                <div key={book.id} className="h-full">
+                                                    <BookCard book={book} align="left" />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </InfiniteScroll>
 
                                 {/* Bottom loading skeletons when scrolling and fetching more */}
                                 {loading && books.current_page < books.last_page && (

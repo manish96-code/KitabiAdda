@@ -73,6 +73,15 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
     const initialImageUrl = getImageUrl(coverImage);
 
     const [selectedImage, setSelectedImage] = useState(null);
+    const [mainImageLoaded, setMainImageLoaded] = useState(false);
+    const [startMainImage, setStartMainImage] = useState(false);
+
+    // Defer main image — text/details render first
+    useEffect(() => {
+        const timer = setTimeout(() => setStartMainImage(true), 150);
+        return () => clearTimeout(timer);
+    }, []);
+
     const [activeTab, setActiveTab] = useState('Product Description');
     const [prevId, setPrevId] = useState(id);
     const { auth, settings } = usePage().props;
@@ -227,6 +236,11 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
     }
 
     const activeImage = selectedImage || initialImageUrl;
+
+    // Reset image loaded state when active image changes
+    useEffect(() => {
+        setMainImageLoaded(false);
+    }, [activeImage]);
     const [isDescExpanded, setIsDescExpanded] = useState(false);
 
     const scrollRef = useRef(null);
@@ -341,13 +355,24 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                 </button>
                             </div>
 
-                            <div className="aspect-[3/4] flex items-center justify-center">
+                            <div className="aspect-[3/4] flex items-center justify-center relative">
                                 {activeImage ? (
-                                    <img
-                                        src={activeImage}
-                                        alt={title}
-                                        className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                                    />
+                                    <>
+                                        {/* Skeleton while image loads */}
+                                        {!mainImageLoaded && (
+                                            <div className="absolute inset-0 animate-pulse bg-slate-100 rounded-lg flex items-center justify-center">
+                                                <BookOpen className="h-12 w-12 text-slate-200 stroke-[1.5]" />
+                                            </div>
+                                        )}
+                                        {startMainImage && (
+                                            <img
+                                                src={activeImage}
+                                                alt={title}
+                                                onLoad={() => setMainImageLoaded(true)}
+                                                className={`max-h-full max-w-full object-contain transition-all duration-500 group-hover:scale-105 ${mainImageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                                            />
+                                        )}
+                                    </>
                                 ) : (
                                     <div className="text-center text-slate-400">
                                         <BookOpen className="h-16 w-16 mx-auto mb-2" />
