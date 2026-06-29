@@ -3,18 +3,26 @@ import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
+import EditButton from '@/components/EditButton';
+import DeleteButton from '@/components/DeleteButton';
+import ConfirmModal from '@/components/ConfirmModal';
 import {
-    Users,
     BookOpen,
     Hash,
     User,
-    FileText
+    Plus,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import Pagination from '@/components/Pagination';
 
-export default function Index({ authors = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {} }) {
+export default function Index({ 
+    authors = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, 
+    filters = {} 
+}) {
     const [search, setSearch] = useState(typeof filters.search === 'string' ? filters.search : '');
     const [filter, setFilter] = useState(typeof filters.filter === 'string' ? filters.filter : 'newest');
+    const [deleteItem, setDeleteItem] = useState(null);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
     // Debounced search & filter logic
     useEffect(() => {
@@ -31,7 +39,7 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
         return () => clearTimeout(timeout);
     }, [search, filter]);
 
-    // Generate initials for placeholder avatar
+    // Initials for avatar placeholder
     const getInitials = (name) => {
         if (!name) return 'A';
         const parts = name.trim().split(/\s+/);
@@ -41,7 +49,7 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
         return name.substring(0, 2).toUpperCase();
     };
 
-    // Pastel gradient background for authors without a photo
+    // Placeholder backgrounds
     const getPlaceholderBg = (name) => {
         if (!name) return 'from-indigo-400 to-indigo-500';
         const charCodeSum = name.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
@@ -56,6 +64,23 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
         return gradients[charCodeSum % gradients.length];
     };
 
+    const handleDeleteClick = (author) => {
+        setDeleteItem(author);
+        setIsDeleteOpen(true);
+    };
+
+    const handleConfirmDelete = () => {
+        if (!deleteItem) return;
+        router.delete(route('admin.authors.delete', deleteItem.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setIsDeleteOpen(false);
+                setDeleteItem(null);
+            },
+            onError: () => toast.error('Failed to delete author.'),
+        });
+    };
+
     return (
         <div className="space-y-4 animate-fade-in">
             <Head title="Authors Catalog - Admin" />
@@ -66,6 +91,15 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                 subtitle={`View and manage registered authors — ${authors.total} total author${authors.total !== 1 ? 's' : ''}`}
                 icon={User}
                 border={true}
+                actions={
+                    <Link
+                        href={route('admin.authors.create')}
+                        className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/15 hover:shadow-primary/30 transition-all duration-200 hover:bg-primary/95 cursor-pointer text-center"
+                    >
+                        <Plus className="h-4 w-4" />
+                        <span>Add Author</span>
+                    </Link>
+                }
             />
 
             {/* ─── SEARCH & STATS BAR ─── */}
@@ -87,7 +121,7 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                     <select
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
-                        className="rounded-lg border border-slate-200 bg-white py-1.5 px-3 text-xs font-bold text-slate-655 transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 shrink-0 cursor-pointer h-[34px]"
+                        className="rounded-lg border border-slate-200 bg-white py-1.5 px-3 text-xs font-bold text-slate-600 transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 shrink-0 cursor-pointer h-[34px]"
                     >
                         <option value="newest">Newest First</option>
                         <option value="oldest">Oldest First</option>
@@ -116,12 +150,14 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                                     <th className="px-5 py-3 text-[10px] font-bold text-slate-400 capitalize tracking-wider">
                                         Biography
                                     </th>
-
                                     <th className="px-5 py-3 text-[10px] font-bold text-slate-400 capitalize tracking-wider w-28 text-center">
                                         <div className="flex items-center justify-center gap-1">
                                             <BookOpen className="h-3 w-3" />
                                             Books
                                         </div>
+                                    </th>
+                                    <th className="px-5 py-3 text-[10px] font-bold text-slate-400 capitalize tracking-wider text-right w-24">
+                                        Actions
                                     </th>
                                 </tr>
                             </thead>
@@ -148,21 +184,22 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <span className="text-xs font-bold text-slate-800 hover:text-primary transition-colors block">
+                                                    <Link
+                                                        href={route('admin.authors.edit', author.id)}
+                                                        className="text-xs font-bold text-slate-800 hover:text-primary transition-colors block cursor-pointer"
+                                                    >
                                                         {author.name}
-                                                    </span>
+                                                    </Link>
                                                 </div>
                                             </div>
                                         </td>
 
                                         {/* Biography / About */}
                                         <td className="px-5 py-3.5 max-w-sm">
-                                            <span className="text-xs text-slate-500 leading-relaxed block line-clamp-2" title={author.about}>
+                                            <span className="text-xs text-slate-500 leading-relaxed block truncate" title={author.about}>
                                                 {author.about || <span className="italic text-slate-350">No biography details provided.</span>}
                                             </span>
                                         </td>
-
-
 
                                         {/* Books Count Badge */}
                                         <td className="px-5 py-3.5 text-center">
@@ -176,6 +213,18 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                                                 <BookOpen className="h-3 w-3" />
                                                 {author.books_count}
                                             </Link>
+                                        </td>
+
+                                        {/* Actions */}
+                                        <td className="px-5 py-3.5 text-right">
+                                            <div className="flex items-center justify-end gap-1.5">
+                                                <EditButton 
+                                                    href={route('admin.authors.edit', author.id)}
+                                                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-primary transition-colors cursor-pointer"
+                                                    title="Edit Author" 
+                                                />
+                                                <DeleteButton onClick={() => handleDeleteClick(author)} title="Delete Author" />
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
@@ -197,12 +246,36 @@ export default function Index({ authors = { data: [], links: [], current_page: 1
                         <p className="text-xs text-slate-400 max-w-sm">
                             {search
                                 ? 'Try adjusting your search query to find your authors.'
-                                : 'Registered authors will automatically appear here as sellers upload their books.'
+                                : 'Create your first author to begin adding books to your store.'
                             }
                         </p>
                     </div>
+                    {!search && (
+                        <Link
+                            href={route('admin.authors.create')}
+                            className="inline-flex h-9 px-4 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white shadow-md shadow-primary/15 hover:shadow-primary/30 transition-all duration-200 hover:bg-primary/95 cursor-pointer text-center"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span>Add First Author</span>
+                        </Link>
+                    )}
                 </div>
             )}
+
+            {/* ─── CONFIRM DELETE MODAL ─── */}
+            <ConfirmModal
+                isOpen={isDeleteOpen}
+                onClose={() => setIsDeleteOpen(false)}
+                onConfirm={handleConfirmDelete}
+                title="Delete Author"
+                message={
+                    deleteItem?.books_count > 0 
+                        ? `Warning: The author "${deleteItem.name}" has ${deleteItem.books_count} book(s) linked to them. Deleting this author will permanently delete all these books.`
+                        : `Are you sure you want to delete the author "${deleteItem?.name}"?`
+                }
+                confirmText="Delete"
+                cancelText="Cancel"
+            />
         </div>
     );
 }

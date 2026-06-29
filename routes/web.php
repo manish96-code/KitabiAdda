@@ -87,6 +87,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Authors
     Route::get('/admin/authors', [AdminController::class, 'authors'])->name('admin.authors');
+    Route::get('/admin/authors/create', [AdminController::class, 'createAuthor'])->name('admin.authors.create');
+    Route::get('/admin/authors/{id}/edit', [AdminController::class, 'editAuthor'])->name('admin.authors.edit');
+    Route::post('/admin/authors/{id?}', [AdminController::class, 'saveAuthor'])->name('admin.authors.save');
+    Route::delete('/admin/authors/{id}', [AdminController::class, 'deleteAuthor'])->name('admin.authors.delete');
 
     // Category
     Route::get('/admin/categories', [AdminController::class, 'categoriesIndex'])->name('admin.categories.index');

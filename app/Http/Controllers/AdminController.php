@@ -1330,4 +1330,69 @@ class AdminController extends Controller
             'filters' => (object) $request->only(['search', 'filter']),
         ]);
     }
+
+    // create author form view
+    public function createAuthor()
+    {
+        return inertia('Admin/Authors/Profile', [
+            'author' => null,
+        ]);
+    }
+
+    // edit author form view
+    public function editAuthor($id)
+    {
+        $author = Author::findOrFail($id);
+        return inertia('Admin/Authors/Profile', [
+            'author' => $author,
+        ]);
+    }
+
+    // save author (create or update)
+    public function saveAuthor(Request $request, $id = null)
+    {
+        $author = $id ? Author::findOrFail($id) : new Author();
+
+        $data = $request->validate([
+            'name' => 'required|string|min:2|max:150|unique:authors,name,' . ($author->id ?? 'NULL'),
+            'about' => 'nullable|string|max:1000',
+            'photo' => 'nullable',
+        ]);
+
+        $photoPath = $author->photo;
+        if ($request->hasFile('photo')) {
+            $request->validate([
+                'photo' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+            ]);
+            $imageFile = $request->file('photo');
+            $originalName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+            $fileName = Str::slug($originalName) . '-' . time() . '.' . $imageFile->getClientOriginalExtension();
+            $uploadResult = app(ImageKitService::class)->upload($imageFile, $fileName, '/authors/photos');
+            if ($uploadResult && isset($uploadResult->url)) {
+                $photoPath = $uploadResult->url;
+            } else {
+                return back()->withErrors(['photo' => 'Failed to upload photo to ImageKit.']);
+            }
+        }
+
+        $author->fill([
+            'name' => $data['name'],
+            'slug' => Str::slug($data['name']),
+            'about' => $data['about'] ?? null,
+            'photo' => $photoPath,
+        ]);
+        $author->save();
+
+        $message = $id ? 'Author updated successfully!' : 'Author added successfully!';
+        return redirect()->route('admin.authors')->with('success', $message);
+    }
+
+    // delete author
+    public function deleteAuthor($id)
+    {
+        $author = Author::findOrFail($id);
+        $author->delete();
+        
+        return back()->with('success', 'Author deleted successfully!');
+    }
 }
