@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import BookCard from '@/components/BookCard';
+import BookCarousel from '@/components/BookCarousel';
 
 const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [], search = '', banners = [] }) => {
     const { appName } = usePage().props;
@@ -38,18 +39,7 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
         return () => clearInterval(timer);
     }, [carouselBanners.length]);
 
-    const trendingRef = useRef(null);
-    const newArrivalsRef = useRef(null);
-    const fictionRef = useRef(null);
-    const academicRef = useRef(null);
 
-    const scrollShelf = (ref, direction) => {
-        if (ref.current) {
-            const { scrollLeft, clientWidth } = ref.current;
-            const offset = direction === 'left' ? -clientWidth * 0.75 : clientWidth * 0.75;
-            ref.current.scrollTo({ left: scrollLeft + offset, behavior: 'smooth' });
-        }
-    };
 
     // Filter books locally by selected category
     const filteredBooks = selectedCategoryId
@@ -295,61 +285,13 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                     <div className="space-y-12 md:space-y-16 mt-10">
 
                         {/* SHELF 1: BEST SELLERS & TRENDING */}
-                        <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 relative">
-                            <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-                                <div className="space-y-1">
-                                    <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                        <Flame className="h-5 w-5 text-rose-500 fill-rose-500/20 animate-pulse" />
-                                        Bestsellers & Trending
-                                    </h2>
-                                    <p className="text-xs text-slate-500 font-medium">The most read and critically acclaimed books this week.</p>
-                                </div>
-
-                                <div className="flex items-center gap-4">
-                                    <Link
-                                        href={route('books.index', { sort: 'popular' })}
-                                        className="hidden sm:inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
-                                    >
-                                        View All &rarr;
-                                    </Link>
-                                </div>
-                            </div>
-
-                            {trendingBooks.length > 0 ? (
-                                <div className="relative group/shelf">
-                                    {/* Left Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(trendingRef, 'left')}
-                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-
-                                    {/* Right Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(trendingRef, 'right')}
-                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-
-                                    <div
-                                        ref={trendingRef}
-                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                    >
-                                        {trendingBooks.map((book) => (
-                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                                <BookCard book={book} />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="bg-white border border-slate-200 rounded p-8 text-center text-xs text-slate-500">
-                                    Bestsellers are being compiled. Check back shortly.
-                                </div>
-                            )}
-                        </section>
+                        <BookCarousel
+                            books={trendingBooks}
+                            title="Bestsellers & Trending"
+                            subtitle="The most read and critically acclaimed books this week."
+                            icon={<Flame className="h-5 w-5 text-rose-500 fill-rose-500/20 animate-pulse" />}
+                            viewAllLink={route('books.index', { sort: 'popular' })}
+                        />
 
                         {/* INTERSPERSED PROMO GRAPHICS GRID */}
                         <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16">
@@ -385,150 +327,34 @@ const Home = ({ books = [], trendingBooks = [], newArrivals = [], categories = [
                         </section>
 
                         {/* SHELF 2: NEW ARRIVALS */}
-                        <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 relative">
-                            <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-                                <div className="space-y-1">
-                                    <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                        <Award className="h-5 w-5 text-indigo-600 fill-indigo-100" />
-                                        New Arrivals & Boxsets
-                                    </h2>
-                                    <p className="text-xs text-slate-500 font-medium">Fresh additions to our storefront shelves.</p>
-                                </div>
-
-                                <div className="flex items-center gap-4">
-                                    <Link
-                                        href={route('books.index')}
-                                        className="hidden sm:inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
-                                    >
-                                        View All &rarr;
-                                    </Link>
-                                </div>
-                            </div>
-
-                            {newArrivals.length > 0 ? (
-                                <div className="relative group/shelf">
-                                    {/* Left Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(newArrivalsRef, 'left')}
-                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-
-                                    {/* Right Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(newArrivalsRef, 'right')}
-                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-
-                                    <div
-                                        ref={newArrivalsRef}
-                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                    >
-                                        {newArrivals.map((book) => (
-                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                                <BookCard book={book} />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="bg-white border border-slate-200 rounded p-8 text-center text-xs text-slate-500">
-                                    Loading recently added books...
-                                </div>
-                            )}
-                        </section>
+                        <BookCarousel
+                            books={newArrivals}
+                            title="New Arrivals & Boxsets"
+                            subtitle="Fresh additions to our storefront shelves."
+                            icon={<Award className="h-5 w-5 text-indigo-600 fill-indigo-100" />}
+                            viewAllLink={route('books.index')}
+                        />
 
                         {/* SHELF 3: COZY FICTION READS */}
                         {fictionBooks.length > 0 && (
-                            <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 relative">
-                                <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-                                    <div className="space-y-1">
-                                        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                            <Bookmark className="h-5 w-5 text-amber-500 fill-amber-500/10" />
-                                            Cozy Fiction Reads
-                                        </h2>
-                                        <p className="text-xs text-slate-500 font-medium">Breathtaking storytelling and narrative journeys.</p>
-                                    </div>
-
-                                </div>
-
-                                <div className="relative group/shelf">
-                                    {/* Left Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(fictionRef, 'left')}
-                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-
-                                    {/* Right Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(fictionRef, 'right')}
-                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-
-                                    <div
-                                        ref={fictionRef}
-                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                    >
-                                        {fictionBooks.map((book) => (
-                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                                <BookCard book={book} />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </section>
+                            <BookCarousel
+                                books={fictionBooks}
+                                title="Cozy Fiction Reads"
+                                subtitle="Breathtaking storytelling and narrative journeys."
+                                icon={<Bookmark className="h-5 w-5 text-amber-500 fill-amber-500/10" />}
+                                viewAllLink={route('books.index', { category: 'fiction-literature' })}
+                            />
                         )}
 
                         {/* SHELF 4: ACADEMIC & NON-FICTION */}
                         {academicBooks.length > 0 && (
-                            <section className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 relative">
-                                <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
-                                    <div className="space-y-1">
-                                        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2" style={{ fontFamily: '"Libre Baskerville", serif' }}>
-                                            <BookOpen className="h-5 w-5 text-teal-600 fill-teal-500/10" />
-                                            Academic, Science & Non-Fiction
-                                        </h2>
-                                        <p className="text-xs text-slate-500 font-medium">Expand your intellectual horizons and study collections.</p>
-                                    </div>
-
-                                </div>
-
-                                <div className="relative group/shelf">
-                                    {/* Left Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(academicRef, 'left')}
-                                        className="absolute left-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-
-                                    {/* Right Hover Arrow - Hidden on Mobile */}
-                                    <button
-                                        onClick={() => scrollShelf(academicRef, 'right')}
-                                        className="absolute right-[-22px] top-1/2 -translate-y-1/2 z-20 hidden md:flex h-9 w-9 items-center justify-center rounded-full border border-slate-250 bg-white shadow-md text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200 opacity-0 group-hover/shelf:opacity-100 cursor-pointer"
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-
-                                    <div
-                                        ref={academicRef}
-                                        className="flex gap-5 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
-                                    >
-                                        {academicBooks.map((book) => (
-                                            <div key={book.id} className="w-[185px] sm:w-[225px] flex-shrink-0 flex flex-col">
-                                                <BookCard book={book} />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </section>
+                            <BookCarousel
+                                books={academicBooks}
+                                title="Academic, Science & Non-Fiction"
+                                subtitle="Expand your intellectual horizons and study collections."
+                                icon={<BookOpen className="h-5 w-5 text-teal-600 fill-teal-500/10" />}
+                                viewAllLink={route('books.index', { category: 'academic-science' })}
+                            />
                         )}
 
                         {/* ─── AUTHOR SPOTLIGHT SECTION ─── */}
