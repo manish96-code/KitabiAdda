@@ -130,7 +130,7 @@ const Header = () => {
                                     >
                                         {user.profile_image ? (
                                             <img
-                                                src={`/storage/${user.profile_image}`}
+                                                src={user.profile_image}
                                                 alt="User Profile"
                                                 className="h-full w-full object-cover"
                                             />

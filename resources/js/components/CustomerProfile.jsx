@@ -206,7 +206,7 @@ export default function CustomerProfile({
                         <div className="relative group">
                             {showProfileImage && (imagePreview || customer.profile_image) ? (
                                 <img
-                                    src={imagePreview || `/storage/${customer.profile_image}`}
+                                    src={imagePreview || customer.profile_image}
                                     alt="Profile"
                                     className="h-24 w-24 rounded-full object-cover border border-slate-200 bg-white"
                                 />
