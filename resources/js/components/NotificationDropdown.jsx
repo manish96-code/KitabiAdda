@@ -37,6 +37,8 @@ export default function NotificationDropdown({
             } else {
                 router.visit(route('customer.orders.show', notif.order_id));
             }
+        } else if (notif.contact_message_id || notif.type === 'contact_message') {
+            router.visit('/admin/messages');
         }
     };
 

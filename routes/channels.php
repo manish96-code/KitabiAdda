@@ -16,16 +16,20 @@ Broadcast::channel('rider.{riderId}', function ($user, $riderId) {
 // Order tracking channel — customer, assigned rider, or admin
 Broadcast::channel('order.{orderId}', function ($user, $orderId) {
     $order = Order::find($orderId);
-    if (!$order) return false;
+    if (!$order)
+        return false;
 
     // Customer who owns the order
-    if ($order->user_id === $user->id) return true;
+    if ($order->user_id === $user->id)
+        return true;
 
     // Assigned rider
-    if ($user->rider && $order->rider_id === $user->rider->id) return true;
+    if ($user->rider && $order->rider_id === $user->rider->id)
+        return true;
 
     // Admin
-    if ($user->role === 'admin') return true;
+    if ($user->role === 'admin')
+        return true;
 
     // Seller who sold a book in this order
     if ($user->role === 'seller') {

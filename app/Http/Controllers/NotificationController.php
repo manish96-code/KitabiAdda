@@ -29,6 +29,7 @@ class NotificationController extends Controller
                     'total' => $notification->data['total'] ?? null,
                     'customer_name' => $notification->data['customer_name'] ?? null,
                     'items_count' => $notification->data['items_count'] ?? null,
+                    'contact_message_id' => $notification->data['contact_message_id'] ?? null,
                     'read' => !is_null($notification->read_at),
                     'time' => $notification->created_at->diffForHumans(),
                     'created_at' => $notification->created_at->toISOString(),

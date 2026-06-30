@@ -109,6 +109,7 @@ export default function useNotifications() {
                 const messageText = notification.message || notification.data?.message || 'New notification received!';
                 const notifType = notification.data?.type || notification.type || 'general';
                 const orderId = notification.order_id || notification.data?.order_id || null;
+                const contactMessageId = notification.contact_message_id || notification.data?.contact_message_id || null;
                 const orderNumber = notification.order_number || notification.data?.order_number || null;
                 const totalAmount = notification.total || notification.data?.total || null;
                 const customerName = notification.customer_name || notification.data?.customer_name || null;
@@ -119,6 +120,7 @@ export default function useNotifications() {
                     type: notifType,
                     message: messageText,
                     order_id: orderId,
+                    contact_message_id: contactMessageId,
                     order_number: orderNumber,
                     total: totalAmount,
                     customer_name: customerName,

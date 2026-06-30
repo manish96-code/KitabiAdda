@@ -3,7 +3,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import Searchbar from '@/components/Searchbar';
 import PageHeader from '@/components/PageHeader';
 import { Link, router } from '@inertiajs/react';
-import { 
+import {
     Mail, User, Trash2, Eye, Calendar, MessageSquare
 } from 'lucide-react';
 import Pagination from '@/components/Pagination';
@@ -16,6 +16,8 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [messageToDelete, setMessageToDelete] = useState(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [replyText, setReplyText] = useState('');
+    const [isReplying, setIsReplying] = useState(false);
 
     // --- Server-side Search ---
     useEffect(() => {
@@ -77,6 +79,35 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
         if (!msg.is_read) {
             handleToggleRead(msg.id);
         }
+    };
+
+    const handleCloseModal = () => {
+        setSelectedMessage(null);
+        setReplyText('');
+    };
+
+    const handleSendReply = (e) => {
+        e.preventDefault();
+        if (!replyText.trim()) return;
+
+        setIsReplying(true);
+        router.post(route('admin.messages.reply', selectedMessage.id), {
+            reply: replyText
+        }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                toast.success('Reply sent successfully!');
+                setSelectedMessage(prev => ({
+                    ...prev,
+                    reply: replyText,
+                    replied_at: new Date().toISOString()
+                }));
+                setReplyText('');
+            },
+            onFinish: () => {
+                setIsReplying(false);
+            }
+        });
     };
 
     return (
@@ -158,13 +189,12 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
                                             </div>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <button 
+                                            <button
                                                 onClick={() => handleToggleRead(msg.id)}
-                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
-                                                    msg.is_read 
-                                                        ? 'bg-slate-100 text-slate-500 hover:bg-slate-200' 
+                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${msg.is_read
+                                                        ? 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                                                         : 'bg-indigo-50 text-indigo-600 border border-indigo-150 hover:bg-indigo-100/70'
-                                                }`}
+                                                    }`}
                                             >
                                                 {msg.is_read ? 'Read' : 'New / Unread'}
                                             </button>
@@ -218,7 +248,7 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
                                 Message Details
                             </h3>
                             <button
-                                onClick={() => setSelectedMessage(null)}
+                                onClick={handleCloseModal}
                                 className="text-slate-400 hover:text-slate-600 text-xs font-bold px-2.5 py-1 rounded hover:bg-slate-100 transition-all cursor-pointer"
                             >
                                 Close
@@ -247,19 +277,49 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
 
                         <div className="space-y-1">
                             <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Full Message Query</span>
-                            <div className="bg-slate-50 border border-slate-100 rounded-lg p-3 text-slate-700 text-xs leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap">
+                            <div className="bg-slate-50 border border-slate-100 rounded-lg p-3 text-slate-700 text-xs leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap">
                                 {selectedMessage.message}
                             </div>
                         </div>
+
+                        {/* Admin Reply Area */}
+                        {selectedMessage.reply ? (
+                            <div className="bg-indigo-50/50 border border-indigo-100 rounded-lg p-3 text-slate-700 text-xs space-y-1 animate-fade-in">
+                                <span className="text-[9px] font-black uppercase text-indigo-600 tracking-wider">Your Reply</span>
+                                <p className="font-semibold text-slate-800 leading-relaxed whitespace-pre-wrap">{selectedMessage.reply}</p>
+                                <span className="text-[8px] text-slate-400 block">Sent on {formatDate(selectedMessage.replied_at)}</span>
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSendReply} className="space-y-2 border-t border-slate-100 pt-3">
+                                <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider block">Reply to Query</label>
+                                <textarea
+                                    rows={3}
+                                    value={replyText}
+                                    onChange={e => setReplyText(e.target.value.charAt(0).toUpperCase() + e.target.value.slice(1))}
+                                    placeholder="Type your response here..."
+                                    className="w-full p-2.5 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 bg-slate-50/50 resize-none leading-relaxed"
+                                    required
+                                />
+                                <div className="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        disabled={isReplying || !replyText.trim()}
+                                        className="inline-flex h-8 px-4 items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+                                    >
+                                        {isReplying ? 'Sending...' : 'Send Reply'}
+                                    </button>
+                                </div>
+                            </form>
+                        )}
 
                         <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
                             <span className="text-[10px] text-slate-400">
                                 Received on {formatDate(selectedMessage.created_at)}
                             </span>
                             <button
-                                                                onClick={() => handleDeleteClick(selectedMessage)}
-                                                                className="inline-flex h-8 px-4 items-center gap-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all cursor-pointer"
-                                                            >
+                                onClick={() => handleDeleteClick(selectedMessage)}
+                                className="inline-flex h-8 px-4 items-center gap-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all cursor-pointer"
+                            >
                                 <Trash2 className="h-3.5 w-3.5" />
                                 Delete Query
                             </button>

@@ -8,7 +8,11 @@ use App\Models\BookVariant;
 use App\Models\Category;
 use App\Models\ContactUs;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\ContactAcknowledgementNotification;
+use App\Notifications\ContactMessageSubmittedNotification;
 
 class HomeController extends Controller
 {
@@ -88,11 +92,13 @@ class HomeController extends Controller
             });
 
         $categoryShelves = Category::whereHas('books', function ($q) {
-                $q->where('status', 'active');
-            })
-            ->withCount(['books' => function ($q) {
-                $q->where('status', 'active');
-            }])
+            $q->where('status', 'active');
+        })
+            ->withCount([
+                'books' => function ($q) {
+                    $q->where('status', 'active');
+                }
+            ])
             ->orderBy('books_count', 'desc')
             ->take(3)
             ->get()
@@ -184,7 +190,7 @@ class HomeController extends Controller
             $max = (int) $request->input('price_max', 5000);
             $query->whereHas('variants', function ($q) use ($min, $max) {
                 $q->where('status', 'active')
-                  ->whereBetween('selling_price', [$min, $max]);
+                    ->whereBetween('selling_price', [$min, $max]);
             });
         }
 
@@ -215,17 +221,19 @@ class HomeController extends Controller
             $query->latest();
         }
 
-        $books = \Inertia\Inertia::scroll(fn () => $query->paginate(12)->withQueryString());
+        $books = \Inertia\Inertia::scroll(fn() => $query->paginate(12)->withQueryString());
 
         $totalActiveBooks = Book::forCustomer()->count();
 
         $categories = Category::select('id', 'name', 'slug')
-            ->withCount(['books' => function ($q) {
-                $q->where('status', 'active')
-                  ->whereHas('seller.seller', function ($sq) {
-                      $sq->where('status', 'approved');
-                  });
-            }])
+            ->withCount([
+                'books' => function ($q) {
+                    $q->where('status', 'active')
+                        ->whereHas('seller.seller', function ($sq) {
+                            $sq->where('status', 'approved');
+                        });
+                }
+            ])
             ->orderBy('name')
             ->get();
 
@@ -240,13 +248,23 @@ class HomeController extends Controller
     public function submitContact(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'subject' => 'required|string|max:255',
-            'message' => 'required|string|max:5000',
+            'name' => ['required', 'string', 'max:25', 'regex:/^[a-zA-Z ]+$/'],
+            'email' => ['required', 'string', 'email', 'max:50'],
+            'subject' => ['required', 'string', 'max:100'],
+            'message' => ['required', 'string', 'max:500'],
         ]);
 
-        ContactUs::create($validated);
+        $contactMessage = ContactUs::create($validated);
+
+        Notification::route('mail', $validated['email'])
+            ->notify(new ContactAcknowledgementNotification(
+                $validated['name'],
+                $validated['subject'],
+                $validated['message']
+            ));
+
+        $admins = User::where('role', 'admin')->get();
+        Notification::send($admins, new ContactMessageSubmittedNotification($contactMessage));
 
         return redirect()->back()->with('success', 'Thank you! Your message has been received. We will get back to you shortly.');
     }

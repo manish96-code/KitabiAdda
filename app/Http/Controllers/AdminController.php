@@ -439,9 +439,12 @@ class AdminController extends Controller
     // category index
     public function categoriesIndex(Request $request)
     {
-        $query = Category::with(['parent', 'subcategories' => function ($q) {
-            $q->withCount('books');
-        }])->withCount('books');
+        $query = Category::with([
+            'parent',
+            'subcategories' => function ($q) {
+                $q->withCount('books');
+            }
+        ])->withCount('books');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -1393,7 +1396,7 @@ class AdminController extends Controller
     {
         $author = Author::findOrFail($id);
         $author->delete();
-        
+
         return back()->with('success', 'Author deleted successfully!');
     }
 

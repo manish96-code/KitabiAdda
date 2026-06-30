@@ -1,5 +1,5 @@
 import React from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { 
     Mail, Phone, MapPin, Send, Loader2, Info,
     MessageSquare, Globe, Heart, BookOpen
@@ -8,9 +8,10 @@ import AppLayout from '../../layouts/AppLayout';
 import toast from 'react-hot-toast';
 
 export default function Contact() {
+    const { auth } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({
-        name: '',
-        email: '',
+        name: auth?.user?.name || '',
+        email: auth?.user?.email || '',
         subject: '',
         message: ''
     });
@@ -66,16 +67,14 @@ export default function Contact() {
                         </h2>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {/* Full Name */}
                             <div className="space-y-1">
                                 <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Full Name</label>
                                 <input 
                                     type="text"
-                                    required
                                     value={data.name}
                                     onChange={e => setData('name', e.target.value)}
                                     placeholder="Enter your name"
-                                    className="w-full h-10 px-3 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 bg-slate-50/50"
+                                    className="w-full h-10 px-3 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 bg-slate-50/50 capitalize"
                                 />
                                 {errors.name && <p className="text-[10px] text-rose-500 font-bold">{errors.name}</p>}
                             </div>
@@ -85,7 +84,6 @@ export default function Contact() {
                                 <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Email Address</label>
                                 <input 
                                     type="email"
-                                    required
                                     value={data.email}
                                     onChange={e => setData('email', e.target.value)}
                                     placeholder="your@email.com"
@@ -100,9 +98,11 @@ export default function Contact() {
                             <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Subject</label>
                             <input 
                                 type="text"
-                                required
                                 value={data.subject}
-                                onChange={e => setData('subject', e.target.value)}
+                                onChange={e => {
+                                    const val = e.target.value;
+                                    setData('subject', val.charAt(0).toUpperCase() + val.slice(1));
+                                }}
                                 placeholder="What is this regarding?"
                                 className="w-full h-10 px-3 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 bg-slate-50/50"
                             />
@@ -113,10 +113,12 @@ export default function Contact() {
                         <div className="space-y-1">
                             <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Message</label>
                             <textarea 
-                                required
                                 rows={5}
                                 value={data.message}
-                                onChange={e => setData('message', e.target.value)}
+                                onChange={e => {
+                                    const val = e.target.value;
+                                    setData('message', val.charAt(0).toUpperCase() + val.slice(1));
+                                }}
                                 placeholder="Type your message details here..."
                                 className="w-full p-3 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 bg-slate-50/50 resize-none leading-relaxed"
                             />
