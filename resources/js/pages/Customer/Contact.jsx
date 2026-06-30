@@ -17,8 +17,11 @@ export default function Contact() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        toast.success("Thank you! Your message has been received. We'll get back to you shortly.");
-        reset();
+        post(route('contact.submit'), {
+            onSuccess: () => {
+                reset();
+            }
+        });
     };
 
     return (

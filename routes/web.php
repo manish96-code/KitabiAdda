@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('/contact', [HomeController::class, 'submitContact'])->name('contact.submit');
 Route::get('/books', [HomeController::class, 'allBooks'])->name('books.index');
 Route::get('/books/{id}', [CustomerController::class, 'showBook'])->name('customer.books.show');
 
@@ -84,6 +85,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     })->name('admin.settings');
     Route::post('/admin/settings', [AdminController::class, 'settingsSave'])->name('admin.settings.save');
     Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
+
+    // Contact Messages
+    Route::get('/admin/messages', [AdminController::class, 'messagesIndex'])->name('admin.messages.index');
+    Route::post('/admin/messages/{id}/toggle-read', [AdminController::class, 'toggleMessageRead'])->name('admin.messages.toggleRead');
+    Route::delete('/admin/messages/{id}', [AdminController::class, 'deleteMessage'])->name('admin.messages.delete');
 
     // Authors
     Route::get('/admin/authors', [AdminController::class, 'authors'])->name('admin.authors');

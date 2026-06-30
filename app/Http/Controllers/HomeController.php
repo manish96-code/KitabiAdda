@@ -6,6 +6,7 @@ use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookVariant;
 use App\Models\Category;
+use App\Models\ContactUs;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
@@ -234,5 +235,19 @@ class HomeController extends Controller
             'totalActiveBooks' => $totalActiveBooks,
             'filters' => (object) $request->only(['search', 'category', 'sort', 'condition', 'price_min', 'price_max']),
         ]);
+    }
+
+    public function submitContact(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string|max:5000',
+        ]);
+
+        ContactUs::create($validated);
+
+        return redirect()->back()->with('success', 'Thank you! Your message has been received. We will get back to you shortly.');
     }
 }

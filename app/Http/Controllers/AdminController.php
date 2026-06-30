@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContactUs;
 use App\Models\User;
 use App\Models\Author;
 use App\Models\Seller;
@@ -1394,5 +1395,51 @@ class AdminController extends Controller
         $author->delete();
         
         return back()->with('success', 'Author deleted successfully!');
+    }
+
+    // Contact / Support Messages Index
+    public function messagesIndex(Request $request)
+    {
+        $query = ContactUs::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('subject', 'like', "%{$search}%")
+                    ->orWhere('message', 'like', "%{$search}%");
+            });
+        }
+
+        $totalCount = ContactUs::count();
+        $unreadCount = ContactUs::where('is_read', false)->count();
+
+        $messages = $query->latest()->paginate(15)->withQueryString();
+
+        return inertia('Admin/Messages/Index', [
+            'messages' => $messages,
+            'filters' => (object) $request->only(['search']),
+            'stats' => [
+                'totalCount' => $totalCount,
+                'unreadCount' => $unreadCount,
+            ]
+        ]);
+    }
+
+    // Toggle message read status
+    public function toggleMessageRead($id)
+    {
+        $msg = ContactUs::findOrFail($id);
+        $msg->update(['is_read' => !$msg->is_read]);
+        return redirect()->back()->with('success', 'Message status updated.');
+    }
+
+    // Delete message
+    public function deleteMessage($id)
+    {
+        $msg = ContactUs::findOrFail($id);
+        $msg->delete();
+        return redirect()->back()->with('success', 'Message deleted successfully.');
     }
 }

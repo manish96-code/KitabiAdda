@@ -8,13 +8,17 @@ class Setting extends Model
 {
     protected $fillable = ['key', 'value'];
 
+    protected static $cachedSettings = null;
+
     /**
      * Get a setting by key.
      */
     public static function get(string $key, $default = null)
     {
-        $setting = self::where('key', $key)->first();
-        return $setting ? $setting->value : $default;
+        if (self::$cachedSettings === null) {
+            self::$cachedSettings = self::pluck('value', 'key')->all();
+        }
+        return self::$cachedSettings[$key] ?? $default;
     }
 
     /**
@@ -22,6 +26,10 @@ class Setting extends Model
      */
     public static function set(string $key, $value)
     {
-        return self::updateOrCreate(['key' => $key], ['value' => (string) $value]);
+        $result = self::updateOrCreate(['key' => $key], ['value' => (string) $value]);
+        if (self::$cachedSettings !== null) {
+            self::$cachedSettings[$key] = (string) $value;
+        }
+        return $result;
     }
 }
