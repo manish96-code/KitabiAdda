@@ -14,6 +14,7 @@ use App\Models\OrderItem;
 use App\Models\RiderAssignment;
 use App\Models\Setting;
 use App\Models\Coupon;
+use App\Notifications\ContactReplyNotification;
 use App\Notifications\RiderStatusUpdatedNotification;
 use App\Notifications\SellerStatusUpdatedNotification;
 use App\Services\SellerProfileService;
@@ -26,6 +27,7 @@ use App\Notifications\RiderOrderReassignedNotification;
 use App\Jobs\AutoRejectRiderJob;
 use App\Services\ShiprocketService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -1444,5 +1446,36 @@ class AdminController extends Controller
         $msg = ContactUs::findOrFail($id);
         $msg->delete();
         return redirect()->back()->with('success', 'Message deleted successfully.');
+    }
+
+    // Reply to message and notify user via email
+    public function replyMessage(Request $request, $id)
+    {
+        $request->validate([
+            'reply' => 'required|string|max:1000',
+        ]);
+
+        $msg = ContactUs::findOrFail($id);
+
+        // Prevent multiple replies to the same message
+        if ($msg->reply !== null) {
+            return redirect()->back()->with('error', 'You have already replied to this message.');
+        }
+
+        $msg->update([
+            'reply' => $request->reply,
+            'replied_at' => now(),
+            'is_read' => true,
+        ]);
+
+        // Send email notification to sender
+        Notification::route('mail', $msg->email)
+            ->notify(new ContactReplyNotification(
+                $msg->name,
+                $msg->subject,
+                $request->reply
+            ));
+
+        return redirect()->back()->with('success', 'Reply sent successfully.');
     }
 }

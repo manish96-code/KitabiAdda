@@ -90,6 +90,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/messages', [AdminController::class, 'messagesIndex'])->name('admin.messages.index');
     Route::post('/admin/messages/{id}/toggle-read', [AdminController::class, 'toggleMessageRead'])->name('admin.messages.toggleRead');
     Route::delete('/admin/messages/{id}', [AdminController::class, 'deleteMessage'])->name('admin.messages.delete');
+    Route::post('/admin/messages/{id}/reply', [AdminController::class, 'replyMessage'])->name('admin.messages.reply');
 
     // Authors
     Route::get('/admin/authors', [AdminController::class, 'authors'])->name('admin.authors');

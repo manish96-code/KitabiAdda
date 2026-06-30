@@ -14,9 +14,12 @@ class ContactUs extends Model
         'subject',
         'message',
         'is_read',
+        'reply',
+        'replied_at',
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
+        'replied_at' => 'datetime',
     ];
 }

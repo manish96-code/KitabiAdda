@@ -96,7 +96,6 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
         }, {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Reply sent successfully!');
                 setSelectedMessage(prev => ({
                     ...prev,
                     reply: replyText,
@@ -172,7 +171,7 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
                                     <tr key={msg.id} className={`hover:bg-slate-50/30 transition-colors ${!msg.is_read ? 'bg-indigo-50/10 font-medium' : ''}`}>
                                         <td className="px-4 py-3">
                                             <div>
-                                                <p className={`text-slate-800 text-sm ${!msg.is_read ? 'font-bold' : 'font-semibold'}`}>{msg.name}</p>
+                                                <p className={`text-slate-800 text-sm capitalize ${!msg.is_read ? 'font-bold' : 'font-semibold'}`}>{msg.name}</p>
                                                 <a href={`mailto:${msg.email}`} className="text-[10px] text-slate-450 hover:underline hover:text-indigo-600">
                                                     {msg.email}
                                                 </a>
@@ -192,8 +191,8 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
                                             <button
                                                 onClick={() => handleToggleRead(msg.id)}
                                                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${msg.is_read
-                                                        ? 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                                                        : 'bg-indigo-50 text-indigo-600 border border-indigo-150 hover:bg-indigo-100/70'
+                                                    ? 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                                    : 'bg-indigo-50 text-indigo-600 border border-indigo-150 hover:bg-indigo-100/70'
                                                     }`}
                                             >
                                                 {msg.is_read ? 'Read' : 'New / Unread'}
@@ -298,7 +297,6 @@ const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last
                                     onChange={e => setReplyText(e.target.value.charAt(0).toUpperCase() + e.target.value.slice(1))}
                                     placeholder="Type your response here..."
                                     className="w-full p-2.5 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 bg-slate-50/50 resize-none leading-relaxed"
-                                    required
                                 />
                                 <div className="flex justify-end">
                                     <button
