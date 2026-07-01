@@ -11,6 +11,8 @@ use App\Models\Coupon;
 use App\Models\Rider;
 use App\Models\RiderAssignment;
 use App\Models\User;
+use App\Models\BookReview;
+use App\Models\Order;
 use App\Notifications\RiderOrderReassignedNotification;
 use App\Notifications\UserRegisteredNotification;
 use App\Notifications\WelcomeNotification;
@@ -103,10 +105,34 @@ class CustomerController extends Controller
         }
         $categoryPath = array_reverse($categoryPath);
 
+        $reviews = BookReview::where('book_id', $book->id)
+            ->with('user:id,name,profile_image')
+            ->latest()
+            ->get();
+
+        $canReview = false;
+        if (Auth::check()) {
+            $userId = Auth::id();
+            $hasPurchased = Order::where('user_id', $userId)
+                ->where('status', 'delivered')
+                ->whereHas('items', function ($q) use ($book) {
+                    $q->where('book_id', $book->id);
+                })
+                ->exists();
+
+            $hasReviewed = BookReview::where('user_id', $userId)
+                ->where('book_id', $book->id)
+                ->exists();
+
+            $canReview = $hasPurchased && !$hasReviewed;
+        }
+
         return inertia('Customer/BookDetail', [
             'book' => $book,
             'relatedBooks' => $relatedBooks,
             'categoryPath' => $categoryPath,
+            'reviews' => $reviews,
+            'canReview' => $canReview,
         ]);
     }
 
@@ -246,8 +272,16 @@ class CustomerController extends Controller
         $user = Auth::user();
         $order = $user->orders()->with(['items.book.images', 'payment', 'rider.user', 'assignments', 'statusLogs.performer'])->findOrFail($id);
 
+        // Fetch book reviews by the user for books in this order
+        $orderReviews = BookReview::where('user_id', $user->id)
+            ->whereIn('book_id', $order->items->pluck('book_id'))
+            ->get()
+            ->keyBy('book_id');
+
         return inertia('Customer/OrderDetail', [
             'order' => $order,
+            'reviewedBookIds' => $orderReviews->keys()->toArray(),
+            'orderReviews' => $orderReviews,
         ]);
     }
 
@@ -412,5 +446,46 @@ class CustomerController extends Controller
         } catch (\Exception $e) {
             return redirect()->away($variant->file_path);
         }
+    }
+
+    // Store a review for a purchased book.
+    public function storeBookReview(Request $request, $bookId)
+    {
+        $userId = Auth::id();
+
+        $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:1000',
+        ]);
+
+        // Check if the user has purchased the book and it is delivered
+        $hasPurchased = Order::where('user_id', $userId)
+            ->where('status', 'delivered')
+            ->whereHas('items', function ($q) use ($bookId) {
+                $q->where('book_id', $bookId);
+            })
+            ->exists();
+
+        if (!$hasPurchased) {
+            return back()->with('error', 'You can only review books you have purchased.');
+        }
+
+        // Check if user has already reviewed the book
+        $hasReviewed = BookReview::where('user_id', $userId)
+            ->where('book_id', $bookId)
+            ->exists();
+
+        if ($hasReviewed) {
+            return back()->with('error', 'You have already reviewed this book.');
+        }
+
+        BookReview::create([
+            'user_id' => $userId,
+            'book_id' => $bookId,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
+
+        return back()->with('success', 'Thank you for your review!');
     }
 }

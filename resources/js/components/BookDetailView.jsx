@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, Head, usePage, router } from '@inertiajs/react';
+import { Link, Head, usePage, router, useForm } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import WishlistButton from '@/components/WishlistButton';
 import BookCard from '@/components/BookCard';
@@ -38,7 +38,7 @@ const formatEdition = (val) => {
     return trimmed;
 };
 
-export default function BookDetailView({ book, relatedBooks = [], categoryPath = [], ...individualProps }) {
+export default function BookDetailView({ book, relatedBooks = [], categoryPath = [], reviews = [], canReview = false, ...individualProps }) {
     const b = book || individualProps;
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
@@ -106,6 +106,21 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
         ? auth?.cart_book_variant_ids?.includes(selectedVariant.id)
         : (auth?.cart_book_ids?.includes(id) || false);
     const comboDiscountPercent = settings?.combo_discount !== undefined ? Number(settings.combo_discount) : 10;
+
+    const reviewForm = useForm({
+        rating: 5,
+        comment: '',
+    });
+
+    const handleReviewSubmit = (e) => {
+        e.preventDefault();
+        reviewForm.post(route('customer.books.reviews.store', id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                reviewForm.reset('comment', 'rating');
+            },
+        });
+    };
 
     // Get combo partners (actual relatedBooks)
     const getComboBooks = () => {
@@ -424,11 +439,24 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                 <span className="text-slate-300">|</span>
                                 <div className="flex items-center gap-1.5">
                                     <div className="flex items-center">
-                                        {[1, 2, 3, 4, 5].map(i => (
-                                            <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                                        ))}
+                                        {[1, 2, 3, 4, 5].map(i => {
+                                            const ratingValue = i;
+                                            const avg = reviews.length > 0 ? reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length : 5;
+                                            return (
+                                                <Star 
+                                                    key={i} 
+                                                    className={`h-3.5 w-3.5 ${ratingValue <= Math.round(avg) ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} 
+                                                />
+                                            );
+                                        })}
                                     </div>
-                                    <span className="text-slate-400 font-bold text-[11px]">(4.8 / 2,430 Reviews)</span>
+                                    <span className="text-slate-400 font-bold text-[11px]">
+                                        {reviews.length > 0 ? (
+                                            `(${(reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)} / ${reviews.length} ${reviews.length === 1 ? 'Review' : 'Reviews'})`
+                                        ) : (
+                                            '(No Reviews Yet)'
+                                        )}
+                                    </span>
                                 </div>
                             </div>
                         </div>                        
@@ -569,7 +597,142 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                     </div>
                                 )}
                                 {activeTab === 'Reviews' && (
-                                    <p className="font-medium text-slate-500">Customer reviews are highly positive. Rating: 4.8 / 5.0 (2,430 reviews).</p>
+                                    <div className="space-y-6">
+                                        {/* Summary section */}
+                                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                                            <div>
+                                                <h4 className="text-sm font-bold text-slate-800">Customer Ratings & Reviews</h4>
+                                                {reviews.length > 0 ? (
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <div className="flex items-center text-amber-500">
+                                                            {Array.from({ length: 5 }).map((_, i) => {
+                                                                const ratingValue = i + 1;
+                                                                const avg = reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length;
+                                                                return (
+                                                                    <Star
+                                                                        key={i}
+                                                                        className={`h-4 w-4 ${ratingValue <= Math.round(avg) ? 'fill-amber-500 text-amber-500' : 'text-slate-300'}`}
+                                                                    />
+                                                                );
+                                                            })}
+                                                        </div>
+                                                        <span className="text-sm font-bold text-slate-800">
+                                                            {(reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)} / 5.0
+                                                        </span>
+                                                        <span className="text-slate-400 text-[11px] font-semibold">
+                                                            ({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-slate-450 text-[11px] font-semibold mt-1">No reviews yet for this book.</p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Form to submit review */}
+                                        {canReview && (
+                                            <form onSubmit={handleReviewSubmit} className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:p-5 space-y-4">
+                                                <h5 className="text-xs font-bold text-slate-800 font-serif">Write a Customer Review</h5>
+                                                
+                                                {/* Star rating picker */}
+                                                <div className="space-y-1">
+                                                    <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Your Rating *</label>
+                                                    <div className="flex items-center gap-1.5">
+                                                        {Array.from({ length: 5 }).map((_, i) => {
+                                                            const ratingValue = i + 1;
+                                                            return (
+                                                                <button
+                                                                    type="button"
+                                                                    key={i}
+                                                                    onClick={() => reviewForm.setData('rating', ratingValue)}
+                                                                    className="text-amber-400 hover:scale-110 transition cursor-pointer"
+                                                                >
+                                                                    <Star
+                                                                        className={`h-5 w-5 ${ratingValue <= reviewForm.data.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                                                                    />
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+
+                                                {/* Review Comment */}
+                                                <div className="space-y-1">
+                                                    <label htmlFor="review-comment" className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Review Comment</label>
+                                                    <textarea
+                                                        id="review-comment"
+                                                        value={reviewForm.data.comment}
+                                                        onChange={e => reviewForm.setData('comment', e.target.value)}
+                                                        placeholder="Share your thoughts about the book..."
+                                                        rows="3"
+                                                        className="w-full rounded-lg border border-slate-200 focus:border-indigo-500 bg-white p-2.5 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none"
+                                                    />
+                                                    {reviewForm.errors.comment && (
+                                                        <span className="text-xs text-rose-500">{reviewForm.errors.comment}</span>
+                                                    )}
+                                                </div>
+
+                                                <button
+                                                    type="submit"
+                                                    disabled={reviewForm.processing}
+                                                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition duration-200 cursor-pointer shadow-xs"
+                                                >
+                                                    Submit Review
+                                                </button>
+                                            </form>
+                                        )}
+
+                                        {/* Reviews list */}
+                                        {reviews.length > 0 && (
+                                            <div className="space-y-4 divide-y divide-slate-100">
+                                                {reviews.map((review) => {
+                                                    const initials = review.user.name
+                                                        ? review.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+                                                        : 'CU';
+                                                    return (
+                                                        <div key={review.id} className="pt-4 first:pt-0 space-y-2">
+                                                            <div className="flex items-center justify-between">
+                                                                <div className="flex items-center gap-2.5">
+                                                                    {review.user.profile_image ? (
+                                                                        <img
+                                                                            src={review.user.profile_image}
+                                                                            alt={review.user.name}
+                                                                            className="h-8 w-8 rounded-full object-cover border border-slate-100 bg-white"
+                                                                        />
+                                                                    ) : (
+                                                                        <div className="h-8 w-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-[10px]">
+                                                                            {initials}
+                                                                        </div>
+                                                                    )}
+                                                                    <div>
+                                                                        <p className="text-xs font-bold text-slate-800 capitalize">{review.user.name}</p>
+                                                                        <p className="text-[9px] font-semibold text-slate-400">
+                                                                            {new Date(review.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                                <div className="flex items-center text-amber-500">
+                                                                    {Array.from({ length: 5 }).map((_, i) => (
+                                                                        <Star
+                                                                            key={i}
+                                                                            className={`h-3 w-3 ${i < review.rating ? 'fill-amber-500 text-amber-500' : 'text-slate-200'}`}
+                                                                        />
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            {review.comment && (
+                                                                <p className="text-slate-600 text-xs font-medium pl-1 leading-relaxed whitespace-pre-line">
+                                                                    {review.comment}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
                                 )}
                             </div>
                         </div>

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     CheckCircle2, Package, Truck, MapPin, CreditCard, ShoppingBag,
     ArrowLeft, Home, Clock, Banknote, Info, Bike, ShieldCheck,
     Phone, Copy, CheckCheck, XCircle, AlertTriangle, Loader2, Download,
-    Check
+    Check, Star
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import DeliveryTimeline from '../../components/DeliveryTimeline';
@@ -12,12 +12,43 @@ import OrderBillingSummary from '../../components/OrderBillingSummary';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
-export default function OrderDetail({ order }) {
+export default function OrderDetail({ order, reviewedBookIds = [], orderReviews = {} }) {
     const mrpTotal = order.items?.reduce((sum, item) => sum + parseFloat(item.mrp || item.selling_price) * item.quantity, 0) || 0;
     const totalItems = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
     const [otpCopied, setOtpCopied] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [cancelling, setCancelling] = useState(false);
+
+    // Book Review State & Hooks
+    const [showReviewModal, setShowReviewModal] = useState(false);
+    const [reviewBookId, setReviewBookId] = useState(null);
+    const [reviewBookTitle, setReviewBookTitle] = useState('');
+
+    const reviewForm = useForm({
+        rating: 5,
+        comment: '',
+    });
+
+    const openReviewModal = (bookId, title) => {
+        setReviewBookId(bookId);
+        setReviewBookTitle(title);
+        reviewForm.setData({
+            rating: 5,
+            comment: '',
+        });
+        reviewForm.clearErrors();
+        setShowReviewModal(true);
+    };
+
+    const handleReviewSubmit = (e) => {
+        e.preventDefault();
+        reviewForm.post(route('customer.books.reviews.store', reviewBookId), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowReviewModal(false);
+            },
+        });
+    };
 
     const cancellableStatuses = ['pending', 'confirmed'];
     const canCancel = cancellableStatuses.includes(order.status);
@@ -614,6 +645,45 @@ export default function OrderDetail({ order }) {
                                                 )}
                                             </div>
                                         )}
+
+                                        {/* Review Button Row */}
+                                        {order.status === 'delivered' && (
+                                            <div className="border-t border-slate-100 pt-3 mt-3 space-y-2">
+                                                {reviewedBookIds.includes(item.book_id) ? (
+                                                    <div className="flex flex-col items-end gap-1.5">
+                                                        <div className="flex items-center justify-between w-full">
+                                                            <div className="flex items-center text-amber-500 gap-0.5">
+                                                                {Array.from({ length: 5 }).map((_, i) => (
+                                                                    <Star
+                                                                        key={i}
+                                                                        className={`h-3 w-3 ${i < (orderReviews[item.book_id]?.rating || 5) ? 'fill-amber-500 text-amber-500' : 'text-slate-200'}`}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold">
+                                                                <Check className="h-3.5 w-3.5" />
+                                                                Reviewed
+                                                            </span>
+                                                        </div>
+                                                        {orderReviews[item.book_id]?.comment && (
+                                                            <p className="w-full text-left text-slate-500 italic text-[11px] bg-slate-50 p-2 rounded-lg border border-slate-100 mt-1 leading-normal">
+                                                                "{orderReviews[item.book_id].comment}"
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex justify-end">
+                                                        <button
+                                                            onClick={() => openReviewModal(item.book_id, item.title)}
+                                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-indigo-600 hover:bg-indigo-50 text-indigo-600 text-[10px] font-bold transition duration-200 cursor-pointer shadow-3xs"
+                                                        >
+                                                            <Star className="h-3.5 w-3.5" />
+                                                            Write a Review
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })}
@@ -643,7 +713,7 @@ export default function OrderDetail({ order }) {
                 </div>
             </div>
 
-            {/* ===== CANCEL ORDER CONFIRMATION MODAL ===== */}
+             {/* ===== CANCEL ORDER CONFIRMATION MODAL ===== */}
             {showCancelModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     {/* Backdrop */}
@@ -691,6 +761,87 @@ export default function OrderDetail({ order }) {
                             </button>
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* ===== BOOK REVIEW MODAL ===== */}
+            {showReviewModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Backdrop */}
+                    <div
+                        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                        onClick={() => !reviewForm.processing && setShowReviewModal(false)}
+                    />
+                    {/* Modal Card */}
+                    <form onSubmit={handleReviewSubmit} className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+                        <div className="border-b border-slate-100 pb-3">
+                            <h2 className="text-sm font-extrabold text-slate-900 font-serif">Write a Customer Review</h2>
+                            <p className="text-[10px] text-indigo-650 font-bold mt-1 capitalize truncate max-w-full">
+                                Book: {reviewBookTitle}
+                            </p>
+                        </div>
+
+                        {/* Star Rating picker */}
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Your Rating *</label>
+                            <div className="flex items-center gap-1.5 pt-1">
+                                {Array.from({ length: 5 }).map((_, i) => {
+                                    const ratingValue = i + 1;
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={i}
+                                            onClick={() => reviewForm.setData('rating', ratingValue)}
+                                            className="text-amber-400 hover:scale-110 transition cursor-pointer"
+                                        >
+                                            <Star
+                                                className={`h-6 w-6 ${ratingValue <= reviewForm.data.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Review Comment */}
+                        <div className="space-y-1">
+                            <label htmlFor="modal-review-comment" className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Review Comment</label>
+                            <textarea
+                                id="modal-review-comment"
+                                value={reviewForm.data.comment}
+                                onChange={e => reviewForm.setData('comment', e.target.value)}
+                                placeholder="Share your thoughts about the book..."
+                                rows="4"
+                                className="w-full rounded-lg border border-slate-200 focus:border-indigo-500 bg-white p-2.5 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none"
+                            />
+                            {reviewForm.errors.comment && (
+                                <span className="text-xs text-rose-500">{reviewForm.errors.comment}</span>
+                            )}
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex gap-3 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setShowReviewModal(false)}
+                                disabled={reviewForm.processing}
+                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={reviewForm.processing}
+                                className="flex-1 h-10 rounded-lg bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                            >
+                                {reviewForm.processing ? (
+                                    <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting...</>
+                                ) : (
+                                    'Submit Review'
+                                )}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
         </div>
