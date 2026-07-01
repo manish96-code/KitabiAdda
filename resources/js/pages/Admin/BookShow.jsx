@@ -2,7 +2,7 @@ import React from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import BookDetailASCard from '@/Components/BookDetailASCard';
 
-export default function BookShow({ book }) {
+export default function BookShow({ book, reviews = [] }) {
     return (
         <BookDetailASCard 
             book={book} 
@@ -10,6 +10,7 @@ export default function BookShow({ book }) {
             backLabel="Back to Book List"
             showSellerInfo={true}
             theme="admin"
+            reviews={reviews}
         />
     );
 }

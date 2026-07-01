@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\BookReview;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\Category;
@@ -47,6 +48,7 @@ class DatabaseSeeder extends Seeder
         Payment::truncate();
         RiderAssignment::truncate();
         OrderStatusLog::truncate();
+        BookReview::truncate();
         Schema::enableForeignKeyConstraints();
 
         // Seed default bookstore categories
@@ -218,8 +220,8 @@ class DatabaseSeeder extends Seeder
         }
         $authorIds = Author::pluck('id')->toArray();
 
-        // 5. Seed 10,000 Books
-        $this->command->info('Seeding 10000 books...');
+        // 5. Seed 100,000 Books
+        $this->command->info('Seeding 100000 books...');
         $categoriesList = Category::all();
         $categoryIds = $categoriesList->pluck('id')->toArray();
         $categorySlugs = $categoriesList->pluck('slug', 'id')->toArray();
@@ -234,15 +236,19 @@ class DatabaseSeeder extends Seeder
             'children-kids' => 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=400&q=80',
         ];
 
-        $booksData = [];
-        for ($b = 1; $b <= 10000; $b++) {
+        $booksBatch = [];
+        $imagesBatch = [];
+        $variantsBatch = [];
+        $batchSize = 2000;
+
+        for ($b = 1; $b <= 100000; $b++) {
             $categoryId = $categoryIds[array_rand($categoryIds)];
             $sellerId = $sellerUserIds[array_rand($sellerUserIds)];
             $authorId = $authorIds[array_rand($authorIds)];
             
             $title = $faker->catchPhrase . " Vol. {$b}";
             
-            $booksData[] = [
+            $booksBatch[] = [
                 'id' => $b,
                 'seller_id' => $sellerId,
                 'category_id' => $categoryId,
@@ -252,58 +258,39 @@ class DatabaseSeeder extends Seeder
                 'publisher' => 'KitabiAdda Publications',
                 'edition' => rand(1, 10) . 'th',
                 'language' => 'English',
-                'condition' => array_rand(array_flip(['new', 'old'])),
+                'condition' => rand(0, 1) ? 'new' : 'old',
                 'publication_year' => rand(2000, 2026),
                 'description' => "This is a premium seeded copy of the classic book '{$title}'. Incredibly well-preserved and curated for the passionate book lovers at KitabiAdda.",
                 'status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
-        }
-        foreach (array_chunk($booksData, 500) as $chunk) {
-            DB::table('books')->insert($chunk);
-        }
 
-        // Cover images
-        $this->command->info('Seeding 10000 book images...');
-        $bookImagesData = [];
-        foreach ($booksData as $bData) {
-            $catSlug = $categorySlugs[$bData['category_id']] ?? 'fiction-literature';
+            $catSlug = $categorySlugs[$categoryId] ?? 'fiction-literature';
             $coverUrl = $coverImages[$catSlug] ?? 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=400&q=80';
             
-            $bookImagesData[] = [
-                'book_id' => $bData['id'],
+            $imagesBatch[] = [
+                'book_id' => $b,
                 'is_cover' => true,
                 'image_path' => $coverUrl,
                 'imagekit_id' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
-        }
-        foreach (array_chunk($bookImagesData, 500) as $chunk) {
-            DB::table('book_images')->insert($chunk);
-        }
 
-        // 6. Seed exactly 25,000 Book Variants (Paperback, Ebook for all; Hardcover for first 5,000)
-        $this->command->info('Seeding 25000 book variants...');
-        $variantsData = [];
-        $variantIdCounter = 1;
-
-        for ($b = 1; $b <= 10000; $b++) {
             $mrp = rand(299, 999);
             $discountPercent = rand(10, 50);
             $sellingPrice = round($mrp * (1 - ($discountPercent / 100)));
-            
+
             // 1. Paperback variant
-            $variantsData[] = [
-                'id' => $variantIdCounter++,
+            $variantsBatch[] = [
                 'book_id' => $b,
                 'format' => 'paperback',
                 'mrp' => $mrp,
                 'selling_price' => $sellingPrice,
                 'stock' => rand(5, 50),
-                'isbn_10' => rand(1000000000, 9999999999),
-                'isbn_13' => '978' . rand(1000000000, 9999999999),
+                'isbn_10' => str_pad(rand(100000000, 999999999), 10, '0', STR_PAD_LEFT),
+                'isbn_13' => '978' . str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
                 'pages' => rand(150, 600),
                 'weight' => rand(200, 800),
                 'length' => 19.8,
@@ -315,17 +302,16 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
-            
+
             // 2. Ebook variant
-            $variantsData[] = [
-                'id' => $variantIdCounter++,
+            $variantsBatch[] = [
                 'book_id' => $b,
                 'format' => 'ebook',
                 'mrp' => round($sellingPrice * 0.5),
                 'selling_price' => round($sellingPrice * 0.4),
                 'stock' => null,
-                'isbn_10' => rand(1000000000, 9999999999),
-                'isbn_13' => '978' . rand(1000000000, 9999999999),
+                'isbn_10' => str_pad(rand(100000000, 999999999), 10, '0', STR_PAD_LEFT),
+                'isbn_13' => '978' . str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
                 'pages' => rand(150, 600),
                 'weight' => null,
                 'length' => null,
@@ -337,18 +323,17 @@ class DatabaseSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
-            
-            // 3. Hardcover variant (for first 5000 books)
-            if ($b <= 5000) {
-                $variantsData[] = [
-                    'id' => $variantIdCounter++,
+
+            // 3. Hardcover variant (first 50,000 books)
+            if ($b <= 50000) {
+                $variantsBatch[] = [
                     'book_id' => $b,
                     'format' => 'hardcover',
                     'mrp' => $mrp + 200,
                     'selling_price' => $sellingPrice + 150,
                     'stock' => rand(2, 15),
-                    'isbn_10' => rand(1000000000, 9999999999),
-                    'isbn_13' => '978' . rand(1000000000, 9999999999),
+                    'isbn_10' => str_pad(rand(100000000, 999999999), 10, '0', STR_PAD_LEFT),
+                    'isbn_13' => '978' . str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
                     'pages' => rand(150, 600),
                     'weight' => rand(400, 1200),
                     'length' => 21.0,
@@ -361,31 +346,71 @@ class DatabaseSeeder extends Seeder
                     'updated_at' => now(),
                 ];
             }
-        }
-        foreach (array_chunk($variantsData, 500) as $chunk) {
-            DB::table('book_variants')->insert($chunk);
+
+            if (count($booksBatch) >= $batchSize) {
+                DB::table('books')->insert($booksBatch);
+                
+                foreach (array_chunk($imagesBatch, 1000) as $chunk) {
+                    DB::table('book_images')->insert($chunk);
+                }
+                
+                foreach (array_chunk($variantsBatch, 1000) as $chunk) {
+                    DB::table('book_variants')->insert($chunk);
+                }
+
+                $booksBatch = [];
+                $imagesBatch = [];
+                $variantsBatch = [];
+            }
         }
 
-        // 7. Seed 2,000 Orders
-        $this->command->info('Seeding 2000 orders...');
+        if (count($booksBatch) > 0) {
+            DB::table('books')->insert($booksBatch);
+            
+            foreach (array_chunk($imagesBatch, 1000) as $chunk) {
+                DB::table('book_images')->insert($chunk);
+            }
+            
+            foreach (array_chunk($variantsBatch, 1000) as $chunk) {
+                DB::table('book_variants')->insert($chunk);
+            }
+        }
+
+        // 7. Seed 20,000 Orders
+        $this->command->info('Seeding 20000 orders...');
         $customerUserIds = User::where('role', 'customer')->pluck('id')->toArray();
+        $approvedRiders = Rider::where('status', 'approved')->get();
         
-        // Grab a sample of 200 random books with their variants and authors once to avoid query loops
-        $sampleBooks = Book::with(['variants', 'author'])->inRandomOrder()->take(200)->get();
+        // Grab a sample of 500 random books with their variants and authors once to avoid query loops
+        $sampleBooks = Book::with(['variants', 'author'])->inRandomOrder()->take(500)->get();
 
-        $ordersData = [];
-        $orderItemsData = [];
-        $paymentsData = [];
+        $ordersBatch = [];
+        $orderItemsBatch = [];
+        $paymentsBatch = [];
+        $reviewsBatch = [];
+        $seededPairs = [];
 
         $orderStatuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'];
         $paymentMethods = ['cod', 'online'];
+        $comments = [
+            'Excellent book! Highly recommended.',
+            'Loved the story and the characters.',
+            'Really helpful content. Learnt a lot.',
+            'The print quality is amazing.',
+            'Great read, could not put it down.',
+            'Nice packaging and quick delivery.',
+            'A must-have for book lovers!',
+            'Average read, but nice effort.',
+            'Fascinating and very well written.',
+            'One of the best books I have ever read.'
+        ];
 
         $orderIdCounter = 1;
         $orderItemIdCounter = 1;
+        $batchSize = 1000;
 
-        for ($o = 1; $o <= 2000; $o++) {
+        for ($o = 1; $o <= 20000; $o++) {
             $customerUserId = $customerUserIds[array_rand($customerUserIds)];
-            // Map consistent customer information
             $custIndex = array_search($customerUserId, $customerUserIds);
             $customerName = "Customer User " . ($custIndex + 1);
             $customerMobile = '9876543' . str_pad(($custIndex + 1), 3, '0', STR_PAD_LEFT);
@@ -395,6 +420,7 @@ class DatabaseSeeder extends Seeder
             
             $subtotal = 0;
             $itemsTemp = [];
+            $orderCreatedAt = now()->subMinutes((20000 - $o) * 15)->subSeconds(rand(1, 59));
             
             foreach ($selectedBooks as $book) {
                 $variant = $book->variants->isNotEmpty() ? $book->variants->random() : null;
@@ -429,18 +455,36 @@ class DatabaseSeeder extends Seeder
                         'language' => $book->language,
                         'format' => $variant->format,
                     ]),
-                    'created_at' => now()->subDays(2000 - $o)->subHours(rand(1, 23)),
-                    'updated_at' => now()->subDays(2000 - $o)->subHours(rand(1, 23)),
+                    'created_at' => $orderCreatedAt,
+                    'updated_at' => $orderCreatedAt,
                 ];
             }
             
             $shipping = $subtotal > 499 ? 0 : 49;
             $total = $subtotal + $shipping;
             $status = $orderStatuses[array_rand($orderStatuses)];
+
+            // Integrated Rider Assignment
+            $riderId = null;
+            $riderStatus = null;
+            $deliveredAt = null;
+            if ($approvedRiders->isNotEmpty() && in_array($status, ['processing', 'shipped', 'delivered'])) {
+                $randomRider = $approvedRiders->random();
+                $riderId = $randomRider->id;
+                
+                if ($status === 'delivered') {
+                    $riderStatus = 'delivered';
+                    $deliveredAt = $orderCreatedAt->addHours(rand(1, 4));
+                } elseif ($status === 'shipped') {
+                    $riderStatus = 'on_the_way';
+                } else {
+                    $riderStatus = 'accepted';
+                }
+            }
             
-            $ordersData[] = [
+            $ordersBatch[] = [
                 'id' => $orderIdCounter,
-                'order_number' => 'OR' . date('ymd') . str_pad($o, 4, '0', STR_PAD_LEFT) . strtoupper(Str::random(3)),
+                'order_number' => 'OR' . date('ymd') . str_pad($o, 5, '0', STR_PAD_LEFT) . strtoupper(Str::random(3)),
                 'user_id' => $customerUserId,
                 'shipping_address' => json_encode([
                     'name' => $customerName,
@@ -458,12 +502,17 @@ class DatabaseSeeder extends Seeder
                 'shipping' => $shipping,
                 'total' => $total,
                 'status' => $status,
-                'created_at' => now()->subDays(2000 - $o)->subHours(rand(1, 23)),
-                'updated_at' => now()->subDays(2000 - $o)->subHours(rand(1, 23)),
+                'rider_id' => $riderId,
+                'rider_status' => $riderStatus,
+                'delivery_otp' => $riderId ? '123456' : null,
+                'delivery_otp_expires_at' => $riderId ? $orderCreatedAt->addHours(2) : null,
+                'delivered_at' => $deliveredAt,
+                'created_at' => $orderCreatedAt,
+                'updated_at' => $orderCreatedAt,
             ];
             
             foreach ($itemsTemp as $item) {
-                $orderItemsData[] = $item;
+                $orderItemsBatch[] = $item;
             }
             
             $method = $paymentMethods[array_rand($paymentMethods)];
@@ -474,54 +523,75 @@ class DatabaseSeeder extends Seeder
                 $payStatus = 'failed';
             }
             
-            $paymentsData[] = [
+            $paymentsBatch[] = [
                 'order_id' => $orderIdCounter,
                 'user_id' => $customerUserId,
                 'payment_method' => $method,
                 'transaction_id' => $method === 'online' ? 'pay_' . Str::random(10) : null,
                 'amount' => $total,
                 'payment_status' => $payStatus,
-                'created_at' => $ordersData[count($ordersData) - 1]['created_at'],
-                'updated_at' => $ordersData[count($ordersData) - 1]['created_at'],
+                'created_at' => $orderCreatedAt,
+                'updated_at' => $orderCreatedAt,
             ];
+
+            // Integrated Book Review Seeding (approx 15% rate for delivered orders)
+            if ($status === 'delivered' && count($itemsTemp) > 0 && rand(1, 100) <= 15) {
+                $firstItem = $itemsTemp[0];
+                $pairKey = "{$customerUserId}-{$firstItem['book_id']}";
+                if (!isset($seededPairs[$pairKey])) {
+                    $seededPairs[$pairKey] = true;
+                    $reviewsBatch[] = [
+                        'user_id' => $customerUserId,
+                        'book_id' => $firstItem['book_id'],
+                        'rating' => rand(3, 5),
+                        'comment' => $comments[array_rand($comments)],
+                        'created_at' => $orderCreatedAt->addMinutes(rand(10, 120)),
+                        'updated_at' => $orderCreatedAt->addMinutes(rand(10, 120)),
+                    ];
+                }
+            }
             
             $orderIdCounter++;
-        }
 
-        foreach (array_chunk($ordersData, 100) as $chunk) {
-            DB::table('orders')->insert($chunk);
-        }
-        foreach (array_chunk($orderItemsData, 200) as $chunk) {
-            DB::table('order_items')->insert($chunk);
-        }
-        foreach (array_chunk($paymentsData, 100) as $chunk) {
-            DB::table('payments')->insert($chunk);
-        }
-
-        // 8. Assign riders to random orders
-        $this->command->info('Assigning riders to orders...');
-        $approvedRiders = Rider::where('status', 'approved')->get();
-        if ($approvedRiders->isNotEmpty()) {
-            $ordersToAssign = Order::inRandomOrder()->take(500)->get();
-            foreach ($ordersToAssign as $ord) {
-                $randomRider = $approvedRiders->random();
-                
-                $riderStatus = 'pending';
-                if ($ord->status === 'delivered') {
-                    $riderStatus = 'delivered';
-                } elseif ($ord->status === 'shipped') {
-                    $riderStatus = 'on_the_way';
-                } elseif ($ord->status === 'processing') {
-                    $riderStatus = 'accepted';
+            if (count($ordersBatch) >= $batchSize) {
+                foreach (array_chunk($ordersBatch, 1000) as $chunk) {
+                    DB::table('orders')->insert($chunk);
+                }
+                foreach (array_chunk($orderItemsBatch, 1000) as $chunk) {
+                    DB::table('order_items')->insert($chunk);
+                }
+                foreach (array_chunk($paymentsBatch, 1000) as $chunk) {
+                    DB::table('payments')->insert($chunk);
                 }
                 
-                $ord->update([
-                    'rider_id' => $randomRider->id,
-                    'rider_status' => $riderStatus,
-                    'delivery_otp' => '123456',
-                    'delivery_otp_expires_at' => now()->addHours(2),
-                    'delivered_at' => $ord->status === 'delivered' ? $ord->created_at->addHours(rand(1, 4)) : null,
-                ]);
+                if (count($reviewsBatch) > 0) {
+                    foreach (array_chunk($reviewsBatch, 1000) as $chunk) {
+                        DB::table('book_reviews')->insert($chunk);
+                    }
+                    $reviewsBatch = [];
+                }
+
+                $ordersBatch = [];
+                $orderItemsBatch = [];
+                $paymentsBatch = [];
+            }
+        }
+
+        if (count($ordersBatch) > 0) {
+            foreach (array_chunk($ordersBatch, 1000) as $chunk) {
+                DB::table('orders')->insert($chunk);
+            }
+            foreach (array_chunk($orderItemsBatch, 1000) as $chunk) {
+                DB::table('order_items')->insert($chunk);
+            }
+            foreach (array_chunk($paymentsBatch, 1000) as $chunk) {
+                DB::table('payments')->insert($chunk);
+            }
+        }
+
+        if (count($reviewsBatch) > 0) {
+            foreach (array_chunk($reviewsBatch, 1000) as $chunk) {
+                DB::table('book_reviews')->insert($chunk);
             }
         }
     }

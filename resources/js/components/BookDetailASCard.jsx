@@ -40,7 +40,8 @@ export default function BookDetailASCard({
     backLabel = 'Back',
     editUrl,
     showSellerInfo = false,
-    theme = 'seller'
+    theme = 'seller',
+    reviews = []
 }) {
     const {
         id, title = 'Untitled Book', author = 'Unknown Author',
@@ -336,6 +337,77 @@ export default function BookDetailASCard({
                             </div>
                         </div>
                     </div>
+
+                    {/* CUSTOMER REVIEWS (Visible in Admin context) */}
+                    {theme === 'admin' && (
+                        <div className="rounded-md border border-slate-200 bg-white p-6 space-y-4">
+                            <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2.5 mb-3">
+                                <Award className="h-4 w-4 text-indigo-500" />
+                                Customer Reviews ({reviews?.length || 0})
+                            </h3>
+                            
+                            {reviews && reviews.length > 0 ? (
+                                <div className="space-y-4 divide-y divide-slate-100">
+                                    {reviews.map((review) => {
+                                        const initials = review.user?.name
+                                            ? review.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+                                            : 'CU';
+                                        return (
+                                            <div key={review.id} className="pt-4 first:pt-0 space-y-2 text-xs">
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-2">
+                                                        {review.user?.profile_image ? (
+                                                            <img
+                                                                src={review.user.profile_image}
+                                                                alt={review.user.name}
+                                                                className="h-8 w-8 rounded-full object-cover border border-slate-100 bg-white"
+                                                            />
+                                                        ) : (
+                                                            <div className="h-8 w-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-[9px] w-8 h-8 shrink-0">
+                                                                {initials}
+                                                            </div>
+                                                        )}
+                                                        <div>
+                                                            <p className="font-bold text-slate-800 capitalize">{review.user?.name || 'Customer'}</p>
+                                                            <p className="text-[9px] font-semibold text-slate-400">
+                                                                {new Date(review.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="flex items-center text-amber-500">
+                                                        {Array.from({ length: 5 }).map((_, i) => (
+                                                            <svg
+                                                                key={i}
+                                                                className={`h-3 w-3 ${i < review.rating ? 'fill-amber-500 text-amber-500' : 'text-slate-200'}`}
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            >
+                                                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                                            </svg>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                {review.comment && (
+                                                    <p className="text-slate-600 font-medium pl-1 leading-relaxed whitespace-pre-line bg-slate-50 p-2.5 rounded-lg border border-slate-100/50 mt-1 leading-normal">
+                                                        "{review.comment}"
+                                                    </p>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <p className="text-xs text-slate-400 font-semibold italic text-center py-4">No reviews have been written for this book yet.</p>
+                            )}
+                        </div>
+                    )}
+
                 </div>
 
                 {/* RIGHT: Detailed Profile Information */}

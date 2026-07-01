@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BookReview;
 use App\Models\ContactUs;
 use App\Models\User;
 use App\Models\Author;
@@ -251,8 +252,14 @@ class AdminController extends Controller
     {
         $book = Book::with(['seller', 'category', 'images', 'author'])->findOrFail($id);
 
+        $reviews = BookReview::where('book_id', $book->id)
+            ->with('user:id,name,profile_image')
+            ->latest()
+            ->get();
+
         return inertia('Admin/BookShow', [
-            'book' => $book
+            'book' => $book,
+            'reviews' => $reviews,
         ]);
     }
 
