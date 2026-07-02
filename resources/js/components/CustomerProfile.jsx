@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useForm, router, Link } from '@inertiajs/react';
 import {
     User, Mail, Phone, MapPin, Plus, Save, Loader2,
-    Calendar, Camera, Image as ImageIcon, ClipboardList, Heart, Settings, Award
+    Calendar, Camera, Image as ImageIcon, ClipboardList, Heart, Settings, Award, Coins
 } from 'lucide-react';
 import AddressCard from '@/components/AddressCard';
 import AddressForm from '@/components/AddressForm';
@@ -15,6 +15,8 @@ export default function CustomerProfile({
     showProfileImage = false,
     canManageAddresses = false,
     addressRoutes = null,
+    coinTransactions = [],
+    onTheWayCoins = 0,
 }) {
     /* local state */
     const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
@@ -182,18 +184,24 @@ export default function CustomerProfile({
                     </nav>
                 </div>
 
-                {/* Membership Status Box */}
-                <div className="bg-indigo-50/40 border border-indigo-100 rounded-lg p-5 space-y-4 shadow-3xs">
-                    <div className="space-y-1">
-                        <p className="text-[9px] font-black tracking-widest text-indigo-700 uppercase">Membership Status</p>
-                        <h4 className="text-sm font-bold text-slate-800">Literary Club Gold</h4>
-                        <p className="text-[10px] text-slate-400 font-semibold leading-relaxed">
-                            You have 2,450 points ready to redeem.
-                        </p>
+                {/* Reward Coins Box */}
+                <div className="bg-amber-50/40 border border-amber-200/50 rounded-lg p-5 space-y-4 shadow-3xs">
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-1.5">
+                            <Coins className="h-4.5 w-4.5 text-amber-500 fill-amber-500" />
+                            <p className="text-[9px] font-black tracking-widest text-amber-800 uppercase">Loyalty Coins</p>
+                        </div>
+                        <div>
+                            <p className="text-xs text-slate-400 font-bold">Available Balance</p>
+                            <h4 className="text-xl font-black text-slate-800">{customer.coins ?? 0} Coins</h4>
+                        </div>
+                        {onTheWayCoins > 0 && (
+                            <div className="pt-1.5 border-t border-amber-200/30 flex justify-between items-center text-[10px] text-amber-700 font-bold">
+                                <span>On the way (lock period):</span>
+                                <span className="font-mono text-xs">+{onTheWayCoins}</span>
+                            </div>
+                        )}
                     </div>
-                    <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-xs font-bold transition duration-200 cursor-pointer shadow-xs">
-                        View Rewards
-                    </button>
                 </div>
             </div>
 
@@ -429,6 +437,86 @@ export default function CustomerProfile({
                         )}
                     </div>
                 )}
+
+                {/* LOYALTY COINS TRANSACTION HISTORY */}
+                <div className="bg-white/80 backdrop-blur-sm rounded-lg border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                    <div>
+                        <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 font-serif">
+                            Coins Transaction History
+                        </h2>
+                        <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Track your reward coins earnings and redemption details.</p>
+                    </div>
+
+                    {coinTransactions.length > 0 ? (
+                        <div className="overflow-x-auto rounded-lg border border-slate-105 bg-white">
+                            <table className="min-w-full divide-y divide-slate-100 text-left text-xs">
+                                <thead className="bg-slate-55/60 font-bold text-slate-650">
+                                    <tr>
+                                        <th className="px-4 py-3 text-slate-500 uppercase tracking-wider font-extrabold text-[9px]">Date</th>
+                                        <th className="px-4 py-3 text-slate-500 uppercase tracking-wider font-extrabold text-[9px]">Type</th>
+                                        <th className="px-4 py-3 text-slate-500 uppercase tracking-wider font-extrabold text-[9px]">Status</th>
+                                        <th className="px-4 py-3 text-slate-500 uppercase tracking-wider font-extrabold text-[9px]">Coins</th>
+                                        <th className="px-4 py-3 text-slate-500 uppercase tracking-wider font-extrabold text-[9px]">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-50 bg-white font-medium text-slate-700">
+                                    {coinTransactions.map((tx) => {
+                                        const amountColor = tx.amount > 0 ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+                                        const formattedAmount = tx.amount > 0 ? `+${tx.amount}` : tx.amount;
+
+                                        const statusBadge = tx.status === 'completed' 
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-100 border'
+                                            : tx.status === 'on_the_way'
+                                                ? 'bg-amber-50 text-amber-700 border-amber-100 border'
+                                                : tx.status === 'pending'
+                                                    ? 'bg-blue-50 text-blue-700 border-blue-100 border'
+                                                    : 'bg-slate-50 text-slate-400 border-slate-100 border';
+
+                                        const readableType = {
+                                            signup_bonus: 'Welcome Bonus',
+                                            order_credit: 'Order Earning',
+                                            order_refund_debit: 'Refund Debit',
+                                            book_review_bonus: 'Book Review Bonus',
+                                            rider_review_bonus: 'Rider Review Bonus',
+                                            order_redemption: 'Checkout Redemption',
+                                            redemption_refund: 'Redemption Refund',
+                                        }[tx.type] || tx.type.replace('_', ' ');
+
+                                        return (
+                                            <tr key={tx.id} className="hover:bg-slate-50/50 transition-colors">
+                                                <td className="whitespace-nowrap px-4 py-3 text-slate-500 font-semibold">
+                                                    {new Date(tx.created_at).toLocaleDateString('en-IN', {
+                                                        day: 'numeric', month: 'short', year: 'numeric'
+                                                    })}
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 capitalize font-bold text-slate-700">{readableType}</td>
+                                                <td className="whitespace-nowrap px-4 py-3">
+                                                    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${statusBadge}`}>
+                                                        {tx.status.replace('_', ' ')}
+                                                    </span>
+                                                </td>
+                                                <td className={`whitespace-nowrap px-4 py-3 font-mono text-xs font-black ${amountColor}`}>
+                                                    {formattedAmount}
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-500 max-w-xs truncate" title={tx.description}>
+                                                    {tx.description}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center py-10 text-center space-y-2.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/20">
+                            <Coins className="h-7 w-7 text-slate-350" />
+                            <h3 className="text-xs font-extrabold text-slate-700">No coins transactions yet</h3>
+                            <p className="text-[10px] text-slate-400 max-w-xs font-semibold leading-relaxed">
+                                You can earn coins by registering, placing new orders, and leaving reviews on books and delivery partners!
+                            </p>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Confirm Delete Address Modal */}

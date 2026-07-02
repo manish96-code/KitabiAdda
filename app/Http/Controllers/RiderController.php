@@ -14,6 +14,7 @@ use App\Notifications\UserRegisteredNotification;
 use App\Notifications\WelcomeNotification;
 use App\Services\ImageKitService;
 use App\Services\RiderProfileService;
+use App\Services\RewardCoinService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
@@ -22,6 +23,10 @@ use Illuminate\Validation\ValidationException;
 
 class RiderController extends Controller
 {
+    public function __construct(protected RewardCoinService $rewardCoinService)
+    {
+    }
+
     public function dashboard()
     {
         $user = Auth::user();
@@ -286,6 +291,9 @@ class RiderController extends Controller
             'delivery_otp' => null,
             'delivery_otp_expires_at' => null,
         ]);
+
+        // Transition pending order coins to on the way
+        $this->rewardCoinService->markOrderCoinsOnTheWay($order);
 
         // Log event
         RiderAssignment::create([

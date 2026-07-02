@@ -3,7 +3,7 @@ import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
 import CustomerProfile from '@/components/CustomerProfile';
 
-export default function Profile({ auth_user, addresses = [] }) {
+export default function Profile({ auth_user, addresses = [], coin_transactions = [], on_the_way_coins = 0 }) {
     return (
         <div className="min-h-screen bg-[#fcfbf7] paper-grain py-10 sm:py-16">
             <Head title="My Account - KitabiAdda" />
@@ -26,6 +26,8 @@ export default function Profile({ auth_user, addresses = [] }) {
                     profileUpdateUrl={route('customer.profile.update')}
                     showProfileImage={true}
                     canManageAddresses={true}
+                    coinTransactions={coin_transactions}
+                    onTheWayCoins={on_the_way_coins}
                     addressRoutes={{
                         store: route('customer.addresses.store'),
                         update: (id) => route('customer.addresses.update', id),

@@ -16,9 +16,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use App\Services\PaymentService;
+use App\Services\RewardCoinService;
 
 class CheckoutController extends Controller
 {
+    public function __construct(protected RewardCoinService $rewardCoinService)
+    {
+    }
+
     public function index(Request $request)
     {
         $user = auth()->user();
@@ -120,12 +125,22 @@ class CheckoutController extends Controller
         // Get user addresses
         $addresses = $user->addresses()->latest()->get();
 
+        $redemptionActive = Setting::get('rewards_redemption_status', 'active') === 'active';
+        $redemptionRateCoins = (int) Setting::get('coin_redemption_rate_coins', 1);
+        $redemptionRateRs = (float) Setting::get('coin_redemption_rate_rs', 1.0);
+
         return Inertia::render('Customer/Checkout', [
             'cart' => $cartItems,
             'coupon' => $coupon,
             'addresses' => $addresses,
             'razorpay_key' => config('services.razorpay.key'),
             'isBuyNow' => (bool) $activeBuyNowBookId,
+            'redemption' => [
+                'active' => $redemptionActive,
+                'available_coins' => $user->coins ?? 0,
+                'rate_coins' => $redemptionRateCoins,
+                'rate_rs' => $redemptionRateRs,
+            ],
             'summary' => [
                 'subtotal' => $subtotal,
                 'mrpTotal' => $mrpTotal,
@@ -148,6 +163,7 @@ class CheckoutController extends Controller
             'payment_method' => 'required|in:cod,online',
             'razorpay_payment_id' => 'required_if:payment_method,online|string|nullable',
             'notes' => 'nullable|string|max:500',
+            'redeem_coins' => 'nullable|integer|min:0',
         ]);
 
         $user = auth()->user();
@@ -237,7 +253,35 @@ class CheckoutController extends Controller
         }
 
         $shipping = (round($subtotal) >= 499 || $subtotal === 0 || !$hasPhysicalItem) ? 0 : 50;
-        $total = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
+        $totalBeforeCoins = max(0, $subtotal - $couponDiscount - $comboDiscount + $shipping);
+
+        // Coin Redemption Calculation
+        $coinsToRedeem = 0;
+        $coinsDiscount = 0.00;
+        if ($request->filled('redeem_coins') && (int) $request->redeem_coins > 0) {
+            if (Setting::get('rewards_redemption_status', 'active') === 'active') {
+                $requestedCoins = (int) $request->redeem_coins;
+                if ($requestedCoins <= ($user->coins ?? 0)) {
+                    $redemptionRateCoins = (int) Setting::get('coin_redemption_rate_coins', 1);
+                    $redemptionRateRs = (float) Setting::get('coin_redemption_rate_rs', 1.0);
+
+                    if ($redemptionRateCoins > 0 && $redemptionRateRs > 0) {
+                        $calculatedDiscount = floor($requestedCoins / $redemptionRateCoins) * $redemptionRateRs;
+                        $coinsDiscount = min($totalBeforeCoins, $calculatedDiscount);
+                        
+                        if ($coinsDiscount < $calculatedDiscount) {
+                            $coinsToRedeem = (int) (ceil($coinsDiscount / $redemptionRateRs) * $redemptionRateCoins);
+                        } else {
+                            $coinsToRedeem = $requestedCoins;
+                        }
+                    }
+                } else {
+                    return redirect()->back()->with('error', 'Insufficient coins for redemption.');
+                }
+            }
+        }
+
+        $total = max(0, $totalBeforeCoins - $coinsDiscount);
 
         // Check stock for order items
         foreach ($orderItems as $item) {
@@ -260,7 +304,7 @@ class CheckoutController extends Controller
         }
 
         // Create order in a transaction
-        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $buyNowVariantId, $globalOfferDiscountTotal, $globalOfferName, $hasPhysicalItem) {
+        $order = DB::transaction(function () use ($user, $cart, $address, $orderItems, $subtotal, $mrpTotal, $couponDiscount, $couponCode, $comboDiscount, $shipping, $total, $request, $buyNowBookId, $buyNowVariantId, $globalOfferDiscountTotal, $globalOfferName, $hasPhysicalItem, $coinsToRedeem, $coinsDiscount) {
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user->id,
@@ -280,11 +324,24 @@ class CheckoutController extends Controller
                 'coupon_code' => $couponCode,
                 'shipping' => $shipping,
                 'total' => $total,
+                'coins_redeemed' => $coinsToRedeem,
+                'coins_discount' => $coinsDiscount,
                 'status' => $hasPhysicalItem ? 'confirmed' : 'delivered',
                 'delivered_at' => $hasPhysicalItem ? null : now(),
                 'global_offer_discount' => $globalOfferDiscountTotal,
                 'global_offer_name' => $globalOfferName,
             ]);
+
+            // Deduct redeemed coins from user balance
+            $this->rewardCoinService->redeemCoinsAtCheckout($user, $order, $coinsToRedeem);
+
+            // Log pending coins to be earned
+            $this->rewardCoinService->logOrderCoinsPending($order);
+
+            // If order is delivered immediately (e.g. digital only), mark coins as on the way
+            if ($order->status === 'delivered') {
+                $this->rewardCoinService->markOrderCoinsOnTheWay($order);
+            }
 
             // Create Payment record
             Payment::create([

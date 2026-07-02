@@ -33,7 +33,18 @@ export default function PlatformSettings({ settings }) {
         global_discount_expires_at: formatDateTimeLocal(settings?.global_discount_expires_at),
         about_title: settings?.about_title !== undefined ? settings.about_title : 'About KitabiAdda',
         about_content: settings?.about_content !== undefined ? settings.about_content : '',
-        banners: settings?.banners || []
+        banners: settings?.banners || [],
+        // Rewards System Configs
+        rewards_status: settings?.rewards_status || 'active',
+        coin_conversion_rate_rs: settings?.coin_conversion_rate_rs !== undefined ? settings.coin_conversion_rate_rs : 100,
+        coin_conversion_rate_coins: settings?.coin_conversion_rate_coins !== undefined ? settings.coin_conversion_rate_coins : 4,
+        signup_bonus_coins: settings?.signup_bonus_coins !== undefined ? settings.signup_bonus_coins : 50,
+        book_review_bonus_coins: settings?.book_review_bonus_coins !== undefined ? settings.book_review_bonus_coins : 5,
+        rider_review_bonus_coins: settings?.rider_review_bonus_coins !== undefined ? settings.rider_review_bonus_coins : 5,
+        return_period_days: settings?.return_period_days !== undefined ? settings.return_period_days : 7,
+        rewards_redemption_status: settings?.rewards_redemption_status || 'active',
+        coin_redemption_rate_coins: settings?.coin_redemption_rate_coins !== undefined ? settings.coin_redemption_rate_coins : 1,
+        coin_redemption_rate_rs: settings?.coin_redemption_rate_rs !== undefined ? settings.coin_redemption_rate_rs : 1,
     });
 
     const handleSubmit = (e) => {
@@ -235,6 +246,179 @@ export default function PlatformSettings({ settings }) {
                             <p className="mt-2 text-[11px] text-slate-400 leading-normal">
                                 When the offer should automatically expire and turn off. Leave blank for no expiry.
                             </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Rewards & Loyalty Coins Section */}
+                <div className="border-t border-slate-100 pt-6">
+                    <h3 className="text-sm font-bold text-slate-800 mb-1">Rewards & Loyalty Coins</h3>
+                    <p className="text-xs text-slate-400 mb-4">Configure signup bonuses, earn-rates for placed orders, review rewards, and checkout coin redemption.</p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        {/* Coins system status */}
+                        <div>
+                            <label htmlFor="rewards_status" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Coins Earning Status</span>
+                            </label>
+                            <select
+                                id="rewards_status"
+                                value={data.rewards_status}
+                                onChange={(e) => setData('rewards_status', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 focus:border-primary/50 focus:ring-primary/10 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            >
+                                <option value="active">Active (Customers earn coins)</option>
+                                <option value="inactive">Inactive (Earning disabled)</option>
+                            </select>
+                        </div>
+
+                        {/* Redemption status toggle */}
+                        <div>
+                            <label htmlFor="rewards_redemption_status" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Checkout Redemption Status</span>
+                            </label>
+                            <select
+                                id="rewards_redemption_status"
+                                value={data.rewards_redemption_status}
+                                onChange={(e) => setData('rewards_redemption_status', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 focus:border-primary/50 focus:ring-primary/10 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            >
+                                <option value="active">Active (Redeem coins for discounts)</option>
+                                <option value="inactive">Inactive (Redemption disabled)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 border-t border-slate-50 pt-4">
+                        {/* Conversion Rate: Rs */}
+                        <div>
+                            <label htmlFor="coin_conversion_rate_rs" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Earn Conversion: Minimum Amount (₹)</span>
+                            </label>
+                            <input
+                                id="coin_conversion_rate_rs"
+                                type="number"
+                                min="1"
+                                value={data.coin_conversion_rate_rs}
+                                onChange={(e) => setData('coin_conversion_rate_rs', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                            <p className="mt-2 text-[11px] text-slate-400">Rupees needed to trigger coin award (e.g., 100).</p>
+                        </div>
+
+                        {/* Conversion Rate: Coins */}
+                        <div>
+                            <label htmlFor="coin_conversion_rate_coins" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Earn Conversion: Coins Credited</span>
+                            </label>
+                            <input
+                                id="coin_conversion_rate_coins"
+                                type="number"
+                                min="1"
+                                value={data.coin_conversion_rate_coins}
+                                onChange={(e) => setData('coin_conversion_rate_coins', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                            <p className="mt-2 text-[11px] text-slate-400">Coins awarded per minimum Rupees (e.g., 4).</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 border-t border-slate-50 pt-4">
+                        {/* Signup Bonus */}
+                        <div>
+                            <label htmlFor="signup_bonus_coins" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Signup Bonus (Coins)</span>
+                            </label>
+                            <input
+                                id="signup_bonus_coins"
+                                type="number"
+                                min="0"
+                                value={data.signup_bonus_coins}
+                                onChange={(e) => setData('signup_bonus_coins', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                        </div>
+
+                        {/* Return Period Lock */}
+                        <div>
+                            <label htmlFor="return_period_days" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Return Period Lock (Days)</span>
+                            </label>
+                            <input
+                                id="return_period_days"
+                                type="number"
+                                min="0"
+                                value={data.return_period_days}
+                                onChange={(e) => setData('return_period_days', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                            <p className="mt-2 text-[11px] text-slate-400">Days to hold coins "On the Way" before making them active/usable.</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 border-t border-slate-50 pt-4">
+                        {/* Book Review Coins */}
+                        <div>
+                            <label htmlFor="book_review_bonus_coins" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Book Review Bonus (Coins)</span>
+                            </label>
+                            <input
+                                id="book_review_bonus_coins"
+                                type="number"
+                                min="0"
+                                value={data.book_review_bonus_coins}
+                                onChange={(e) => setData('book_review_bonus_coins', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                        </div>
+
+                        {/* Rider Review Coins */}
+                        <div>
+                            <label htmlFor="rider_review_bonus_coins" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Rider Rating Bonus (Coins)</span>
+                            </label>
+                            <input
+                                id="rider_review_bonus_coins"
+                                type="number"
+                                min="0"
+                                value={data.rider_review_bonus_coins}
+                                onChange={(e) => setData('rider_review_bonus_coins', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-slate-50 pt-4">
+                        {/* Redemption rate: coins */}
+                        <div>
+                            <label htmlFor="coin_redemption_rate_coins" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Redemption Rate: Coins</span>
+                            </label>
+                            <input
+                                id="coin_redemption_rate_coins"
+                                type="number"
+                                min="1"
+                                value={data.coin_redemption_rate_coins}
+                                onChange={(e) => setData('coin_redemption_rate_coins', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                        </div>
+
+                        {/* Redemption rate: Rs */}
+                        <div>
+                            <label htmlFor="coin_redemption_rate_rs" className="block text-xs font-bold text-slate-600 mb-1.5">
+                                <span>Redemption Rate: Discount Value (₹)</span>
+                            </label>
+                            <input
+                                id="coin_redemption_rate_rs"
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                value={data.coin_redemption_rate_rs}
+                                onChange={(e) => setData('coin_redemption_rate_rs', e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 px-4 text-sm text-slate-700 focus:ring-2 focus:outline-none"
+                            />
+                            <p className="mt-2 text-[11px] text-slate-400">Discount amount in ₹ per redeemed coins quantity above.</p>
                         </div>
                     </div>
                 </div>

@@ -1,0 +1,12 @@
+PHPUnit 12.5.26 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.0
+Configuration: C:\LaravelInt\KitabiAdda\phpunit.xml
+
+.....                                                               5 / 5 (100%)
+
+Time: 00:11.255, Memory: 56.00 MB
+
+[30;42mOK (5 tests, 13 assertions)[0m
+
+C:\LaravelInt\KitabiAdda>

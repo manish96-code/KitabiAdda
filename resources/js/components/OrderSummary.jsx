@@ -1,5 +1,5 @@
 import React from 'react';
-import { Percent, Truck, ShoppingBag, Tag } from 'lucide-react';
+import { Percent, Truck, ShoppingBag, Tag, Coins } from 'lucide-react';
 import { formatCurrency } from '../utils/helpers';
 
 export default function OrderSummary({
@@ -20,7 +20,9 @@ export default function OrderSummary({
         globalOfferDiscount = 0,
         globalOfferName = null,
         shipping = 0,
-        total = 0
+        total = 0,
+        coinsDiscount = 0,
+        coinsRedeemed = 0,
     } = summary;
 
     const totalItems = cart.reduce((acc, item) => acc + (item.quantity || 1), 0);
@@ -94,6 +96,16 @@ export default function OrderSummary({
                             Combo Discount ({comboDiscountPercent}%)
                         </span>
                         <span>-{formatCurrency(comboDiscount)}</span>
+                    </div>
+                )}
+
+                {coinsDiscount > 0 && (
+                    <div className="flex justify-between text-sm text-emerald-600 font-bold">
+                        <span className="flex items-center gap-1.5">
+                            <Coins className="h-3.5 w-3.5 text-emerald-600 fill-emerald-500/20" />
+                            Coins Discount ({coinsRedeemed})
+                        </span>
+                        <span>-{formatCurrency(coinsDiscount)}</span>
                     </div>
                 )}
 

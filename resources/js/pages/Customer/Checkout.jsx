@@ -4,7 +4,7 @@ import {
     MapPin, CreditCard, ShoppingBag, ArrowRight, ArrowLeft,
     Check, ShieldCheck, Truck, Package, Home, Briefcase, Globe,
     Plus, Percent, Tag, Loader2, ChevronRight, Clock, Banknote,
-    CheckCircle2, CircleDot, MapPinned, PlusCircle
+    CheckCircle2, CircleDot, MapPinned, PlusCircle, Coins
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import AddressForm from '../../components/AddressForm';
@@ -27,6 +27,7 @@ export default function Checkout({
     errors = {},
     razorpay_key = '',
     isBuyNow = false,
+    redemption = {},
 }) {
     const [currentStep, setCurrentStep] = useState(1);
     const [selectedAddressId, setSelectedAddressId] = useState(
@@ -39,6 +40,7 @@ export default function Checkout({
     const [paymentMethod, setPaymentMethod] = useState(() => hasDigitalItem ? 'online' : 'cod');
     const [showAddressForm, setShowAddressForm] = useState(false);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+    const [isCoinsRedeemed, setIsCoinsRedeemed] = useState(false);
     const { auth, settings } = usePage().props;
     const comboDiscountPercent = settings?.combo_discount !== undefined ? Number(settings.combo_discount) : 10;
 
@@ -76,6 +78,21 @@ export default function Checkout({
         shipping = 0,
         total = 0,
     } = summary;
+
+    // Coins dynamic redemption discount value on client-side
+    const maxCoinsRedeemable = redemption.active
+        ? Math.min(
+            redemption.available_coins || 0,
+            Math.floor((subtotal - couponDiscount - comboDiscount + shipping) / (redemption.rate_rs || 1)) * (redemption.rate_coins || 1)
+          )
+        : 0;
+
+    const coinsToUse = isCoinsRedeemed ? maxCoinsRedeemable : 0;
+    const coinsDiscountValue = coinsToUse > 0 && redemption.rate_coins > 0
+        ? Math.floor(coinsToUse / redemption.rate_coins) * redemption.rate_rs
+        : 0;
+
+    const finalClientTotal = Math.max(0, total - coinsDiscountValue);
 
     // Address Form
     const addressForm = useForm({
@@ -168,7 +185,7 @@ export default function Checkout({
             setIsPlacingOrder(true);
             const options = {
                 key: razorpay_key,
-                amount: Math.round(total * 100), // amount in paisa
+                amount: Math.round(finalClientTotal * 100), // amount in paisa
                 currency: "INR",
                 name: "KitabiAdda",
                 description: "Secure Book Checkout",
@@ -178,6 +195,7 @@ export default function Checkout({
                         payment_method: 'online',
                         razorpay_payment_id: response.razorpay_payment_id,
                         notes: '',
+                        redeem_coins: coinsToUse,
                     }, {
                         onFinish: () => setIsPlacingOrder(false)
                     });
@@ -205,6 +223,7 @@ export default function Checkout({
                 address_id: selectedAddressId,
                 payment_method: 'cod',
                 notes: '',
+                redeem_coins: coinsToUse,
             }, {
                 onFinish: () => setIsPlacingOrder(false)
             });
@@ -561,6 +580,45 @@ export default function Checkout({
                                         </button>
                                     </div>
 
+                                    {/* Loyalty Coins Redemption Option */}
+                                    {redemption.active && redemption.available_coins > 0 && (
+                                        <div className="bg-amber-50/40 border border-amber-250/30 rounded-xl p-5 space-y-3 shadow-3xs">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="flex gap-2.5 items-start">
+                                                    <div className="h-9 w-9 rounded-lg bg-amber-100/70 border border-amber-200/50 flex items-center justify-center text-amber-600 shrink-0">
+                                                        <Coins className="h-5 w-5 fill-amber-500 text-amber-500 animate-pulse-slow" />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-xs font-bold text-slate-800">Redeem Loyalty Coins</h4>
+                                                        <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                                                            You have <span className="text-amber-600 font-black">{redemption.available_coins}</span> coins available.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <label className="relative inline-flex items-center cursor-pointer mt-0.5">
+                                                    <input 
+                                                        type="checkbox" 
+                                                        checked={isCoinsRedeemed}
+                                                        onChange={(e) => setIsCoinsRedeemed(e.target.checked)}
+                                                        className="sr-only peer"
+                                                    />
+                                                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                                                </label>
+                                            </div>
+                                            {isCoinsRedeemed && maxCoinsRedeemable > 0 && (
+                                                <div className="text-[11px] text-amber-800 font-bold bg-amber-100/30 p-2.5 rounded-lg border border-amber-200/25 flex justify-between items-center">
+                                                    <span>Redeeming {maxCoinsRedeemable} coins</span>
+                                                    <span>-₹{coinsDiscountValue}</span>
+                                                </div>
+                                            )}
+                                            {isCoinsRedeemed && maxCoinsRedeemable === 0 && (
+                                                <p className="text-[10px] text-rose-500 font-semibold leading-relaxed">
+                                                    Order total is already ₹0. Coins cannot be applied.
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
+
                                     {/* Delivery Summary on Step 3 */}
                                     {selectedAddress && (
                                         <div className="bg-slate-50 border border-slate-200/60 rounded p-4 flex items-start gap-3">
@@ -603,7 +661,12 @@ export default function Checkout({
                     <div className="lg:col-span-1">
                         <OrderSummary
                             cart={cart}
-                            summary={summary}
+                            summary={{
+                                ...summary,
+                                total: finalClientTotal,
+                                coinsDiscount: coinsDiscountValue,
+                                coinsRedeemed: coinsToUse,
+                            }}
                             coupon={coupon}
                             comboDiscountPercent={comboDiscountPercent}
                             showItemsPreview={false}
@@ -633,7 +696,7 @@ export default function Checkout({
                                     ) : (
                                         <>
                                             <CheckCircle2 className="h-4.5 w-4.5" />
-                                            <span>PLACE ORDER — {formatCurrency(total)}</span>
+                                            <span>PLACE ORDER — {formatCurrency(finalClientTotal)}</span>
                                         </>
                                     )}
                                 </button>

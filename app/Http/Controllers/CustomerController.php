@@ -18,6 +18,7 @@ use App\Notifications\RiderOrderReassignedNotification;
 use App\Notifications\UserRegisteredNotification;
 use App\Notifications\WelcomeNotification;
 use App\Services\CustomerProfileService;
+use App\Services\RewardCoinService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
@@ -25,6 +26,9 @@ use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
+    public function __construct(protected RewardCoinService $rewardCoinService)
+    {
+    }
     public function register()
     {
         return inertia('auth/Customer/Register');
@@ -49,6 +53,9 @@ class CustomerController extends Controller
             'mobile' => $data['phone'],
             'password' => $data['password'],
         ]);
+
+        // Award signup bonus
+        $this->rewardCoinService->awardSignupBonus($user);
 
         // Send welcome email
         $user->notify(new WelcomeNotification('customer'));
@@ -143,9 +150,17 @@ class CustomerController extends Controller
         $user = Auth::user();
         $addresses = $user->addresses()->latest()->get();
 
+        // Load coin transactions and calculate on_the_way sum
+        $coinTransactions = $user->coinTransactions()->take(30)->get();
+        $onTheWayCoins = (int) $user->coinTransactions()
+            ->where('status', 'on_the_way')
+            ->sum('amount');
+
         return inertia('Customer/Profile', [
             'auth_user' => $user,
             'addresses' => $addresses,
+            'coin_transactions' => $coinTransactions,
+            'on_the_way_coins' => $onTheWayCoins,
         ]);
     }
 
@@ -336,6 +351,10 @@ class CustomerController extends Controller
         // Reset item-level pickup timestamps
         $order->items()->update(['picked_up_at' => null]);
 
+        // Reclaim order-earned coins & refund redeemed coins
+        $this->rewardCoinService->cancelOrderCoins($order);
+        $this->rewardCoinService->refundRedeemedCoins($order);
+
         // Log the cancellation event in assignments if a rider was assigned
         if ($oldRiderId) {
             RiderAssignment::create([
@@ -493,6 +512,8 @@ class CustomerController extends Controller
             'comment' => $request->comment,
         ]);
 
+        $this->rewardCoinService->awardReviewCoins(Auth::user(), 'book');
+
         return back()->with('success', 'Thank you for your review!');
     }
 
@@ -530,6 +551,8 @@ class CustomerController extends Controller
             'rating' => $request->rating,
             'comment' => $request->comment,
         ]);
+
+        $this->rewardCoinService->awardReviewCoins(Auth::user(), 'rider');
 
         return back()->with('success', 'Thank you for rating your delivery partner!');
     }

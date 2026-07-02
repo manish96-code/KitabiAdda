@@ -11,6 +11,7 @@ import {
     User,
     LogOut,
     Store,
+    Coins,
 } from 'lucide-react';
 import NotificationDropdown from './NotificationDropdown';
 import Searchbar from './Searchbar';
@@ -113,6 +114,18 @@ const Header = () => {
                             )}
                         </Link>
 
+                        {/* Reward Coins */}
+                        {user && (
+                            <Link
+                                href={route('customer.profile')}
+                                className="flex items-center gap-1 text-[11px] font-extrabold text-amber-600 bg-amber-50 border border-amber-200/50 hover:bg-amber-100 transition-colors py-1 px-2.5 rounded-full cursor-pointer shadow-3xs"
+                                title="Available Reward Coins"
+                            >
+                                <Coins className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                                <span>{user.coins ?? 0}</span>
+                            </Link>
+                        )}
+
                         {/* Notifications Dropdown (Logged in only) */}
                         {user && (
                             <NotificationDropdown />
@@ -152,6 +165,10 @@ const Header = () => {
                                                 <div className="px-4 py-2 border-b border-border">
                                                     <p className="text-xs font-bold text-foreground truncate capitalize">{user.name}</p>
                                                     <p className="text-[10px] text-secondary truncate">{user.email}</p>
+                                                    <p className="text-[10px] text-amber-605 font-black mt-1 flex items-center gap-1.5">
+                                                        <Coins className="h-3 w-3 fill-amber-500 text-amber-500" />
+                                                        <span>{user.coins ?? 0} Coins</span>
+                                                    </p>
                                                 </div>
                                                 <Link
                                                     href={route('customer.profile')}

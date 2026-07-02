@@ -552,6 +552,7 @@ class DatabaseSeeder extends Seeder
                         'updated_at' => $orderCreatedAt->addMinutes(rand(10, 120)),
                     ];
                 }
+            }
             // Integrated Rider Review Seeding (approx 15% rate for delivered orders with riders)
             if ($status === 'delivered' && $riderId && rand(1, 100) <= 15) {
                 $riderComments = [

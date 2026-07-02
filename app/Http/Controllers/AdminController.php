@@ -192,7 +192,7 @@ class AdminController extends Controller
     public function showCustomer($id)
     {
         $customer = User::where('role', 'customer')
-            ->with(['addresses', 'orders.items'])
+            ->with(['addresses', 'orders.items', 'coinTransactions'])
             ->findOrFail($id);
 
         $totalSpent = $customer->orders->sum('total');
@@ -805,6 +805,11 @@ class AdminController extends Controller
             'payment_status' => 'refunded'
         ]);
 
+        // Cancel order coins and refund redeemed coins if cancellation didn't do it
+        $rewardService = app(\App\Services\RewardCoinService::class);
+        $rewardService->cancelOrderCoins($order);
+        $rewardService->refundRedeemedCoins($order);
+
         return back()->with('success', 'Refund has been processed and marked as refunded successfully.');
     }
 
@@ -1069,6 +1074,18 @@ class AdminController extends Controller
         $bannersJson = Setting::get('home_banners');
         $banners = $bannersJson ? json_decode($bannersJson, true) : [];
 
+        // Reward system settings
+        $rewardsStatus = Setting::get('rewards_status', 'active');
+        $coinConversionRateRs = (float) Setting::get('coin_conversion_rate_rs', 100);
+        $coinConversionRateCoins = (int) Setting::get('coin_conversion_rate_coins', 4);
+        $signupBonusCoins = (int) Setting::get('signup_bonus_coins', 50);
+        $bookReviewBonusCoins = (int) Setting::get('book_review_bonus_coins', 5);
+        $riderReviewBonusCoins = (int) Setting::get('rider_review_bonus_coins', 5);
+        $returnPeriodDays = (int) Setting::get('return_period_days', 7);
+        $rewardsRedemptionStatus = Setting::get('rewards_redemption_status', 'active');
+        $coinRedemptionRateCoins = (int) Setting::get('coin_redemption_rate_coins', 1);
+        $coinRedemptionRateRs = (float) Setting::get('coin_redemption_rate_rs', 1);
+
         return [
             'admin_commission' => $adminCommission,
             'combo_discount' => $comboDiscount,
@@ -1079,6 +1096,17 @@ class AdminController extends Controller
             'about_title' => $aboutTitle,
             'about_content' => $aboutContent,
             'banners' => $banners,
+            // Reward system configuration fields
+            'rewards_status' => $rewardsStatus,
+            'coin_conversion_rate_rs' => $coinConversionRateRs,
+            'coin_conversion_rate_coins' => $coinConversionRateCoins,
+            'signup_bonus_coins' => $signupBonusCoins,
+            'book_review_bonus_coins' => $bookReviewBonusCoins,
+            'rider_review_bonus_coins' => $riderReviewBonusCoins,
+            'return_period_days' => $returnPeriodDays,
+            'rewards_redemption_status' => $rewardsRedemptionStatus,
+            'coin_redemption_rate_coins' => $coinRedemptionRateCoins,
+            'coin_redemption_rate_rs' => $coinRedemptionRateRs,
         ];
     }
 
@@ -1118,6 +1146,17 @@ class AdminController extends Controller
             'global_discount_expires_at' => 'nullable|date|after_or_equal:global_discount_starts_at',
             'about_title' => 'required|string|max:255',
             'about_content' => 'required|string|max:5000',
+            // Reward system configuration fields
+            'rewards_status' => 'required|in:active,inactive',
+            'coin_conversion_rate_rs' => 'required|numeric|min:0.01',
+            'coin_conversion_rate_coins' => 'required|integer|min:1',
+            'signup_bonus_coins' => 'required|integer|min:0',
+            'book_review_bonus_coins' => 'required|integer|min:0',
+            'rider_review_bonus_coins' => 'required|integer|min:0',
+            'return_period_days' => 'required|integer|min:0',
+            'rewards_redemption_status' => 'required|in:active,inactive',
+            'coin_redemption_rate_coins' => 'required|integer|min:1',
+            'coin_redemption_rate_rs' => 'required|numeric|min:0.01',
 
             // Validate dynamic banners list
             'banners' => 'nullable|array',
@@ -1136,6 +1175,17 @@ class AdminController extends Controller
         Setting::set('global_discount_expires_at', $data['global_discount_expires_at']);
         Setting::set('about_title', $data['about_title']);
         Setting::set('about_content', $data['about_content']);
+
+        Setting::set('rewards_status', $data['rewards_status']);
+        Setting::set('coin_conversion_rate_rs', $data['coin_conversion_rate_rs']);
+        Setting::set('coin_conversion_rate_coins', $data['coin_conversion_rate_coins']);
+        Setting::set('signup_bonus_coins', $data['signup_bonus_coins']);
+        Setting::set('book_review_bonus_coins', $data['book_review_bonus_coins']);
+        Setting::set('rider_review_bonus_coins', $data['rider_review_bonus_coins']);
+        Setting::set('return_period_days', $data['return_period_days']);
+        Setting::set('rewards_redemption_status', $data['rewards_redemption_status']);
+        Setting::set('coin_redemption_rate_coins', $data['coin_redemption_rate_coins']);
+        Setting::set('coin_redemption_rate_rs', $data['coin_redemption_rate_rs']);
 
         $bannersList = $data['banners'] ?? [];
 

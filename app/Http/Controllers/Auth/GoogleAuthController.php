@@ -37,6 +37,9 @@ class GoogleAuthController extends Controller
                 'password' => bcrypt(Str::random(12)),
             ]);
 
+            // Award signup bonus
+            app(\App\Services\RewardCoinService::class)->awardSignupBonus($user);
+
             // Send welcome email
             $user->notify(new WelcomeNotification('customer'));
         }

@@ -62,4 +62,10 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Book::class, 'wishlists')->withTimestamps();
     }
+
+    // get coin transactions
+    public function coinTransactions(): HasMany
+    {
+        return $this->hasMany(CoinTransaction::class)->latest();
+    }
 }

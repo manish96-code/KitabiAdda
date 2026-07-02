@@ -1,5 +1,7 @@
 <?php
 
+opcache_reset();
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

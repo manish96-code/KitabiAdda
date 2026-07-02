@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
@@ -30,6 +31,8 @@ class Order extends Model
         'courier_name',
         'global_offer_discount',
         'global_offer_name',
+        'coins_redeemed',
+        'coins_discount',
     ];
 
     // Get the user that owns the order.
@@ -60,6 +63,12 @@ class Order extends Model
     public function riderReview(): HasOne
     {
         return $this->hasOne(RiderReview::class);
+    }
+
+    // Get the coin transactions associated with the order.
+    public function coinTransactions(): HasMany
+    {
+        return $this->hasMany(CoinTransaction::class);
     }
 
     // Get all rider assignment events for this order.
