@@ -165,10 +165,6 @@ const Header = () => {
                                                 <div className="px-4 py-2 border-b border-border">
                                                     <p className="text-xs font-bold text-foreground truncate capitalize">{user.name}</p>
                                                     <p className="text-[10px] text-secondary truncate">{user.email}</p>
-                                                    <p className="text-[10px] text-amber-605 font-black mt-1 flex items-center gap-1.5">
-                                                        <Coins className="h-3 w-3 fill-amber-500 text-amber-500" />
-                                                        <span>{user.coins ?? 0} Coins</span>
-                                                    </p>
                                                 </div>
                                                 <Link
                                                     href={route('customer.profile')}

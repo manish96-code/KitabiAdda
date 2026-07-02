@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class RewardCoinService
 {
-    /**
-     * Award signup bonus coins to a new user.
-     */
+    // Award signup bonus coins to a new user.
     public function awardSignupBonus(User $user): void
     {
         if (Setting::get('rewards_status', 'active') !== 'active') {
@@ -37,9 +35,7 @@ class RewardCoinService
         });
     }
 
-    /**
-     * Log order coins as pending during checkout.
-     */
+    // Log order coins as pending during checkout.
     public function logOrderCoinsPending(Order $order): void
     {
         if (Setting::get('rewards_status', 'active') !== 'active') {
@@ -68,9 +64,7 @@ class RewardCoinService
         }
     }
 
-    /**
-     * Mark pending order coins as "on the way" when order is delivered.
-     */
+    // Mark pending order coins as "on the way" when order is delivered.
     public function markOrderCoinsOnTheWay(Order $order): void
     {
         $transaction = CoinTransaction::where('order_id', $order->id)
@@ -86,9 +80,7 @@ class RewardCoinService
         }
     }
 
-    /**
-     * Cancel/forfeit coins earned on an order.
-     */
+    // Cancel/forfeit coins earned on an order.
     public function cancelOrderCoins(Order $order): void
     {
         $transaction = CoinTransaction::where('order_id', $order->id)
@@ -111,9 +103,7 @@ class RewardCoinService
         }
     }
 
-    /**
-     * Award review bonus coins to a user.
-     */
+    // Award review bonus coins to a user.
     public function awardReviewCoins(User $user, string $type): void
     {
         if (Setting::get('rewards_status', 'active') !== 'active') {
@@ -143,9 +133,7 @@ class RewardCoinService
         });
     }
 
-    /**
-     * Process coin redemption at checkout.
-     */
+    // Process coin redemption at checkout.
     public function redeemCoinsAtCheckout(User $user, Order $order, int $coinsToRedeem): void
     {
         if (Setting::get('rewards_redemption_status', 'active') !== 'active' || $coinsToRedeem <= 0) {
@@ -166,9 +154,7 @@ class RewardCoinService
         });
     }
 
-    /**
-     * Refund redeemed coins if order is cancelled.
-     */
+    // Refund redeemed coins if order is cancelled.
     public function refundRedeemedCoins(Order $order): void
     {
         $redemption = CoinTransaction::where('order_id', $order->id)

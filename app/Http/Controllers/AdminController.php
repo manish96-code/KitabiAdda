@@ -18,6 +18,7 @@ use App\Models\Coupon;
 use App\Notifications\ContactReplyNotification;
 use App\Notifications\RiderStatusUpdatedNotification;
 use App\Notifications\SellerStatusUpdatedNotification;
+use App\Services\RewardCoinService;
 use App\Services\SellerProfileService;
 use App\Services\RiderProfileService;
 use App\Services\CustomerProfileService;
@@ -806,7 +807,7 @@ class AdminController extends Controller
         ]);
 
         // Cancel order coins and refund redeemed coins if cancellation didn't do it
-        $rewardService = app(\App\Services\RewardCoinService::class);
+        $rewardService = app(RewardCoinService::class);
         $rewardService->cancelOrderCoins($order);
         $rewardService->refundRedeemedCoins($order);
 

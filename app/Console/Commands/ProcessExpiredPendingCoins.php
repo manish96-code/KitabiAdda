@@ -9,23 +9,13 @@ use Illuminate\Support\Facades\DB;
 
 class ProcessExpiredPendingCoins extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+    // The name and signature of the console command.
     protected $signature = 'rewards:process-pending-coins';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
+    // The console command description.
     protected $description = 'Process delivered orders pending coins where return period has expired';
 
-    /**
-     * Execute the console command.
-     */
+    // Execute the console command.
     public function handle(): int
     {
         $returnPeriodDays = (int) Setting::get('return_period_days', 7);

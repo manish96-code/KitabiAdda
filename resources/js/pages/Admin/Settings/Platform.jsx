@@ -250,9 +250,9 @@ export default function PlatformSettings({ settings }) {
                     </div>
                 </div>
 
-                {/* Rewards & Loyalty Coins Section */}
+                {/* Rewards & Coins Section */}
                 <div className="border-t border-slate-100 pt-6">
-                    <h3 className="text-sm font-bold text-slate-800 mb-1">Rewards & Loyalty Coins</h3>
+                    <h3 className="text-sm font-bold text-slate-800 mb-1">Rewards & Coins</h3>
                     <p className="text-xs text-slate-400 mb-4">Configure signup bonuses, earn-rates for placed orders, review rewards, and checkout coin redemption.</p>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">

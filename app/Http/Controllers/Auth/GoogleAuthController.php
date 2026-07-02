@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\User;
 use App\Notifications\WelcomeNotification;
+use App\Services\RewardCoinService;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -38,7 +39,7 @@ class GoogleAuthController extends Controller
             ]);
 
             // Award signup bonus
-            app(\App\Services\RewardCoinService::class)->awardSignupBonus($user);
+            app(RewardCoinService::class)->awardSignupBonus($user);
 
             // Send welcome email
             $user->notify(new WelcomeNotification('customer'));

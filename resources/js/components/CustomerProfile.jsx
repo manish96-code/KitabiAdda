@@ -184,12 +184,12 @@ export default function CustomerProfile({
                     </nav>
                 </div>
 
-                {/* Reward Coins Box */}
+                {/* Coins Box */}
                 <div className="bg-amber-50/40 border border-amber-200/50 rounded-lg p-5 space-y-4 shadow-3xs">
                     <div className="space-y-2">
                         <div className="flex items-center gap-1.5">
                             <Coins className="h-4.5 w-4.5 text-amber-500 fill-amber-500" />
-                            <p className="text-[9px] font-black tracking-widest text-amber-800 uppercase">Loyalty Coins</p>
+                            <p className="text-[9px] font-black tracking-widest text-amber-800 uppercase">Coins</p>
                         </div>
                         <div>
                             <p className="text-xs text-slate-400 font-bold">Available Balance</p>

@@ -103,10 +103,14 @@ class Book extends Model
 
     public function scopeForCustomer($query)
     {
+        $approvedSellerIds = once(function () {
+            return Seller::where('status', 'approved')
+                ->pluck('user_id')
+                ->toArray();
+        });
+
         return $query->where('status', 'active')
-            ->whereHas('seller.seller', function ($q) {
-                $q->where('status', 'approved');
-            });
+            ->whereIn('seller_id', $approvedSellerIds);
     }
 
     public function orderItems()

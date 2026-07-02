@@ -19,17 +19,13 @@ class CoinTransaction extends Model
         'description',
     ];
 
-    /**
-     * Get the user who owns the transaction.
-     */
+    // Get the user who owns the transaction.
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the order associated with the transaction, if any.
-     */
+    // Get the order associated with the transaction, if any.
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

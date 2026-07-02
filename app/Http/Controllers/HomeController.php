@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\ContactUs;
 use App\Models\Setting;
 use App\Models\User;
+use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\ContactAcknowledgementNotification;
@@ -71,13 +72,26 @@ class HomeController extends Controller
             ->get();
 
         // Trending Books: Most sold (high sales) books
-        $trendingBooks = Book::forCustomer()
-            ->with(['images', 'category', 'author'])
-            ->withSum('orderItems', 'quantity')
-            ->orderByRaw('COALESCE(order_items_sum_quantity, 0) DESC')
-            ->latest()
+        $topBookIds = DB::table('order_items')
+            ->select('book_id', DB::raw('SUM(quantity) as total_sales'))
+            ->groupBy('book_id')
+            ->orderBy('total_sales', 'desc')
             ->take(10)
-            ->get();
+            ->pluck('book_id')
+            ->toArray();
+
+        if (count($topBookIds) > 0) {
+            $trendingBooks = Book::forCustomer()
+                ->whereIn('id', $topBookIds)
+                ->with(['images', 'category', 'author'])
+                ->get()
+                ->sortBy(function ($book) use ($topBookIds) {
+                    return array_search($book->id, $topBookIds);
+                })
+                ->values();
+        } else {
+            $trendingBooks = collect();
+        }
 
         $featuredAuthors = Author::withCount('books')
             ->orderBy('books_count', 'desc')

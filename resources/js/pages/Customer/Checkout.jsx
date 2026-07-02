@@ -580,7 +580,7 @@ export default function Checkout({
                                         </button>
                                     </div>
 
-                                    {/* Loyalty Coins Redemption Option */}
+                                    {/* Coins Redemption Option */}
                                     {redemption.active && redemption.available_coins > 0 && (
                                         <div className="bg-amber-50/40 border border-amber-250/30 rounded-xl p-5 space-y-3 shadow-3xs">
                                             <div className="flex items-start justify-between gap-3">
@@ -589,7 +589,7 @@ export default function Checkout({
                                                         <Coins className="h-5 w-5 fill-amber-500 text-amber-500 animate-pulse-slow" />
                                                     </div>
                                                     <div>
-                                                        <h4 className="text-xs font-bold text-slate-800">Redeem Loyalty Coins</h4>
+                                                        <h4 className="text-xs font-bold text-slate-800">Redeem Coins</h4>
                                                         <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
                                                             You have <span className="text-amber-600 font-black">{redemption.available_coins}</span> coins available.
                                                         </p>
