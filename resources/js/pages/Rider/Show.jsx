@@ -6,7 +6,7 @@ import DeliveryTimeline from '@/components/DeliveryTimeline';
 import { 
     Package, Wallet, Clock, MapPin, Store, Phone, CheckCircle2, 
     ArrowLeft, Bike, AlertCircle, ShoppingBag, Eye, X, User,
-    ShieldCheck, Truck, ArrowRight, Calendar
+    ShieldCheck, Truck, ArrowRight, Calendar, Star
 } from 'lucide-react';
 
 function Show({ rider, order }) {
@@ -356,6 +356,37 @@ function Show({ rider, order }) {
                             </div>
                         </div>
                     </div>
+                    )}
+
+                    {/* Customer Review for this delivery */}
+                    {order.rider_review && (
+                        <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-3">
+                            <h3 className="text-xs font-bold text-slate-500 capitalize tracking-wider flex items-center gap-1.5">
+                                <Star className="h-4 w-4 text-amber-500" />
+                                Customer Review
+                            </h3>
+                            <div className="rounded-lg bg-amber-50/50 border border-amber-100 p-4 space-y-2.5">
+                                <div className="flex items-center gap-0.5">
+                                    {Array.from({ length: 5 }).map((_, i) => (
+                                        <Star
+                                            key={i}
+                                            className={`h-4 w-4 ${i < order.rider_review.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                                        />
+                                    ))}
+                                    <span className="text-xs font-extrabold text-slate-700 ml-1.5">{order.rider_review.rating}/5</span>
+                                </div>
+                                {order.rider_review.comment && (
+                                    <p className="text-[11px] text-slate-600 italic leading-relaxed">
+                                        "{order.rider_review.comment}"
+                                    </p>
+                                )}
+                                <p className="text-[9px] text-slate-400 font-medium">
+                                    {new Date(order.rider_review.created_at).toLocaleDateString('en-IN', {
+                                        day: 'numeric', month: 'short', year: 'numeric'
+                                    })}
+                                </p>
+                            </div>
+                        </div>
                     )}
 
                     {/* Active Run Actions — only if order is in progress and not rejected */}

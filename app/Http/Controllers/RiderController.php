@@ -29,7 +29,7 @@ class RiderController extends Controller
 
         $orders = [];
         if ($rider) {
-            $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
+            $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments', 'riderReview.user'])
                 ->where('rider_id', $rider->id)
                 ->latest()
                 ->get();
@@ -54,7 +54,7 @@ class RiderController extends Controller
                 ->pluck('order_id')
                 ->toArray();
 
-            $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments'])
+            $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments', 'riderReview.user'])
                 ->where(function ($query) use ($rider, $assignedOrderIds) {
                     $query->where('rider_id', $rider->id)
                         ->orWhereIn('id', $assignedOrderIds);
@@ -103,7 +103,7 @@ class RiderController extends Controller
             abort(403, 'You do not have access to this order.');
         }
 
-        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments.performer'])
+        $order = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments.performer', 'riderReview.user'])
             ->findOrFail($id);
 
         // If this rider is not currently assigned, derive their last action

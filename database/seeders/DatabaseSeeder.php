@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\BookReview;
+use App\Models\RiderReview;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\Category;
@@ -49,6 +50,7 @@ class DatabaseSeeder extends Seeder
         RiderAssignment::truncate();
         OrderStatusLog::truncate();
         BookReview::truncate();
+        RiderReview::truncate();
         Schema::enableForeignKeyConstraints();
 
         // Seed default bookstore categories
@@ -388,6 +390,7 @@ class DatabaseSeeder extends Seeder
         $orderItemsBatch = [];
         $paymentsBatch = [];
         $reviewsBatch = [];
+        $riderReviewsBatch = [];
         $seededPairs = [];
 
         $orderStatuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'];
@@ -549,6 +552,25 @@ class DatabaseSeeder extends Seeder
                         'updated_at' => $orderCreatedAt->addMinutes(rand(10, 120)),
                     ];
                 }
+            // Integrated Rider Review Seeding (approx 15% rate for delivered orders with riders)
+            if ($status === 'delivered' && $riderId && rand(1, 100) <= 15) {
+                $riderComments = [
+                    'Very polite rider and fast delivery!',
+                    'Delivered on time, excellent service.',
+                    'Good behavior and followed delivery instructions.',
+                    'Prompt delivery and well-behaved.',
+                    'Excellent delivery partner.',
+                    'Rider was very helpful and reached quickly.',
+                ];
+                $riderReviewsBatch[] = [
+                    'user_id' => $customerUserId,
+                    'rider_id' => $riderId,
+                    'order_id' => $orderIdCounter,
+                    'rating' => rand(3, 5),
+                    'comment' => $riderComments[array_rand($riderComments)],
+                    'created_at' => $orderCreatedAt->addMinutes(rand(10, 120)),
+                    'updated_at' => $orderCreatedAt->addMinutes(rand(10, 120)),
+                ];
             }
             
             $orderIdCounter++;
@@ -569,6 +591,13 @@ class DatabaseSeeder extends Seeder
                         DB::table('book_reviews')->insert($chunk);
                     }
                     $reviewsBatch = [];
+                }
+
+                if (count($riderReviewsBatch) > 0) {
+                    foreach (array_chunk($riderReviewsBatch, 1000) as $chunk) {
+                        DB::table('rider_reviews')->insert($chunk);
+                    }
+                    $riderReviewsBatch = [];
                 }
 
                 $ordersBatch = [];
@@ -592,6 +621,12 @@ class DatabaseSeeder extends Seeder
         if (count($reviewsBatch) > 0) {
             foreach (array_chunk($reviewsBatch, 1000) as $chunk) {
                 DB::table('book_reviews')->insert($chunk);
+            }
+        }
+
+        if (count($riderReviewsBatch) > 0) {
+            foreach (array_chunk($riderReviewsBatch, 1000) as $chunk) {
+                DB::table('rider_reviews')->insert($chunk);
             }
         }
     }

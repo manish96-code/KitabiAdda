@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
@@ -31,57 +32,49 @@ class Order extends Model
         'global_offer_name',
     ];
 
-    /**
-     * Get the user that owns the order.
-     */
+    // Get the user that owns the order.
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the rider assigned to the order.
-     */
+    // Get the rider assigned to the order.
     public function rider()
     {
         return $this->belongsTo(Rider::class);
     }
 
-    /**
-     * Get the items for the order.
-     */
+    // Get the items for the order.
     public function items()
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    /**
-     * Get the payment associated with the order.
-     */
-    public function payment()
+    // Get the payment associated with the order.
+    public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);
     }
 
-    /**
-     * Get all rider assignment events for this order.
-     */
+    // Get the rider review associated with the order.
+    public function riderReview(): HasOne
+    {
+        return $this->hasOne(RiderReview::class);
+    }
+
+    // Get all rider assignment events for this order.
     public function assignments()
     {
         return $this->hasMany(RiderAssignment::class)->orderBy('created_at');
     }
 
-    /**
-     * Get all status logs for this order.
-     */
+    // Get all status logs for this order.
     public function statusLogs()
     {
         return $this->hasMany(OrderStatusLog::class)->orderBy('created_at', 'desc');
     }
 
-    /**
-     * The "booted" method of the model.
-     */
+    // The "booted" method of the model.
     protected static function booted()
     {
         // Log initial order status on creation
@@ -98,9 +91,7 @@ class Order extends Model
         });
     }
 
-    /**
-     * Create an order status log entry.
-     */
+    // Create an order status log entry.
     public function logStatus(string $notes): void
     {
         $this->statusLogs()->create([
@@ -110,17 +101,13 @@ class Order extends Model
         ]);
     }
 
-    /**
-     * Check if all order items have been picked up from their sellers.
-     */
+    // Check if all order items have been picked up from their sellers.
     public function isPickupComplete(): bool
     {
         return $this->items()->whereNull('picked_up_at')->count() === 0;
     }
 
-    /**
-     * Cast attributes to native types.
-     */
+    // Cast attributes to native types.
     protected function casts(): array
     {
         return [
@@ -130,9 +117,7 @@ class Order extends Model
         ];
     }
 
-    /**
-     * Generate a unique order number.
-     */
+    // Generate a unique order number.
     public static function generateOrderNumber()
     {
         $prefix = 'OR';

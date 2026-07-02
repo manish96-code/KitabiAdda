@@ -7,7 +7,7 @@ import DeliveryTimeline from '@/components/DeliveryTimeline';
 import { 
     Bike, Package, Wallet, Clock, MapPin, Check, X, User, 
     AlertCircle, Store, Phone, ChevronRight, Truck, 
-    ShieldCheck, CheckCircle2, ArrowRight
+    ShieldCheck, CheckCircle2, ArrowRight, Star
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -112,11 +112,17 @@ function Dashboard() {
     const activeDeliveriesCount = activeDeliveries.length;
     const totalEarningsAmount = totalDeliveriesCount * 50;
 
+    // Average rider rating from customer reviews
+    const allReviews = orders.filter(o => o.rider_review).map(o => o.rider_review);
+    const avgRating = allReviews.length > 0
+        ? (allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length).toFixed(1)
+        : '—';
+
     const statsCards = [
         { title: 'Total Deliveries', value: totalDeliveriesCount.toString(), icon: Package, color: 'from-orange-500 to-orange-600', shadowColor: 'shadow-orange-500/15', description: 'Completed runs' },
         { title: 'Total Earnings', value: `₹${totalEarningsAmount}`, icon: Wallet, color: 'from-emerald-500 to-emerald-600', shadowColor: 'shadow-emerald-500/15', description: '₹50 incentive per order' },
         { title: 'Active Runs', value: activeDeliveriesCount.toString(), icon: Bike, color: 'from-blue-500 to-blue-600', shadowColor: 'shadow-blue-500/15', description: 'Deliveries in progress' },
-        { title: 'Avg Delivery Time', value: totalDeliveriesCount > 0 ? '28 min' : '0 min', icon: Clock, color: 'from-violet-500 to-violet-600', shadowColor: 'shadow-violet-500/15', description: 'Average completion time' },
+        { title: 'Your Rating', value: avgRating, icon: Star, color: 'from-amber-500 to-amber-600', shadowColor: 'shadow-amber-500/15', description: `${allReviews.length} customer review${allReviews.length !== 1 ? 's' : ''}` },
     ];
 
     const getSellerGroups = (items) => {

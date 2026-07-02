@@ -12,6 +12,7 @@ use App\Models\Rider;
 use App\Models\RiderAssignment;
 use App\Models\User;
 use App\Models\BookReview;
+use App\Models\RiderReview;
 use App\Models\Order;
 use App\Notifications\RiderOrderReassignedNotification;
 use App\Notifications\UserRegisteredNotification;
@@ -278,10 +279,16 @@ class CustomerController extends Controller
             ->get()
             ->keyBy('book_id');
 
+        // Fetch rider review for this order
+        $riderReview = RiderReview::where('user_id', $user->id)
+            ->where('order_id', $order->id)
+            ->first();
+
         return inertia('Customer/OrderDetail', [
             'order' => $order,
             'reviewedBookIds' => $orderReviews->keys()->toArray(),
             'orderReviews' => $orderReviews,
+            'riderReview' => $riderReview,
         ]);
     }
 
@@ -487,5 +494,43 @@ class CustomerController extends Controller
         ]);
 
         return back()->with('success', 'Thank you for your review!');
+    }
+
+    // Store a review for a rider assigned to a delivered order.
+    public function storeRiderReview(Request $request, $orderId)
+    {
+        $userId = Auth::id();
+
+        $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:1000',
+        ]);
+
+        $order = Order::where('id', $orderId)
+            ->where('user_id', $userId)
+            ->where('status', 'delivered')
+            ->firstOrFail();
+
+        if (!$order->rider_id) {
+            return back()->with('error', 'No rider was assigned to this order.');
+        }
+
+        $hasReviewed = RiderReview::where('order_id', $orderId)
+            ->where('user_id', $userId)
+            ->exists();
+
+        if ($hasReviewed) {
+            return back()->with('error', 'You have already reviewed the rider for this order.');
+        }
+
+        RiderReview::create([
+            'user_id' => $userId,
+            'rider_id' => $order->rider_id,
+            'order_id' => $orderId,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
+
+        return back()->with('success', 'Thank you for rating your delivery partner!');
     }
 }

@@ -12,7 +12,7 @@ import OrderBillingSummary from '../../components/OrderBillingSummary';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
-export default function OrderDetail({ order, reviewedBookIds = [], orderReviews = {} }) {
+export default function OrderDetail({ order, reviewedBookIds = [], orderReviews = {}, riderReview = null }) {
     const mrpTotal = order.items?.reduce((sum, item) => sum + parseFloat(item.mrp || item.selling_price) * item.quantity, 0) || 0;
     const totalItems = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
     const [otpCopied, setOtpCopied] = useState(false);
@@ -46,6 +46,32 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
             preserveScroll: true,
             onSuccess: () => {
                 setShowReviewModal(false);
+            },
+        });
+    };
+
+    // Rider Review State & Hooks
+    const [showRiderReviewModal, setShowRiderReviewModal] = useState(false);
+    const riderReviewForm = useForm({
+        rating: 5,
+        comment: '',
+    });
+
+    const openRiderReviewModal = () => {
+        riderReviewForm.setData({
+            rating: 5,
+            comment: '',
+        });
+        riderReviewForm.clearErrors();
+        setShowRiderReviewModal(true);
+    };
+
+    const handleRiderReviewSubmit = (e) => {
+        e.preventDefault();
+        riderReviewForm.post(route('customer.orders.rider-reviews.store', order.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowRiderReviewModal(false);
             },
         });
     };
@@ -441,23 +467,47 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                     {(rider.vehicle_type || rider.vehicle_number) && (
                                         <div className="space-y-1">
                                             <p className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Vehicle Info</p>
-                                            <p className="font-bold text-slate-600 capitalize">
+                                    <p className="font-bold text-slate-600 capitalize">
                                                 {rider.vehicle_type} {rider.vehicle_number && `· ${rider.vehicle_number}`}
                                             </p>
                                         </div>
                                     )}
                                 </div>
 
-                                {/* OTP Section */}
+                                {/* OTP / Review Section */}
                                 <div className="flex flex-col justify-center items-center p-4 bg-indigo-50/20 border border-indigo-100/50 rounded-2xl text-center space-y-2">
                                     {riderStatus === 'delivered' && (
-                                        <>
-                                            <span className="text-2xl">🎉</span>
-                                            <p className="text-xs font-extrabold text-emerald-600">Delivery Confirmed</p>
-                                            <p className="text-[10px] text-slate-400 font-semibold leading-normal max-w-[200px]">
-                                                OTP verification successfully completed.
-                                            </p>
-                                        </>
+                                        riderReview ? (
+                                            <div className="flex flex-col items-center space-y-1.5 w-full">
+                                                <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Your Rider Feedback</p>
+                                                <div className="flex items-center text-amber-500 gap-0.5 mt-0.5">
+                                                    {Array.from({ length: 5 }).map((_, i) => (
+                                                        <Star
+                                                            key={i}
+                                                            className={`h-4.5 w-4.5 ${i < riderReview.rating ? 'fill-amber-500 text-amber-500' : 'text-slate-205'}`}
+                                                        />
+                                                    ))}
+                                                </div>
+                                                {riderReview.comment && (
+                                                    <p className="text-[11px] text-slate-500 italic leading-normal text-center max-w-[200px] border-t border-slate-100 pt-1.5 mt-1.5 w-full">
+                                                        "{riderReview.comment}"
+                                                    </p>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-col items-center space-y-2 w-full">
+                                                <span className="text-2xl">🎉</span>
+                                                <p className="text-xs font-extrabold text-emerald-600">Delivery Confirmed</p>
+                                                <button
+                                                    type="button"
+                                                    onClick={openRiderReviewModal}
+                                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black transition duration-200 cursor-pointer shadow-xs mt-1"
+                                                >
+                                                    <Star className="h-3.5 w-3.5 fill-white text-white" />
+                                                    Rate Delivery Partner
+                                                </button>
+                                            </div>
+                                        )
                                     )}
                                     
                                     {riderStatus !== 'delivered' && order.delivery_otp && (
@@ -838,6 +888,87 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                     <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting...</>
                                 ) : (
                                     'Submit Review'
+                                )}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {/* ===== RIDER REVIEW MODAL ===== */}
+            {showRiderReviewModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Backdrop */}
+                    <div
+                        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                        onClick={() => !riderReviewForm.processing && setShowRiderReviewModal(false)}
+                    />
+                    {/* Modal Card */}
+                    <form onSubmit={handleRiderReviewSubmit} className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+                        <div className="border-b border-slate-100 pb-3">
+                            <h2 className="text-sm font-extrabold text-slate-900 font-serif">Rate Delivery Partner</h2>
+                            <p className="text-[10px] text-indigo-650 font-bold mt-1 capitalize truncate max-w-full">
+                                Rider: {riderUser?.name || 'Delivery Partner'}
+                            </p>
+                        </div>
+
+                        {/* Star Rating picker */}
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Rider Rating *</label>
+                            <div className="flex items-center gap-1.5 pt-1">
+                                {Array.from({ length: 5 }).map((_, i) => {
+                                    const ratingValue = i + 1;
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={i}
+                                            onClick={() => riderReviewForm.setData('rating', ratingValue)}
+                                            className="text-amber-400 hover:scale-110 transition cursor-pointer"
+                                        >
+                                            <Star
+                                                className={`h-6 w-6 ${ratingValue <= riderReviewForm.data.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Review Comment */}
+                        <div className="space-y-1">
+                            <label htmlFor="modal-rider-comment" className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Comment / Feedback</label>
+                            <textarea
+                                id="modal-rider-comment"
+                                value={riderReviewForm.data.comment}
+                                onChange={e => riderReviewForm.setData('comment', e.target.value)}
+                                placeholder="Share your delivery experience with this rider..."
+                                rows="4"
+                                className="w-full rounded-lg border border-slate-200 focus:border-indigo-500 bg-white p-2.5 text-xs text-slate-700 placeholder-slate-400 transition focus:outline-none"
+                            />
+                            {riderReviewForm.errors.comment && (
+                                <span className="text-xs text-rose-500">{riderReviewForm.errors.comment}</span>
+                            )}
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex gap-3 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setShowRiderReviewModal(false)}
+                                disabled={riderReviewForm.processing}
+                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={riderReviewForm.processing}
+                                className="flex-1 h-10 rounded-lg bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                            >
+                                {riderReviewForm.processing ? (
+                                    <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting...</>
+                                ) : (
+                                    'Submit Feedback'
                                 )}
                             </button>
                         </div>

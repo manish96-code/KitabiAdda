@@ -184,6 +184,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
     // Customer Book Reviews
     Route::post('/books/{id}/reviews', [CustomerController::class, 'storeBookReview'])->name('customer.books.reviews.store');
+    Route::post('/orders/{id}/rider-reviews', [CustomerController::class, 'storeRiderReview'])->name('customer.orders.rider-reviews.store');
     Route::get('/orders/items/{itemId}/download', [CustomerController::class, 'downloadDigitalBook'])->name('customer.orders.download');
 });
 
