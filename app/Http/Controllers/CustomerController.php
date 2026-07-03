@@ -286,7 +286,16 @@ class CustomerController extends Controller
     public function orderDetails($id)
     {
         $user = Auth::user();
-        $order = $user->orders()->with(['items.book.images', 'payment', 'rider.user', 'assignments', 'statusLogs.performer'])->findOrFail($id);
+        $order = $user->orders()->with([
+            'items.book.images', 
+            'payment', 
+            'rider.user', 
+            'assignments', 
+            'statusLogs.performer', 
+            'returnRequests.items', 
+            'returnRequests.pickup.rider.user', 
+            'returnRequests.refund'
+        ])->findOrFail($id);
 
         // Fetch book reviews by the user for books in this order
         $orderReviews = BookReview::where('user_id', $user->id)
@@ -299,11 +308,14 @@ class CustomerController extends Controller
             ->where('order_id', $order->id)
             ->first();
 
+        $returnPeriodDays = (int) \App\Models\Setting::get('return_period_days', 7);
+
         return inertia('Customer/OrderDetail', [
             'order' => $order,
             'reviewedBookIds' => $orderReviews->keys()->toArray(),
             'orderReviews' => $orderReviews,
             'riderReview' => $riderReview,
+            'returnPeriodDays' => $returnPeriodDays,
         ]);
     }
 

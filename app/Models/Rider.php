@@ -43,6 +43,11 @@ class Rider extends Model
         return $this->hasMany(RiderReview::class);
     }
 
+    public function returnPickups(): HasMany
+    {
+        return $this->hasMany(ReturnPickup::class, 'rider_id');
+    }
+
     public function getCurrentStep(): int
     {
         if (empty($this->vehicle_type) || empty($this->driving_license_no) || empty($this->aadhaar_no)) {

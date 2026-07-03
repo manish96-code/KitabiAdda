@@ -4,7 +4,7 @@ import {
     CheckCircle2, Package, Truck, MapPin, CreditCard, ShoppingBag,
     ArrowLeft, Home, Clock, Banknote, Info, Bike, ShieldCheck,
     Phone, Copy, CheckCheck, XCircle, AlertTriangle, Loader2, Download,
-    Check, Star
+    Check, Star, RefreshCw, Camera, Upload
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import DeliveryTimeline from '../../components/DeliveryTimeline';
@@ -12,7 +12,7 @@ import OrderBillingSummary from '../../components/OrderBillingSummary';
 import { formatCurrency, getImageUrl } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
-export default function OrderDetail({ order, reviewedBookIds = [], orderReviews = {}, riderReview = null }) {
+export default function OrderDetail({ order, reviewedBookIds = [], orderReviews = {}, riderReview = null, returnPeriodDays = 7 }) {
     const mrpTotal = order.items?.reduce((sum, item) => sum + parseFloat(item.mrp || item.selling_price) * item.quantity, 0) || 0;
     const totalItems = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
     const [otpCopied, setOtpCopied] = useState(false);
@@ -72,6 +72,74 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
             preserveScroll: true,
             onSuccess: () => {
                 setShowRiderReviewModal(false);
+            },
+        });
+    };
+
+    // Return Request State & Hooks
+    const [showReturnModal, setShowReturnModal] = useState(false);
+    const [returnTargetItem, setReturnTargetItem] = useState(null);
+    const [returnImages, setReturnImages] = useState([]);
+
+    const returnForm = useForm({
+        order_id: order.id,
+        items: [
+            {
+                order_item_id: null,
+                quantity: 1,
+                reason: 'Wrong Product',
+                description: '',
+            }
+        ],
+        refund_method: 'wallet',
+        bank_details: {
+            account_name: '',
+            account_number: '',
+            bank_name: '',
+            ifsc_code: '',
+        },
+        images: []
+    });
+
+    const openReturnModal = (item) => {
+        setReturnTargetItem(item);
+        setReturnImages([]);
+        returnForm.setData({
+            order_id: order.id,
+            items: [
+                {
+                    order_item_id: item.id,
+                    quantity: 1,
+                    reason: 'Wrong Product',
+                    description: '',
+                }
+            ],
+            refund_method: 'wallet',
+            bank_details: {
+                account_name: '',
+                account_number: '',
+                bank_name: '',
+                ifsc_code: '',
+            },
+            images: []
+        });
+        returnForm.clearErrors();
+        setShowReturnModal(true);
+    };
+
+    const handleReturnImageChange = (e) => {
+        const files = Array.from(e.target.files);
+        setReturnImages(files);
+        returnForm.setData('images', files);
+    };
+
+    const handleReturnSubmit = (e) => {
+        e.preventDefault();
+        returnForm.post(route('customer.returns.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowReturnModal(false);
+                toast.success('Return request submitted successfully!');
             },
         });
     };
@@ -563,6 +631,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                         <div className="space-y-6 divide-y divide-slate-100">
                             {order.items?.map((item, idx) => {
                                 const details = item.book_details || {};
+                                const returnRequestItem = order.return_requests
+                                    ?.flatMap(req => (req.items || []).map(ri => ({ ...ri, request: req })))
+                                    ?.find(ri => ri.order_item_id === item.id);
                                 const coverImage = details.cover_image || item.book?.images?.find(img => img.is_cover) || item.book?.images?.[0];
                                 const imageUrl = getImageUrl(coverImage);
                                 const itemDiscountPercent = item.mrp && item.selling_price && item.mrp > item.selling_price
@@ -696,9 +767,10 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                             </div>
                                         )}
 
-                                        {/* Review Button Row */}
+                                        {/* Review & Return Row */}
                                         {order.status === 'delivered' && (
-                                            <div className="border-t border-slate-100 pt-3 mt-3 space-y-2">
+                                            <div className="border-t border-slate-100 pt-3 mt-3 space-y-3">
+                                                {/* Reviews */}
                                                 {reviewedBookIds.includes(item.book_id) ? (
                                                     <div className="flex flex-col items-end gap-1.5">
                                                         <div className="flex items-center justify-between w-full">
@@ -722,7 +794,7 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                                         )}
                                                     </div>
                                                 ) : (
-                                                    <div className="flex justify-end">
+                                                    <div className="flex justify-end mb-2">
                                                         <button
                                                             onClick={() => openReviewModal(item.book_id, item.title)}
                                                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-indigo-600 hover:bg-indigo-50 text-indigo-600 text-[10px] font-bold transition duration-200 cursor-pointer shadow-3xs"
@@ -730,6 +802,125 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                                             <Star className="h-3.5 w-3.5" />
                                                             Write a Review
                                                         </button>
+                                                    </div>
+                                                )}
+
+                                                {/* Returns Timeline / Request Section */}
+                                                {returnRequestItem ? (
+                                                    <div className="bg-amber-50/15 border border-amber-100/50 p-4 rounded-xl space-y-3">
+                                                        <div className="flex items-center justify-between border-b border-amber-100 pb-2">
+                                                            <span className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                                                                <RefreshCw className="h-4 w-4 text-amber-600" />
+                                                                Return Status: <span className="uppercase text-amber-600 font-extrabold">{returnRequestItem.request.status.replace('_', ' ')}</span>
+                                                            </span>
+                                                            <span className="text-[10px] text-slate-500 font-bold bg-white px-2 py-0.5 rounded border border-slate-100">
+                                                                Refund Method: <span className="capitalize">{returnRequestItem.request.refund_method.replace('_', ' ')}</span>
+                                                            </span>
+                                                        </div>
+                                                        
+                                                        {/* Simple timeline display */}
+                                                        <div className="flex flex-col gap-2.5 pt-1 text-[11px] font-semibold text-slate-600">
+                                                            <div className="flex items-start gap-2">
+                                                                <div className="h-4.5 w-4.5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">1</div>
+                                                                <div>
+                                                                    <p className="font-extrabold text-slate-800">Return Requested</p>
+                                                                    <p className="text-[10px] text-slate-400 font-bold mt-0.5">Reason: {returnRequestItem.reason} (Qty: {returnRequestItem.quantity})</p>
+                                                                    {returnRequestItem.description && <p className="text-[10px] text-slate-500 mt-1 italic">"{returnRequestItem.description}"</p>}
+                                                                </div>
+                                                            </div>
+
+                                                            {['rider_assigned', 'picked_up', 'delivered_to_seller', 'refund_completed'].includes(returnRequestItem.request.status) && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <div className="h-4.5 w-4.5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">2</div>
+                                                                    <div>
+                                                                        <p className="font-extrabold text-slate-800">Rider Assigned</p>
+                                                                        <p className="text-[10px] text-slate-500 font-bold mt-0.5">Rider: {returnRequestItem.request.pickup?.rider?.user?.name || 'Assigned Partner'}</p>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {['picked_up', 'delivered_to_seller', 'refund_completed'].includes(returnRequestItem.request.status) && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <div className="h-4.5 w-4.5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">3</div>
+                                                                    <div>
+                                                                        <p className="font-extrabold text-slate-800">Collected by Rider</p>
+                                                                        {returnRequestItem.request.pickup?.verification_notes && (
+                                                                            <p className="text-[10px] text-slate-500 mt-1 italic">"Condition: {returnRequestItem.request.pickup?.verification_status}. {returnRequestItem.request.pickup?.verification_notes}"</p>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {['delivered_to_seller', 'refund_completed'].includes(returnRequestItem.request.status) && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <div className="h-4.5 w-4.5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">4</div>
+                                                                    <div>
+                                                                        <p className="font-extrabold text-slate-800">Delivered to Seller</p>
+                                                                        <p className="text-[10px] text-slate-400 font-bold mt-0.5">Package received at seller warehouse. Refund processing.</p>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {returnRequestItem.request.status === 'refund_completed' && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <div className="h-4.5 w-4.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">✓</div>
+                                                                    <div>
+                                                                        <p className="font-extrabold text-emerald-600">Refund Completed</p>
+                                                                        <p className="text-[10px] text-slate-750 font-bold mt-0.5">Refund of {formatCurrency(returnRequestItem.refund_amount)} processed successfully.</p>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {returnRequestItem.request.status === 'rejected' && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <div className="h-4.5 w-4.5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">✗</div>
+                                                                    <div>
+                                                                        <p className="font-extrabold text-rose-600">Return Rejected</p>
+                                                                        {returnRequestItem.request.admin_remarks && (
+                                                                            <p className="text-[10px] text-slate-500 mt-1 italic">Remarks: {returnRequestItem.request.admin_remarks}</p>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {returnRequestItem.request.status === 'closed' && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <div className="h-4.5 w-4.5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-[9px] font-black shrink-0 mt-0.5">✗</div>
+                                                                    <div>
+                                                                        <p className="font-extrabold text-rose-600">Return Request Closed (Pickup Rejected)</p>
+                                                                        {returnRequestItem.request.pickup?.verification_notes && (
+                                                                            <p className="text-[10px] text-slate-500 mt-1 italic">Rider verification note: "{returnRequestItem.request.pickup?.verification_notes}"</p>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex justify-end border-t border-slate-105 pt-2.5">
+                                                        {(() => {
+                                                            const deliveredAtDate = order.delivered_at ? new Date(order.delivered_at) : null;
+                                                            const isWithinReturnPeriod = deliveredAtDate && 
+                                                                (new Date() - deliveredAtDate) / (1000 * 60 * 60 * 24) <= returnPeriodDays;
+                                                            
+                                                            if (isWithinReturnPeriod) {
+                                                                return (
+                                                                    <button
+                                                                        onClick={() => openReturnModal(item)}
+                                                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-black transition duration-200 cursor-pointer shadow-3xs"
+                                                                    >
+                                                                        <RefreshCw className="h-3.5 w-3.5" />
+                                                                        Return Item
+                                                                    </button>
+                                                                );
+                                                            } else {
+                                                                return (
+                                                                    <span className="text-[10px] font-bold text-slate-400">
+                                                                        Return Period Expired
+                                                                    </span>
+                                                                );
+                                                            }
+                                                        })()}
                                                     </div>
                                                 )}
                                             </div>
@@ -956,7 +1147,7 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                 type="button"
                                 onClick={() => setShowRiderReviewModal(false)}
                                 disabled={riderReviewForm.processing}
-                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-650 hover:bg-slate-50 transition cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -969,6 +1160,268 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                     <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting...</>
                                 ) : (
                                     'Submit Feedback'
+                                )}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {/* ===== ITEM RETURN WIZARD MODAL ===== */}
+            {showReturnModal && returnTargetItem && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Backdrop */}
+                    <div
+                        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                        onClick={() => !returnForm.processing && setShowReturnModal(false)}
+                    />
+                    {/* Modal Card */}
+                    <form onSubmit={handleReturnSubmit} className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                        <div className="border-b border-slate-100 pb-3 flex justify-between items-start">
+                            <div>
+                                <h2 className="text-sm font-extrabold text-slate-900 font-serif">Request Product Return</h2>
+                                <p className="text-[10px] text-slate-400 font-bold mt-0.5">Order Number: #{order.order_number}</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowReturnModal(false)}
+                                className="text-slate-400 hover:text-slate-600"
+                            >
+                                <XCircle className="h-5 w-5" />
+                            </button>
+                        </div>
+
+                        {/* Selected Item Detail */}
+                        <div className="flex gap-3 bg-slate-50 border border-slate-100 p-3 rounded-xl">
+                            <div className="h-14 w-11 shrink-0 rounded bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-1 shadow-3xs">
+                                {returnTargetItem.book_details?.cover_image ? (
+                                    <img src={getImageUrl(returnTargetItem.book_details.cover_image)} alt={returnTargetItem.title} className="max-h-full max-w-full object-contain" />
+                                ) : (
+                                    <ShoppingBag className="h-5 w-5 text-slate-300" />
+                                )}
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-800 truncate">{returnTargetItem.title}</p>
+                                <p className="text-[10px] text-slate-400 font-semibold">by {returnTargetItem.author}</p>
+                                <p className="text-[10px] text-indigo-650 font-bold mt-1">Price Paid: {formatCurrency(returnTargetItem.selling_price)}</p>
+                            </div>
+                        </div>
+
+                        {/* Return Quantity (if qty > 1) */}
+                        {returnTargetItem.quantity > 1 && (
+                            <div className="space-y-1">
+                                <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Return Quantity *</label>
+                                <select
+                                    value={returnForm.data.items[0].quantity}
+                                    onChange={e => {
+                                        const itemsCopy = [...returnForm.data.items];
+                                        itemsCopy[0].quantity = parseInt(e.target.value);
+                                        returnForm.setData('items', itemsCopy);
+                                    }}
+                                    className="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                                >
+                                    {Array.from({ length: returnTargetItem.quantity }).map((_, i) => (
+                                        <option key={i + 1} value={i + 1}>{i + 1}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
+
+                        {/* Return Reason */}
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Return Reason *</label>
+                            <select
+                                value={returnForm.data.items[0].reason}
+                                onChange={e => {
+                                    const itemsCopy = [...returnForm.data.items];
+                                    itemsCopy[0].reason = e.target.value;
+                                    returnForm.setData('items', itemsCopy);
+                                }}
+                                className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                            >
+                                <option value="Wrong Product">Wrong Product</option>
+                                <option value="Damaged Product">Damaged Product</option>
+                                <option value="Missing Pages">Missing Pages</option>
+                                <option value="Wrong Edition">Wrong Edition</option>
+                                <option value="Quality Issue">Quality Issue</option>
+                                <option value="Defective Product">Defective Product</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        {/* Return Description */}
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Description / Remarks</label>
+                            <textarea
+                                value={returnForm.data.items[0].description}
+                                onChange={e => {
+                                    const itemsCopy = [...returnForm.data.items];
+                                    itemsCopy[0].description = e.target.value;
+                                    returnForm.setData('items', itemsCopy);
+                                }}
+                                placeholder="Explain why you are returning this item..."
+                                rows="3"
+                                className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 placeholder-slate-400"
+                            />
+                        </div>
+
+                        {/* Images Upload */}
+                        <div className="space-y-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Upload Verification Images *</label>
+                            <div className="border border-dashed border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center bg-slate-50/50 hover:bg-slate-55 transition relative">
+                                <Upload className="h-6 w-6 text-slate-400 mb-1" />
+                                <span className="text-[10px] text-slate-500 font-extrabold">Click to upload photos (Max 5MB each)</span>
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    onChange={handleReturnImageChange}
+                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                />
+                            </div>
+                            {returnImages.length > 0 && (
+                                <div className="text-[10px] text-indigo-650 font-bold mt-1.5 flex flex-wrap gap-2 items-center">
+                                    <Camera className="h-3.5 w-3.5" />
+                                    <span>Selected {returnImages.length} images:</span>
+                                    <span className="text-slate-500 font-medium">{returnImages.map(f => f.name).join(', ')}</span>
+                                </div>
+                            )}
+                            {returnForm.errors.images && (
+                                <span className="text-xs text-rose-500">{returnForm.errors.images}</span>
+                            )}
+                        </div>
+
+                        {/* Refund Payment Method selection */}
+                        <div className="space-y-2 border-t border-slate-100 pt-3">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Refund Method *</label>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                {/* Wallet Option */}
+                                <label className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition ${returnForm.data.refund_method === 'wallet' ? 'bg-indigo-50/50 border-indigo-500 text-indigo-705' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                                    <input
+                                        type="radio"
+                                        name="refund_method"
+                                        value="wallet"
+                                        checked={returnForm.data.refund_method === 'wallet'}
+                                        onChange={e => returnForm.setData('refund_method', e.target.value)}
+                                        className="text-indigo-600 focus:ring-indigo-500"
+                                    />
+                                    <span>Store Wallet</span>
+                                </label>
+
+                                {/* Original Method Option (Conditional) */}
+                                {order.payment?.payment_method !== 'cod' && (
+                                    <label className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition ${returnForm.data.refund_method === 'original_payment_method' ? 'bg-indigo-50/50 border-indigo-500 text-indigo-705' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                                        <input
+                                            type="radio"
+                                            name="refund_method"
+                                            value="original_payment_method"
+                                            checked={returnForm.data.refund_method === 'original_payment_method'}
+                                            onChange={e => returnForm.setData('refund_method', e.target.value)}
+                                            className="text-indigo-600 focus:ring-indigo-500"
+                                        />
+                                        <span>Original Pay</span>
+                                    </label>
+                                )}
+
+                                {/* Bank Transfer Option */}
+                                <label className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition ${returnForm.data.refund_method === 'bank_transfer' ? 'bg-indigo-50/50 border-indigo-500 text-indigo-705' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                                    <input
+                                        type="radio"
+                                        name="refund_method"
+                                        value="bank_transfer"
+                                        checked={returnForm.data.refund_method === 'bank_transfer'}
+                                        onChange={e => returnForm.setData('refund_method', e.target.value)}
+                                        className="text-indigo-600 focus:ring-indigo-500"
+                                    />
+                                    <span>Bank Transfer</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        {/* Bank Details Fields (Render conditionally) */}
+                        {returnForm.data.refund_method === 'bank_transfer' && (
+                            <div className="space-y-3 bg-slate-50 border border-slate-100 p-4 rounded-xl">
+                                <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Bank Account Details</h3>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-bold text-slate-500">Account Name *</label>
+                                        <input
+                                            type="text"
+                                            value={returnForm.data.bank_details.account_name}
+                                            onChange={e => {
+                                                const detailsCopy = { ...returnForm.data.bank_details };
+                                                detailsCopy.account_name = e.target.value;
+                                                returnForm.setData('bank_details', detailsCopy);
+                                            }}
+                                            placeholder="John Doe"
+                                            className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-bold text-slate-500">Account Number *</label>
+                                        <input
+                                            type="text"
+                                            value={returnForm.data.bank_details.account_number}
+                                            onChange={e => {
+                                                const detailsCopy = { ...returnForm.data.bank_details };
+                                                detailsCopy.account_number = e.target.value;
+                                                returnForm.setData('bank_details', detailsCopy);
+                                            }}
+                                            placeholder="1234567890"
+                                            className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-bold text-slate-500">Bank Name *</label>
+                                        <input
+                                            type="text"
+                                            value={returnForm.data.bank_details.bank_name}
+                                            onChange={e => {
+                                                const detailsCopy = { ...returnForm.data.bank_details };
+                                                detailsCopy.bank_name = e.target.value;
+                                                returnForm.setData('bank_details', detailsCopy);
+                                            }}
+                                            placeholder="HDFC Bank"
+                                            className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-bold text-slate-500">IFSC Code *</label>
+                                        <input
+                                            type="text"
+                                            value={returnForm.data.bank_details.ifsc_code}
+                                            onChange={e => {
+                                                const detailsCopy = { ...returnForm.data.bank_details };
+                                                detailsCopy.ifsc_code = e.target.value;
+                                                returnForm.setData('bank_details', detailsCopy);
+                                            }}
+                                            placeholder="HDFC0001234"
+                                            className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Actions */}
+                        <div className="flex gap-3 pt-3 border-t border-slate-100">
+                            <button
+                                type="button"
+                                onClick={() => setShowReturnModal(false)}
+                                disabled={returnForm.processing}
+                                className="flex-1 h-10 rounded-lg border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 transition cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={returnForm.processing}
+                                className="flex-1 h-10 rounded-lg bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white transition disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                            >
+                                {returnForm.processing ? (
+                                    <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting...</>
+                                ) : (
+                                    'Submit Request'
                                 )}
                             </button>
                         </div>

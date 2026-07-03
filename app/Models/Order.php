@@ -100,6 +100,12 @@ class Order extends Model
         });
     }
 
+    // get return requests
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
+    }
+
     // Create an order status log entry.
     public function logStatus(string $notes): void
     {

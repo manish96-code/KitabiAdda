@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class OrderItem extends Model
 {
@@ -42,6 +43,12 @@ class OrderItem extends Model
     public function variant()
     {
         return $this->belongsTo(BookVariant::class, 'book_variant_id');
+    }
+
+    // Get the associated return request item
+    public function returnRequestItem(): HasOne
+    {
+        return $this->hasOne(ReturnRequestItem::class, 'order_item_id');
     }
 
     // Cast attributes to native types

@@ -13,6 +13,7 @@ use App\Http\Controllers\CouponController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReturnController;
 use Illuminate\Support\Facades\Route;
 
 // Notification Routes (for admin + seller)
@@ -118,6 +119,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Admin Payouts Management
     Route::get('/admin/payouts', [AdminController::class, 'payoutsIndex'])->name('admin.payouts.index');
     Route::post('/admin/payouts/{id}/pay', [AdminController::class, 'markPayoutPaid'])->name('admin.payouts.pay');
+
+    // Admin Return Requests Management
+    Route::get('/admin/returns', [ReturnController::class, 'adminIndex'])->name('admin.returns.index');
+    Route::get('/admin/returns/{id}', [ReturnController::class, 'adminShow'])->name('admin.returns.show');
+    Route::post('/admin/returns/{id}/assign-rider', [ReturnController::class, 'assignRider'])->name('admin.returns.assignRider');
+    Route::post('/admin/returns/{id}/refund', [ReturnController::class, 'processRefund'])->name('admin.returns.refund');
 });
 
 Route::middleware(['auth', 'role:seller'])->group(function () {
@@ -158,6 +165,10 @@ Route::middleware(['auth', 'role:rider'])->group(function () {
     Route::post('/rider/logout', [RiderController::class, 'logout'])->name('rider.logout');
     Route::get('/rider/profile', [RiderController::class, 'profile'])->name('rider.profile');
     Route::put('/rider/profile', [RiderController::class, 'updateProfile'])->name('rider.profile.update');
+
+    // Rider Return Pickup Tasks
+    Route::post('/rider/returns/{id}/verify', [ReturnController::class, 'riderVerify'])->name('rider.returns.verify');
+    Route::post('/rider/returns/{id}/deliver', [ReturnController::class, 'riderDeliverToSeller'])->name('rider.returns.deliver');
 });
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
@@ -186,6 +197,9 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/books/{id}/reviews', [CustomerController::class, 'storeBookReview'])->name('customer.books.reviews.store');
     Route::post('/orders/{id}/rider-reviews', [CustomerController::class, 'storeRiderReview'])->name('customer.orders.rider-reviews.store');
     Route::get('/orders/items/{itemId}/download', [CustomerController::class, 'downloadDigitalBook'])->name('customer.orders.download');
+
+    // Customer Return Requests
+    Route::post('/returns/request', [ReturnController::class, 'storeRequest'])->name('customer.returns.store');
 });
 
 // Guest-friendly Cart & Wishlist routes

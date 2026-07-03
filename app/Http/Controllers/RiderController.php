@@ -33,16 +33,31 @@ class RiderController extends Controller
         $rider = $user ? $user->rider : null;
 
         $orders = [];
+        $returnRequests = [];
         if ($rider) {
             $orders = Order::with(['user', 'payment', 'items.book.seller.seller', 'assignments', 'riderReview.user'])
                 ->where('rider_id', $rider->id)
                 ->latest()
                 ->get();
+
+            $returnRequests = \App\Models\ReturnRequest::with([
+                'order', 
+                'user', 
+                'items.orderItem.variant.book', 
+                'images', 
+                'pickup'
+            ])
+            ->whereHas('pickup', function ($query) use ($rider) {
+                $query->where('rider_id', $rider->id);
+            })
+            ->latest()
+            ->get();
         }
 
         return inertia('Rider/Dashboard', [
             'rider' => $rider,
             'orders' => $orders,
+            'returnRequests' => $returnRequests,
         ]);
     }
 

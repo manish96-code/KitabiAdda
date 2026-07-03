@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'mobile', 'gender', 'profile_image', 'dob', 'password', 'role', 'account_status'])]
+#[Fillable(['name', 'email', 'mobile', 'gender', 'profile_image', 'dob', 'password', 'role', 'account_status', 'wallet_balance'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -67,5 +67,17 @@ class User extends Authenticatable
     public function coinTransactions(): HasMany
     {
         return $this->hasMany(CoinTransaction::class)->latest();
+    }
+
+    // get return requests
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
+    }
+
+    // get refunds
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
     }
 }
