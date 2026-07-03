@@ -51,6 +51,13 @@ class DatabaseSeeder extends Seeder
         OrderStatusLog::truncate();
         BookReview::truncate();
         RiderReview::truncate();
+        \App\Models\ReturnRequest::truncate();
+        \App\Models\ReturnRequestItem::truncate();
+        \App\Models\ReturnPickup::truncate();
+        \App\Models\ReturnImage::truncate();
+        \App\Models\Refund::truncate();
+        \App\Models\RefundTransaction::truncate();
+        \App\Models\ReturnStatusHistory::truncate();
         Schema::enableForeignKeyConstraints();
 
         // Seed default bookstore categories
@@ -628,6 +635,133 @@ class DatabaseSeeder extends Seeder
         if (count($riderReviewsBatch) > 0) {
             foreach (array_chunk($riderReviewsBatch, 1000) as $chunk) {
                 DB::table('rider_reviews')->insert($chunk);
+            }
+        }
+
+        // 5. Seed some return requests for testing
+        $this->command->info('Seeding return requests...');
+        
+        $deliveredOrders = Order::with('items')
+            ->where('status', 'delivered')
+            ->take(10)
+            ->get();
+            
+        $reasons = ['Wrong Product', 'Damaged Product', 'Missing Pages', 'Wrong Edition', 'Quality Issue', 'Defective Product', 'Other'];
+        $refundMethods = ['wallet', 'bank_transfer', 'original_payment_method'];
+
+        foreach ($deliveredOrders as $index => $order) {
+            if ($order->items->isEmpty()) {
+                continue;
+            }
+            
+            $refundMethod = $refundMethods[$index % 3];
+            $bankDetails = null;
+            if ($refundMethod === 'bank_transfer') {
+                $bankDetails = [
+                    'account_name' => $order->user->name,
+                    'account_number' => '9876543210' . $index,
+                    'bank_name' => 'State Bank of India',
+                    'ifsc_code' => 'SBIN0001234',
+                ];
+            }
+            
+            // Determine status based on index
+            $statuses = ['requested', 'requested', 'rider_assigned', 'rider_assigned', 'collected', 'collected', 'delivered_to_seller', 'delivered_to_seller', 'refund_completed', 'refund_completed'];
+            $status = $statuses[$index % 10];
+            
+            $returnRequest = \App\Models\ReturnRequest::create([
+                'order_id' => $order->id,
+                'user_id' => $order->user_id,
+                'status' => $status,
+                'refund_method' => $refundMethod,
+                'bank_details' => $bankDetails,
+            ]);
+
+            // Create return items for all items in the order
+            foreach ($order->items as $item) {
+                \App\Models\ReturnRequestItem::create([
+                    'return_request_id' => $returnRequest->id,
+                    'order_item_id' => $item->id,
+                    'quantity' => $item->quantity,
+                    'reason' => $reasons[rand(0, count($reasons) - 1)],
+                    'description' => 'Automatically generated return request for testing.',
+                    'refund_amount' => $item->selling_price * $item->quantity,
+                    'refund_coins' => 0,
+                ]);
+            }
+
+            // Create initial status history log
+            \App\Models\ReturnStatusHistory::create([
+                'return_request_id' => $returnRequest->id,
+                'status' => 'requested',
+                'changed_by' => $order->user_id,
+                'remarks' => 'Return request submitted by customer.',
+            ]);
+
+            if ($status !== 'requested') {
+                $rider = Rider::first(); // Assign the first rider
+                if ($rider) {
+                    $pickup = \App\Models\ReturnPickup::create([
+                        'return_request_id' => $returnRequest->id,
+                        'rider_id' => $rider->id,
+                        'status' => $status === 'rider_assigned' ? 'assigned' : ($status === 'collected' ? 'collected' : 'completed'),
+                        'verification_status' => $status === 'rider_assigned' ? 'pending' : 'accepted',
+                        'verification_notes' => $status === 'rider_assigned' ? null : 'Condition verified successfully.',
+                        'scheduled_at' => now()->addDay(),
+                        'completed_at' => $status === 'rider_assigned' ? null : now(),
+                    ]);
+
+                    \App\Models\ReturnStatusHistory::create([
+                        'return_request_id' => $returnRequest->id,
+                        'status' => 'rider_assigned',
+                        'changed_by' => 1, // Admin (User ID 1)
+                        'remarks' => "Rider assigned: {$rider->user->name}",
+                    ]);
+
+                    if ($status === 'collected' || $status === 'delivered_to_seller' || $status === 'refund_completed') {
+                        \App\Models\ReturnStatusHistory::create([
+                            'return_request_id' => $returnRequest->id,
+                            'status' => 'collected',
+                            'changed_by' => $rider->user_id,
+                            'remarks' => 'Book collected by rider.',
+                        ]);
+                    }
+
+                    if ($status === 'delivered_to_seller' || $status === 'refund_completed') {
+                        \App\Models\ReturnStatusHistory::create([
+                            'return_request_id' => $returnRequest->id,
+                            'status' => 'delivered_to_seller',
+                            'changed_by' => $rider->user_id,
+                            'remarks' => 'Book delivered back to seller shop.',
+                        ]);
+                    }
+
+                    if ($status === 'refund_completed') {
+                        $refund = \App\Models\Refund::create([
+                            'return_request_id' => $returnRequest->id,
+                            'user_id' => $returnRequest->user_id,
+                            'amount' => $order->items->sum(fn($i) => $i->selling_price * $i->quantity),
+                            'coins' => 0,
+                            'method' => $refundMethod,
+                            'status' => 'completed',
+                        ]);
+
+                        \App\Models\RefundTransaction::create([
+                            'refund_id' => $refund->id,
+                            'transaction_id' => 'WT' . strtoupper(substr(uniqid(), -8)),
+                            'gateway' => $refundMethod,
+                            'amount' => $refund->amount,
+                            'status' => 'completed',
+                        ]);
+
+                        \App\Models\ReturnStatusHistory::create([
+                            'return_request_id' => $returnRequest->id,
+                            'status' => 'refund_completed',
+                            'changed_by' => 1, // Admin
+                            'remarks' => 'Refund processed successfully.',
+                        ]);
+                    }
+                }
             }
         }
     }
