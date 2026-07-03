@@ -297,16 +297,16 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
             `}} />
 
             {/* Breadcrumb */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                <nav className="flex items-center gap-2 text-xs font-medium text-slate-400">
-                    <Link href={route('home')} className="hover:text-primary transition-colors">Home</Link>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav className="flex items-center flex-nowrap overflow-x-auto whitespace-nowrap hide-scrollbar gap-2 text-xs font-medium text-slate-400 pb-1">
+                    <Link href={route('home')} className="hover:text-primary transition-colors shrink-0">Home</Link>
                     {categoryPath && categoryPath.length > 0 ? (
                         categoryPath.map((cat) => (
                             <React.Fragment key={cat.id}>
-                                <span>&gt;</span>
+                                <span className="text-slate-300 select-none shrink-0">/</span>
                                 <Link
                                     href={route('books.index', { category: cat.slug })}
-                                    className="hover:text-primary transition-colors capitalize"
+                                    className="hover:text-primary transition-colors capitalize shrink-0"
                                 >
                                     {cat.name}
                                 </Link>
@@ -316,31 +316,31 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                         <>
                             {parentCategory && (
                                 <>
-                                    <span>&gt;</span>
-                                    <Link href={route('books.index', { category: parentCategory.slug })} className="hover:text-primary transition-colors">{parentCategory.name}</Link>
+                                    <span className="text-slate-300 select-none shrink-0">/</span>
+                                    <Link href={route('books.index', { category: parentCategory.slug })} className="hover:text-primary transition-colors shrink-0">{parentCategory.name}</Link>
                                 </>
                             )}
                             {categoryName && (
                                 <>
-                                    <span>&gt;</span>
-                                    <Link href={route('books.index', { search: categoryName })} className="hover:text-primary transition-colors">{categoryName}</Link>
+                                    <span className="text-slate-300 select-none shrink-0">/</span>
+                                    <Link href={route('books.index', { search: categoryName })} className="hover:text-primary transition-colors shrink-0">{categoryName}</Link>
                                 </>
                             )}
                         </>
                     )}
-                    <span>&gt;</span>
-                    <span className="text-slate-800 font-semibold truncate max-w-[200px] sm:max-w-xs first-letter:uppercase">{title}</span>
+                    <span className="text-slate-300 select-none shrink-0">/</span>
+                    <span className="text-slate-800 font-semibold first-letter:uppercase shrink-0">{title}</span>
                 </nav>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10">
 
                     {/* LEFT — Gallery */}
-                    <div className="lg:col-span-5 lg:sticky lg:top-8 lg:self-start">
-                        <div className="relative group rounded-lg bg-white p-6 border border-border overflow-hidden">
+                    <div className="md:col-span-5 md:sticky md:top-8 md:self-start">
+                        <div className="relative group rounded-lg bg-white p-4 sm:p-6 border border-border overflow-hidden">
                             {discountPercent > 0 && (
-                                <div className="absolute top-5 left-5 z-10">
+                                <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-10">
                                     <DiscountBadge
                                         mrp={mrp}
                                         sellingPrice={selling_price}
@@ -350,7 +350,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                 </div>
                             )}
 
-                            <div className="absolute top-5 right-5 z-10 flex flex-col gap-2">
+                            <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-10 flex flex-col gap-2">
                                 <WishlistButton
                                     bookId={id}
                                     className="h-10 w-10 rounded-md border border-slate-200 bg-white/90 backdrop-blur flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
@@ -362,12 +362,12 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                 </button>
                             </div>
 
-                            <div className="aspect-[3/4] flex items-center justify-center relative">
+                            <div className="aspect-[3/4] w-full relative overflow-hidden rounded-lg">
                                 {activeImage ? (
                                     <>
                                         {/* Skeleton while image loads */}
                                         {!mainImageLoaded && (
-                                            <div className="absolute inset-0 animate-pulse bg-slate-100 rounded-lg flex items-center justify-center">
+                                            <div className="absolute inset-0 animate-pulse bg-slate-100 flex items-center justify-center">
                                                 <BookOpen className="h-12 w-12 text-slate-200 stroke-[1.5]" />
                                             </div>
                                         )}
@@ -376,12 +376,12 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                                 src={activeImage}
                                                 alt={title}
                                                 onLoad={() => setMainImageLoaded(true)}
-                                                className={`max-h-full max-w-full object-contain transition-all duration-500 group-hover:scale-105 ${mainImageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                                                className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${mainImageLoaded ? 'opacity-100' : 'opacity-0'}`}
                                             />
                                         )}
                                     </>
                                 ) : (
-                                    <div className="text-center text-slate-400">
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-slate-400">
                                         <BookOpen className="h-16 w-16 mx-auto mb-2" />
                                         <p className="text-sm">No cover image</p>
                                     </div>
@@ -417,7 +417,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                         )}
                     </div>
 
-                    <div className="lg:col-span-7 space-y-6">
+                    <div className="md:col-span-7 space-y-6">
                         {/* Title block */}
                         <div>
                             <div className="flex items-center gap-2 mb-3">
@@ -465,7 +465,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                         {activeVariants.length > 0 && (
                             <div className="space-y-3">
                                 <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">Select Book Format</h3>
-                                <div className="flex flex-wrap gap-3">
+                                <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3">
                                     {activeVariants.map((v) => {
                                         const isSelected = selectedVariant?.id === v.id;
                                         return (
@@ -473,7 +473,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                                 key={v.id}
                                                 type="button"
                                                 onClick={() => setSelectedVariant(v)}
-                                                className={`flex-1 sm:flex-none inline-flex flex-col items-start gap-1 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                                className={`w-full sm:w-auto inline-flex flex-col items-start gap-1 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                                                     isSelected
                                                         ? 'bg-white border-primary shadow-xs ring-2 ring-primary/10'
                                                         : 'bg-white border-slate-200 hover:border-slate-350'
@@ -493,7 +493,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                         )}
 
                         {/* Price Area Card */}
-                        <div className="border border-slate-200 bg-slate-50/50 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="border border-slate-200 bg-slate-50/50 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="space-y-1">
                                 <div className="flex items-baseline gap-2.5">
                                     <span className="text-3xl font-black text-slate-900">
@@ -523,7 +523,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                         </div>
 
                         {/* Buttons Row */}
-                        <div className="flex items-center gap-4 flex-wrap">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
                             {currentStock > 0 || currentIsDigital ? (
                                 <>
                                     <button
@@ -551,28 +551,28 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                         </div>
 
                         {/* Trust Badges */}
-                        <div className="border-y border-slate-200/80 py-4 grid grid-cols-4 gap-4 text-center">
+                        <div className="border-y border-slate-200/80 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
                             {[
                                 { icon: Truck, label: 'Express Delivery' },
                                 { icon: ShieldCheck, label: '100% Genuine' },
                                 { icon: RotateCcw, label: 'Easy Returns' },
                                 { icon: CreditCard, label: 'Secure Payment' }
                             ].map((badge, idx) => (
-                                <div key={idx} className="flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-500">
+                                <div key={idx} className="flex flex-row items-center justify-center gap-2 text-slate-500 bg-slate-50/50 sm:bg-transparent p-2 sm:p-0 rounded-lg border border-slate-100 sm:border-0">
                                     <badge.icon className="h-4 w-4 text-indigo-600 shrink-0" />
-                                    <span className="text-[10px] font-bold text-slate-600 tracking-tight leading-none text-center sm:text-left">{badge.label}</span>
+                                    <span className="text-[10px] font-bold text-slate-600 tracking-tight leading-none text-left">{badge.label}</span>
                                 </div>
                             ))}
                         </div>
 
                         {/* Description Tabs */}
                         <div className="space-y-4">
-                            <div className="border-b border-slate-200 flex gap-6 text-xs font-semibold">
+                            <div className="border-b border-slate-200 flex gap-6 text-xs font-semibold overflow-x-auto whitespace-nowrap hide-scrollbar">
                                 {['Product Description', 'Specifications', 'Reviews'].map((tab) => (
                                     <button
                                         key={tab}
                                         onClick={() => setActiveTab(tab)}
-                                        className={`pb-3 relative transition-all font-bold cursor-pointer focus:outline-none ${
+                                        className={`pb-3 relative transition-all font-bold cursor-pointer focus:outline-none shrink-0 ${
                                             activeTab === tab ? 'text-indigo-600 font-bold' : 'text-slate-400 hover:text-slate-600'
                                         }`}
                                     >
@@ -736,13 +736,15 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                 )}
                             </div>
                         </div>
+                    </div>
+                </div>
 
-                        {/* Two Column details section */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                {/* Two Column details section */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 border-t border-slate-200/60 mt-8">
                             {/* Left Column: Book Details + Author Info */}
                             <div className="space-y-6">
                                 {/* Book Details Card */}
-                                <div className="border border-slate-200 bg-white rounded-xl p-5 shadow-2xs">
+                                <div className="border border-slate-200 bg-white rounded-xl p-4 sm:p-5 shadow-2xs">
                                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Book Details</h3>
                                     <div className="space-y-3 text-xs text-slate-600">
                                         {[
@@ -759,7 +761,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                         ].map(([k, v]) => (
                                             <div key={k} className="flex justify-between border-b border-slate-100 pb-2">
                                                 <span className="font-bold text-slate-400">{k}</span>
-                                                <span className="font-bold text-slate-800 truncate max-w-[150px]">{v}</span>
+                                                <span className="font-bold text-slate-800 truncate max-w-[150px] sm:max-w-[200px] md:max-w-xs">{v}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -865,15 +867,13 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                         </div>
                                     </div>
                                 )}
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
             {/* FREQUENTLY BOUGHT TOGETHER COMBO SECTION */}
             {comboPartners.length > 0 && (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
                     <div className="bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
                         <div className="mb-6">
                             <h2 className="text-xl font-extrabold text-slate-900 tracking-tight font-serif flex items-center gap-2">
@@ -885,9 +885,9 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                             </p>
                         </div>
 
-                        <div className="flex flex-col lg:flex-row items-center lg:items-stretch gap-8">
+                        <div className="flex flex-col lg:flex-row items-stretch gap-6 lg:gap-8">
                             {/* Books inside the bundle */}
-                            <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+                            <div className="flex-1 flex flex-row overflow-x-auto lg:overflow-visible gap-3 sm:gap-4 lg:gap-6 py-2 pb-4 lg:pb-0 justify-start lg:justify-center items-center w-full hide-scrollbar">
                                 {allComboBooks.map((book, idx) => {
                                     const isMain = book.id === id;
                                     const resolvedImages = book.images?.length > 0
@@ -904,7 +904,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                                                 </div>
                                             )}
                                             <div 
-                                                className="w-[160px] flex-shrink-0 flex flex-col p-4 rounded-xl border border-indigo-100 bg-indigo-50/10 relative select-none cursor-default"
+                                                className="w-[140px] sm:w-[160px] shrink-0 flex flex-col p-4 rounded-xl border border-indigo-100 bg-indigo-50/10 relative select-none cursor-default"
                                             >
 
                                                 {/* Cover */}
@@ -1004,7 +1004,7 @@ export default function BookDetailView({ book, relatedBooks = [], categoryPath =
                             : route('books.index'))
                 }
                 containerMaxWidth="max-w-7xl"
-                className="pb-14"
+                className="pb-8"
             />
         </div>
     );

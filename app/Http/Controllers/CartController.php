@@ -34,7 +34,7 @@ class CartController extends Controller
 
         if ($user) {
             // Retrieve cart, or create empty one if not exists
-            $cart = $user->cart ?: $user->cart()->create();
+            $cart = $user->cart()->firstOrCreate();
 
             // Load items with books, category, variants and images relationships
             $cart->load(['items.book.category', 'items.book.images', 'items.book.author', 'items.variant']);
@@ -212,7 +212,7 @@ class CartController extends Controller
         // Determine current quantity in cart
         $currentQuantity = 0;
         if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
+            $cart = $user->cart()->firstOrCreate();
             $cartItem = $cart->items()->where('book_variant_id', $variantId)->first();
             $currentQuantity = $cartItem ? $cartItem->quantity : 0;
         } else {
@@ -239,7 +239,6 @@ class CartController extends Controller
 
         // Save quantity
         if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
             $cart->items()->updateOrCreate(
                 ['book_variant_id' => $variantId],
                 [
@@ -312,7 +311,7 @@ class CartController extends Controller
         $user = auth()->user();
 
         if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
+            $cart = $user->cart()->firstOrCreate();
 
             $cartItem = $cart->items()->where('book_variant_id', $variantId)->first();
             if ($cartItem) {
@@ -360,7 +359,7 @@ class CartController extends Controller
         $subtotal = 0;
 
         if ($user) {
-            $cart = $user->cart ?: $user->cart()->create();
+            $cart = $user->cart()->firstOrCreate();
             $subtotal = $cart->getSubtotal();
         } else {
             $guestCart = session()->get('guest_cart', []);
@@ -410,6 +409,11 @@ class CartController extends Controller
         $bookIds = $request->input('book_ids');
         $user = auth()->user();
 
+        $cart = null;
+        if ($user) {
+            $cart = $user->cart()->firstOrCreate();
+        }
+
         foreach ($bookIds as $bookId) {
             $book = Book::forCustomer()->find($bookId);
             if (!$book) {
@@ -422,7 +426,6 @@ class CartController extends Controller
             }
 
             if ($user) {
-                $cart = $user->cart ?: $user->cart()->create();
                 $cartItem = $cart->items()->where('book_variant_id', $variant->id)->first();
                 $currentQuantity = $cartItem ? $cartItem->quantity : 0;
 
