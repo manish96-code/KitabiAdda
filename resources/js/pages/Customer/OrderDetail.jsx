@@ -141,6 +141,14 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                 setShowReturnModal(false);
                 toast.success('Return request submitted successfully!');
             },
+            onError: (errors) => {
+                const firstKey = Object.keys(errors)[0];
+                if (firstKey) {
+                    toast.error(errors[firstKey]);
+                } else {
+                    toast.error('Failed to submit return request. Please check inputs.');
+                }
+            },
         });
     };
 
@@ -1207,6 +1215,18 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                             </div>
                         </div>
 
+                        {/* General validation error */}
+                        {returnForm.errors.order_id && (
+                            <div className="bg-rose-50 border border-rose-150 p-2.5 rounded-lg text-[10px] text-rose-600 font-black uppercase">
+                                {returnForm.errors.order_id}
+                            </div>
+                        )}
+                        {returnForm.errors.items && (
+                            <div className="bg-rose-50 border border-rose-150 p-2.5 rounded-lg text-[10px] text-rose-600 font-black uppercase">
+                                {returnForm.errors.items}
+                            </div>
+                        )}
+
                         {/* Return Quantity (if qty > 1) */}
                         {returnTargetItem.quantity > 1 && (
                             <div className="space-y-1">
@@ -1224,6 +1244,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                         <option key={i + 1} value={i + 1}>{i + 1}</option>
                                     ))}
                                 </select>
+                                {returnForm.errors['items.0.quantity'] && (
+                                    <span className="text-[10px] text-rose-500 font-bold block">{returnForm.errors['items.0.quantity']}</span>
+                                )}
                             </div>
                         )}
 
@@ -1247,6 +1270,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                 <option value="Defective Product">Defective Product</option>
                                 <option value="Other">Other</option>
                             </select>
+                            {returnForm.errors['items.0.reason'] && (
+                                <span className="text-[10px] text-rose-500 font-bold block">{returnForm.errors['items.0.reason']}</span>
+                            )}
                         </div>
 
                         {/* Return Description */}
@@ -1356,6 +1382,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                             placeholder="John Doe"
                                             className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                                         />
+                                        {returnForm.errors['bank_details.account_name'] && (
+                                            <span className="text-[9px] text-rose-500 font-bold block">{returnForm.errors['bank_details.account_name']}</span>
+                                        )}
                                     </div>
                                     <div className="space-y-1">
                                         <label className="text-[9px] font-bold text-slate-500">Account Number *</label>
@@ -1370,6 +1399,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                             placeholder="1234567890"
                                             className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                                         />
+                                        {returnForm.errors['bank_details.account_number'] && (
+                                            <span className="text-[9px] text-rose-500 font-bold block">{returnForm.errors['bank_details.account_number']}</span>
+                                        )}
                                     </div>
                                     <div className="space-y-1">
                                         <label className="text-[9px] font-bold text-slate-500">Bank Name *</label>
@@ -1384,6 +1416,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                             placeholder="HDFC Bank"
                                             className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                                         />
+                                        {returnForm.errors['bank_details.bank_name'] && (
+                                            <span className="text-[9px] text-rose-500 font-bold block">{returnForm.errors['bank_details.bank_name']}</span>
+                                        )}
                                     </div>
                                     <div className="space-y-1">
                                         <label className="text-[9px] font-bold text-slate-500">IFSC Code *</label>
@@ -1398,6 +1433,9 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
                                             placeholder="HDFC0001234"
                                             className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"
                                         />
+                                        {returnForm.errors['bank_details.ifsc_code'] && (
+                                            <span className="text-[9px] text-rose-500 font-bold block">{returnForm.errors['bank_details.ifsc_code']}</span>
+                                        )}
                                     </div>
                                 </div>
                             </div>

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('return_request_id')->constrained()->onDelete('cascade');
             $table->string('image_path');
-            $table->string('uploaded_by'); // customer, rider
+            $table->string('uploaded_by');
             $table->timestamps();
         });
     }

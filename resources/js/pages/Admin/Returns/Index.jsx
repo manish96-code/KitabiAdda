@@ -105,13 +105,13 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
     const currentList = activeTab === 'pending' ? pendingList : (activeTab === 'collected' ? collectedList : completedList);
 
     return (
-        <div className="space-y-6 text-slate-750 animate-fade-in">
+        <div className="space-y-6 text-slate-700 animate-fade-in">
             <Head title="Admin Product Returns Management" />
 
             <PageHeader
                 title={
                     <span className="flex items-center gap-2">
-                        <RefreshCw className="h-6 w-6 text-indigo-650" />
+                        <RefreshCw className="h-6 w-6 text-indigo-600" />
                         Customer Product Returns Panel
                     </span>
                 }
@@ -144,19 +144,19 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                 <div className="flex gap-4 border-b border-slate-100 pb-2">
                     <button
                         onClick={() => setActiveTab('pending')}
-                        className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${activeTab === 'pending' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                        className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${activeTab === 'pending' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
                     >
                         Pickup Pending ({pendingList.length})
                     </button>
                     <button
                         onClick={() => setActiveTab('collected')}
-                        className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${activeTab === 'collected' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                        className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${activeTab === 'collected' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
                     >
                         Collected & Verifying ({collectedList.length})
                     </button>
                     <button
                         onClick={() => setActiveTab('completed')}
-                        className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${activeTab === 'completed' ? 'border-indigo-600 text-indigo-650' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                        className={`pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${activeTab === 'completed' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
                     >
                         Completed / Settled ({completedList.length})
                     </button>
@@ -176,7 +176,7 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                                     <th className="p-3 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 font-semibold text-slate-650">
+                            <tbody className="divide-y divide-slate-100 font-semibold text-slate-600">
                                 {currentList.map((ret) => {
                                     const totalRefundAmt = ret.items?.reduce((sum, i) => sum + parseFloat(i.refund_amount), 0) || 0;
                                     return (
@@ -295,14 +295,14 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                             <button
                                 type="button"
                                 onClick={() => setShowAssignModal(false)}
-                                className="px-4 py-2 text-xs font-bold text-slate-650 hover:bg-slate-50 border border-slate-200 rounded-lg transition"
+                                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-55 border border-slate-200 rounded-lg transition"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={processingId === selectedReturn.id}
-                                className="px-4 py-2 text-xs font-bold bg-indigo-650 hover:bg-indigo-750 text-white rounded-lg transition shadow-xs disabled:opacity-75"
+                                className="px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-75 cursor-pointer"
                             >
                                 Assign Task
                             </button>
@@ -325,7 +325,7 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                         </div>
 
                         {/* Customer & Address Details */}
-                        <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-slate-650 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
                             <div>
                                 <p className="text-[8px] font-black uppercase text-slate-400 tracking-wider">Customer Details</p>
                                 <p className="text-slate-800 font-bold mt-1">{detailReturn.user?.name}</p>
@@ -375,7 +375,7 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                                             <div className="h-16 w-16 border border-slate-200 rounded-lg overflow-hidden flex items-center justify-center p-1 bg-slate-50 shadow-3xs hover:scale-105 transition">
                                                 <img src={`/storage/${img.image_path}`} alt="Return Verification" className="max-h-full max-w-full object-contain" />
                                             </div>
-                                            <span className="absolute bottom-0 right-0 bg-indigo-650 text-white text-[7px] font-black px-1 rounded-tl">
+                                            <span className="absolute bottom-0 right-0 bg-indigo-600 text-white text-[7px] font-black px-1 rounded-tl">
                                                 {img.uploaded_by}
                                             </span>
                                         </a>
@@ -388,11 +388,11 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                         {detailReturn.pickup && (
                             <div className="space-y-2 border-t border-slate-100 pt-3">
                                 <p className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Rider Assignment Details</p>
-                                <div className="text-xs font-semibold text-slate-650 space-y-1 bg-slate-50 border border-slate-100 p-3.5 rounded-xl">
+                                <div className="text-xs font-semibold text-slate-600 space-y-1 bg-slate-50 border border-slate-100 p-3.5 rounded-xl">
                                     <p className="font-bold text-slate-800 capitalize">Rider: {detailReturn.pickup?.rider?.user?.name || 'Assigned Partner'}</p>
-                                    <p className="text-[10px] text-slate-505">Verification Status: <span className="uppercase text-amber-600 font-extrabold">{detailReturn.pickup?.verification_status || 'Pending'}</span></p>
+                                    <p className="text-[10px] text-slate-500">Verification Status: <span className="uppercase text-amber-600 font-extrabold">{detailReturn.pickup?.verification_status || 'Pending'}</span></p>
                                     {detailReturn.pickup?.verification_notes && (
-                                        <p className="text-[10px] text-slate-505 italic mt-1 leading-normal">
+                                        <p className="text-[10px] text-slate-500 italic mt-1 leading-normal">
                                             Rider Notes: "{detailReturn.pickup?.verification_notes}"
                                         </p>
                                     )}

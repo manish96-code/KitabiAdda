@@ -38,10 +38,10 @@ class ReturnController extends Controller
             'items.*.description' => 'nullable|string',
             'refund_method' => 'required|string|in:original_payment_method,wallet,manual,bank_transfer',
             'bank_details' => 'required_if:refund_method,bank_transfer|array',
-            'bank_details.account_name' => 'required_if:refund_method,bank_transfer|string',
-            'bank_details.account_number' => 'required_if:refund_method,bank_transfer|string',
-            'bank_details.bank_name' => 'required_if:refund_method,bank_transfer|string',
-            'bank_details.ifsc_code' => 'required_if:refund_method,bank_transfer|string',
+            'bank_details.account_name' => 'required_if:refund_method,bank_transfer|nullable|string',
+            'bank_details.account_number' => 'required_if:refund_method,bank_transfer|nullable|string',
+            'bank_details.bank_name' => 'required_if:refund_method,bank_transfer|nullable|string',
+            'bank_details.ifsc_code' => 'required_if:refund_method,bank_transfer|nullable|string',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120', // Max 5MB
         ]);
@@ -172,6 +172,10 @@ class ReturnController extends Controller
                 'remarks' => 'Return request submitted by customer.',
             ]);
 
+            // Notify admins
+            $admins = \App\Models\User::where('role', 'admin')->get();
+            \Illuminate\Support\Facades\Notification::send($admins, new \App\Notifications\ReturnRequestSubmittedNotification($returnRequest));
+
             return redirect()->back()->with('success', 'Return request submitted successfully.');
         });
     }
@@ -182,7 +186,7 @@ class ReturnController extends Controller
 
     public function adminIndex()
     {
-        $returns = ReturnRequest::with(['order', 'user', 'items.orderItem'])
+        $returns = ReturnRequest::with(['order', 'user', 'items.orderItem', 'images', 'pickup.rider.user'])
             ->latest()
             ->paginate(15);
 

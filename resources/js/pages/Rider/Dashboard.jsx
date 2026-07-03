@@ -7,7 +7,7 @@ import DeliveryTimeline from '@/components/DeliveryTimeline';
 import { 
     Bike, Package, Wallet, Clock, MapPin, Check, X, User, 
     AlertCircle, Store, Phone, ChevronRight, Truck, 
-    ShieldCheck, CheckCircle2, ArrowRight, Star
+    ShieldCheck, CheckCircle2, ArrowRight, Star, RefreshCw
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -652,7 +652,7 @@ function Dashboard() {
                                                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address.address_line_1 || ''} ${address.city || ''} ${address.pincode || ''}`)}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold text-orange-605 bg-orange-50 hover:bg-orange-100 border border-orange-200/50 px-2.5 py-1 rounded-md transition-all mt-0.5 cursor-pointer active:scale-95"
+                                                    className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200/50 px-2.5 py-1 rounded-md transition-all mt-0.5 cursor-pointer active:scale-95"
                                                 >
                                                     Navigate
                                                 </a>
@@ -689,7 +689,7 @@ function Dashboard() {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDeliverReturnToSeller(ret.id)}
-                                                    className="w-full flex h-11 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-755 text-white text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-98"
+                                                    className="w-full flex h-11 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-98"
                                                 >
                                                     <Check className="h-4 w-4" />
                                                     <span>Deliver back to Seller Shop</span>

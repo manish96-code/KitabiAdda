@@ -29,7 +29,8 @@ import {
     Wallet,
     Coins,
     Loader2,
-    Command
+    Command,
+    RefreshCw
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -130,6 +131,7 @@ export default function AdminLayout({ children, noCard = true }) {
         { name: 'Orders & Sales', icon: ShoppingBag, href: route('admin.orders'), pattern: /^\/admin\/orders/ },
         { name: 'Income & Revenue', icon: Coins, href: route('admin.income'), pattern: /^\/admin\/income/ },
         { name: 'Payout Requests', icon: Wallet, href: route('admin.payouts.index'), pattern: /^\/admin\/payouts/ },
+        { name: 'Return Requests', icon: RefreshCw, href: route('admin.returns.index'), pattern: /^\/admin\/returns/ },
         { name: 'Support Messages', icon: Mail, href: route('admin.messages.index'), pattern: /^\/admin\/messages/ },
         { name: 'System Settings', icon: Settings, href: route('admin.settings'), pattern: /^\/admin\/settings/ },
     ];

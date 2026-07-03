@@ -31,7 +31,11 @@ export default function NotificationDropdown({
         if (notif.order_id) {
             const path = window.location.pathname;
             if (path.startsWith('/admin')) {
-                router.visit(`/admin/orders/${notif.order_id}`);
+                if (notif.type === 'return_request') {
+                    router.visit('/admin/returns');
+                } else {
+                    router.visit(`/admin/orders/${notif.order_id}`);
+                }
             } else if (path.startsWith('/seller')) {
                 router.visit(`/seller/orders`);
             } else {

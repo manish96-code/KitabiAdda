@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('verification_status')->nullable(); // pending, accepted, rejected
             $table->text('verification_notes')->nullable();
             $table->text('remarks')->nullable();
+            $table->timestamp('scheduled_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
             $table->timestamps();
         });
     }

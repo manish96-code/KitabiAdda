@@ -23,6 +23,7 @@ return new class extends Migration
             $table->date('dob')->nullable();
             $table->enum('account_status', ['active', 'inactive', 'suspended'])->default('active');
             $table->unsignedInteger('coins')->default(0);
+            $table->decimal('wallet_balance', 10, 2)->default(0.00);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
