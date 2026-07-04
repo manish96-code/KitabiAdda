@@ -51,7 +51,6 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                 setShowAssignModal(false);
                 setAssignRemarks('');
                 setAssignRiderId('');
-                toast.success('Rider assigned successfully.');
             },
             onFinish: () => setProcessingId(null)
         });
@@ -64,7 +63,6 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
         router.post(route('admin.returns.refund', returnId), {}, {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Refund processed and balance updated.');
                 if (showDetailModal) setShowDetailModal(false);
             },
             onFinish: () => setProcessingId(null)
@@ -188,7 +186,7 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                                                 <p className="text-[9px] text-slate-400 font-medium font-sans mt-0.5">{formatDate(ret.created_at)}</p>
                                             </td>
                                             <td className="p-3">
-                                                <p className="text-slate-800 font-bold">{ret.user?.name}</p>
+                                                <p className="text-slate-800 font-bold capitalize">{ret.user?.name}</p>
                                                 <p className="text-[10px] text-slate-400 font-medium">{ret.user?.mobile}</p>
                                             </td>
                                             <td className="p-3 max-w-[200px]">
@@ -328,7 +326,7 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                         <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
                             <div>
                                 <p className="text-[8px] font-black uppercase text-slate-400 tracking-wider">Customer Details</p>
-                                <p className="text-slate-800 font-bold mt-1">{detailReturn.user?.name}</p>
+                                <p className="text-slate-800 font-bold mt-1 capitalize">{detailReturn.user?.name}</p>
                                 <p className="text-slate-500 text-[10px]">{detailReturn.user?.email}</p>
                                 <p className="text-slate-500 text-[10px] font-mono">{detailReturn.user?.mobile}</p>
                             </div>
@@ -337,7 +335,7 @@ export default function Index({ returns = { data: [] }, riders = [] }) {
                                 <p className="text-slate-800 font-extrabold uppercase mt-1">{detailReturn.refund_method.replace('_', ' ')}</p>
                                 {detailReturn.refund_method === 'bank_transfer' && detailReturn.bank_details && (
                                     <div className="text-[10px] text-slate-500 font-medium space-y-0.5 mt-1 font-mono">
-                                        <p>Name: {detailReturn.bank_details.account_name}</p>
+                                        <p>Name: <span className="capitalize">{detailReturn.bank_details.account_name}</span></p>
                                         <p>Acc: {detailReturn.bank_details.account_number}</p>
                                         <p>Bank: {detailReturn.bank_details.bank_name}</p>
                                         <p>IFSC: {detailReturn.bank_details.ifsc_code}</p>

@@ -41,17 +41,17 @@ class RiderController extends Controller
                 ->get();
 
             $returnRequests = \App\Models\ReturnRequest::with([
-                'order', 
-                'user', 
-                'items.orderItem.variant.book', 
-                'images', 
+                'order',
+                'user',
+                'items.orderItem.variant.book',
+                'images',
                 'pickup'
             ])
-            ->whereHas('pickup', function ($query) use ($rider) {
-                $query->where('rider_id', $rider->id);
-            })
-            ->latest()
-            ->get();
+                ->whereHas('pickup', function ($query) use ($rider) {
+                    $query->where('rider_id', $rider->id);
+                })
+                ->latest()
+                ->get();
         }
 
         return inertia('Rider/Dashboard', [
@@ -105,7 +105,7 @@ class RiderController extends Controller
         $user = Auth::user();
         $rider = $user ? $user->rider : null;
 
-        if (! $rider) {
+        if (!$rider) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -119,7 +119,7 @@ class RiderController extends Controller
             })
             ->exists();
 
-        if (! $hasAccess) {
+        if (!$hasAccess) {
             abort(403, 'You do not have access to this order.');
         }
 
@@ -211,7 +211,7 @@ class RiderController extends Controller
         $rider = Auth::user()->rider;
         $order = Order::where('rider_id', $rider->id)->findOrFail($orderId);
 
-        if (! in_array($order->rider_status, ['accepted', 'picking_up'])) {
+        if (!in_array($order->rider_status, ['accepted', 'picking_up'])) {
             return back()->with('error', 'You cannot pick up items in the current status.');
         }
 
@@ -242,12 +242,12 @@ class RiderController extends Controller
         $rider = Auth::user()->rider;
         $order = Order::where('rider_id', $rider->id)->findOrFail($orderId);
 
-        if (! in_array($order->rider_status, ['accepted', 'picking_up'])) {
+        if (!in_array($order->rider_status, ['accepted', 'picking_up'])) {
             return back()->with('error', 'Cannot update status. Invalid current state.');
         }
 
         // Check if all items are picked up
-        if (! $order->isPickupComplete()) {
+        if (!$order->isPickupComplete()) {
             return back()->with('error', 'Please pick up all items from sellers before proceeding.');
         }
 
@@ -370,7 +370,7 @@ class RiderController extends Controller
     public function registerSave(Request $request)
     {
         // 1. If guest, register user & rider first (Step 1)
-        if (! Auth::check()) {
+        if (!Auth::check()) {
             $data = $request->validate([
                 'name' => 'required|string|min:3|max:25|regex:/^[a-zA-Z\s]+$/',
                 'email' => 'required|email|unique:users,email',
@@ -413,19 +413,20 @@ class RiderController extends Controller
 
         $rider = $user->rider ?: $user->rider()->create(['status' => 'pending']);
 
+        $step = intval($request->input('step', 2));
         $rules = [];
-        if ($request->hasAny(['vehicle_type', 'driving_license_no', 'aadhaar_no'])) {
+        if ($step === 2) {
             $rules = [
                 'vehicle_type' => 'required|in:bike,scooter,cycle',
                 'vehicle_number' => 'nullable|string|max:20',
-                'driving_license_no' => 'required|string|max:20|unique:riders,driving_license_no,'.$rider->id,
-                'aadhaar_no' => 'required|numeric|digits:12|unique:riders,aadhaar_no,'.$rider->id,
+                'driving_license_no' => 'required|string|max:20|unique:riders,driving_license_no,' . $rider->id,
+                'aadhaar_no' => 'required|numeric|digits:12|unique:riders,aadhaar_no,' . $rider->id,
                 'dl_photo_front' => $rider->dl_photo_front ? 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048' : 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
                 'dl_photo_back' => $rider->dl_photo_back ? 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048' : 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
                 'aadhaar_photo_front' => $rider->aadhaar_photo_front ? 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048' : 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
                 'aadhaar_photo_back' => $rider->aadhaar_photo_back ? 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048' : 'required|file|mimes:jpeg,png,jpg,pdf|max:2048',
             ];
-        } elseif ($request->hasAny(['address', 'pincode'])) {
+        } elseif ($step === 3) {
             $rules = [
                 'address' => 'required|string|min:5|max:255',
                 'city' => 'required|string|min:2|max:100',
@@ -446,7 +447,7 @@ class RiderController extends Controller
             if ($request->hasFile($doc)) {
                 $docFile = $request->file($doc);
                 $originalName = pathinfo($docFile->getClientOriginalName(), PATHINFO_FILENAME);
-                $fileName = Str::slug($originalName).'-'.time().'-'.$doc.'.'.$docFile->getClientOriginalExtension();
+                $fileName = Str::slug($originalName) . '-' . time() . '-' . $doc . '.' . $docFile->getClientOriginalExtension();
                 $uploadResult = app(ImageKitService::class)->upload($docFile, $fileName, '/riders/documents');
                 if ($uploadResult && isset($uploadResult->url)) {
                     $rider->update([$doc => $uploadResult->url]);
@@ -495,7 +496,7 @@ class RiderController extends Controller
     {
         $rider = Auth::user()->rider;
 
-        if (! $rider || $rider->status !== 'approved') {
+        if (!$rider || $rider->status !== 'approved') {
             return back()->with('error', 'Only approved riders can go online.');
         }
 
@@ -510,7 +511,7 @@ class RiderController extends Controller
             }
         }
 
-        $rider->update(['is_online' => ! $rider->is_online]);
+        $rider->update(['is_online' => !$rider->is_online]);
 
         // Broadcast to admin
         broadcast(new RiderOnlineStatusChanged($rider))->toOthers();
@@ -525,7 +526,7 @@ class RiderController extends Controller
         $user = Auth::user();
         $rider = $user ? $user->rider : null;
 
-        if (! $rider) {
+        if (!$rider) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -541,7 +542,7 @@ class RiderController extends Controller
         $user = Auth::user();
         $rider = $user ? $user->rider : null;
 
-        if (! $rider) {
+        if (!$rider) {
             abort(403, 'Unauthorized access.');
         }
 

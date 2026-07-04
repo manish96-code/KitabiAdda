@@ -38,12 +38,12 @@ class ReturnController extends Controller
             'items.*.description' => 'nullable|string',
             'refund_method' => 'required|string|in:original_payment_method,wallet,manual,bank_transfer',
             'bank_details' => 'required_if:refund_method,bank_transfer|array',
-            'bank_details.account_name' => 'required_if:refund_method,bank_transfer|nullable|string',
-            'bank_details.account_number' => 'required_if:refund_method,bank_transfer|nullable|string',
+            'bank_details.account_name' => 'required_if:refund_method,bank_transfer|nullable|string|min:3',
+            'bank_details.account_number' => 'required_if:refund_method,bank_transfer|nullable|string|min:9|max:18',
             'bank_details.bank_name' => 'required_if:refund_method,bank_transfer|nullable|string',
-            'bank_details.ifsc_code' => 'required_if:refund_method,bank_transfer|nullable|string',
+            'bank_details.ifsc_code' => 'required_if:refund_method,bank_transfer|nullable|string|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'images' => 'nullable|array',
-            'images.*' => 'nullable|image|max:5120', // Max 5MB
+            'images.*' => 'nullable|image|max:5120',
         ]);
 
         $order = Order::with('items')->findOrFail($request->order_id);
@@ -190,7 +190,7 @@ class ReturnController extends Controller
             ->latest()
             ->paginate(15);
 
-        $riders = Rider::with('user')->where('status', 'approved')->get();
+        $riders = $this->getAvailableRiders();
 
         return inertia('Admin/Returns/Index', [
             'returns' => $returns,
@@ -210,7 +210,7 @@ class ReturnController extends Controller
             'statusHistory.performer'
         ])->findOrFail($id);
 
-        $riders = Rider::with('user')->where('status', 'approved')->get();
+        $riders = $this->getAvailableRiders();
 
         return inertia('Admin/Returns/Show', [
             'returnRequest' => $returnRequest,
@@ -473,5 +473,18 @@ class ReturnController extends Controller
         });
 
         return back()->with('success', 'Return order package marked as delivered back to seller.');
+    }
+
+
+    // Get available online, approved and non-suspended riders.
+    private function getAvailableRiders()
+    {
+        return Rider::with('user')
+            ->where('status', 'approved')
+            ->where('is_online', true)
+            ->whereHas('user', function ($q) {
+                $q->where('account_status', '!=', 'suspended');
+            })
+            ->get();
     }
 }
