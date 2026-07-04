@@ -849,7 +849,7 @@ export default function OrderDetail({ order, reviewedBookIds = [], orderReviews 
 
                                                     {/* Right: Return Button */}
                                                     <div>
-                                                        {!returnRequestItem && (
+                                                        {!returnRequestItem && !['ebook', 'audiobook'].includes(details.format?.toLowerCase()) && (
                                                             (() => {
                                                                 const deliveredAtDate = order.delivered_at ? new Date(order.delivered_at) : null;
                                                                 const isWithinReturnPeriod = deliveredAtDate && 

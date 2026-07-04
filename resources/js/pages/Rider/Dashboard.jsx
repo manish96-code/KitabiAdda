@@ -22,6 +22,7 @@ function Dashboard() {
     const [selectedReturn, setSelectedReturn] = useState(null);
     const [verificationStatus, setVerificationStatus] = useState('accepted');
     const [verificationNotes, setVerificationNotes] = useState('');
+    const [verificationNotesError, setVerificationNotesError] = useState('');
     const [verificationImages, setVerificationImages] = useState([]);
     const [isReturnSubmitting, setIsReturnSubmitting] = useState(false);
 
@@ -31,9 +32,11 @@ function Dashboard() {
 
     const handleReturnVerifySubmit = (e) => {
         e.preventDefault();
-        if (!verificationNotes || verificationNotes.length < 5) {
-            toast.error('Please enter detailed verification notes (at least 5 characters).');
+        if (!verificationNotes || verificationNotes.trim().length < 5) {
+            setVerificationNotesError('Please enter detailed verification notes (at least 5 characters).');
             return;
+        } else {
+            setVerificationNotesError('');
         }
 
         setIsReturnSubmitting(true);
@@ -48,6 +51,7 @@ function Dashboard() {
             onSuccess: () => {
                 setShowReturnVerifyModal(false);
                 setVerificationNotes('');
+                setVerificationNotesError('');
                 setVerificationImages([]);
                 toast.success('Return verification logged successfully.');
             },
@@ -799,11 +803,21 @@ function Dashboard() {
                             <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">Condition Verification Notes *</label>
                             <textarea
                                 value={verificationNotes}
-                                onChange={e => setVerificationNotes(e.target.value)}
+                                onChange={e => {
+                                    setVerificationNotes(e.target.value);
+                                    if (verificationNotesError) setVerificationNotesError('');
+                                }}
                                 placeholder="E.g. Verified correct ISBN, condition matches description, book collected."
                                 rows="3"
-                                className="w-full rounded border border-slate-200 bg-white p-2.5 text-xs text-slate-705 focus:outline-none focus:border-indigo-500"
+                                className={`w-full rounded border bg-white p-2.5 text-xs text-slate-705 focus:outline-none transition duration-150 ${
+                                    verificationNotesError 
+                                        ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-100' 
+                                        : 'border-slate-200 focus:border-indigo-500'
+                                }`}
                             />
+                            {verificationNotesError && (
+                                <p className="text-[10px] text-rose-500 font-bold mt-1">{verificationNotesError}</p>
+                            )}
                         </div>
 
                         <div className="flex gap-2 pt-2 justify-end">

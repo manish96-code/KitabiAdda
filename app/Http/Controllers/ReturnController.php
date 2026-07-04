@@ -87,6 +87,13 @@ class ReturnController extends Controller
                 throw ValidationException::withMessages(['items' => "Cannot return quantity {$itemReq['quantity']} as only {$orderItem->quantity} were purchased."]);
             }
 
+            // Check if item is a digital format (e-book, audiobook) which cannot be returned
+            $details = $orderItem->book_details;
+            $format = strtolower($details['format'] ?? '');
+            if (in_array($format, ['ebook', 'audiobook'])) {
+                throw ValidationException::withMessages(['items' => "Digital items like {$details['format']}s cannot be returned."]);
+            }
+
             // Check duplicate active returns
             $hasActiveReturn = ReturnRequestItem::where('order_item_id', $orderItem->id)
                 ->whereHas('returnRequest', function ($q) {
