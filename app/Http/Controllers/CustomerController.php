@@ -14,15 +14,20 @@ use App\Models\User;
 use App\Models\BookReview;
 use App\Models\RiderReview;
 use App\Models\Order;
+use App\Notifications\RegistrationOtpNotification;
 use App\Notifications\RiderOrderReassignedNotification;
 use App\Notifications\UserRegisteredNotification;
 use App\Notifications\WelcomeNotification;
 use App\Services\CustomerProfileService;
 use App\Services\RewardCoinService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
@@ -34,7 +39,10 @@ class CustomerController extends Controller
         return inertia('auth/Customer/Register');
     }
 
-    public function registerSave(Request $request)
+    /**
+     * Validate registration data and send OTP email for verification.
+     */
+    public function registerSave(Request $request): JsonResponse
     {
         $data = $request->validate([
             'name' => 'required|string|min:3|max:25|regex:/^[a-zA-Z\s]+$/',
@@ -47,12 +55,97 @@ class CustomerController extends Controller
             'password_confirmation.required' => 'Confirm password is required.',
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
+        $otp = (string) mt_rand(100000, 999999);
+
+        // Store pending registration data with OTP
+        DB::table('email_verification_tokens')->where('email', $data['email'])->delete();
+        DB::table('email_verification_tokens')->insert([
             'email' => $data['email'],
-            'mobile' => $data['phone'],
-            'password' => $data['password'],
+            'token' => $otp,
+            'data' => json_encode([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'password' => $data['password'],
+            ]),
+            'created_at' => now(),
         ]);
+
+        // Send OTP email using an on-demand notification
+        $notifiable = new User(['email' => $data['email']]);
+        $notifiable->notify(new RegistrationOtpNotification($otp));
+        Log::info("Registration OTP for {$data['email']}: {$otp}");
+
+        session(['registration_email' => $data['email']]);
+
+        return response()->json([
+            'status' => 'otp_sent',
+            'message' => 'A verification OTP has been sent to your email address.',
+        ]);
+    }
+
+    /**
+     * Verify OTP and complete the registration.
+     */
+    public function verifyRegistrationOtp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|string|size:6',
+        ]);
+
+        if ($request->email !== session('registration_email')) {
+            throw ValidationException::withMessages([
+                'otp' => 'Security check failed. Please try registering again.',
+            ]);
+        }
+
+        $tokenRecord = DB::table('email_verification_tokens')
+            ->where('email', $request->email)
+            ->first();
+
+        if (! $tokenRecord) {
+            throw ValidationException::withMessages([
+                'otp' => 'Invalid OTP or verification session expired.',
+            ]);
+        }
+
+        // Check if OTP is expired (15 minutes limit)
+        if (now()->diffInMinutes($tokenRecord->created_at) > 15) {
+            DB::table('email_verification_tokens')->where('email', $request->email)->delete();
+            throw ValidationException::withMessages([
+                'otp' => 'OTP has expired. Please request a new one.',
+            ]);
+        }
+
+        // Verify OTP
+        if ($request->otp !== $tokenRecord->token) {
+            throw ValidationException::withMessages([
+                'otp' => 'Invalid OTP. Please check and try again.',
+            ]);
+        }
+
+        // OTP verified — create the user account
+        $pendingData = json_decode($tokenRecord->data, true);
+
+        // Re-check uniqueness before creating (in case another registration happened)
+        if (User::where('email', $pendingData['email'])->exists()) {
+            DB::table('email_verification_tokens')->where('email', $request->email)->delete();
+            throw ValidationException::withMessages([
+                'otp' => 'This email has already been registered. Please login instead.',
+            ]);
+        }
+
+        $user = User::create([
+            'name' => $pendingData['name'],
+            'email' => $pendingData['email'],
+            'mobile' => $pendingData['phone'],
+            'password' => $pendingData['password'],
+        ]);
+
+        // Cleanup
+        DB::table('email_verification_tokens')->where('email', $request->email)->delete();
+        session()->forget('registration_email');
 
         // Award signup bonus
         $this->rewardCoinService->awardSignupBonus($user);
@@ -68,7 +161,54 @@ class CustomerController extends Controller
 
         $this->mergeSessionDataToUser($user);
 
-        return redirect()->intended(route('home'));
+        return response()->json([
+            'status' => 'success',
+            'redirect' => route('home'),
+        ]);
+    }
+
+    /**
+     * Resend registration OTP email.
+     */
+    public function resendRegistrationOtp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        if ($request->email !== session('registration_email')) {
+            throw ValidationException::withMessages([
+                'email' => 'Security check failed. Please try registering again.',
+            ]);
+        }
+
+        $tokenRecord = DB::table('email_verification_tokens')
+            ->where('email', $request->email)
+            ->first();
+
+        if (! $tokenRecord) {
+            throw ValidationException::withMessages([
+                'email' => 'No pending registration found. Please register again.',
+            ]);
+        }
+
+        $otp = (string) mt_rand(100000, 999999);
+
+        DB::table('email_verification_tokens')
+            ->where('email', $request->email)
+            ->update([
+                'token' => $otp,
+                'created_at' => now(),
+            ]);
+
+        $notifiable = new User(['email' => $request->email]);
+        $notifiable->notify(new RegistrationOtpNotification($otp));
+        Log::info("Registration OTP resent for {$request->email}: {$otp}");
+
+        return response()->json([
+            'status' => 'otp_sent',
+            'message' => 'A new OTP has been sent to your email address.',
+        ]);
     }
 
     public function logout(Request $request)

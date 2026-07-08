@@ -1,12 +1,18 @@
 import { useState } from 'react';
-import { Link, useForm, Head, usePage } from '@inertiajs/react';
+import { Link, Head, usePage, router } from '@inertiajs/react';
+import { useHttp } from '@inertiajs/react';
 import { BookOpen, User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight } from 'lucide-react';
+import toast, { Toaster } from 'react-hot-toast';
+import EmailOtpModal from '@/components/EmailOtpModal';
 
 export default function Register() {
     const { appName } = usePage().props;
     const [showPassword, setShowPassword] = useState(false);
+    const [showOtpModal, setShowOtpModal] = useState(false);
+    const [otpError, setOtpError] = useState('');
+    const [isVerifying, setIsVerifying] = useState(false);
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useHttp({
         name: '',
         email: '',
         phone: '',
@@ -16,7 +22,75 @@ export default function Register() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post(route('customer.register.save'));
+        post(route('customer.register.save'), {
+            onSuccess: (response) => {
+                if (response?.status === 'otp_sent') {
+                    toast.success(response.message);
+                    setShowOtpModal(true);
+                    setOtpError('');
+                }
+            },
+        });
+    };
+
+    const handleVerifyOtp = async (otpCode) => {
+        setIsVerifying(true);
+        setOtpError('');
+
+        try {
+            const response = await fetch(route('customer.register.verify-otp'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ email: data.email, otp: otpCode }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                toast.success('Account created successfully!');
+                setShowOtpModal(false);
+                // Use Inertia router for redirect to maintain SPA behavior
+                router.visit(result.redirect);
+            } else if (result.errors?.otp) {
+                setOtpError(Array.isArray(result.errors.otp) ? result.errors.otp[0] : result.errors.otp);
+            } else {
+                setOtpError(result.message || 'Verification failed. Please try again.');
+            }
+        } catch {
+            setOtpError('Something went wrong. Please try again.');
+        } finally {
+            setIsVerifying(false);
+        }
+    };
+
+    const handleResendOtp = async () => {
+        try {
+            const response = await fetch(route('customer.register.resend-otp'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ email: data.email }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                toast.success(result.message || 'New OTP sent!');
+                setOtpError('');
+            } else if (result.errors) {
+                const firstError = Object.values(result.errors).flat()[0];
+                toast.error(firstError || 'Failed to resend OTP.');
+            }
+        } catch {
+            toast.error('Failed to resend OTP. Please try again.');
+        }
     };
 
     return (
@@ -100,6 +174,21 @@ export default function Register() {
                                 </Link>
                             </p>
                         </div>
+
+                        {/* Toaster for notifications */}
+                        <Toaster
+                            position="bottom-right"
+                            toastOptions={{
+                                style: {
+                                    fontSize: '12px',
+                                    fontWeight: '500',
+                                    borderRadius: '6px',
+                                    border: '1px solid #e2e8f0',
+                                    background: '#fff',
+                                    color: '#0f172a',
+                                },
+                            }}
+                        />
 
                         {/* Main Registration Form */}
                         <form onSubmit={handleSubmit} className="space-y-4">
@@ -257,7 +346,7 @@ export default function Register() {
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                                         </svg>
-                                        Creating account...
+                                        Sending OTP...
                                     </>
                                 ) : (
                                     <>
@@ -295,6 +384,17 @@ export default function Register() {
                 </div>
 
             </div>
+
+            {/* Email OTP Verification Modal */}
+            <EmailOtpModal
+                isOpen={showOtpModal}
+                onClose={() => setShowOtpModal(false)}
+                onVerify={handleVerifyOtp}
+                onResend={handleResendOtp}
+                email={data.email}
+                isLoading={isVerifying}
+                error={otpError}
+            />
         </>
     );
 }

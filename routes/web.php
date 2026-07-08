@@ -36,6 +36,8 @@ Route::post('/rider/register', [RiderController::class, 'registerSave'])->name('
 Route::middleware('guest')->group(function () {
     Route::get('/customer/register', [CustomerController::class, 'register'])->name('customer.register');
     Route::post('/customer/register', [CustomerController::class, 'registerSave'])->name('customer.register.save');
+    Route::post('/customer/register/verify-otp', [CustomerController::class, 'verifyRegistrationOtp'])->name('customer.register.verify-otp');
+    Route::post('/customer/register/resend-otp', [CustomerController::class, 'resendRegistrationOtp'])->name('customer.register.resend-otp');
 
     Route::get('/seller/register', [SellerController::class, 'register'])->name('seller.register');
     Route::post('/seller/register', [SellerController::class, 'registerSave'])->name('seller.register.save');
