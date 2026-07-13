@@ -1,6 +1,6 @@
 import React from 'react';
 import SellerLayout from '@/layouts/SellerLayout';
-import BookDetailASCard from '@/Components/BookDetailASCard';
+import BookDetailASCard from '@/components/BookDetailASCard';
 
 export default function Show({ book }) {
     return (

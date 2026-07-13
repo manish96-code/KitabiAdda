@@ -1,6 +1,6 @@
 import React from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import BookDetailASCard from '@/Components/BookDetailASCard';
+import BookDetailASCard from '@/components/BookDetailASCard';
 
 export default function BookShow({ book, reviews = [] }) {
     return (

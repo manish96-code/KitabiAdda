@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import Pagination from '@/components/Pagination';
 import toast from 'react-hot-toast';
-import ConfirmModal from '@/Components/ConfirmModal';
+import ConfirmModal from '@/components/ConfirmModal';
 
 const MessagesIndex = ({ messages = { data: [], links: [], current_page: 1, last_page: 1, total: 0 }, filters = {}, stats = { totalCount: 0, unreadCount: 0 } }) => {
     const [searchQuery, setSearchQuery] = useState(filters.search || '');

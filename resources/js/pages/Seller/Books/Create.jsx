@@ -1,6 +1,6 @@
 import React from 'react';
 import SellerLayout from '@/layouts/SellerLayout';
-import BookForm from '@/Components/BookForm';
+import BookForm from '@/components/BookForm';
 import { BookOpen } from 'lucide-react';
 
 export default function Create({ categories }) {
