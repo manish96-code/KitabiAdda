@@ -1,7 +1,7 @@
-FROM php:8.4-fpm-alpine
+FROM php:8.4-fpm
 
 # Install system dependencies and PHP extensions
-RUN apk add --no-cache \
+RUN apt-get update && apt-get install -y \
     nginx \
     supervisor \
     nodejs \
@@ -13,10 +13,10 @@ RUN apk add --no-cache \
     zip \
     unzip \
     git \
-    postgresql-dev
-
-# Install PHP extensions required for Laravel & database connection
-RUN docker-php-ext-install pdo pdo_mysql pdo_pgsql bcmath gd zip opcache
+    libpq-dev \
+    ca-certificates \
+    && docker-php-ext-install pdo pdo_mysql pdo_pgsql bcmath gd zip opcache \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
